@@ -1,0 +1,987 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_PatientRegistration
+@{
+    ViewData["Title"] = "PatientRegistration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-sm-6">
+            <h3>Patient Registration</h3>
+        </div>
+        <div class="col-md-6 col-sm-6">
+            <p class="back-btn"><a href="#"><img src="~/Cura/img/back-btn.svg" title="back" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12 col-sm-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="~/PatientRegistration/HospitalVisit">New Patient Token</a></li>
+                    <li class="active"><a data-toggle="tab" href="#patient-registration.cshtml">Patient Registration</a></li>
+                    @*<li><a href="#" onclick="ShowBillingTab();">Billing</a></li>
+                        <li><a href="/PatientRegistration/Billing">Billing Old</a></li>*@
+                    <li><a href="/ManagePatient/ManagePatient">Manage Patient</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="PatientRegistrationTabDiv">
+    <div class="border">
+        <div id="patient-registration.html" class="container">
+            <div class="row" style="padding-top: 15px;">
+                <!-- col-sm-12 started -->
+                <div class="col-md-3 col-sm-3">
+                    <div class="form-group">
+                        <label class="">Batch No</label><label style="color:red">*</label>
+                        @*<input type="hidden" id="Batch1" name="" />*@
+                        @*<select class="form-control"  onblur="AssignCardNo();">
+                                <option value="">Select Batch</option>
+                                <option value=""> 2019-2020</option>
+                                <option value="">2020-2021</option>
+
+
+                            </select>*@
+                        <select id="BatchNo" disabled class="form-control">
+                            @*onchange="AssignCardNo();"*@
+                            @*<option   value="2021-2022">2021-2022</option>*@
+                            @foreach (var item in ViewBag.BatchNo as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                            {
+                                <option disabled selected value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label class="">UHID</label><label style="color:red">*</label>
+                        <input type="text" id="CardNo" readonly class="form-control" value="@Model.CardNo">
+                        <input type="text" id="PatientRegistrationId" readonly class="form-control" value="@Model.PatientRegistrationId">
+
+                    </div>
+                    <div class="form-group">
+                        <label>Registaration Date</label>
+                        @* <input type="date" readonly class="form-control" id="Date" name="Date" />*@
+                        @Html.TextBoxFor(model => model.AdmissionDate, "{0:yyyy-MM-dd}", new { Class = "form-control", type = "date", Style = "background:#cccccc;" })
+                        @*<input type="date" id="Date1" readonly value="" class="form-control" onload="GetDate();">*@
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-3"></div>
+                <div class="col-md-4 col-sm-4"></div>
+                <div class="col-md-2 col-sm-2">
+                    <img src="~/Cura/img/user.png" alt="No file" style="width:100%;margin-bottom:10px;" class="img-thumbnail" />
+                    <input type="file" id="ImgPatient" name="std_pic" />
+                </div>
+                <!-- col-sm-12 closed -->
+            </div>
+        </div>
+        <div id="tab-content">
+            <div id="tab1">
+                <form>
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h5 class="title-of-h5">Patient Primary Details</h5>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label>Name</label><label style="color:red">*</label>
+                                    <input type="text" name="Name" id="Name" placeholder="" value="@Model.Name" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label>DOB</label>
+                                    @* <input type="date" name="DOB" id="DOB" onchange="CalculateAge();" placeholder="" class="form-control">*@
+                                    @Html.TextBoxFor(model => model.DOB, "{0:yyyy-MM-dd}", new { @Class = "form-control", @id = "DOB", @type = "date", @Style = "background:#cccccc;", onchange = "CalculateAge();" })
+
+                                </div>
+                                <div class="form-group">
+                                    <input type="hidden" id="textAgeValue" class="form-control">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label>Age</label><label style="color:red">*</label>
+                                            <label> - Years</label><input type="number" value="0" id="ageYear" max="150" class="form-control" oninput="CalculateDOB()">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Months</label><input type="number" value="0" id="ageMonths" max="12" class="form-control" oninput="CalculateDOB()">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label>Days</label><input type="number" value="0" id="ageDays" max="31" class="form-control" oninput="CalculateDOB()">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0px !important">
+                                    <div class="col-md-12 col-sm-12" style="padding: 0">
+                                        <div class="col-md-6 col-sm-6" style="padding: 0;display:inline-block">
+                                            <label>Sex</label><label style="color:red">*</label>
+                                            <div class="sexbox" id="Sex1">
+                                                @*<input type="radio" class="form-control" id="Male" name="defaultExampleRadios">
+                                                    <label for="Male">Male</label>
+                                                    <input type="radio" id="Female" class="form-control" name="defaultExampleRadios">
+                                                    <label for="Female">Female</label>*@
+                                                <input type="radio" id="male" value="Male" class="form-control" name="Sex">
+                                                <label for="Yes">Male</label>
+                                                <input type="radio" id="female" value="Female" name="Sex" class="form-control">
+                                                <label for="No">Female</label>
+                                                <input type="radio" id="others" value="Others" name="Sex" class="form-control">
+                                                <label for="No">Others</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5 col-sm-5" style="padding: 0;display:inline-block">
+                                            <label>Marital Status</label><label style="color:red">*</label>
+                                            <div class="sexbox">
+                                                <input type="radio" id="Yes" value="Married" class="form-control" name="MaritalStatus">
+                                                <label for="Yes">Married</label>
+                                                <input type="radio" id="No" value="Unmarried" name="MaritalStatus" class="form-control">
+                                                <label for="No">Unmarried</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Contact Person Name</label>
+                                    <input type="text" name="Name" id="txtContactPerson" placeholder="" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label>Contact Number</label><label style="color:red">*</label>
+                                    <input type="number" id="ContNum" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label>Religion</label>
+                                    @*<input type="text" name="Religion" id="Religion" placeholder="" value="" class="form-control">*@
+                                    <select class="form-control" name="Religion" id="Religion">
+                                        <option value="">Select</option>
+                                        <option value="Hindu">Hindu</option>
+                                        <option value="Christian">Christian</option>
+                                        <option value="Muslim">Muslim</option>
+                                        <option value="Jain">Jain</option>
+                                        <option value="Sikh">Sikh</option>
+                                    </select>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-4">
+                                        <div class=" form-group" id="Title1">
+                                            <label>Title</label><label style="color:red">*</label>
+                                            <select id="Title" name="Title" class="form-control">
+                                                <option value="">--Select Title--</option>
+                                                @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                {
+                                                    <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8 col-sm-8">
+                                        <label>C/O</label><label style="color:red">*</label>
+                                        <input type="text" name="CareOf" id="CareOf" placeholder="" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Blood Group </label>
+                                    <div class="form-group registrartinnotext">
+                                        <select class="form-control" id="Bloodgroup">
+                                            <option value="">Select</option>
+                                            <option value="A+">A+</option>
+                                            <option value="A-">A-</option>
+                                            <option value="B+">B+</option>
+                                            <option value="B-">B-</option>
+                                            <option value="AB+">AB+</option>
+                                            <option value="AB-">AB-</option>
+                                            <option value="O+">O+</option>
+                                            <option value="O-">O-</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Profession</label>
+                                    <input type="text" name="date" id="txtProfession" placeholder="" class="form-control">
+                                </div>
+                                @*<div class="row">
+                                        <div class="col-md-4 col-sm-4">
+                                            <div class=" form-group" id="TitleContactPerson">
+                                                <label>Title</label>
+                                                <select id="ddlContactPertion" name="Title" class="form-control">
+                                                    <option value="">--Select Title--</option>
+                                                    @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                                    {
+                                                        <option value="@item.DataListId">@item.DataListName</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8 col-sm-8">
+                                            <label>Contact Person Name</label>
+                                            <input type="text" name="Name" id="txtContactPerson" placeholder="" class="form-control">
+                                        </div>
+                                    </div>*@
+                                <div class="form-group">
+                                    @*<label>Marital Status</label><label style="color:red">*</label>
+                                        <div class="sexbox">
+                                            <input type="radio" id="Yes" value="Married" class="form-control" name="MaritalStatus">
+                                            <label for="Yes">Married</label>
+                                            <input type="radio" id="No" value="Unmarried" name="MaritalStatus" class="form-control">
+                                            <label for="No">Unmarried</label>
+                                        </div>*@
+                                </div>
+                                <div class="form-group">
+                                    <label>Alternative Number</label>
+                                    <input type="number" class="form-control" id="Numb">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Email Id</label>
+                                    <input type="text" name="" id="txtEmail" placeholder="" class="form-control">
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 col-sm-12">
+                                <h5 class="title-of-h5">Address Details</h5>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label>District</label>
+                                    <div class="registrartinnotext">
+                                        @*  <input type="text" class="institutiontextbox form-control">*@
+                                        <select id="District" class="villagebox form-control">
+                                            <option value="">--Select District--</option>
+                                            @foreach (var item in ViewBag.District as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#districtname" data-dismiss="modal">
+                                        </i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>City</label>
+                                    <div class="registrartinnotext">
+                                        @*<input type="text" id="City" class="institutiontextbox form-control">*@
+                                        <select class="villagebox form-control" id="City">
+                                            <option value="">--Select City--</option>
+                                            @foreach (var item in ViewBag.City as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#cityname" data-dismiss="modal">
+                                        </i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Village</label>
+                                    <div class="registrartinnotext">
+                                        @*<input type="text" id="vill" class="institutiontextbox form-control">*@
+                                        <select class="villagebox form-control" id="Village">
+                                            <option value="">--Select Village--</option>
+                                            @foreach (var item in ViewBag.Village as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#villagename" data-dismiss="modal">
+                                        </i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Address</label><label style="color:red">*</label>
+                                    <input type="text" name="" id="Address" placeholder="" class="form-control" style="height: 50px;">
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label>State</label>
+                                    <div class="registrartinnotext">
+                                        @*<input type="text" id="State1" class="institutiontextbox form-control">*@
+                                        <select class="villagebox form-control" id="State">
+                                            <option value="">--Select State--</option>
+                                            @foreach (var item in ViewBag.State as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#statename" data-dismiss="modal">
+                                        </i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tehsil</label>
+                                    <div class="registrartinnotext">
+                                        @*<input type="text" id="Tehsil" class="institutiontextbox form-control">*@
+                                        <select class="villagebox form-control" id="Tehsil">
+                                            <option value="">--Select Tehsil--</option>
+                                            @foreach (var item in ViewBag.Tehsil as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#tehsilname" data-dismiss="modal">
+                                        </i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Country</label>
+                                    <div class="registrartinnotext">
+                                        <select class="villagebox form-control" id="Country">
+                                            <option value="">--Select Country--</option>
+                                            @foreach (var item in ViewBag.Country as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#statename" data-dismiss="modal">
+                                        </i>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                    <label>Pincode</label>
+                                    <div class="form-group registrartinnotext">
+                                        <select class="form-control">
+                                            <option value="">Select</option>
+                                            <option value="">600001</option>
+                                            <option value="">600002</option>
+                                            <option value="">600003</option>
+                                        </select>
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 col-sm-12">
+                                <h5 class="title-of-h5">Officials Details and Document</h5>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label>Aadhaar Number</label>
+                                    <input type="text" name="" id="AadhaarNum" placeholder="" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label>Pancard Number</label>
+                                    <input type="text" name="" id="PancardNo" placeholder="" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label>Select</label>
+                                    <div class="sexbox">
+                                        <input type="radio" class="form-control" id="institution" onclick="ShowInstitution()" name="Select" checked>
+                                        <label for="institution">Institution</label>
+
+                                        <input type="radio" id="insurance" class="form-control" onclick="ShowInsurance()" name="Select">
+                                        <label for="insurance">Insurance</label>
+                                    </div>
+                                </div>
+                                <div class="form-group" id="institute">
+                                    <label>Institution</label>
+                                    <div class="registrartinnotext">
+                                        @*<input type="text" class="institutiontextbox form-control">*@
+                                        <select id="Institution" class="villagebox  form-control">
+                                            <option value="">--Select Institution--</option>
+                                            @foreach (var institute in ViewBag.Institution as IEnumerable<CuraHMS.Data.Models.Tables.Tb_Institution>)
+                                            {
+                                                <option value="@institute.Id">@institute.InstituteName</option>
+                                            }
+                                        </select>
+                                        @*<i class="fas fa-plus pointer" data-toggle="modal" data-target="#institutionname" data-dismiss="modal">
+                                            </i>*@
+                                    </div>
+                                </div>
+                                <div class="form-group" id="company" style='display: none'>
+                                    <label>Company Name</label>
+                                    <div class="registrartinnotext">
+                                        <select id="Insurance" class="villagebox  form-control">
+                                            <option value="">--Select Insurance--</option>
+                                            @foreach (var institute in ViewBag.Insurance as IEnumerable<CuraHMS.Data.Models.Tables.Tb_Insurance>)
+                                            {
+                                                <option value="@institute.Id">@institute.InsuranceName</option>
+                                            }
+                                        </select>
+                                        @*<input type="text" class="institutiontextbox form-control">*@
+                                        @*<i class="fas fa-plus pointer" data-toggle="modal" data-target="#companyname" data-dismiss="modal">
+                                            </i>*@
+                                    </div>
+                                </div>
+                                <div class="form-group" id="policy" style='display: none'>
+                                    <label>Policy Number</label>
+                                    <input type="text" name="" id="policynumber" placeholder="" class="form-control">
+                                </div>
+                                <div class="form-group" id="Remarks">
+                                    <label>Remarks</label>
+                                    <input type="text" name="" id="txtRemarks" placeholder="" class="form-control" />
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label>Aadhaar Document Upload</label>
+
+                                    <input type="file" name="std_pic" class="form-control" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Pancard Document Upload</label>
+                                    <input type="file" name="std_pic" class="form-control" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Barcode Generater</label>
+                                    <div class="barcode form-control">
+                                        <img src="~/Cura/img/barcode.png" height="60px" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Thumb Impression</label>
+                                    <input type="text" name="" id="txtThumb" placeholder="" class="form-control">
+                                    <i class="material-icons" style="font-size:36px"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer2">
+        <button class="btn btn-new" id="SaveBtnId" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+        @*<a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a>*@
+
+        @*<button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>
+            <button class="btn btn-new" type="button" id="btnTokenPrint1"> <a href="/Billing/PrintLastBillReport" target="_blank"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a></button>*@
+
+
+
+
+    </div>
+
+    @*Model sectoin started*@
+    <div class="modal fade" id="institutionname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Institution Name</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select Institution</label>
+                                        <div class="registrartinnotext">
+                                            <select class="form-control">
+                                                <option value="">Lorem Ipsum</option>
+                                                <option value="">Lorem Ipsum </option>
+                                                <option value="">Lorem Ipsum </option>
+                                                <option value="">Lorem Ipsum</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="txtInstitute" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" onclick="SaveInstitute()" data-dismiss="modal">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="companyname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Company Name</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Select Company</label>
+                                <div class="registrartinnotext">
+                                    <select class="form-control">
+                                        <option value="">Lorem Ipsum</option>
+                                        <option value="">Lorem Ipsum </option>
+                                        <option value="">Lorem Ipsum </option>
+                                        <option value="">Lorem Ipsum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Type Something</label>
+                                <div class="registrartinnotext">
+                                    <input type="text" class="form-control" name="" id="txtInsurance" placeholder="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" onclick="SaveInsuranceDetails()" data-dismiss="modal">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="districtname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">District</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select District</label>
+                                        @*<div class="registrartinnotext">
+                                                <select class="form-control">
+                                                    <option value="">Chennai</option>
+                                                    <option value="">Coimbatore </option>
+                                                    <option value="">Madurai</option>
+                                                    <option value="">Trichy</option>
+                                                </select>
+                                            </div>*@
+                                        <select id="DataListId1" class="form-control" disabled>
+                                            @foreach (var item1 in ViewBag.DataListDistrict as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                            {
+                                                <option value="@item1.DataListId">@item1.DataListName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="DataListItem1" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" data-dismiss="modal" onclick="SaveDataListItem(1)">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="statename" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">State</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select State</label>
+                                        <div class="registrartinnotext">
+                                            <select id="DataListId2" class="form-control" disabled>
+                                                @foreach (var item in ViewBag.DataListState as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                                {
+                                                    <option value="@item.DataListId">@item.DataListName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="DataListItem2" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" data-dismiss="modal" onclick="SaveDataListItem(2)">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="cityname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">City</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select City</label>
+                                        <div class="registrartinnotext">
+                                            <select id="DataListId3" class="form-control" disabled>
+                                                @foreach (var item in ViewBag.DataListCity as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                                {
+                                                    <option value="@item.DataListId">@item.DataListName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="DataListItem3" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" data-dismiss="modal" onclick="SaveDataListItem(3)">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="villagename" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Village</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select Village</label>
+                                        <div class="registrartinnotext">
+                                            <select id="DataListId4" class="form-control" disabled>
+                                                @foreach (var item in ViewBag.DataListVillage as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                                {
+                                                    <option value="@item.DataListId">@item.DataListName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="DataListItem4" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" data-dismiss="modal" onclick="SaveDataListItem(4)">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="countryname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Country</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select Country</label>
+                                        <div class="registrartinnotext">
+                                            <select id="DataListId5" class="form-control" disabled>
+                                                @foreach (var item in ViewBag.DataListCountry as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                                {
+                                                    <option value="@item.DataListId">@item.DataListName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="DataListItem5" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" data-dismiss="modal" onclick="SaveDataListItem(5)">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="tehsilname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Tehsil</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Select Tehsil</label>
+                                        <div class="registrartinnotext">
+                                            <select id="DataListId6" class="form-control" disabled>
+                                                @foreach (var item in ViewBag.DataListTehsil as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataList>)
+                                                {
+                                                    <option value="@item.DataListId">@item.DataListName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type Something</label>
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="form-control" name="" id="DataListItem6" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer2">
+                    <button class="btn btn-new" type="button" data-dismiss="modal" onclick="SaveDataListItem(6)">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*table section commented in patient registration*@
+    @*<div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="InstitutionTable">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>SurName</th>
+                            <th>Contact No</th>
+                            <th>Contact Person</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int Icnt = 0;
+                        }
+                        @foreach (var item in ViewBag.PatientRegistration as IEnumerable<CuraHMS.Data.Models.Tables.Tb_PatientRegistration>)
+                        {
+                            Icnt++;
+                            <tr>
+                                <td>@Icnt</td>
+                                <td>@item.Name</td>
+                                <td>@item.Surname</td>
+                                <td>@item.ContactNumber</td>
+                                <td>@item.ContactPerson</td>
+                                <td>
+                                    <span class="edit-icon"><a href="#"><img src="Cura/img/edit.png" onclick="GetDataItem(@item.CardNo);" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                    <span class="delete-icon"><a href="#"><img src="~/Cura/img/delete.png" alt="Delete Image" height="15px;"></a></span>
+                                </td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>*@
+
+    @*<div class="container" style="padding-top: 6rem;">
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <h3> Manage Patient</h3>
+                    </div>
+                    @*<div class="col-sm-6">
+                            <p class="back-btn"><a href="index.html"><img src="~/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+                        </div>
+                </div>
+            </div>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="sub-menu">
+                            <ul class="nav nav-tabs">
+                                <li><a href="patient-registration.html">Patient Registration</a></li>
+                                <li class="active"><a href="manage-patient.html">Manage Patient</a></li>
+                                <li><a href="generate-card.html">Generate Card</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border">
+                <div id="manage-patient.html" class="container">
+                    <div class="row" style="padding-top: 15px;">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>From Date</label>
+                                <input type="date" name="PatientRegistration" value="" class="form-control" placeholder="">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>To Date</label>
+                                <input type="date" value="" class="form-control" placeholder="">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Current Date</label>
+                                <input type="date" value="" placeholder="" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Batch</label>
+                                <select class="form-control">
+                                    <option value="">Select</option>
+                                    <option value="">Batch1</option>
+                                    <option value="">Batch2</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select class="form-control">
+                                    <option value="">Select</option>
+                                    <option value="">Category1</option>
+                                    <option value="">Category2</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Name / Card No </label>
+                            <input type="text" value="" placeholder="" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="modal-footer">
+                                <button class="btn btn-new" type="button" data-dismiss="modal">Search</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>*@
+</div>
+
+
+@*<script>
+        $(document).ready(function () {
+            var today = new Date();
+            var dd = String(today.getDate()).padStart(2, '0');
+            var mm = String(today.getMonth() + 1).padStart(2, '0');
+            var yyyy = today.getFullYear();
+            today = dd + '/' + mm + '/' + yyyy;
+            alert(today);
+            $('#Date').val(today);
+        });
+    </script>*@
+
+<script src="~/Script/Master/PatientRegistration.js"></script>
+@section Scripts{
+    <script>
+        var url_Home = '@Url.Content("~/DashboardReception/Index?page=Reception")';
+    </script>
+
+    <script type="text/javascript">
+    var patientCountAll = (@Html.Raw(ViewBag.Count));
+    //AssignCardNo();
+    //$(function () {
+        //    $('#company').hide();
+        //    $('#policy').hide();
+        //});
+    // clien Enter Button to load data using keycode 13
+    $('html').keyup(function (e) {
+        if (e.keyCode == 13)
+            SaveData();
+    });
+    </script>
+
+
+}
+
+
+
+
+
+

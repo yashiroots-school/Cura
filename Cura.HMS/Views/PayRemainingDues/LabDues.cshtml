@@ -1,0 +1,367 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.PayDuesModel>
+@{
+    ViewData["Title"] = "LabDues";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3 class="text-center">Pay Pending Lab Dues</h3>
+
+<div class="container" style="padding-bottom:20px;">
+    <div class="row">
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>From Date</label>
+                <input type="date" id="FromDate" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>To Date</label>
+                <input type="date" id="ToDate" class="form-control">
+            </div>
+        </div>
+
+        @*<div class="col-md-2">
+            <div class="form-group">
+                <label>Bill No</label>
+                <input type="text" id="txtBillNo" class="form-control">
+            </div>
+        </div>*@
+        <div class="col-md-1">
+            <div class="form-group">
+                <label></label>
+                <input type="submit" id="txtSubmit" onclick="Search()" value="Search" class="form-control btn btn-primary" />
+            </div>
+        </div>
+        @if(@ViewBag.IsView)
+        {
+            <div class="col-md-1">
+                <div class="form-group">
+                    <label></label>
+                    <button id="btn" type="button" class="form-control btn btn-primary" onclick="DuePDF();">PDF</button>
+                </div>
+            </div>
+            <div class="col-md-1">
+                <div class="form-group">
+                    <label></label>
+                    <button id="btn" type="button" class="form-control btn btn-primary" onclick="DueExcel();">Excel</button>
+                </div>
+            </div>
+        }
+
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-1">
+
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>Search</label>
+                <input type="text" id="txtPatientName" class="form-control" onkeyup="Search()">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12 table-responsive border-bottom border-top" style="overflow:auto;height:490px;display:block;">
+            <table class="table table-bordered" id="tblDueReport">
+                <thead style="background-color: #3c6b9a; color: white;">
+                    <tr>
+
+                        @*<th>Item</th>
+        <th>Batch</th>
+        <th>Expiry date</th>
+        <th>Quantity</th>*@
+                        <th style="text-align:center;">Id</th>
+                        <th style="text-align:center;">Patient Name</th>
+                        <th style="text-align:center;">Bill No</th>
+                        <th style="text-align:center;">Bill Date</th>
+                        <th style="text-align:center;">Received Amount</th>
+                        <th style="text-align:center;">Due Amount</th>
+                        <th style="text-align:center;">Total Amount</th>
+                        <th style="text-align:center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tblPaydues">
+                    @{ var i = 0;
+                        foreach (var item in Model)
+                        {
+                            i++;
+                            <tr>
+
+                                <td style="padding-left:15px;">@i</td>
+                                <td style="padding-left:15px;">@item.PatientName</td>
+                                <td style="padding-left:15px;">@item.BillNo</td>
+                                <td style="padding-left:15px;">@item.CreatedDate</td>
+                                <td style="padding-left:15px;">@item.ReceivedAmount</td>
+                                <td style="padding-left:15px;">@item.DueAmount</td>
+                                <td style="padding-left:15px;">@item.TotalAmount</td>
+                                <td style="padding-left:15px;">
+                                    <input type="submit" onclick="PayDue(@item.PharmacySaleId)" class="btn btn-outline-primary" value="Pay Due" />
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" style="max-width: 80%;" role="document">
+            <div id="mContent" class="modal-content">
+                <div class="container-fluid" style="padding-top: 2rem;">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" id="EchoPName" readonly class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Card No</label>
+                                <input type="text" readonly="readonly" id="EchoCardNo" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" readonly="readonly" id="EchotxtAge" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Sex</label>
+                                <input type="text" readonly="readonly" id="EchotxtSex" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Address</label>
+                                <input type="text" readonly="readonly" id="EchotxtAddress" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Company</label>
+                                <input type="text" readonly="readonly" id="EchotxtCompany" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Insurance Provider</label>
+                                <input type="text" readonly="readonly" id="EchotxtInsuranceProvider" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Policy Number</label>
+                                <input type="text" readonly="readonly" id="EchotxtPolicyNumber" class="form-control" />
+                            </div>
+                        </div>
+
+                        @*<div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Total Amount</label>
+                                    <input type="text" readonly="readonly" id="EchoTotalAmount" class="form-control" />
+                                </div>
+                            </div>*@
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+
+                            <div class="form-group">
+                                <label>Advance Amount</label>
+                                <input type="text" readonly="readonly" id="EchotxtAdvanceAmount" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                Patient Type  <input type="text" value="OutPatient" readonly="readonly" id="EchotxtPatientType" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                Bill No  <input type="text" readonly="readonly" id="EchotxtBillNo_" class="form-control" />
+                            </div>
+                        </div>
+                        @*<div class="col-md-3">
+                                <div class="form-group">
+                                    Received Amount :
+                                    <input type="text" readonly="readonly" class="form-control" id="txtReceivedAmount_" />
+                                </div>
+                            </div>*@
+                    </div>
+
+                    <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
+                        <div class="col-md-8">
+                            <h3>Your pending due is :- <label id="EchodueAmount_"></label></h3>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="row" style="float:right; padding-bottom: 15px;">
+                                <label style="padding-right: 15px;" for="txtTotalCharge">Total Amount:</label>
+                                <input type="text" style="padding-left:5px;width:160px;" readonly class="form-control" readonly" value="0" id="EchoEchoTotalAmount" />
+                            </div>
+
+                            @*<div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label style="padding-right: 15px;">GST: </label>
+                                    <input type="text" style="padding-left:5px;" value="0" id="txtGSTAmount_" />
+                                </div>*@
+
+                            <div class="row" style="float:right; padding-bottom: 15px;">
+                                <label style="padding-right: 15px;">Discount Amount: </label>
+                                <input type="text" style="padding-left:5px;width:160px;" class="form-control" value="0" id="EchoEchoDiscountAmount_" />
+                            </div>
+
+                            @*<div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
+                                    <input type="text" style="padding-left:5px;" readonly="readonly" min="0" value="0" id="txtGrandTotal_" />
+                                </div>*@
+
+                            @*<div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
+                                    <input type="text" style="padding-left:5px;" readonly="readonly" value="0" id="txtAdvanceAmount1_" />
+                                </div>*@
+
+                            <div class="row" style="float:right; padding-bottom: 15px;">
+                                <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
+                                <input type="text" style="padding-left:5px;width:160px;" readonly class="form-control" value="0" id="EchoReceivedAmount_" />
+                            </div>
+                            <div class="row" style="float:right; padding-bottom: 15px;">
+                                <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
+                                <input type="text" style="padding-left:5px;width:160px;" class="form-control" id="EchoPaytxtTotalDue_" />
+                                <input type="hidden" id="EchoBillId_" class="form-control" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-12" style="padding:20px; text-align:center;">
+                                <button type="button" class="btn btn-secondary" style="width:80px;" ClearFailds();" data-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-primary" style="width:80px;" onclick="PaySelectedDues();">Pay</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var url_EditEchoBill = '@Url.Content("~/EchoBillData/BindEditData/")';
+    
+    function PaySelectedDues() {
+        
+        var due = $('#EchoPaytxtTotalDue_').val();
+        var id = $('#EchoBillId_').val();
+        if (due != 0) {
+            $.ajax({
+                url: "/PayRemainingDues/PayDue",
+                data: { id: id, due: due,type:"Lab" },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    var r = confirm(data);
+                    if (r) {
+                        $('#exampleModal').modal('toggle');
+                        Search();
+                    }
+                },
+                error: function (errormessage) {
+                    var r = confirm(errormessage);
+                    if (r == false) {
+                        $('#exampleModal').modal('toggle');
+                    }
+                }
+            });
+        }
+        else
+        {
+            var r = confirm("Please enter due amount..");
+            if (r == false) {
+                $('#exampleModal').modal('toggle');
+            }
+        }
+    }
+    function PayDue(id) {
+        $('#exampleModal').modal('show');
+        $.ajax({
+            url: "/PayRemainingDues/GetPOItem",
+            data: { id: id,type: "Lab" },
+            type: "POST",
+            dataType: "json",
+            success: function (data) {
+                
+                $('#EchoPName').val(data.patientName);
+                $('#EchoCardNo').val(data.cardNo);
+                $('#EchotxtAge').val(data.age);
+                $('#EchotxtSex').val(data.sex);
+                $('#EchotxtAddress').val(data.address);
+                $('#EchotxtCompany').val(data.companyName);
+                $('#EchotxtInsuranceProvider').val(data.institution);
+                $('#EchotxtPolicyNumber').val(data.policyNumber);
+                $('#EchotxtPatientType').val(data.inPatient);
+
+                $('#EchotxtAdvanceAmount').val(data.advanceSummary.advanceAmount);
+                $('#EchotxtBillNo_').val(data.billNo);
+                $('#EchoBillId_').val(id);
+                $('#EchoEchoTotalAmount').val(data.totalAmount);
+                $('#EchoEchoDiscountAmount_').val(data.discountAmount);
+                $('#EchoReceivedAmount_').val(data.receivedAmount);
+                $('#EchodueAmount_').text(data.dueAmount);
+            },
+            error: function (errormessage) {
+
+            }
+        });
+    }
+    function Search() {
+        $.ajax({
+            url: "/PayRemainingDues/SearchDuePhamacyDetails",
+            data: { FromDate: $('#FromDate').val(), ToDate: $('#ToDate').val(), SearchText: $('#txtPatientName').val(), type:"Lab" },
+            type: "POST",
+            success: function (data) {
+                if (data != null) {
+                    $('#tblPaydues').html("");
+                    j = 0;
+                    var htm = "";
+                    for (var i = 0; i < data.length; i++) {
+                        j++;
+                        htm = '<tr>';
+                        htm += '<td style="padding-left:15px;">' + j + '</td>';
+                        htm += '<td style="padding-left:15px;">' + data[i].patientName + '</td>';
+                        htm += '<td style="padding-left:15px;">' + data[i].billNo + '</td>'
+                        htm += '<td style="padding-left:15px;">' + data[i].createdDate + '</td>';
+                        htm += '<td style="padding-left:15px;">' + data[i].receivedAmount+ '</td>';
+                        htm += '<td style="padding-left:15px;">' + data[i].dueAmount + '</td>';
+                        htm += '<td style="padding-left:15px;">' + data[i].totalAmount + '</td>';
+                        htm += '<td style="padding-left:15px;"><input type="submit" onclick="PayDue(' + data[i].pharmacySaleId + ')" class="btn btn-outline-primary" value="Pay Due"></input></td>';
+                        htm += '</tr>';
+                        $('#tblPaydues').append(htm);
+                    }
+
+                }
+            },
+            error: function (errormessage) {
+                //alert(errormessage.responseText);
+            }
+        });
+    }
+
+    function DuePDF() {
+        var Url_due = "@Url.Content("~/PayRemainingDues/DueReportPDF/")";
+        window.open(Url_due + "?FromDate=" + $('#FromDate').val() + "&ToDate=" + $('#ToDate').val() + "&SearcText=" + $('#txtPatientName').val() +"&type=Lab", '_blank');
+    }
+     function DueExcel() {
+        var Url_due = "@Url.Content("~/PayRemainingDues/DueReportExcel/")";
+         window.open(Url_due + "?FromDate=" + $('#FromDate').val() + "&ToDate=" + $('#ToDate').val() + "&SearcText=" + $('#txtPatientName').val()+"&type=Lab", '_blank');
+    }
+</script>

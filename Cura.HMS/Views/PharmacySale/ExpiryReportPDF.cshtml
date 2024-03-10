@@ -1,0 +1,145 @@
+﻿
+@model List<CuraHMS.Data.Models.ViewModels.PurchaseItemModel>
+@{
+    Layout = "";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+
+        table.table tr td {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+        }
+
+        table.print-friendly tr td, table.print-friendly tr th {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+            /*margin-bottom:4px;
+            margin-top:1px;*/
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div class="container" style="font-family:'Segoe UI'; color:black">
+        <div class="search-items ">
+            <div id="InvestigationDetails">
+                <div class="">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <h3 class="sub-header" style="background-color: white;font-size:18px;font:bold;color: black;height:80px">
+                                @*SUMMARY OF PHARMACY OUTPATIENT TOTAL COLLECTION  REPORT BILLING FOR FromDate TO  ToDate <br /> <br />*@
+                                Expiry Report  <br /> <br />
+                                @*MARIA NAGAR,DEWAS ROAD UJJAIN,M.P.456016 <br /><br />
+                                    Ph No: 07342512933 <br /><br />
+                                    Purchase Order Details Report*@
+                            </h3>
+                            @*<h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">Purchase Order Details </h3>*@
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <table class="table table-bordered" id="tblPhSaleReport">
+                                <thead style="background-color: #3c6b9a; color: white;">
+                                    <tr>
+                                        <th>SNo</th>
+                                        <th>Medicine Name</th>
+                                        <th>Supplier Name</th>
+                                        <th>Batch No</th>
+                                        <th>Expiry Date</th>
+                                        <th>Gross</th>
+                                        <th>Quantity</th>
+                                        <th>IGST</th>
+                                        <th>CGST</th>
+                                        <th>SGST</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyEXPhSaleReport">
+                                    @{
+                                    var i = 0;
+                                    decimal? Gross = 0;
+                                    decimal? Quantity = 0;
+                                    decimal? GST = 0;
+                                    decimal? CGST = 0;
+                                    decimal? SGST = 0;
+                                    decimal? Amount = 0;
+
+                                    foreach (var item in @Model)
+                                    {
+                                        i = i + 1;
+                                        <tr>
+                                            <th>@i</th>
+                                            <th>@item.ProductName</th>
+                                            <th>@item.SupplierName</th>
+                                            <th>@item.BatchNo</th>
+                                            <th>@item.ExpiryDate</th>
+                                            <th>@item.Gross</th>
+                                            <th>@item.Quantity</th>
+                                            <th>@item.GST</th>
+                                            <th>@item.CGST</th>
+                                            <th>@item.SGST</th>
+                                            <th>@item.Amount</th>
+                                        </tr>
+
+                                        Gross = Gross + item.Gross;
+                                        Quantity = Quantity + item.Quantity;
+                                        GST = GST + item.GST;
+                                        CGST = CGST + item.CGST;
+                                        SGST = SGST + item.SGST;
+                                        Amount = Amount + item.Amount;
+                                    }
+                                    }
+                                    <tr>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th>Total :</th>
+                                        <th>@Gross</th>
+                                        <th>@Quantity</th>
+                                        <th>@GST</th>
+                                        <th>@CGST</th>
+                                        <th>@SGST</th>
+                                        <th>@Amount</th>
+
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </div>
+    </div>
+
+
+
+</body>
+</html>  

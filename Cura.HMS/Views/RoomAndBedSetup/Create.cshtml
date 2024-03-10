@@ -1,0 +1,112 @@
+﻿
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Add Room & Beds Setup</h2>
+
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <label>Select Building Block</label>
+                <div class="form-group">
+                    <select id="BlockName" name="Title" onchange="LoadNoOfFloors()" class="form-control">
+                        <option value="">--Select Building Block--</option>
+                        @foreach (var data in ViewBag.BuildingType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingTypes>)
+                        {
+                            <option value="@data.BuldingBlockName">@data.BuldingBlockName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Select Floor No</label>
+                <div class="form-group">
+                    <select id="FloorNo" name="Title" onchange="loadRoomDetails()" class="form-control">
+                        <option value="">--Select Floor No--</option>
+                        @foreach (var data in ViewBag.BuildingType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingTypes>)
+                        {
+                            <option value="@data.NoofFloors">@data.NoofFloors</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <label>Select Room No</label>
+                <div class="form-group">
+                    @*<input type="text" id="RoomNo" class="form-control" />*@
+                    <select id="RoomNo" onchange="LoadRoomType()" name="Title" class="form-control">
+                        <option value="">--Select Room No--</option>
+                        @foreach (var data in ViewBag.BuildingRoomDetails as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingRoomDetails>)
+                        {
+                            <option value="@data.NoofRooms">@data.NoofRooms</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Select Room Type</label>
+                <div class="form-group">
+                    @*<input type="text" id="RoomType" class="form-control" />*@
+                    <select id="RoomType" name="Title" onchange="LoadRoomCode()" class="form-control">
+                        <option value="">---Select Room Type--</option>
+                        @foreach (var data in ViewBag.BuildingRoomDetails as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingRoomDetails>)
+                        {
+                            <option value="@data.RoomType">@data.RoomType</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <label> Room Code</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="RoomCode">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>No Of Bed</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="NoofBeds">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+
+            </div>
+            <div class="col-md-4">
+                <input class="btn btn-new" type="button" onclick="SaveRoomBedDetails()" value="Save" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblBuildingBlock">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Building Block</th>
+                            <th>Floor No</th>
+                            <th>Room No</th>
+                            <th>Room Type</th>
+                            <th>Room Code</th>
+                            <th>No Of Beds</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/RoomAndBetSetup.js")"></script>
+    <script type="text/javascript">
+    </script>
+}
+

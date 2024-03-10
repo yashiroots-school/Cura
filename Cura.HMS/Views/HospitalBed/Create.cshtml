@@ -1,0 +1,118 @@
+﻿
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <label>Room Code</label>
+                <div class="form-group">
+                    <a href="/HospitalBed/RoomAndBedSetupDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                        <input type="text" class="form-control" name="" id="RoomCode">
+                    </a>
+
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>No Of Beds</label>
+                <div class="form-group">
+
+                    <select class="form-control" name="" id="NoofBeds">
+                        <option selected disabled value="0">Select Bed No</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label>Building Block</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="BlockName">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Floor No</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="FloorNo">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <label>Room No</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="RoomNo">
+
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Room Type</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="RoomType">
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <label>Bed No</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="BedNo">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Bed Code</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="BedCode">
+                </div>
+            </div>
+        </div>
+        <div class="row" style="display:none">
+            <div class="col-md-6">
+                <label>Room No Bed ID</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="BedIdAndRoomNo">
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+
+            </div>
+            <div class="col-md-4">
+                <input class="btn btn-new" type="button" onclick="SaveRoomBedDetails()" value="Save" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblHospitalBed">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Room Code</th>
+                            <th>Building Block Name</th>
+                            <th>No Of Beds</th>
+                            <th>BedNo</th>
+                            <th>BedCode</th>
+                            @*<th>RoomNoBedId</th>*@
+                            <th>FloorNo</th>
+                            <th>RoomNo</th>
+                            <th>RoomType</th>
+
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/Script/Master/HospitalBed.js"></script>
+}

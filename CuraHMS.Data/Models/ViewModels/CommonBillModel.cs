@@ -1,0 +1,28 @@
+﻿using CuraHMS.Data.Models.Tables;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace CuraHMS.Data.Models.ViewModels
+{
+    public class CommonBillModel
+    {
+        public long SrNo { get; set; }
+        public long Id { get; set; }
+        public long PaitentId { get; set; }
+        public string Name { get; set; }
+        public string BillNo { get; set; }
+        public string BillDate { get; set; }
+        public double TotalAmount { get; set; }
+        public double ReceivedAmount { get; set; }
+        public double DiscountAmount { get; set; }
+        public double  DueAmount { get; set; }
+        //public List<CuraHMS.Data.Models.ViewModels.CommonBillingModels.PharmacySaleDetails> PharmacySaleDetails { get; set; }
+        //public List<ViewModels.CommonBillingModels.LabBills> LabBills { get; set; }
+        //public List<ViewModels.CommonBillingModels.EchoBill> EchoBill { get; set; }
+        //public List<Tb_XrayBill> Tb_XrayBill { get; set; }
+        //public List<Tb_SonographyBill> Tb_SonographyBill { get; set; }
+        //public List<Tb_InPatientBilling> Tb_InPatientBilling { get; set; }
+        //public List<Tb_AmbulanceBill> Tb_AmbulanceBill { get; set; }
+    }
+}

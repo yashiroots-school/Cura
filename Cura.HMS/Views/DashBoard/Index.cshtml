@@ -1,0 +1,467 @@
+﻿@model Cura.HMS.Models.DashboardModel
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid" style="padding-top: 6rem;">
+    <!-- Content Row -->
+    <div class="row">
+        <div class="col-md-12">
+            <ul class="breadcrumb">
+                <li><a href="#">Dashboard</a></li>
+                <li><a href="/DashboardReception/Index?page=Reception">Reception</a></li>
+                <li><a href="/DashboardReception/Index?page=Lab">Lab</a></li>
+                <li><a href="/DashboardReception/Index?page=Pharmacy">Pharmacy</a></li>
+                @*<li><a href="#">Pharmacy</a></li>*@
+                <li><a href="#">Ward</a></li>
+                <li><a href="#">Blood Bank</a></li>
+                <li><a href="/DashboardReception/Index?page=HR">HR</a></li>
+                <li><a href="#">Eye Department</a></li>
+                <li><a href="/Accounts/Index?page=Accounts">Accounts</a></li>
+                <li style="background-color: #f8f9fc;">
+                    <a style="background-color: #f8f9fc !important;"
+                       href="#"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Area Chart -->
+        <div class="col-xl-8 col-lg-8">
+            <div class="row" style="padding-bottom: 20px;">
+                <div class="col-md-6">
+                    <div class="" style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/inpatient.svg" width="30px"
+                                         alt="inpatient">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">In-Patient</div>
+                                    @if (Model != null)
+                                    {
+                                    <div class="dot2">@Model.InPatientCount</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="" style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/outpatient.svg" width="30px"
+                                         alt="outpatient">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Out Patient</div>
+                                    @if (Model != null)
+                                    {
+                                        <div class="dot2">@Model.OutPatientCount</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="padding-bottom: 20px;">
+                <div class="col-md-6">
+                    <div class="" style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/emergency.svg" style="width:36px;"
+                                         alt="pharmacy">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Emergency</div>
+                                    <div class="dot2">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="" style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/investigation.svg" width="33px"
+                                         alt="Discharge">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Investigation</div>
+                                    <div class="dot2">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="padding-bottom: 20px;">
+                <div class="col-md-6">
+                    <div class="" style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/operation.svg" style="width: 33px;"
+                                         alt="nicu">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Operation</div>
+                                    <div class="dot2">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="" style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/discharge.svg" width="32px"
+                                         alt="Operation">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Discharge</div>
+                                    <div class="dot2">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="padding-bottom: 20px;">
+                <div class="col-md-6">
+                    <div style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/Birth.svg" width="21px" alt="Birth">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Birth</div>
+                                    <div class="dot2">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div style="background-color: #efefef;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card-body">
+                                    <img class="left-img" src="~/Cura/img/Death.svg" width="40px" alt="death">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card1">
+                                    <div class="dot1">Death</div>
+                                    <div class="dot2">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-3">
+            <div class="card mb-4" style="height: 377px;">
+                <!-- Card Header - Dropdown -->
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Statistic</h6>
+                </div>
+                <!-- Card Body -->
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="myPieChart"></canvas>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-area">
+                            <iframe class="chartjs-hidden-iframe" tabindex="-1"
+                                    style="display: block; overflow: hidden; border: 0px; margin: 0px; top: 0px; left: 0px; bottom: 0px; right: 0px; height: 100%; width: 100%; position: absolute; pointer-events: none; z-index: -1;"></iframe>
+                            <canvas id="myBarChart" width="309" height="112"
+                                    style="display: block; width: 309px; height: 112px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" style="padding-top: 10px; padding-bottom: if;">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <!-- Card Header - Dropdown -->
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                </div>
+                <div class="card-body">
+                    <div class="border-menu2">
+                        <div class="row">
+                            <div class="col-md-11">
+                                <div class="form-group" style="display:grid">
+                                    @* <input data-toggle="modal" data-target="#receipt-amount" data-dismiss="modal" class="text-line">*@
+                                    @*<input type="text" class="text-line" placeholder="Enter Department or User">*@
+                                    <select id="deptDropDown" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
+                                        @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                        {
+                                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                                        }
+                                    </select>
+                                    <select id="deptUsers" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
+                                    <input type="text" class="text-line" id="subject" placeholder="Subject">
+                                    <textarea placeholder="Type your Message" class="text-line" id="messageBody"></textarea>
+                                </div>
+                                <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
+                                    <label style="float: left;"></label>
+                                    <input style="float:left;" type="file" id="notiFile" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-1">
+                                <div class="border-menu">
+                                    <div class="bottom-menu">
+                                        <div class="row">
+                                            <div class="add">
+                                                <a href="#">
+                                                    <img src="~/Cura/img/edit.svg" width="20px" alt="add">
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="add">
+                                                <a href="#">
+                                                    <img src="~/Cura/img/more.svg" width="20px" alt="add">
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="add">
+                                                <a href="#">
+                                                    <img src="~/Cura/img/delete.svg" width="20px" alt="add">
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="add">
+                                                <a href="#" id="clearMsg">
+                                                    <img src="~/Cura/img/close.svg" width="20px" alt="add">
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="add">
+                                                <a href="#" id="sendMessage">
+                                                    <img src="~/Cura/img/sent.svg" width="20px" alt="add">
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="icons">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Consultancy">
+                            <span class="dot"><img src="~/Cura/img/consultancy2.svg" width="25px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="In-Patient">
+                            <span class="dot"><img src="~/Cura/img/in patient2.svg" width="25px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Outpatient">
+                            <span class="dot"><img src="~/Cura/img/out patient2.svg" width="25px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Investigation">
+                            <span class="dot"><img src="~/Cura/img/investigation3.svg" width="30px"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Sonography">
+                            <span class="dot"><img src="~/Cura/img/sonography2.svg" width="30px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="ECG">
+                            <span class="dot"><img src="~/Cura/img/ecg2.svg" width="30px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="X-Ray">
+                            <span class="dot"><img src="~/Cura/img/xray2.svg" width="20px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Emergency">
+                            <span class="dot"><img src="~/Cura/img/emergency2.svg" width="30px"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Pharmacy In-Patient">
+                            <span class="dot"><img src="~/Cura/img/pharmacy-in.svg" width="30px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Pharmacy Outpatient">
+                            <span class="dot"><img src="~/Cura/img/pharmacy-out.svg" width="30px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Advance Amount">
+                            <span class="dot"><img src="~/Cura/img/advance2.svg" width="30px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Refund Amount">
+                            <span class="dot"><img src="~/Cura/img/refund.svg" width="33px"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card-body2" title="Due Amount">
+                            <span class="dot"><img src="~/Cura/img/due2.svg" width="30px"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2">
+                            <span class="dot">
+                                <img title="Pharmacy Outpatient" src="~/Cura/img/consultancy.png"
+                                     width="35px">
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2">
+                            <span class="dot">
+                                <img title="Advance Amount" src="~/Cura/img/consultancy.png"
+                                     width="35px">
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card-body2">
+                            <span class="dot">
+                                <img title="Refund Amount" src="~/Cura/img/consultancy.png"
+                                     width="35px">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- End of Content Wrapper -->
+@section Scripts{
+    <script type="text/javascript">
+        var $eventSelect = $('#deptDropDown');
+        $eventSelect.select2();
+        $eventSelect.on('select2:select', function (e) {
+            var data = e.params.data;
+            GetUserList(data.id)
+        });
+
+        function GetUserList(DepartmentID) {
+            var $userSelect = $('#deptUsers');
+            $.ajax({
+                type: 'GET',
+                url: "/DashBoard/getUsers",
+                data: { departmentID: DepartmentID }
+            }).then(function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    var option = "<option value=" + data[i].staffId + ">" + data[i].userName + "</option>";
+                    $userSelect.append(option);
+                }
+            });
+            $userSelect.select2();
+        }
+
+        $('#clearMsg').click(function () {
+            $('#deptDropDown').select2("val", "");
+            $('#deptUsers').select2("val", "");
+            $("#subject").val('');
+            $("#messageBody").val('');
+            $("#notiFile").val('');
+        });
+
+        $('#sendMessage').click(function () {
+            var recepientsID = '';
+            $('#deptUsers').find(':selected').each(function () {
+                var comma = recepientsID.length === 0 ? '' : ',';
+                recepientsID += (comma + this.value);
+            });
+
+
+            var notification = {};
+            notification.ToUserId = recepientsID;
+            notification.Subject = $("#subject").val();
+            notification.Message = $("#messageBody").val();
+            if ($("#notiFile").get(0).files.length != 0) {
+                notification.UploadedFile = $("#notiFile").get(0).files[0].name;
+            }
+            var formData = new FormData();
+            if ($("#notiFile").get(0).files != undefined) {
+                var fileUpload = $("#notiFile").get(0);
+                formData.append("image", fileUpload.files[0]);
+            }
+            formData.append("notification", JSON.stringify(notification));
+            $.ajax({
+                url: "/DashBoard/AddNotification",
+                data: formData,
+                type: "POST",
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    alert("Notification Send Successfully");
+                    $('#deptDropDown').select2("val", "");
+                    $('#deptUsers').select2("val", "");
+                    $("#subject").val('');
+                    $("#messageBody").val('');
+                    $("#notiFile").val('');
+                },
+                error: function (errormessage) {
+
+                }
+            });
+
+        });
+
+    </script>
+}

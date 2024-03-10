@@ -1,0 +1,245 @@
+﻿@model CuraHMS.Data.Models.ViewModels.PharmacySaleReportModel
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-7 text-right">
+            <h2>Purchase Sale Report</h2>
+        </div>
+        <div class="col-sm-5">
+            <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-8">
+                Aayushman
+                <div class="btn-group btn-toggle" style="padding:20px;">
+                    <button class="btn btn-sm btn-default" id="on" onclick="ChangeOn()">ON</button>
+                    <button class="btn btn-sm btn-primary" id="off" onclick="ChangeOff()">OFF</button>
+                    <input id="aayushman" type="text" value="" style="display:none;" />
+                </div>
+            </div>
+            <div class="col-md-4" style="text-align:right;">
+                <div class="form-group" style="padding-top:20px;">
+                    <input type="button" id="" class=" btn-primary" onclick="SearchPharmacySalDetails(0)" style="width:70px;" value="Search" />
+                    @if (@ViewBag.IsView)
+                    {
+                        <input type="button" id="" class=" btn-primary" onclick="PharmacySalePDF('PS')" style="width:70px;" value="PDF" />
+                        <input type="button" id="" class=" btn-primary" onclick="PharmacySaleExcel('PS')" style="width:70px;" value="Excel" />
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="row col-md-12" style="padding-top: 30px;">
+
+                <div class="col-md-2">
+
+                    <div class="form-group">
+                        <label>From Date</label>
+                        <input type="date" id="FromDate" class="form-control">
+                    </div>
+
+                    @*<label style="padding-right: 15px;" for="">FromDate</label>
+            <div class="row" style="float:right; padding-bottom: 15px;">
+
+                <input type="date" id="FromDate" />
+            </div>*@
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>To Date</label>
+                        <input type="date" id="ToDate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select class="form-control" id="ddlDeptId">
+                            <option value="0"> --Select--</option>
+                            @foreach (var item in @Model.Department)
+                            {
+                                <option value="@item.DeptId">@item.DeptName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Medicine Type :</label>
+                        <select class="form-control" id="ddlMedicineId">
+                            <option value="0"> --Select--</option>
+                            @foreach (var item in @Model.Products)
+                            {
+                                <option value="@item.ProductInformationId">@item.ProductType</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Patient Type</label>
+                        <select id="ddlPatientCategory" class="form-control">
+                            <option value="0"> --Select--</option>
+                            @foreach (var item in @Model.DataListItem)
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>InPatient/OutPatient</label>
+                        <select id="ddlPatientType" class="form-control">
+                            <option value="0">Select</option>
+                            <option value="1">InPatient</option>
+                            <option value="2">OutPatient</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" style="padding-bottom:30px;">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPhSaleReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th style="text-center">SNo</th>
+                            <th style="text-center">Bill No</th>
+                            <th style="text-center">Patient Name</th>
+                            <th style="text-center">Gross</th>
+                            <th style="text-center">Discount Amount</th>
+                            <th style="text-center">IGST</th>
+                            <th style="text-center">CGST</th>
+                            <th style="text-center">SGST</th>
+                            <th style="text-center">Advance Received</th>
+                            <th style="text-center">Advance Adj</th>
+                            <th style="text-center">Due Amount</th>
+                            <th style="text-center">Total Received</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPhSaleReport">
+                        @{
+                            var i = 0;
+                            decimal? TotalAmount = 0;
+                            decimal? DiscountAmount = 0;
+                            decimal? GSTAmount = 0;
+                            decimal? CGST = 0;
+                            decimal? SGST = 0;
+                            decimal? ReceivedAmount = 0;
+                            decimal? Adjustamount = 0;
+                            decimal? DueAmount = 0;
+                            decimal? GrandTotal = 0;
+
+                            foreach (var item in @Model.PharmacyBillingModel)
+                            {
+                                i = i + 1;
+                                <tr>
+                                    <td style="padding:5px;">@i</td>
+                                    <td style="padding:5px;">@item.BillNo</td>
+                                    <td style="padding:5px;">@item.PatientName</td>
+                                    <td style="padding:5px;">@item.TotalAmount</td>
+                                    <td style="padding:5px;">@item.DiscountAmount</td>
+                                    <td style="padding:5px;">@item.GSTAmount</td>
+                                    <td style="padding:5px;">@item.CGST</td>
+                                    <td style="padding:5px;">@item.SGST</td>
+                                    <td style="padding:5px;">@item.ReceivedAmount</td>
+                                    <td style="padding:5px;">@item.Adjustamount</td>
+                                    <td style="padding:5px;">@item.DueAmount</td>
+                                    <td style="padding:5px;">@item.GrandTotal</td>
+                                </tr>
+
+                                TotalAmount = TotalAmount + item.TotalAmount;
+                                DiscountAmount = DiscountAmount + item.DiscountAmount;
+                                GSTAmount = GSTAmount + item.GSTAmount;
+                                CGST = CGST + item.CGST;
+                                SGST = SGST + item.SGST;
+                                ReceivedAmount = ReceivedAmount + item.ReceivedAmount;
+                                Adjustamount = Adjustamount + item.Adjustamount;
+                                DueAmount = DueAmount + item.DueAmount;
+                                GrandTotal = GrandTotal + item.GrandTotal;
+                            }
+                        }
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th>Total :</th>
+                            <th>@TotalAmount</th>
+                            <th>@DiscountAmount</th>
+                            <th>@GSTAmount</th>
+                            <th>@CGST</th>
+                            <th>@SGST</th>
+                            <th>@ReceivedAmount</th>
+                            <th>@Adjustamount</th>
+                            <th>@DueAmount</th>
+                            <th>@GrandTotal</th>
+
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label></label>
+
+                </div>
+            </div>
+           
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label></label>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/PharmacySale.js")"></script>
+    <script type="text/javascript">
+
+        var url_PharmacySalePDF  = '@Url.Content("~/PharmacySale/PharmacySalePDF/")';
+        var url_GetReportDetails  = '@Url.Content("~/PharmacySale/GetReportDetails/")';
+        var url_PharmacySaleReport = '@Url.Content("~/PharmacySale/PharmacySaleReport/")';
+        var url_SearchPharmacySalDetails = '@Url.Content("~/PharmacySale/SearchPharmacySalDetails/")';
+         var url_PharmacySelExelReport  = '@Url.Content("~/PharmacySale/PharmacySaleExcel/")';
+        var ReportType = "";
+
+        function ChangeOn() {
+            
+            $('#on').addClass('btn-primary');
+            $('#off').removeClass('btn-primary');
+            $('#aayushman').val(true);
+            SearchPharmacySalDetails(1);
+        }
+        function ChangeOff() {
+            
+            $('#off').addClass('btn-primary');
+            $('#on').removeClass('btn-primary');
+            $('#aayushman').val(false);
+            SearchPharmacySalDetails(0);
+        }
+    </script>
+}

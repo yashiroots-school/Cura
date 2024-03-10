@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text;
+
+namespace CuraHMS.Data.Models.Tables
+{
+    public class Tb_PatientBedMovementTracking
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [ForeignKey("Tb_HospitalBed")]
+        public long BedID { get; set; }
+
+        [ForeignKey("Tb_PatientRegistration")]
+        public long PatientRegistrationId { get; set; }
+
+        public DateTime? AdmittedOn { get; set; }
+
+        public DateTime? DischargedOn { get; set; }
+
+        public decimal? Cost { get; set; }
+
+        public Tb_HospitalBed Bed { get; set; }
+
+        public Tb_PatientRegistration Registration { get; set; }
+    }
+}

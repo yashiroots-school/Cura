@@ -1,0 +1,111 @@
+﻿@model CuraHMS.Data.Models.ViewModels.StockModel
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/Cura/js/bootstrap.bundle.min.js"></script>
+<div class="border">
+    <center><h3>Stock Item Details </h3></center>
+    <hr />
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <p class="back-btn">
+                            <a asp-action="Index"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a>
+                        </p>
+                    </div>
+                    <div class="col-md-12">
+                        <hr />
+                        <div>
+                            <input type="hidden" name="" id="PurchaseOrderItemId" required class="form-control">
+                            <input type="hidden" name="" id="ProductInformationId" required class="form-control">
+                            <input type="hidden" name="" id="ProductName" required class="form-control">
+                            <input type="hidden" name="" disabled id="ProductCode" required class="form-control">
+                            <input type="hidden" name="" id="Quantity" class="form-control">
+                            <input type="hidden" name="" id="MRP" class="form-control">
+                            <input type="hidden" name="" id="UnitPrice" class="form-control">
+                            <input type="hidden" name="" id="GST" class="form-control">
+                            <input type="hidden" name="" id="SGST" class="form-control">
+                            <input type="hidden" name="" id="CGST" class="form-control">
+                            <input type="datetime" style="display:none;" name="" id="Expiry" class="form-control">
+                            <input type="hidden" name="" id="BachNo" class="form-control">
+                            <input type="hidden" name="" id="Position" class="form-control">
+                        </div>
+
+                        <div class="col-md-12" style="">
+                            <table class="table table-bordered" role="grid" id="tablePOItem" style="text-align:center;">
+                                <thead style="background-color: #3c6b9a; color: white;">
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Product Name</th>
+                                        <th>Batch No</th>
+                                        <th>Position</th>
+                                        <th>Quantity</th>
+                                        <th>ExpiryDate</th>
+                                        <th>MRP</th>
+                                        <th>GST</th>
+                                        <th>SGST</th>
+                                        <th>CGST</th>
+                                        <th>Sale Unit</th>
+                                        <th style="display:none">PurchasePrice</th>
+                                        <th style="display:none">PurchaseUnit</th>
+                                        @*<th>Action</th>*@
+                                    </tr>
+                                </thead>
+
+                                <tbody class="tablebody" id="tbodyPOItem"></tbody>
+                            </table>
+                        </div>
+                        <hr />
+
+
+                    </div>
+
+                    <div class="col-md-12">
+                        <hr />
+                        <div class="form-group">
+                            <button class="btn btn-new" type="button" onclick="SaveData()" data-dismiss="modal">Save</button>
+                            <button class="btn btn-new" type="button" onclick="Back()" data-dismiss="modal">Back</button>
+                            @*<input type="button" value="Save" onclick="SaveData()" class="btn btn-info" />
+                                <input type="button" value="Back" onclick="Back()" class="btn btn-danger" />*@
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<table id="newexample1" style="display:none">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Employee</th>
+            <th>InTime</th>
+        </tr>
+    </thead>
+    <tbody class="tablebody"></tbody>
+</table>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/Stock.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/Stock/Create/")';
+        var url_SaveData = '@Url.Content("~/Stock/SaveData/")';
+        var url_Delete = '@Url.Content("~/Stock/Delete/")';
+        var url_ManageStock  = '@Url.Content("~/Stock/Index/")';
+
+        function Back() {
+            window.location.href = url_ManageStock;
+        }
+    </script>
+}
+<style>
+    table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+    }
+</style>

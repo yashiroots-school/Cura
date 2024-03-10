@@ -1,0 +1,86 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_ConsultancyBill
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+<style>
+ th, td {
+  border: 2px solid black;
+}
+</style>
+</head>
+
+<body>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="col-md-4">
+            </div>
+            <div class="col-md-4">
+                <h1>Advance Bill Reports</h1>
+            </div>
+            <div class="col-md-4">
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row" style="padding-top: 30px;">
+            <div class="col-md-12" >
+                <table style="border:none">
+                    <tr style="border:none"><th style="border:none"><h2>Invoice No : @Model.ConsultancyBillId</h2></th></tr>
+                    <tr>
+                        <th style="border:none"><h2>Patient Name :@Model.Tb_PatientRegistration.Name</h2></th>
+                        <th style="border:none"><h2>Contact No : @Model.Tb_PatientRegistration.ContactNumber</h2></th>
+                        <th style="border:none"><h2>Visit Date :@Model.BillDate.ToString("dd-MM-yyyy") </h2></th>
+                    </tr>
+                    <tr>
+                        <th style="border:none"><h2>UHID :@Model.Tb_PatientRegistration.CardNo</h2></th>
+                        <th style="border:none"><h2>Doctor : @Model.Tb_HospitalVisit.Doctor</h2></th>
+                        <th style="border:none"><h2>Department :@Model.Tb_HospitalVisit.Department</h2></th>
+                    </tr>
+
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row" style="padding-top: 30px;">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table-bordered" style="font-size: 12px; padding: 10px;">
+                    <thead>
+                        
+                    </thead>
+                    <tbody>                        
+                        <tr>
+                            <th colspan="3" style="text-align:right;padding:5px"><h2>Bill Type</h2></th>
+                            <th><h2>&nbsp; @Model.Tb_ConsultancyBillData.ConsultancyDataName</h2></th>
+                        </tr>
+                        <tr>
+                            <th colspan="3" style="text-align:right;padding:5px"><h2>Total</h2></th>
+                            <th><h2>&nbsp; @Model.TotalAmount</h2></th>
+                        </tr>
+                        <tr>
+                            <th colspan="3" style="text-align:right;padding:5px"><h2>Advance Amount Recieved</h2></th>
+                            <th><h2>&nbsp; @Model.ReceivedAmount</h2></th>
+                        </tr>
+                        <tr>
+                            <th colspan="3" style="text-align:right;padding:5px"><h2>Remaining Amount</h2></th>
+                            <th><h2>&nbsp; @Model.ReturnAmount</h2></th>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

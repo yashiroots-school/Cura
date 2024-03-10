@@ -1,0 +1,197 @@
+﻿@model CuraHMS.Data.Models.ViewModels.PurchaseOrderReportViewModel
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<div class="container">
+        <div class="row" style="display:none">
+            <div class="col-md-12">
+                <div class="sub-menu">
+                    <ul class="nav nav-tabs">
+                        <li><a href="@Url.Content("~/PurchaseOrder/Index")">Manage PurchaseOrder</a></li>
+                        <li><a href="@Url.Content("~/POReceived/Index")">PO Received History</a></li>
+                        <li><a href="@Url.Content("~/Stock/Index")">PO Received History</a></li>
+                        <li><a href="@Url.Content("~/POReceived/PharmacyPOReport")">Report</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>*@
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-7 text-right">
+            <h2>Purchase Report</h2>
+        </div>
+        <div class="col-sm-5">
+            <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border">
+
+    <div class="container">
+
+        <div class="row">
+            <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        Status
+                        <select class="form-control" id="ddlStatus">
+                            <option value="0">---Select Status List ---</option>
+                            <option value="1">Created</option>
+                            <option value="2">Created and Processed</option>
+                            <option value="3">Created and Completed</option>
+                            <option value="4">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="">From Date:</label>
+                        <input type="date" class="form-control" id="FromDate" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
+                        <input type="date" class="form-control" id="ToDate" />
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <label></label>
+                        <input type="button" id="" class="form-control btn-primary" onclick="GetPOReportDetails()" value="Search" style="background-color:midnightblue"/>
+                    </div>
+                </div>
+                @if (@ViewBag.IsView)
+                {
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="button" class="form-control btn-primary" id="" onclick="PharmacyPOPDF()" value="PDF" style="background-color:midnightblue"/>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="button" class="form-control btn-primary"  id="" onclick="PharmacyPOExcel('PO')" value="Excel" style="background-color:midnightblue" />
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" style="padding-bottom:20px;">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPhPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th style="text-align:center;">SNo</th>
+                            <th style="text-align:center;">Bill No</th>
+                            <th style="text-align:center;">Supplier Name</th>
+                            <th style="text-align:center;">Gross</th>
+                            <th style="text-align:center;">Discount Amount</th>
+                            <th style="text-align:center;">IGST</th>
+                            <th style="text-align:center;">CGST</th>
+                            <th style="text-align:center;">SGST</th>
+                            <th style="text-align:center;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPhPOReport">
+                        @{
+                            int sno = (Model.CurrentPage - 1) * Model.PageSize;
+                            decimal? totalGross = 0;
+                            decimal? totalDisAmt = 0;
+                            decimal? totalGST = 0;
+                            decimal? totalSGST = 0;
+                            decimal? totalCGST = 0;
+                            decimal? totalAmt = 0;
+
+
+                            foreach (var data in Model.Data)
+                            {
+                                sno++;
+                                <tr>
+                                    <td style="padding-left:10px;">@sno</td>
+                                    <td style="padding-left:10px;">@data.BillNo</td>
+                                    <td style="padding-left:10px;">@data.PartyName</td>
+                                    <td style="padding-left:10px;">@data.Gross</td>
+                                    <td style="padding-left:10px;">@data.DiscountAmount</td>
+                                    <td style="padding-left:10px;">@data.GST</td>
+                                    <td style="padding-left:10px;">@data.CGST</td>
+                                    <td style="padding-left:10px;">@data.SGST</td>
+                                    <td style="padding-left:10px;">@data.TotalAmount</td>
+                                </tr>
+
+                                totalGross = totalGross + (@data.Gross != null ? @data.Gross : 0);
+                                totalDisAmt = totalDisAmt + (@data.DiscountAmount != null ? @data.DiscountAmount : 0);
+                                totalGST = totalGST + (@data.GST != null ? @data.GST : 0);
+                                totalSGST = totalSGST + (@data.SGST != null ? @data.SGST : 0);
+                                totalCGST = totalCGST + (@data.CGST != null ? @data.CGST : 0);
+                                totalAmt = totalAmt + (@data.TotalAmount != null ? @data.TotalAmount : 0);
+                            }
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td>Total</td>
+                                <td>@totalGross</td>
+                                <td>@totalDisAmt</td>
+                                <td>@totalGST</td>
+                                <td>@totalCGST</td>
+                                <td>@totalSGST</td>
+                                <td>@totalAmt</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12 text-left">
+                <ul class="pagination" style="display: flex; justify-content: flex-end; list-style: none; padding: 0;">
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li style="margin-right: 5px;" class="@(i == Model.CurrentPage ? "active" : "")">
+                            <a href="@Url.Action("PharmacyPOReport", new { page = i, pageSize = Model.PageSize })">@i</a>
+                        </li>
+                    }
+
+                    <li style="margin-left: 5px;" class="@(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a href="@Url.Action("PharmacyPOReport", new { page = Model.CurrentPage + 1, pageSize = Model.PageSize })">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/POReceived.js")"></script>
+    <script type="text/javascript">
+
+        var url_PharmacyPOPDF  = '@Url.Content("~/POReceived/PharmacyPOPDF/")';
+        var url_GetPOReportDetails  = '@Url.Content("~/POReceived/GetPOReportDetails/")';
+        var url_PharmacyPOReport = '@Url.Content("~/POReceived/PharmacyPOReport/")';
+        var url_PharmacyPOExcel  = '@Url.Content("~/POReceived/PharmacyPOExcel/")';
+        var ReportType = "";
+        //$(document).ready(function () {
+        //    $('#tblPhPOReport').DataTable();
+        //});
+    </script>
+}

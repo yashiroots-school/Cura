@@ -1,0 +1,382 @@
+﻿@model Cura.HMS.Controllers.HospitalVisitModel
+@{
+    ViewData["Title"] = "LabBillingList";
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@*<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>*@
+
+
+<div class="border" style="margin-top:10px;">
+    <div class="row" style="float:right;">
+
+    </div>
+
+    <div class="container" style="padding-top:10px;">
+
+        <table id="jsGrid"></table>
+
+        <div class="row">
+            <div class="col-2 form-horizontal" style="padding-top:20px;">
+                <input type="text" style="display:none;" id="PageStartFrom" value="@ViewBag.PageStartFrom" />
+                <input type="text" style="display:none;" id="PagesCount" value="@ViewBag.PagesCount" />
+                <input type="text" style="display:none;" id="RowsAddition" value="@ViewBag.RowsAddition" />
+                Shows
+                <select id="RowPerPage" style="width:45px;" onchange="RefreshTable();">
+                    @{
+                        var j = Convert.ToInt16(ViewBag.PageStartFrom);
+                        var r = j;
+                        var selected = Convert.ToInt16(ViewBag.RowPerPage);
+                        var rowcount = Convert.ToInt16(ViewBag.PagesCount);
+                        var rowAdd = Convert.ToInt16(ViewBag.RowsAddition);
+                        for (int i = 0; i < rowcount; i++)
+                        {
+
+                            if (r == selected)
+                            {
+                                <option selected value="@r">@r</option>
+                            }
+                            else
+                            {
+                                <option value="@r">@r</option>
+                            }
+                            r = (r + rowAdd);
+                        }
+                    }
+                </select>
+                Per Page
+            </div>           
+            @{
+                if (ViewBag.IsLanIn == false)
+                {
+                    if (@ViewBag.IsCreate)
+                    {
+                        <div class="col-md-2" style="padding-top:20px;">
+                            <div class="form-group">
+                                <a id="CreateBtn" class="btn btn-new" href="@Url.Content("~/DashboardReception/LabBilling")">Add Billing</a>
+                            </div>
+                        </div>
+                    }
+
+                }
+            }
+
+            <div class="col-2">
+                <div class="form-group">
+                    From Date
+                    <input type="date" id="txtFromDate" class="form-control" />
+                </div>
+            </div>
+            <div class="col-2">
+                <div class="form-group">
+                    To Date
+                    <input type="date" id="txtToDate" class="form-control" />
+                </div>
+            </div>
+            <div class="col-2">
+                <div class="form-group" style="padding-top:20px;">
+                    @{
+                        var IsInv = @ViewBag.IsLanIn; }
+                    @if (IsInv)
+                    {
+                        <input type="text" style="display:none;" value="true" id="txtIsLanIn" />
+                    }
+                    else
+                    {
+                        <input type="text" style="display:none;" value="false" id="txtIsLanIn" />
+                    }
+
+
+                    <input type="button" value="Search" onclick="SearchBillData()" id="txtSearch" class="btn btn-new" />
+                </div>
+            </div>
+            @if (IsInv)
+            {
+                <div class="col-2" style="padding-top:20px;">
+                    <input type="button" value="All Issued Report" onclick="SearchBillData1()" id="txtSearch" class="btn btn-new" />
+                </div>
+            }
+
+            <div class="col-2">
+                <div class="form-group">
+                    Search
+                    <input type="text" id="txtAllSearch" class="form-control" onkeyup="SearchBillData()" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            @{
+                int Icnt = 0;
+            }
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table class="table table-bordered">
+                    @*<thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                        <th style="text-align:center;width:50px;">S.No</th>
+                        <th style="text-align:center;width:150px;">Patient Name</th>
+                        <th style="text-align:center;width:150px;">BillNo</th>
+                        <th style="text-align:center;width:150px;">Billdate</th>
+                        <th style="text-align:center;width:150px;">Return Bill date</th>
+                        <th style="text-align:center;width:120px;">Amount</th>
+                        <th style="text-align:center;width:120px;">Return Amount</th>
+                        <th style="text-align:center;width:200px;">Test</th>
+                        <th style="text-align:center;width:150px;">Action</th>
+                         </tr>
+                        </thead>*@
+                </table>
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive border-bottom border-top" style="overflow:auto;height:490px;display:block;">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="labbillingdt">
+
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th style="text-align:center;width:50px;">S.No</th>
+                            <th style="text-align:center;width:150px;">Patient Name</th>
+                            <th style="text-align:center;width:150px;">Surname</th>
+                            <th style="text-align:center;width:150px;">UH Id</th>
+                            <th style="text-align:center;width:150px;">BillNo</th>
+                            <th style="text-align:center;width:150px;">Billdate</th>
+                            <th style="text-align:center;width:150px;">Return Bill date</th>
+                            <th style="text-align:center;width:120px;">Amount</th>
+                            <th style="text-align:center;width:140px;">Return Amount</th>
+                            <th style="text-align:center;width:200px;">Test</th>
+                            <th style="text-align:center;width:150px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbLabBill_">
+
+
+                        @foreach (var item in ViewBag.LabListName as IEnumerable<CuraHMS.Data.Models.ViewModels.LabBillingModel>)
+                        {
+                            Icnt++;
+                            <tr>
+                                <td style="padding-left:15px;width:50px;">@Icnt</td>
+                                <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Name</td>
+                                @if (@item.Tb_PatientRegistration.Name == null)
+                                {
+                                    <td style="padding-left:15px;width:150px;"></td>
+                                }
+                                else
+                                {
+                                    <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Surname</td>
+                                }
+                                <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.CardNo</td>
+                                <td style="padding-left:15px;width:170px;">@item.Tb_LabBills.BillNumber</td>
+                                <td style="padding-left:15px;width:160px;">@item.Tb_LabBills.BillDate.ToShortDateString()</td>
+                                @if (@item.Tb_LabBills.ReturnDatetime != null)
+                                {
+                                    <td style="padding-left:15px;width:150px;">
+                                        @Convert.ToDateTime(@item.Tb_LabBills.ReturnDatetime).ToShortDateString()
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td style="padding-left:15px;width:150px;"></td>
+                                }
+
+                                <td style="padding-left:15px;width:120px;">@item.Tb_LabBills.TotalAmount</td>
+                                <td style="padding-left:15px;width:120px;">@item.Tb_LabBills.ReturnAmount</td>
+
+                                <td style="display:none;:15px;"><input type="text" id="TotalAmt_@item.Tb_LabBills.LabBillId" value="@item.Tb_LabBills.ReceivedAmount" /></td>
+                                <td style="padding-left:15px;width:200px;">@item.TestNames</td>
+
+
+                                <td style="padding-left:15px;width:300px;">
+
+                                    @if (ViewBag.IsLanIn == false)
+                                    {
+                                        if (@ViewBag.IsEdit)
+                                        {
+                                            <span><a href="/DashboardReception/EditLabBill?LabBillId=@item.Tb_LabBills.LabBillId">@*<img src="/Cura/img/edit.png" alt="print" width="20px;" />*@</a></span>
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        if (@ViewBag.IsEdit)
+                                        {
+                                            <span><a href="/DashboardReception/DetailLabView?billnumber=@item.Tb_LabBills.BillNumber"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>
+                                        }
+
+                                    }
+
+                                    @if (ViewBag.IsLanIn == false)
+                                    {
+                                        if (@ViewBag.IsPrint)
+                                        {
+                                            <span class="print-icon" onclick="window.open('/DashboardReception/PrintBillReportPDF?BillNo=@item.Tb_LabBills.BillNumber')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        if (@ViewBag.IsPrint)
+                                        {
+                                            <span class="print-icon" onclick="window.open('/DashboardReception/PrintLabReport?BillNo=@item.Tb_LabBills.BillNumber&Id=0','_blank')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>
+                                        }
+
+                                    }
+
+
+                                    @if (ViewBag.IsLanIn == false)
+                                    {
+                                        @if (@ViewBag.IsPayReturn)
+                                        {
+                                            @if (@item.Tb_LabBills.ReceivedAmount != 0 && @item.Tb_LabBills.ReturnAmount == 0)
+                                            {
+                                                @*<span style="padding-left:10px;">
+                                                        <button class="btn btn btn-outline-primary" id="CreateBtn" onclick="PayReturn(@item.Tb_LabBills.LabBillId);" type="button">Pay Return</button>
+                                                        <input type="button" value="Pay Return" onclick="PayReturn(@item.Tb_LabBills.LabBillId);" id="CreateBtn" class="btn btn-new" />
+                                                    </span>*@
+
+                                                <span class="print-icon" onclick="PayReturn(@item.Tb_LabBills.LabBillId);"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @if (@ViewBag.IsIssued)
+                                        {
+                                            var IsCompleted = @item.Tb_LabBills.ReportStatus == null ? false : true;
+                                            if (IsCompleted)
+                                            {
+                                                <span style="padding-left:10px;">
+                                                    <input type="button" id="btnIssued" value="Issued" class="btn btn-new" onclick="IssueReport('@item.Tb_LabBills.BillNumber');" />
+                                                </span>
+                                            }
+
+                                        }
+
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+            <div class="container">
+                <div class="row">
+                    <div class="col-12" id="ColAppnedPage">
+                        <ul class="pagination d-flex justify-content-xl-center flex-wrap" id="PaginationRow">
+                            @{
+                                var count = ViewBag.ListCount;
+                            }
+                            @for (int i = 1; i <= count; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    <li id="@i" style="outline :1px solid;" class="page-item active"><a class="page-link" onclick="pages(@i);" href="#" id="@i">@i</a></li>
+                                }
+                                else
+                                {
+                                    <li id="@i" style="outline :1px solid;" class="page-item"><a class="page-link" onclick="pages(@i);" href="#" id="@i">@i</a></li>
+                                }
+
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="modal fade" id="exampleModal1" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="text-center" style="padding:20px;">
+                    <h5>Return Payment</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-3">
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label>Total Amount</label>
+                                <input type="text" id="EchTotalAmt" readonly class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-3">
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label>Enter Return Amount</label>
+                                <input type="number" id="EchReturnAmt" min="0" value="0" class="form-control">
+                                <input type="hidden" id="EchoBillID_" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center border-top" style="padding:15px;">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="SaveReturnAmount()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Accounts/LabBilling.js")"></script>
+
+    <script type="text/javascript">
+
+        var url_DetailLabView = '@Url.Content("~/DashboardReception/DetailLabView/")';
+
+        function callfun(id) {
+            window.location.href = url_DetailLabView + "?billnumber="+id;
+            ///DashboardReception/DetailLabView ? billnumber =
+        }
+        function RefreshTable() {
+
+            var count = $('#RowPerPage').val();
+            var IsIn = $('#txtIsLanIn').val();
+            if (IsIn == "true") {
+                window.location.href = "/DashboardReception/LabBillingList?IsLabIn=True&RowPerPage=" + count;
+            }
+            else {
+                window.location.href = "/DashboardReception/LabBillingList?IsLabIn=false&RowPerPage=" + count;
+            }
+        }
+        function IssueReport(billno) {
+
+                     $.ajax({
+                         url: "/DashboardReception/IssueReportS",
+                         data: { BillNo: billno },
+                    type: "POST",
+                    dataType: "json",
+                         success: function (data1) {
+                             if (data1 == 'AllTestResultDataEntered') {
+                                 window.open('/DashboardReception/PrintLabReport?BillNo=' + billno + '&Id=0', '_blank')
+                                 window.location.href = "/DashboardReception/LabBillingList?IsLabIn=True";
+                             } else
+                             {
+                                 alert(data1);
+                             }
+                    },
+                    error: function (errormessage) {
+
+                    },
+                });
+        }
+        function SearchBillData1() {
+            window.location.href = "/DashboardReception/AllIssuedReports?IsLabIn=True";
+        }
+    </script>
+    <script>
+        window.onload = function () {
+            document.getElementById("CreateBtn").focus();
+        }
+    </script>
+}

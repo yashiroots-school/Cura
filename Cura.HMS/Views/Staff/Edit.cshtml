@@ -1,0 +1,617 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_Staff
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+
+        <div class="row" style="padding-top: 15px;">
+            <!-- col-sm-12 started -->
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">Id No</label>
+                    <input type="text" id="StaffId" value="PMH-@Model.StaffId" readonly class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="StaffName" value="@Model.StaffName" name="StaffName" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>EmployeeId</label>
+                    @if (Model.EmployeeId != 0)
+                    {
+                        <input type="text" id="EmployeeId" value="@Model.EmployeeId" name="StaffName" class="form-control">
+                    }
+                    else
+                    {
+                        <input type="text" id="EmployeeId" value="" name="StaffName" class="form-control">
+                    }
+
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">Date of Joining</label>
+                    <input type="date" id="DateOfJoin" value="@Model.DateOfJoining.ToString("yyyy-MM-dd")" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="">Surname</label>
+                    <input type="text" id="SurName" value="@Model.SurName" class="form-control">
+                </div>
+            </div>
+            @*<div class="col-md-4">
+                    <div class="form-group">
+                        <a href="/Staff/index"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a>
+                    </div>
+                </div>*@
+            <div class="col-md-2">
+                <img src="~/Cura/Staff/@Model.StaffName/@Model.Image" alt="No file" style="width:100%;margin-bottom:10px;"
+                     class="img-thumbnail " />
+                <input type="hidden" id="hiddenStaffImgName" value="@Model.Image" />
+                <input type="file" name="std_pic" id="staffImageEdit" />
+            </div>
+            <!-- col-sm-12 closed -->
+        </div>
+    </div>
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>DOB</label>
+                            <input type="date" name="" value="@Model.DateOfBirth.ToString("yyyy-MM-dd")" id="DateOfBirth" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Group </label>
+                            <div id="BloodGroup" class="form-group registrartinnotext">
+                                <select class="form-control">
+                                    <option value="@Model.BloodGroup">@Model.BloodGroup</option>
+                                    <option value="">Select</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Id</label>
+                            <input type="text" id="EmailID" value="@Model.EmailId" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <div class="sexbox" id="Gender">
+                                @if (Model.Gender !=null && Model.Gender.ToLower() == "Male".ToLower())
+                                {
+                                    <input type="radio" class="form-control" id="Male"
+                                           name="defaultExampleRadios" checked>
+                                }
+                                else
+                                {
+                                    <input type="radio" class="form-control" id="Male"
+                                           name="defaultExampleRadios">
+                                }
+                                <label for="Male">Male</label>
+                                @if (Model.Gender != null && Model.Gender.ToLower() == "Female".ToLower())
+                                {
+                                    <input type="radio" id="Female" class="form-control"
+                                           name="defaultExampleRadios" checked>
+                                }
+                                else
+                                {
+                                    <input type="radio" id="Female" class="form-control"
+                                           name="defaultExampleRadios">
+                                }
+                                <label for="Female">Female</label>
+                                @if (Model.Gender != null && Model.Gender.ToLower() == "Others".ToLower())
+                                {
+                                    <input type="radio" id="Others" class="form-control"
+                                           name="defaultExampleRadios" checked>
+                                }
+                                else
+                                {
+                                    <input type="radio" id="Others" class="form-control"
+                                           name="defaultExampleRadios">
+                                }
+                                <label for="Others">Others</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" name="" value="@Model.PhoneNumber" id="PhoneNo" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Place</label>
+                            <input type="text" name="date" value="@Model.Place" id="Place" placeholder=""
+                                   class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" name="" value="@Model.Address" id="Address" placeholder="" class="form-control"
+                                   style="height: 50px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <!-- col-msx-12 started -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="title-of-h5">Education Details</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="add-delete" style="float: right !important;">
+                                    <img src="~/Cura/img/add.png" id="AddEducation" title="Add" width="30px;" alt="add image">
+                                    <img src="~/Cura/img/less.png" id="RemoveEducation" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table table-bordered" id="tblEducationDetails">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th style="padding-left: 10px; padding-right: 10px;">
+                                        <label>All</label>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="all" name="defaultExampleRadios">
+                                        </div>
+                                    </th>
+                                    <th style="display:none">Id</th>
+                                    <th>Education Qualification</th>
+                                    <th>Registeration Number</th>
+                                    @*<th>University / Board</th>*@
+                                    <th>Place</th>
+                                    <th>Document Upload</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var countEducation = 0;}
+                                @foreach (var data in Model.Educations)
+                                {
+                                    countEducation++;
+                                    <tr>
+                                        <td style="padding-left: 10px;
+                                                        padding-right: 10px;">
+                                            <div class="sexbox">
+                                                <input type="checkbox" class="form-control" id="no@(countEducation-1)" name="defaultExampleRadios">
+                                            </div>
+                                        </td>
+                                        <td style="display:none"><input type="hidden" value="@data.Id" id="EduId@(countEducation-1)" class="form-control" /></td>
+
+                                        <td>
+                                            <select id="Qualification@(countEducation-1)" class="form-control">
+                                                <option value="">Select Qualification</option>
+                                                @foreach (var item in ViewBag.EducationalQualification as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                {
+                                                    if (data.Qualification.ToLower() == @item.DataListItem.ToLower())
+                                                    {
+                                                        <option selected value="@item.DataListItem">@item.DataListItem</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item.DataListItem">@item.DataListItem</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </td>
+                                        <td><input type="text" value="@data.RegNo" id="RegNo@(countEducation-1)" class="form-control"></td>
+                                        @*<td><input type="text" value="@data.BoardAndUniversity" id="BoardAndUniversity0" class="form-control"></td>*@
+                                        <td><input type="text" value="@data.Place" id="EduPlace@(countEducation-1)" class="form-control"></td>
+                                        <td>
+                                            <input type="file" value="@data.Document" id="EduDocument@(countEducation-1)" name="std_pic" class="form-control" />
+                                            <label id="EduDocumentLbl@(countEducation-1)">@data.Document</label>
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div><!-- col-msx-12  closed -->
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <!-- col-msx-12 started -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="title-of-h5">Work Experience</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="add-delete" style="float: right !important;">
+                                    <img src="~/Cura/img/add.png" id="AddWorkExperience" title="Add" width="30px;" alt="add image">
+                                    <img src="~/Cura/img/less.png" id="RemoveWorkExperience" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table table-bordered" id="tblWorkExperience">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th style="padding-left: 10px; padding-right: 10px;">
+                                        <label>All</label>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="all" name="defaultExampleRadios">
+                                        </div>
+                                    </th>
+                                    <th style="display:none">Id</th>
+                                    <th>Organization Name</th>
+                                    <th>From Date</th>
+                                    <th>To Date</th>
+                                    <th>Place</th>
+                                    <th>Document Upload</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var countExperience = 0;}
+                                @foreach (var data in Model.WorkExperience)
+                                {
+                                    countExperience++;
+                                    <tr>
+                                        <td style="padding-left: 10px;
+                                                        padding-right: 10px;">
+                                            <div class="sexbox">
+                                                <input type="checkbox" class="form-control" id="no@(countExperience-1)" name="defaultExampleRadios">
+                                            </div>
+                                        </td>
+                                        <td style="display:none"><input type="hidden" value="@data.Id" id="WorkId@(countExperience-1)" class="form-control" /></td>
+                                        <td><input value="@data.OrganizationName" id="OrganizationName@(countExperience-1)" type="text" class="form-control"></td>
+                                        <td><input value="@data.FromDate.ToString("yyyy-MM-dd")" id="FromDate@(countExperience-1)" type="date" class="form-control"></td>
+                                        <td><input value="@data.ToDate.ToString("yyyy-MM-dd")" id="ToDate@(countExperience-1)" type="date" class="form-control"></td>
+                                        <td><input value="@data.Place" id="WorkPlace@(countExperience-1)" type="text" class="form-control"></td>
+                                        <td><input value="@data.Document" id="WorkDocument@(countExperience-1)" type="file" name="std_pic" class="form-control" />
+                                        <label id="WorkDocumentLbl@(countExperience-1)">@data.Document</label></td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div><!-- col-msx-12  closed -->
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <!-- col-msx-12 started -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="title-of-h5">Official Document</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="add-delete" style="float: right !important;">
+                                    <img src="~/Cura/img/add.png" id="AddDocument" title="Add" width="30px;" alt="add image">
+                                    <img src="~/Cura/img/less.png" id="RemoveDocument" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered" id="tblDocument">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th style="padding-left: 10px; padding-right: 10px;">
+                                        <label>All</label>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="all" name="defaultExampleRadios">
+                                        </div>
+                                    </th>
+                                    @*<th>S.No</th>*@
+                                    <td>Document Type</td>
+                                    <td>Upload Document</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var countDocument = 0;}
+                                @foreach (var data in Model.Documents)
+                                {
+                                    countDocument++;
+                                <tr>
+                                    <td style="padding-left: 10px;
+                                                        padding-right: 10px;">
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="no2" name="defaultExampleRadios">
+                                        </div>
+                                    </td>
+                                    <td style="display:none"><input type="hidden" value="@data.Id" id="ddlDocumentId@(countDocument-1)" class="form-control" /></td>
+                                    <td>
+                                        <select class="form-control" id="ddlSelectDocument@(countDocument-1)">
+                                            @if (data.Type == "" || data.Type == null)
+                                            {
+                                                <option disabled selected value="">Select Document</option>
+                                            }
+                                            else
+                                            {
+                                                <option disabled selected value="@data.Type">@data.Type</option>
+                                            }
+                                            <option value="Aadharcard">Aadharcard</option>
+                                            <option value="Pancard">Pancard</option>
+                                            <option value="Passport">Passport</option>
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <input type="file" id="ddlDocument@(countDocument-1)" value="@data.Document" name="std_pic" class="form-control" />
+                                        <label id="ddlDocumentLbl@(countDocument-1)">@data.Document</label>
+                                    </td>
+                                </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4"></div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <button class="btn btn-new" id="SaveBtnEdit" onclick="UpdateDataEdit();" type="button" data-dismiss="modal">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+    <script type="text/javascript">
+        var workDetailsCount = @countExperience;
+        var educationCount = @countEducation;
+        var documentCount = @countDocument;
+        var staffId = @Model.StaffId;
+
+        var educationalQualification = JSON.parse('@Html.Raw(Json.Serialize(@ViewBag.EducationalQualification))');
+
+        $('#AddEducation').click(function () {
+            var selectQualification = '';
+            selectQualification += '<select id="Qualification' + educationCount + '" class="form-control"><option val="">Select Qualification</option>';
+            $.each(educationalQualification, function (index, elem) {
+                selectQualification += '<option val=' + elem.dataListItem + '>' + elem.dataListItem + '</option>';
+            });
+            selectQualification += '</option>';
+
+            var myvar = '<tr>' + '<td style="padding-left: 10px;' + 'padding-right: 10px;">' + '<div class="sexbox">' +
+                ' <input type="checkbox" class="form-control">' +
+                ' </div>' +
+                ' </td>' +
+                ' <td style="display:none"><input type="hidden" id="EduId' + educationCount + '" class="form-control" value="0"></td>' +
+                ' <td name="Qualification[' + educationCount + ']">' + selectQualification + '</td>' +
+                ' <td name="RegNo[' + educationCount + ']" ><input type="text" id="RegNo' + educationCount + '" class="form-control"></td>' +
+                ' <td name="Place[' + educationCount + ']" ><input type="text" id="EduPlace' + educationCount + '" class="form-control"></td>' +
+                ' <td><input type="file" id="EduDocument' + educationCount + '" name="std_pic" class="form-control" />' +
+                ' <label id="EduDocumentLbl'+educationCount+'></label></td>' +
+                ' </tr>';
+            $("#tblEducationDetails tbody").append(myvar);
+            educationCount++;
+        });
+        $('#RemoveEducation').click(function () {
+            $('#tblEducationDetails tr:last').remove();
+            educationCount--;
+        });
+
+        $("#AddWorkExperience").click(function () {
+
+            var myvar = '<tr>' +
+                '<td style="padding-left: 10px;' +
+                'padding-right: 10px;">' +
+                '<div class="sexbox">' +
+                '<input type="checkbox" class="form-control" id="no2" name="defaultExampleRadios">' +
+                '</div>' +
+                '</td>' +
+                '<td style="display:none"><input type="hidden" id="WorkId' + workDetailsCount + '" class="form-control" value="0"></td>' +
+                '<td><input type="text" id="OrganizationName' + workDetailsCount + '" class="form-control"></td>' +
+                '<td><input type="date" id="FromDate' + workDetailsCount + '" class="form-control"></td>' +
+                '<td><input type="date" id="ToDate' + workDetailsCount + '" class="form-control"></td>' +
+                '<td><input type="text" id="WorkPlace' + workDetailsCount + '" class="form-control"></td>' +
+                '<td><input type="file" id="WorkDocument' + workDetailsCount + '" name="std_pic" class="form-control" />' +
+                '<label id="WorkDocumentLbl' + workDetailsCount +'></label></td > ' +
+                '</tr>';
+
+            $("#tblWorkExperience tbody").append(myvar);
+            workDetailsCount++;
+        });
+        $("#RemoveWorkExperience").click(function () {
+            $('#tblWorkExperience tr:last').remove();
+            workDetailsCount--;
+        });
+        $("#AddDocument").click(function () {
+
+            var myvar = '<tr>' +
+                '<td style="padding-left: 10px;' +
+                'padding-right: 10px;">' +
+                '<div class="sexbox">' +
+                '<input type="checkbox" class="form-control" id="no2" name="defaultExampleRadios">' +
+                '</div>' +
+                '</td>' +                
+                '<td style="display:none"><input type="hidden" id="ddlDocumentId' + documentCount + '" class="form-control" value="0"></td>' +
+                '<td>' +
+                '<select class="form-control" id="ddlSelectDocument' + documentCount + '">' +
+                '<option disabled selected value="">Select Document</option>' +
+                '<option value="Aadharcard">Aadharcard</option>' +
+                '<option value="Pancard">Pancard</option>' +
+                '<option value="Passport">Passport</option>' +
+                '</select>' +
+                '</td>' +
+                //'<td><input type="text" id="txtDocument' + documentCount + '" class="form-control"></td>' +
+                '<td><input type="file" id="ddlDocument' + documentCount + '" name="std_pic" class="form-control" />' +
+                '<label id="ddlDocumentLbl' + documentCount +'></label></td > ' +
+                '</tr>';
+            $("#tblDocument tbody").append(myvar);
+            documentCount++;
+
+        });
+        $("#RemoveDocument").click(function () {
+            $('#tblDocument tr:last').remove();
+            documentCount--;
+        });
+
+
+
+           function UpdateDataEdit() {
+                var Id = staffId;
+                var DateOfJoining = $("#DateOfJoin").val();
+                var StaffName = $("#StaffName").val();
+                var SurName = $("#SurName").val();
+               var DateOfBirth = $("#DateOfBirth").val();
+               var EmployeeId = $("#EmployeeId").val();
+                var BloodGroup = $("#BloodGroup option:selected").val();
+                var PhoneNumber = $("#PhoneNo").val();
+                var EmailId = $("#EmailID").val();
+                var Place = $("#Place").val();
+                var Address = $("#Address").val();
+                var Gender = "";
+                if ($('#Male').is(":checked") == true) {
+                    Gender = "Male";
+                }
+                if ($('#Female').is(":checked") == true) {
+                    Gender = "Female";
+               }
+               if ($('#Others').is(":checked") == true) {
+                   Gender = "Others";
+               }
+              
+                var staffDetails = new Array();
+                var staff = {};
+                staff.StaffId = Id;
+                staff.DateOfJoining = DateOfJoining;
+                staff.StaffName = StaffName;
+                staff.SurName = SurName
+                staff.DateOfBirth = DateOfBirth;
+                staff.BloodGroup = BloodGroup;
+                staff.PhoneNumber = PhoneNumber;
+                staff.EmailId = EmailId;
+                staff.Place = Place;
+                staff.Address = Address;
+                staff.Gender = Gender;
+               if ($("#staffImageEdit").get(0).files.length != 0) {
+                   staff.Image = $("#staffImageEdit").get(0).files[0].name;
+               }
+               else {
+                   staff.Image = $("#hiddenStaffImgName").val();
+               }
+                staffDetails.push(staff);
+
+                var educationDetails = new Array();
+                var workDetails = new Array();
+                var documentDetails = new Array();
+                for (var i = 0; i < educationCount; i++) {
+                    var education = {};
+                    education.Id = $("#EduId" + i).val();
+                    education.Qualification = $("#Qualification" + i).val();
+                    education.RegNo = $("#RegNo" + i).val();
+                    //education.BoardAndUniversity = $("#BoardAndUniversity" + i).val();
+                    education.Place = $("#EduPlace" + i).val();
+                    if ($("#EduDocumentLbl" + i).text() == '') {
+                        education.Document = $("#EduDocument" + i).val();
+                    }
+                    else {
+                        education.Document = $("#EduDocumentLbl" + i).text();
+                    }
+                    education.StaffId = Id;
+
+                    if (education.Qualification.length > 0) {
+                        educationDetails.push(education);
+                    }
+                }
+                for (var i = 0; i < workDetailsCount; i++) {
+                    var work = {};
+                    work.Id = $("#WorkId" + i).val();
+                    work.OrganizationName = $("#OrganizationName" + i).val();
+                    work.FromDate = $("#FromDate" + i).val();
+                    work.ToDate = $("#ToDate" + i).val();
+                    work.Place = $("#WorkPlace" + i).val();
+                    if ($("#WorkDocumentLbl" + i).text() == '') {
+                        work.Document = $("#WorkDocument" + i).val();
+                    }
+                    else {
+                        work.Document = $("#WorkDocumentLbl" + i).text();
+                    }
+                   
+                    work.StaffId = Id;
+
+                    if (work.OrganizationName.length > 0) {
+                        workDetails.push(work);
+                    }
+                }
+                for (var i = 0; i < documentCount; i++) {
+                    var document = {};
+                    document.Id = $("#ddlDocumentId" + i).val();
+                    document.Type = $('#ddlSelectDocument' + i + ' option:selected').text();
+                    if ($("#ddlDocumentLbl" + i).text() == '') {
+                        document.Document = $("#ddlDocument" + i).val();
+                    }
+                    else {
+                        document.Document = $("#ddlDocumentLbl" + i).text();
+                    }
+                    document.StaffId = Id;
+                    if (document.Id.length > 0) {                       
+                        documentDetails.push(document);
+                    }
+                }
+                var formData = new FormData();
+                //upload Staff image
+               if ($("#staffImageEdit").get(0).files != undefined) {
+                    var fileUpload = $("#staffImageEdit").get(0);
+                    formData.append("image", fileUpload.files[0]);
+                }
+                for (var i = 0; i < educationCount; i++)
+                {
+                    if ($("#EduDocument" + i).get(0).files != undefined)
+                    {                        
+                        var fileUpload = $("#EduDocument" + i).get(0);
+                        formData.append("image", fileUpload.files[0]);
+                    }
+                }
+                for (var i = 0; i < workDetailsCount; i++)
+                {
+                    if ($("#WorkDocument" + i).get(0).files != undefined) {
+                       var fileUpload = $("#WorkDocument" + i).get(0);
+                       formData.append("image", fileUpload.files[0]);
+                   }
+                }
+                for (var i = 0; i < documentCount; i++)
+                {
+                    if ($("#ddlDocument" + i).get(0).files != undefined)
+                    {
+                        var fileUpload = $("#ddlDocument" + i).get(0);
+                        formData.append("image", fileUpload.files[0]);
+                    }
+                }
+                formData.append("staff", JSON.stringify(staffDetails));
+                formData.append("educationDetail", JSON.stringify(educationDetails));
+                formData.append("workDetail", JSON.stringify(workDetails));
+                formData.append("documentDetail", JSON.stringify(documentDetails));
+               
+                $.ajax({
+                    url: "/Staff/UpdateStaffDetails",
+                    data: formData,
+                    type: "POST",
+                    contentType: false,
+                    processData: false,
+                    success: function (result) {
+                        window.location.reload();
+                        alert("Data Updated Successfully");
+                    },
+                    error: function (errormessage) {
+
+                    }
+                });
+                //$.post("/Staff/UpdateStaffDetails?staff=" + JSON.stringify(staffDetails) + "&educationDetail=" + JSON.stringify(educationDetails) + "&workDetail=" + JSON.stringify(workDetails) + "&documentDetail=" + JSON.stringify(documentDetails), function (result) {
+                //    window.location.reload();
+                //    alert("Data Updated Successfully");
+                //});
+
+        };
+    </script>
+
+}
+
+

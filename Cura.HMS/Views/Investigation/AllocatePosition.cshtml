@@ -1,0 +1,295 @@
+﻿@model Cura.HMS.Models.InvestigationDiseaseModel
+@{
+    ViewData["Title"] = "AllocatePosition";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid" style="padding-top: 6rem;">
+    <div class="border">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <form asp-action="AllocatePosition">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="InvestigationListId" class="control-label"></label>
+                                    <select asp-for="InvestigationListId" class="form-control" onchange="loadTestParameter();">
+                                        <option value="" selected>--Select--</option>
+                                        @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                        {
+                                            <option value="@item.InvestigationListId">@item.InvestigationListName</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="InvestigationListId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="InvestigationDataId" class="control-label"></label>
+                                    <select asp-for="InvestigationDataId" class="form-control" id="TestParameters">
+                                        <option value="" selected>--Select--</option>
+                                        @foreach (var item in ViewBag.InvestigationDataList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationDataList>)
+                                        {
+                                            <option value="@item.InvestigationDataId">@item.InvestigationListItem</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="InvestigationDataId" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="NegativeValue" class="control-label"></label>
+                                    <input asp-for="NegativeValue" class="form-control" />
+                                    <span asp-validation-for="NegativeValue" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="Disease" class="control-label"></label>
+                                    <input asp-for="Disease" class="form-control" />
+                                    <span asp-validation-for="Disease" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6" style="padding-top: 20px;">
+                                <div class="form-group">
+                                    <button class="btn btn-new" type="submit">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <table class="table table-bordered table-striped" id="tblDiseaseInfo">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr style="height:10px">
+                                <th>Test Name</th>
+                                <th>Test Parameter</th>
+                                <th>Positive Value</th>
+                                <th>Disease Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+
+        LoadDiseaseItem();
+        $(document).ready(function () {
+            $("#Open_Investigation .submenu li a").eq(3).addClass("active");
+        });
+
+        var InvestigationData = @Html.Raw(Json.Serialize(ViewBag.InvestigationData));
+        var InvestigationDataList = @Html.Raw(Json.Serialize(ViewBag.InvestigationDataList));
+
+        function loadTestParameter() {
+            var testNameId = $("#InvestigationListId option:selected").val();
+            $.ajax({
+                url: '/Investigation/GetTestParameter',
+                data: {
+                    TestNameId: testNameId
+                },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    $("#TestParameters").html('');
+                    $.each(data, function (index, elem) {
+                        $("#TestParameters").append($("<option></option>").val(elem.investigationDataId).text(elem.investigationListItem));
+                    });
+                    $("#TestParameters").select2();
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        };
+        function LoadDiseaseItem() {
+            $('#tblDiseaseInfo').DataTable().destroy();
+            $("#tblDiseaseInfo").DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/Investigation/GetDiseaseDetails",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                    }
+                },
+                columns: [
+                    { data: "tb_InvestigationData.investigationListName" },
+                    { data: "tb_InvestigationDataList.investigationListItem" },
+                    { data: "negativeValue" },
+                    { data: "disease" },
+                    {
+                        data: "id",
+                        render: function (data, type, dataToSet) {
+                            return `<span class="edit-icon" onclick="EditInvDisease('${dataToSet.id}','${dataToSet.tb_InvestigationData.investigationListName}','${dataToSet.tb_InvestigationDataList.investigationListItem}','${dataToSet.negativeValue}','${dataToSet.disease}')"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></span>
+                                <span class="delete-icon" onclick="DeleteInvDiseasePopUp('${dataToSet.id}')"><img src="/Cura/img/delete.png" alt="Delete Image" height="15px;"></span>`;
+
+                        }
+                    }
+                ]
+            });
+        };
+
+        function EditInvDisease(diseaseId, testName, testParameter, negativeValue, disease) {
+            var result = {};
+            result['diseaseId'] = diseaseId;
+            result['investigationData'] = window.InvestigationData;
+            result['testName'] = testName;
+            result['testParameter'] = testParameter;
+            result['negativeValue'] = negativeValue;
+            result['disease'] = disease;
+            result['investigationDataList'] = window.InvestigationDataList;
+            var bodyHtml = $("<div />").append($('#modelEditInvestigationDisease').tmpl(result)).html();
+            showModelDialogBox("Edit Disease Datalist", bodyHtml, true, true, "Save", "Close", "SaveDiseaseDataList('" + diseaseId + "')", "", "", "");
+
+        };
+
+        function loadTestParameterPopUp() {
+            var testNameId = $("#editDiseaseTestName option:selected").val();
+            $.ajax({
+                url: '/Investigation/GetTestParameter',
+                data: {
+                    TestNameId: testNameId
+                },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    $("#editDiseaseParamter").html('');
+                    $.each(data, function (index, elem) {
+                        $("#editDiseaseParamter").append($("<option></option>").val(elem.investigationDataId).text(elem.investigationListItem));
+                    });
+                    //$("#editDiseaseParamter").select2();
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        };
+
+        function SaveDiseaseDataList(diseaseId) {
+            $('#editDisease').parent().find('span').remove();
+            var editDiseaseId = $("#diseaseId").val();
+            var editDiseaseTestId = $("#editDiseaseTestName option:selected").val();
+            var editDiseaseParamterId = $("#editDiseaseParamter option:selected").val();
+            var editNegativeValue = $("#editNegValDisease").val();
+            var editDisease = $("#editDisease").val();
+
+            if (editDiseaseId.length==0||editDiseaseTestId.length == 0 || editDiseaseParamterId.length == 0 || editNegativeValue.length == 0 || editDisease.length == 0 )
+                $('#editDisease').parent().append('<span class="model-error">Please fill the mandatory fields.</span>');
+
+            if (editDiseaseId.length !=0 && editDiseaseTestId.length != 0 && editDiseaseParamterId.length != 0 && editNegativeValue.length != 0 && editDisease.length != 0 ) {
+                $.ajax({
+                    url: "/Investigation/SaveInvDiseaseDetails",
+                    data: { diseaseId: editDiseaseId, testId: editDiseaseTestId, parameterId: editDiseaseParamterId, negativeValue: editNegativeValue, disease: editDisease },
+                    type: "POST",
+                    dataType: "json",
+                    success: function (result) {
+                        if (result == true) {
+                            closeModelDialogBox();
+                            showModelDialogBox("Success", "Record saved successfully.", false, true, "", "Close", "", "", "", "");
+                            LoadDiseaseItem();
+                        }
+                        else {
+                            showModelDialogBox("Alert", "An error occurred while processing your request.", false, true, "", "Close", "", "", "", "");
+                        }
+                    },
+                    error: function (errormessage) {
+
+                    }
+                });
+            }
+        };
+
+        function DeleteInvDiseasePopUp(id) {
+            showModelDialogBox("Delete", "Are you Sure ?", true, true, "Delete", "Close", "DeleteInvDisease('" + id + "')", "", "", "");
+        }
+
+        function DeleteInvDisease(id) {
+            $.ajax({
+                url: "/Investigation/DeleteDisease",
+                data: { diseaseId: id },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    if (data) {
+                        showModelDialogBox("Success", "Record deleted successfully.", false, true, "", "Close", "", "", "", "");
+                        LoadDiseaseItem();
+                    }
+                    else {
+                        showModelDialogBox("Alert", "An error occurred while processing your request/Data referred in other places.", false, true, "", "Close", "", "", "", "");
+                    }
+                },
+                error: function (errormessage) {
+                }
+            });
+        };
+    </script>
+
+    <script type="text/template" id="modelEditInvestigationDisease">
+        <input type="hidden" value="${diseaseId}" id="diseaseId" />
+        <div class="">
+            <div class="form-group">
+                <label>Test Name</label>
+                <select class="form-control js-example-basic-single" id="editDiseaseTestName" onchange="loadTestParameterPopUp();">
+                    {{each investigationData}}
+                    {{if investigationListName == testName}}
+                    <option selected value="${investigationListId}">${investigationListName}</option>
+                    {{else}}
+                    <option value="${investigationListId}">${investigationListName}</option>
+                    {{/if}}
+                    {{/each}}
+                </select>
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Test Parameter</label>
+                <select class="form-control js-example-basic-single" id="editDiseaseParamter">
+                    {{each investigationDataList}}
+                    {{if investigationListItem == testParameter}}
+                    <option selected value="${investigationDataId}">${investigationListItem}</option>
+                    {{else}}
+                    <option value="${investigationDataId}">${investigationListItem}</option>
+                    {{/if}}
+                    {{/each}}
+                </select>
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Negative Value</label>
+                <input type="text" name="Test" id="editNegValDisease" placeholder="" value="${negativeValue}" class="form-control">
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Disease</label>
+                <input type="text" name="Test" id="editDisease" placeholder="" value="${disease}" class="form-control">
+            </div>
+        </div>
+    </script>
+}

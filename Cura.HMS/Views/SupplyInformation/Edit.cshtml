@@ -1,0 +1,194 @@
+﻿
+@{
+    ViewData["Title"] = "SupplyInformation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<form action="/Staff/AddStaffDetails" method="post">*@
+<div class="container">
+    <div class="row">
+        <h1>Update Supplier Information</h1>
+<!--<div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="@Url.Content("~/SupplyInformation/Create")">New SupplyInformation</a></li>
+                    <li><a href="@Url.Content("~/SupplyInformation/ManageSupplyInfo")">Manage SupplyInformation</a></li>
+
+                </ul>
+            </div>
+        </div>-->
+    </div>
+</div>
+<div class="border">
+
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            
+                            <input type="hidden" name="" id="SupplyInformationId" value="@Model.SupplyInformationId" placeholder="" class="form-control">
+                             
+                        </div>
+
+                        <div class="form-group">
+                            <label>SupplierCode</label><label style="color:red">*</label>
+                            <input type="hidden" name="" id="SupplyInformationId" value="@Model.SupplyInformationId" placeholder="" class="form-control">
+                            <input type="text" name="" id="SupplierCode" value="@Model.SupplierCode" required placeholder="Please enter SupplierCode" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>SupplierName</label><label style="color:red">*</label>
+                            <input type="text" name="" id="SupplierName" value="@Model.SupplierName" required placeholder="Please enter SupplierName" class="form-control">
+                        </div>
+
+                        
+                        <div class="form-group">
+                            <label>GSTNumber</label><label style="color:red">*</label>
+                            <input type="text" id="GSTNumber" value="@Model.GSTNumber" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Pan Number</label><label style="color:red">*</label>
+                            <input type="text" id="AadharNumber" value="@Model.AadharNumber" class="form-control">
+                        </div>
+
+                       
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="City" value="@Model.City" class="form-control">
+                        </div>
+
+                        
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" id="State" value="@Model.State" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="Pincode" value="@Model.Pincode" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone Number</label><label style="color:red">*</label>
+                            <input type="text" id="SupplierCategoryCode" value="@Model.SupplierCategoryCode" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Transport</label>
+                            <input type="text" id="Transport" value="@Model.Transport" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Telephone</label><label style="color:red">*</label>
+                            <input type="text" id="Telephone" value="@Model.Telephone" class="form-control">
+                        </div>
+
+
+                        <!-- <div class="form-group">
+            <label>ReturnMode</label>
+            <input type="text" name="" id="ReturnMode" value="@Model.ReturnMode" placeholder=" " class="form-control">
+        </div>
+        <div class="form-group">
+            <label>LessPercentage</label>
+            <input type="text" name="" id="LessPercentage" value="@Model.LessPercentage" placeholder="" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>SupplierTolerance</label>
+            <input type="text" id="SupplierTolerance" value="@Model.SupplierTolerance" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>ReturnAdjustment</label>
+            <input type="text" id="ReturnAdjustment" value="@Model.ReturnAdjustment" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>ExpiryDamageRateMode</label>
+            <input type="text" id="ExpiryDamageRateMode" value="@Model.ExpiryDamageRateMode" class="form-control">
+        </div>
+
+
+
+        <div class="form-group">
+            <label>PurchaseLocationofExiseDuty</label>
+            <input type="text" id="PurchaseLocationofExiseDuty" value="@Model.PurchaseLocationofExiseDuty" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>MrpToleranceAmt</label>
+            <input type="text" id="MrpToleranceAmt" value="@Model.MrpToleranceAmt" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>MarginwithCST</label>
+            <input type="text" id="MarginwithCST" value="@Model.MarginwithCST" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>MrpNegativeToleranceAmt</label>
+            <input type="text" id="MrpNegativeToleranceAmt" value="@Model.MrpNegativeToleranceAmt" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>CSTComputation</label>
+            <input type="text" name="" id="CSTComputation" value="@Model.CSTComputation" placeholder=""
+                   class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>ProductDiscAffectsMargin</label>
+            <input type="text" name="" id="ProductDiscAffectsMargin" value="@Model.ProductDiscAffectsMargin" placeholder=""
+                   class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>ContactPerson</label>
+            <input type="text" name="" id="ContactPerson" value="@Model.ContactPerson" placeholder="" class="form-control">
+        </div>
+
+    </div>-->
+                    </div>
+                    </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" name="" id="Address" value="@Model.Address" placeholder="" class="form-control"
+                                   style="height: 50px;">
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <div class="form-group">
+            <button class="btn btn-new" id="SaveBtn" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+
+        </div>
+
+    </div>
+
+</div>
+@*</form>*@
+@section Scripts{
+
+    <script type="text/javascript">
+
+    </script>
+    <script src="@Url.Content("~/Script/Master/SupplyInformation.js")"></script>
+    <script type="text/javascript">
+    var url_Create = '@Url.Content("~/SupplyInformation/Create/")';
+        var url_ManageSupplyInfo  = '@Url.Content("~/SupplyInformation/ManageSupplyInfo/")';
+
+    </script>
+}

@@ -1,0 +1,154 @@
+﻿
+@model CuraHMS.Data.Models.ViewModels.PrintBillReportModel
+@{
+    Layout = null;
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report Summary</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" />
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        th, td {
+            height: 50px;
+            text-align: center;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        #PrintBox {
+            padding: 20px;
+            page-break-after: always; /* Add page break after each print */
+        }
+    </style>
+    <title>PrintBillReport</title>
+</head>
+<body>
+    <div class="container" style="border: 2px solid black;height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="invoice-logo" style="text-align:center;padding:5px;">
+                    <p style="font-size:larger;margin:0px;"><b>MPM HOSPITAL PHARMACY</b></p>
+                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR - 49400, </b></p>
+                    <p style="margin:1px;"><b>Phone No :- 07782229030</b></p>
+
+                </div>
+            </div>
+        </div>
+
+        <h4 style="text-align:center">Dental Issue Receipt</h4>
+        <hr style="height:4px;border-color:gray;" />
+
+        <div class="row">
+            <div class="col-sm-6" style="float: left; width: 50%;">
+                <div class="Receipt no." style="padding: 5px;">
+                    Reg No :- @Model.CardNo
+                </div>
+            </div>
+            <div class="col-sm-6" style="float: right; width: 50%;">
+                <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
+                    Docotr Name :- @Model.DoctorName
+                </span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6" style="float: left; width: 50%;">
+                <div class="Receipt no." style="padding: 5px;">
+                    Bill No :-@Model.BillNo
+                </div>
+            </div>
+            <div class="col-sm-6" style="float: right; width: 50%;">
+                <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
+                    Date :- @DateTime.Now
+                </span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6" style="float: left; width: 50%;">
+                <div class="Receipt no." style="padding: 5px;">
+                    Patient Name :- @Model.PatientName
+                </div>
+            </div>
+            <div class="col-sm-6" style="float: right; width: 50%;">
+                <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
+                    Phone No :- @Model.ContactNumber
+                </span>
+            </div>
+        </div>
+
+        <hr style="height:4px;border-color:gray;" />
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table style="font-size: 15px;">
+                    <thead>
+                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                            <th>#</th>
+                            <th>Item Name</th>
+                            <th>MRP</th>
+                            <th>Payable Amount</th>
+                            <th>Due Amount</th>
+                            <th>Recived Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int sno = 0;
+                            double returnamount = 0;
+                            foreach (var data in Model.EchoBIllItemModel)
+                            {
+                                returnamount = returnamount + Convert.ToDouble(data.ReturnAmount);
+                                sno++;
+                                <tr>
+                                    <td>@sno</td>
+                                    <td>@data.Item</td>
+                                    <td>@data.Amount</td>
+                                    <td>@data.Amount</td>
+                                    <td>@data.DueAmount</td>
+                                    <td>@data.ReceivedAmount</td>
+                                </tr>
+                            }
+
+                        }
+                    </tbody>
+
+                </table>
+                <hr style="height:4px;border-color:gray;" />
+
+                <table style="font-size: 15px;">
+                    <tbody>
+                        @{
+                            if (Model.EchoBIllItemModel.Count() > 0)
+                            {
+                                <tr>
+                                    <td style="width:700px;text-align:right;"><b>Net Return :</b></td>
+                                    <td style="width:100px;text-align:center;">@returnamount</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td style="width:700px;text-align:right;"><b>Net Payable :</b></td>
+                                <td style="width:100px;text-align:center;">@Model.TotalAmount</td>
+                            </tr>
+                            <tr>
+                                <td style="width:700px;text-align:right;"><b>Received Amount :</b></td>
+                                <td style="width:100px;text-align:center;">@Model.ReceivedAmount</td>
+                            </tr>
+
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

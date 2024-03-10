@@ -1,0 +1,150 @@
+﻿@model Cura.HMS.Viewmodels.DayChargeConfigViewModel
+
+@{
+    ViewData["Title"] = "Price Setup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .failureStyle {
+        color: red;
+    }
+
+    .successStyle {
+        color: green;
+    }
+</style>
+
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        @using (Html.BeginForm("AddDayChargeConfig", "HospitalBed", FormMethod.Post, new { @id = "dayChargeConfigForm" }))
+        {
+
+            @if (!string.IsNullOrWhiteSpace(Model.successMsg))
+            {
+                <div class="successStyle">
+                    @Html.Raw(Model.successMsg)
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.errorMsg))
+            {
+                <div class="failureStyle">
+                    @Html.Raw(Model.errorMsg)
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-md-12"><br /></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Type of Charge</label>
+                    <div class="form-group">
+                        @Html.TextBoxFor(model => model.ChargeName, new { @class = "form-control" })
+                        <span class="failureStyle" id="errorChargeName" style="display:none;">Please enter a name for the type of charge.</span>
+                        <span class="failureStyle" id="errorChargeNameExists" style="display:none;">Charge already exists!</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>Rate (in %)</label>
+                    <div class="form-group">
+                        @Html.TextBoxFor(model => model.RatePercentage, new { @class = "form-control", @type = "number", @min = "0", @max = "100" })
+                        <span class="failureStyle" id="errorRate" style="display:none;">Please enter a valid rate.</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>From Time</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(model => model.FromTime, new SelectList(Model.FromTimeList), "Select", new { @class = "form-control" })
+                        <span class="failureStyle" id="errorFromTime" style="display:none;">Please select From Time.</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>To Time</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(model => model.ToTime, new SelectList(Model.ToTimeList), "Select", new { @class = "form-control" })
+                        <span class="failureStyle" id="errorToTime" style="display:none;">Please select To Time.</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>Number of Hours</label>
+                    <div class="form-group">
+                        @Html.TextBoxFor(model => model.Hours, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <input class="btn btn-new" type="submit" value="Save" />
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12"><br /><br /></div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblDayChargeConfig">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Type of Charge</th>
+                            <th>Rate (in %)</th>
+                            <th>From Time</th>
+                            <th>To Time</th>
+                            <th>No. of Hours</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (CuraHMS.Data.Models.Tables.Tb_DayChargeConfiguration setup in Model.Data)
+                        {
+                        <tr id="row_@setup.DayChargeConfigurationID">
+                            <td class="typeOfChargeCls">
+                                @setup.ChargeName
+                            </td>
+                            <td>
+                                <input type="number" id="txtRate_@setup.DayChargeConfigurationID" value="@setup.RatePercentage" style="display: none;" />
+                                <input type="hidden" name="hdnDayChargeConfigurationID" value="@setup.DayChargeConfigurationID" />
+                                <label id="lblRate_@setup.DayChargeConfigurationID">@setup.RatePercentage</label>
+                                <span class="failureStyle" id="errorRate_@setup.DayChargeConfigurationID" style="display:none;">Please enter a valid Rate.</span>
+                            </td>
+                            <td>
+                                @Html.DropDownList("From Time", new SelectList(Model.FromTimeList), "Select", new { @class = "hideControl fromTime", @id = "ddlFromTime_" + @setup.DayChargeConfigurationID })
+                                <label id="lblFromTime_@setup.DayChargeConfigurationID">@setup.FromTime</label>
+                                <span id="errorFromTime_@setup.DayChargeConfigurationID" class="failureStyle fromErrorMsg" style="display:none;">Please select From Time.</span>
+                            </td>
+                            <td>
+                                @Html.DropDownList("To Time", new SelectList(Model.ToTimeList), "Select", new { @class = "hideControl toTime", @id = "ddlToTime_" + @setup.DayChargeConfigurationID })
+                                <label id="lblToTime_@setup.DayChargeConfigurationID">@setup.ToTime</label>
+                                <span id="errorToTime_@setup.DayChargeConfigurationID" class="failureStyle toErrorMsg" style="display:none;">Please select To Time.</span>
+                            </td>
+                            <td>
+                                <label id="lblHours_@setup.DayChargeConfigurationID" class="lblHours">@setup.Hours</label>
+                            </td>
+                            <td>
+                                <a id="editDayChargeConfig_@setup.DayChargeConfigurationID" href="javascript:void(0);" target="_self" onclick="EditDayChargeConfig('@setup.DayChargeConfigurationID');">
+                                    <img src="/Cura/img/edit.png" alt="edit" width="20px;" />
+                                </a>
+                                &nbsp;&nbsp;
+                                <a id="deleteDayChargeConfig_@setup.DayChargeConfigurationID" href="javascript:void(0);" target="_self" onclick="DeleteDayChargeConfig('@setup.DayChargeConfigurationID');">
+                                    <img src="/Cura/img/delete.png" alt="delete" width="20px;" />
+                                </a>
+                                <a id="updateDayChargeConfig_@setup.DayChargeConfigurationID" href="javascript:void(0);" target="_self" onclick="UpdateDayChargeConfig('@setup.DayChargeConfigurationID');" style="display:none;">
+                                    <img src="/Cura/img/tick.png" alt="Update" width="20px;" />
+                                </a>
+                                <a id="cancelDayChargeConfig_@setup.DayChargeConfigurationID" href="javascript:void(0);" target="_self" style="display:none;" onclick="CancelEditDayChargeConfig('@setup.DayChargeConfigurationID');">
+                                    <img src="/Cura/img/cancel.png" alt="Cancel" width="20px;" />
+                                </a>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/Script/Master/DayChargeConfig.js"></script>
+}

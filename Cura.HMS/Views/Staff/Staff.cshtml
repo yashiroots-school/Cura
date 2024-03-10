@@ -1,0 +1,312 @@
+﻿
+@{
+    ViewData["Title"] = "Staff";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<form action="/Staff/AddStaffDetails" method="post">*@
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="@Url.Content("~/Staff/Staff")">Staff Registration</a></li>
+                    <li><a href="@Url.Content("~/Staff/ManageStaff")">Manage Staff</a></li>
+                    <li><a href="@Url.Content("~/Staff/DepartmentConfiguration")">Department Configuration</a></li>
+                    <li><a href="@Url.Content("~/Account/logInGeneratePassword")">Generate Username</a></li>
+                    <li><a href="@Url.Content("~/Administration/ManageRoles")">Manage Roles</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <!-- col-sm-12 started -->
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">Id No</label>
+                    <input type="text" id="StaffId" value="@ViewBag.Id" readonly class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Name</label><label style="color:red">*</label>
+                    <input type="text" id="StaffName" name="StaffName" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Employee Id</label>
+                    <input type="text" id="EmpId" name="EmpId" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">Date of Joining</label><label style="color:red">*</label>
+                    <input type="date" id="DateOfJoin" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="">Surname</label><label style="color:red">*</label>
+                    <input type="text" id="SurName" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <img src="~/Cura/img/user.png" id="staffimg" alt="No file" style="width:100%;margin-bottom:10px;"
+                     class="img-thumbnail" />
+                <input type="file" name="std_pic" id="staffImage" />
+            </div>
+            <!-- col-sm-12 closed -->
+        </div>
+    </div>
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>DOB</label>
+                            <input type="date" name="" id="DateOfBirth" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Group </label>
+                            <div class="form-group registrartinnotext">
+                                <select class="form-control" id="BloodGroup">
+                                    <option value="">Select</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Id</label>
+                            <input type="text" id="EmailID" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Gender</label><label style="color:red">*</label>
+                            <div class="sexbox" id="Gender">
+                                <input type="radio" class="form-control" id="Male"
+                                       name="defaultExampleRadios">
+                                <label for="Male">Male</label>
+                                <input type="radio" id="Female" class="form-control"
+                                       name="defaultExampleRadios">
+                                <label for="Female">Female</label>
+                                <input type="radio" id="Others" class="form-control"
+                                       name="defaultExampleRadios">
+                                <label for="Others">Others</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label><label style="color:red">*</label>
+                            <input type="text" name="" id="PhoneNo" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Place</label><label style="color:red">*</label>
+                            <input type="text" name="date" id="Place" placeholder=""
+                                   class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Address</label><label style="color:red">*</label>
+                            <input type="text" name="" id="Address" placeholder="" class="form-control"
+                                   style="height: 50px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <!-- col-msx-12 started -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="title-of-h5">Education Details</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="add-delete" style="float: right !important;">
+                                    <img src="~/Cura/img/add.png" id="AddEducation" title="Add" width="30px;" alt="add image">
+                                    <img src="~/Cura/img/less.png" id="RemoveEducation" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table table-bordered" id="tblEducationDetails">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th style="padding-left: 10px; padding-right: 10px;">
+                                        <label>All</label>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="all" name="defaultExampleRadios">
+                                        </div>
+                                    </th>
+                                    @*<th>S.No</th>*@
+                                    <th>Education Qualification</th>
+                                    <th>Registration Number</th>
+                                    @*<th>University / Board</th>*@
+                                    <th>Place</th>
+                                    <th>Document Upload</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding-left: 10px;
+                                                        padding-right: 10px;">
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="no1" name="defaultExampleRadios">
+                                        </div>
+                                    </td>
+                                    @*<td><input type="text" id="EducationSno0" class="form-control"></td>*@
+                                    <td>
+                                        <select id="Qualification0" class="form-control">
+                                            <option value="">Select Qualification</option>
+                                            @foreach (var item in ViewBag.EducationalQualification as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItem">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td><input type="text" id="RegNo0" class="form-control"></td>
+                                    @*<td><input type="text" id="BoardAndUniversity0" class="form-control"></td>*@
+                                    <td><input type="text" id="EduPlace0" class="form-control"></td>
+                                    <td><input type="file" id="EduDocument0" name="std_pic" class="form-control" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div><!-- col-msx-12  closed -->
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <!-- col-msx-12 started -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="title-of-h5">Work Experience</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="add-delete" style="float: right !important;">
+                                    <img src="~/Cura/img/add.png" id="AddWorkExperience" title="Add" width="30px;" alt="add image">
+                                    <img src="~/Cura/img/less.png" id="RemoveWorkExperience" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table table-bordered" id="tblWorkExperience">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th style="padding-left: 10px; padding-right: 10px;">
+                                        <label>All</label>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="all" name="defaultExampleRadios">
+                                        </div>
+                                    </th>
+                                    @*<th>S.No</th>*@
+                                    <th>Organization Name</th>
+                                    <th>From Date</th>
+                                    <th>To Date</th>
+                                    <th>Place</th>
+                                    <th>Document Upload</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding-left: 10px;
+                                                        padding-right: 10px;">
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="no2" name="defaultExampleRadios">
+                                        </div>
+                                    </td>
+                                    @*<td id="WorkSno0"><input type="text" class="form-control"></td>*@
+                                    <td><input id="OrganizationName0" type="text" class="form-control"></td>
+                                    <td><input id="FromDate0" type="date" class="form-control"></td>
+                                    <td><input id="ToDate0" type="date" class="form-control"></td>
+                                    <td><input id="WorkPlace0" type="text" class="form-control"></td>
+                                    <td><input id="WorkDocument0" type="file" name="std_pic" class="form-control" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div><!-- col-msx-12  closed -->
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <!-- col-msx-12 started -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="title-of-h5">Official Document</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="add-delete" style="float: right !important;">
+                                    <img src="~/Cura/img/add.png" id="AddDocument" title="Add" width="30px;" alt="add image">
+                                    <img src="~/Cura/img/less.png" id="RemoveDocument" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered" id="tblDocument">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th style="padding-left: 10px; padding-right: 10px;">
+                                        <label>All</label>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="all" name="defaultExampleRadios">
+                                        </div>
+                                    </th>
+                                    @*<th>S.No</th>*@
+                                    <td>Document Type</td>
+                                    <td>Upload Document</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding-left: 10px;
+                                                        padding-right: 10px;">
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="no2" name="defaultExampleRadios">
+                                        </div>
+                                    </td>
+                                    @*<td><input type="text" id="txtDocument0" class="form-control"></td>*@
+                                    <td>
+                                        <select class="form-control" id="ddlSelectDocument0">
+                                            <option disabled selected value="">Select Document</option>
+                                            <option value="Aadharcard">Aadharcard</option>
+                                            <option value="Pancard">Pancard</option>
+                                            <option value="Passport">Passport</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="file" id="ddlDocument0" name="std_pic" class="form-control" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <div class="form-group">
+            <button class="btn btn-new" id="SaveBtn" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+
+        </div>
+
+    </div>
+
+</div>
+@*</form>*@
+@section Scripts{
+
+    <script type="text/javascript">
+        var educationCount = 1; workDetailsCount = 1; documentCount = 1;
+        var educationalQualification = JSON.parse('@Html.Raw(Json.Serialize(@ViewBag.EducationalQualification))');
+    </script>
+    <script src="@Url.Content("~/Script/Master/Staff.js")"></script>
+    <script type="text/javascript">
+        LoadCurrentDate1();
+    </script>
+}

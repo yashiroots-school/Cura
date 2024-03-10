@@ -1,0 +1,239 @@
+﻿
+@{
+    ViewData["Title"] = "EditNormalValue";
+}
+
+<center><h3>Edit Normal Vlaues</h3></center>
+<div class="col-6.5" style="padding:30px;">
+    <div class="border">
+        <div class="container" style="padding:20px;">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Test Name</label>
+                                <input readonly class="form-control" id="InvestigationListId" value="@ViewBag.Testid" />
+                                @*<select id="InvestigationListId" class="form-control" id="Tests">
+                                        @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                        {
+                                            if (@ViewBag.Testid == item.InvestigationListId)
+                                            {
+                                                <option selected value="@item.InvestigationListId">@item.InvestigationListName</option>
+                                            }else{
+                                                <option value="@item.InvestigationListId">@item.InvestigationListName</option>
+                                            }
+
+                                        }
+                                    </select>*@
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Test Parameter</label>
+                                <input readonly id="InvestigationListItem" class="form-control" id="txtTestParam" value="@ViewBag.InvestigationListItem" />
+                                <input id="txtTestPara" class="form-control" value="@ViewBag.InvestigationDataId" style="display:none;" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-1" style="padding-top:20px;text-align:right;">
+                                    <div class="form-group">
+                                        @{ 
+                                            var ids1 = "";
+                                            if (@ViewBag.IsMultiValu)
+                                            {
+                                                ids1 = "checked";
+                                            }
+                                        }
+                                        <input class="form-control" id="chkMulti" type="checkbox" @ids1 onchange="ShowTable()" />
+                                    </div>
+                                </div>
+                                <div class="col-9">
+                                    <div class="form-group">
+                                        <label>Normal Value</label>
+                                        @{
+                                            var norm = "";
+                                            var ids = "";
+                                            if (@ViewBag.IsMultiValu)
+                                            {
+                                                ids = "block";
+                                                norm = "";
+                                            }
+                                            else
+                                            {
+                                                ids = "none";
+                                                norm = @ViewBag.NegativeValu;
+                                            }
+                                        }
+                                        <input id="NormalValue" class="form-control" value="@norm" />
+                                    </div>
+
+                                </div>
+                                <div class="col-1" style="padding-top:20px;text-align:right;display:@ids;" id="btnAdd">
+                                    <div class="form-group">
+                                        <button class="btn btn-new" type="submit" onclick="add()">Add</button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Unit</label>
+                                <input id="Unit" readonly class="form-control" id="txtunit" value="@ViewBag.Unit" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12" id="tblMulti" style="overflow-y: auto;height:200px;border:groove;display:@ids;">
+                            <table class="ar">
+                                <thead style="background-color: #3c6b9a; color: white; text-align:center;">
+                                    <tr>
+                                        <th style="text-align:center;">Test Name</th>
+                                        <th style="text-align:center;">Test Parameter</th>
+                                        <th style="text-align:center;">Normal Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbAdd">
+
+                                    @{
+                                        if (@ViewBag.IsMultiValu)
+                                        {
+                                            var temp = @ViewBag.NormalValue;
+                                            var sp = @temp.Split("|");
+                                            var cnt1 = 0;
+                                            foreach (var item in @sp)
+                                            {
+                                                cnt1++;
+                                                var t = @item.Split("_")[1];
+                                    <tr>
+                                        <td style="padding:2px;text-align:center;"><label id="TestName">@ViewBag.Testid</label></td>
+                                        <td style="padding:2px;text-align:center;"><label id="TestParameter">@ViewBag.InvestigationListItem</label></td>
+                                        <td style="padding:2px;text-align:center;"><input type="text" style="text-align:center;" id="NormalVale_@cnt1" value="@t" /></td>
+                                        
+                                    </tr>
+                                                }
+                                            }
+
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Category Name</label>
+                                <input readonly class="form-control" id="InvestigationCategory" value="@ViewBag.InvestigationCategoryId" />
+                                @*<select class="form-control" id="InvestigationCategory">
+                                        @foreach (var item in ViewBag.InvestigationCategory as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationCategory>)
+                                        {
+                                            if (@ViewBag.InvestigationCategoryId == item.InvestigationCategoryId)
+                                            {
+                                                <option selected value="@item.InvestigationCategoryId">@item.InvestigationCategoryName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.InvestigationCategoryId">@item.InvestigationCategoryName</option>
+                                            }
+
+                                        }
+                                    </select>*@
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Negative Value</label>
+                                <input readonly class="form-control" id="txtNeg" value="@ViewBag.NegativeValue" />
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding:20px;">
+                        <center>
+                            <div class="form-group">
+                                <button class="btn btn-new" onclick="EditSave()" type="submit">Save</button>
+                            </div>
+                        </center>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div style="padding:30px;">
+    <center>
+        <h5 style="color:lightgray;">Note : If you want add multiple normal value then you should selecte given (Multi) chekcbox.</h5>
+    </center>
+</div>
+<script>
+
+    function ShowTable() {
+        
+        var reslut = $('#chkMulti').is(':checked');
+        if (reslut) {
+            $('#tblMulti').css('display', 'block');
+            $('#btnAdd').css('display', 'block');
+        } else {
+            $('#tblMulti').css('display', 'none');
+            $('#btnAdd').css('display', 'none');
+        }
+    }
+
+    function EditSave() {
+        
+        var id = $('#txtTestPara').val();
+        var reslut = $('#chkMulti').is(':checked');
+        var Normal = '';
+        var IsMuti = false;
+
+        var rowcount = $('#tbAdd tr').length;
+        if (rowcount != 0 && reslut) {
+            for (var i = 1; i <= rowcount; i++) {
+                Normal += i + "_" + $('#NormalVale_' + i).val() + "|";
+            }
+            Normal = Normal.substring(0, Normal.length - 1);
+            IsMuti = true;
+        } else {
+            Normal = $('#NormalValue').val();
+        }
+
+        $.ajax({
+            url: "/Investigation/SaveEditedRecored",
+            data: { dataid: id, Normalvalue: Normal, IsMuti: IsMuti },
+            type: "POST",
+            dataType: "json",
+            success: function (data) {
+                alert(data);
+                cnt = 0;
+                $("#tbAdd").html('');
+                var url = '@Url.Content("~/Investigation/AddNormalValue/")';
+                window.location.href = url;
+            },
+            error: function (errormessage) {
+                alert(errormessage);
+            }
+        });
+
+    }
+    var cnt = 0;
+    function add() {
+        var rowcount = $('#tbAdd tr').length;
+        rowcount++;
+        
+        html = '';
+        html += '<tr>';
+        html += '<td style="text-align:center;"><label id="TestName">' + $('#InvestigationListId').val() + '</label></td>';
+        html += '<td style="display:none;"><label id="TestId">' + $('#txtTestPara').val() + '</label></td>';
+        html += '<td style="text-align:center;"><label id="TestParameter">' + $('#InvestigationListItem').val() + '</label></td>';
+        html += '<td style="text-align:center;"><input type="text" style="text-align:center;" id="NormalVale_' + rowcount + '" value="' + $('#NormalValue').val()+'"/></td>';
+        html += '</tr>';
+        $('#tbAdd').append(html);
+        $('#txtNormal').val('');
+    }
+
+</script>

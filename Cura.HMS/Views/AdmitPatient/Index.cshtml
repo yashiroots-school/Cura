@@ -1,0 +1,327 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Admit Patient</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="~/AdmitPatient/create"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="/AdmitPatient/create">Admit Patient</a></li>
+                    <li><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
+                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
+                    @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
+                        <li><a href="death-certificate.html">Death Certificate</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Current Date</label>
+                    <input type="date" id="Datecurrent" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Department</label>
+                    <select class="form-control" id="filterDepartment">
+                        <option selected value="">Select Department</option>
+                        @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Doctor</label>
+                    <select class="form-control" id="filterDoctor">
+                        <option selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            <option value="@item.StaffId">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" onclick="GetExcelReport()" data-dismiss="modal">Download Excel</button>
+                    <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>
+        @*<div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Search By</label>
+                        <select class="form-control" id="RoomType" onchange="GetReport()">
+                            <option value="All">All</option>
+                            @foreach (var item in ViewBag.RoomType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingRoomDetails>)
+                            {
+                                <option value="@item.RoomType">@item.RoomType</option>
+                            }
+
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3" style="padding-top: 30px;">
+                    <div class="sexbox">
+                        <input type="checkbox" id="Empty" class="form-control" name="defaultExampleRadios">
+                        <label for="Female">Total Empty: @ViewBag.IsActive</label>
+                    </div>
+                </div>
+                <div class="col-md-3" style="padding-top: 30px;">
+                    <div class="sexbox">
+                        <input type="checkbox" id="Occupied" class="form-control" name="defaultExampleRadios">
+                        <label for="Female">Total Occupied: @ViewBag.DeActive</label>
+                    </div>
+                </div>
+
+            </div>*@
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblAdmitPatient">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>IPDNo</th>
+                            <th>Name</th>
+                            <th>SurName</th>
+                            <th>CardNo</th>
+                            <th>CareOf</th>
+                            @*<th>Gender</th>
+                            <th>Age</th>*@
+                            <th>Address</th>
+                            <th>Phone</th>
+                            <th>Department</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            @*<th>IDBINumber</th>
+                                <th>RoomType</th>
+                                <th>BedNo</th>
+                                <th>SelectBed</th>*@
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+
+    <script type="text/javascript">
+        LoadCurrentDate() //cura.js
+        LoadFromToDate(); //cura.js
+        $(document).ready(function () {
+            var todayDate = $("#Datecurrent").val();
+            LoadData(todayDate, todayDate);
+        })
+        function GetDataDateWise() {
+            var fromDate = $("#fromDate").val();
+            var toDate = $("#toDate").val();
+            var doctor = $("#filterDoctor option:selected").val();
+            var department = $("#filterDepartment option:selected").val();
+            $('#tblAdmitPatient').DataTable().destroy();
+            LoadData(fromDate, toDate, doctor, department);
+        }
+
+        function GetExcelReport() {
+            var fromDate = $("#fromDate").val();
+            var toDate = $("#toDate").val();
+            var doctor = $("#filterDoctor option:selected").val();
+            var department = $("#filterDepartment option:selected").val();
+
+            //$.post("/AdmitPatient/GenerateExcelReport?"
+            //    + "fromdate=" + JSON.stringify(fromDate)
+            //    + "&todate=" + JSON.stringify(toDate)
+            //    + "&doctorId=" + JSON.stringify(doctor),
+            //    + "&departmentId=" + JSON.stringify(department),function (result) {
+            //});
+
+            //$.ajax({
+            //    url: "/AdmitPatient/GenerateExcelReport?fromdate=" + fromDate + "&todate=" + toDate + "&doctorId=" + doctor + "&departmentId=" + department + "",
+            //    type: "POST",
+            //    dataType: "json",
+            //    success: function (result) {
+
+            //    },
+            //    error: function (errormessage) {
+
+            //    }
+            //});
+
+            window.location = "/AdmitPatient/GenerateExcelReport?fromdate=" + fromDate + "&todate=" + toDate + "&doctorId=" + doctor + "&departmentId=" + department + "";
+        }
+
+        function LoadData(fromDate, toDate, doctor, department) {
+            $("#tblAdmitPatient").DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                retrieve: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/AdmitPatient/LoadTable?fromdate=" + fromDate + "&todate=" + toDate + "&doctorId=" + doctor + "&departmentId=" + department + "",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                    }
+                },
+                columns: [
+                    { data: "id" },
+                    { data: "name" },
+                    { data: "surName" },
+                    { data: "cardNo" },
+                    { data: "careOf" },
+                    //{ data: "gender" },
+                    //{ data: "age" },
+                    { data: "address" },
+                    { data: "contactNumber" },
+                    { data: "department" },
+                    { data: "doctor" },
+                    { data: "date" },
+                    //{ data: "idbiNumber" },
+                    //{ data: "roomType" },
+                    //{ data: "bedNo" },
+                    //{ data: "selectBed" },
+                    {
+                        data: "id",width:"100px",
+                        render: function (data, type, row) {
+                            if (isAdmin == "true") {
+                                return `<a href="/AdmitPatient/Edit/${data}" ><img src="/Cura/img/edit.png" alt="Edit" width="20px;"></a>` +
+                                    `<a style="margin-left:10px;" onclick="OnClickDelete(${data})" ><img src="/Cura/img/delete.png" alt="print" width="20px;"></a>` +
+                                    `<a style="margin-left:10px;" href="/AdmitPatient/PrintReport/${data}" target="_blank"><img src="/Cura/img/print.svg" alt="print" width="20px;"></a>` +
+                                    `<a style="margin-left:10px;" href="/AdmitPatient/PrintLabel/${data}" target="_blank"><img src="/Cura/img/inpatient.png" alt="print" width="20px;"></a>`;
+                            }
+                            else {
+                                return `<a href="/AdmitPatient/Edit/${data}" target="_blank"><img src="/Cura/img/edit.png" alt="Edit" width="20px;"></a>` +
+                                    `<a style="margin-left:10px;" href="/AdmitPatient/PrintReport/${data}" target="_blank"><img src="/Cura/img/print.svg" alt="print" width="20px;"></a>` +
+                                    `<a style="margin-left:10px;" href="/AdmitPatient/PrintLabel/${data}" target="_blank"><img src="/Cura/img/inpatient.png" alt="print" width="20px;"></a>`;
+                            }
+                        }
+                       
+                    }
+                ]
+            });
+        }
+
+        function GetReport() {
+            var RoomType = $("#RoomType option:selected").text();
+            var TotalEmpty = '';
+            if ($('#Empty').is(":checked") == true) {
+                TotalEmpty = "true";
+            }
+            else {
+                TotalEmpty = "true";
+            }
+            var TotalOccupied = '';
+            if ($('#Occupied').is(":checked") == true) {
+                TotalOccupied = "true";
+            }
+            else {
+                TotalOccupied = "false";
+            }
+            $('#tblAdmitPatient').DataTable().destroy();
+            $("#tblAdmitPatient").DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                retrieve: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/AdmitPatient/GetReport?RoomType=" + RoomType + "&TotalEmpty=" + TotalEmpty + "&TotalOccupied=" + TotalOccupied + "",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                    }
+                },
+                columns: [
+                    { data: "name" },
+                    { data: "cardNo" },
+                    { data: "gender" },
+                    { data: "age" },
+                    { data: "department" },
+                    { data: "doctor" },
+                    { data: "date" },
+                    { data: "idbiNumber" },
+                    { data: "roomType" },
+                    { data: "bedNo" },
+                    { data: "selectBed" },
+
+                    {
+                        data: "id",
+                        render: function (data, type, row) {
+                            return `<a href="/Billing/PrintReport/${data}" target="_blank"><img src="/Cura/img/edit.png" alt="print" width="20px;"></a>`;
+                        }
+                    }
+                ]
+            });
+        }
+
+
+        function OnClickDelete(id) {
+            showModelDialogBox("Delete InPatient: " + id, "Are you Sure ?", true, true, "Delete", "Close", "deleteInPatient('" + id + "')", "", "", "");
+        }
+
+        function deleteInPatient(id) {
+            $.ajax({
+                url: "/AdmitPatient/DeleteInPatient/",
+                data: { id: id },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    if (data) {
+                        showModelDialogBox("Success", "Record deleted successfully.", false, true, "", "Close", "", "", "", "");
+                        GetDataDateWise();
+                    }
+                    else {
+                        showModelDialogBox("Alert", "An error occurred while processing your request.", false, true, "", "Close", "", "", "", "");
+                    }
+                },
+                error: function (errormessage) {
+                }
+            });
+        }
+    </script>
+}

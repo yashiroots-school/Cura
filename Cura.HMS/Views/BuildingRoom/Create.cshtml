@@ -1,0 +1,250 @@
+﻿
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-md-6">
+                <label>Select Building Block</label>
+                <div class="form-group">
+                    <select id="BuildingBlockName" onchange="LoadNoOfFloors()" name="Title" class="form-control">
+                        <option value="">--Select Building Block--</option>
+                        @foreach (var data in ViewBag.BuildingType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingTypes>)
+                        {
+                            <option value="@data.BuldingBlockName">@data.BuldingBlockName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Select Floor No</label>
+                <div class="form-group">
+                    <select id="SelectFloorNo" name="Title" class="form-control">
+                        <option value="">--Select Floor No--</option>
+                        @foreach (var data in ViewBag.BuildingType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingTypes>)
+                        {
+                            <option value="@data.NoofFloors">@data.NoofFloors</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+
+            <div class="col-md-6">
+                <label>Room Code</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" id="RoomCode">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>RoomType</label>
+                <div class="form-group">
+                    <select id="RoomType" name="Title" class="form-control">
+                        <option value="">--Select Room Type--</option>
+                        @foreach (var data in ViewBag.RoomType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@data.DataListItem">@data.DataListItem</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+
+            <div class="col-md-6">
+                <label>Room Charges</label>
+                <div class="form-group">
+                    <input type="text" id="RoomCharges" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label>Room Number</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="NoofRooms">
+                </div>
+            </div>
+            @*<div class="col-md-6">
+                    <label>Add Room Setup</label>
+                    <div class="form-group">
+                        <input type="text" id="AddRoomSetup" class="form-control">
+                    </div>
+                </div>*@
+
+        </div>
+
+        @*<div class="row">
+
+            @*<div class="col-md-6">
+                <label>BuildingID</label>
+                <div class="form-control">
+                    <select id="SelectFloorNo" name="Title" class="col-form-label">
+                        <option value="">--Select Floor No--</option>
+                    </select>
+                </div>
+            </div>*@
+        @*</div>*@
+        <div class="row">
+            <div class="col-md-4">
+
+            </div>
+            <div class="col-md-4">
+                <input class="btn btn-new" type="button" onclick="SaveRoomDetails()" value="Save" />
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblBuildingBlock">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>BlockName</th>
+                            <th>Floor No</th>
+                            <th>Room Code</th>
+                            <th>Room Type</th>
+                            <th>Room Charges</th>
+                            @*<th>Add Room Setup</th>*@
+
+                            <th>Room Number</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*<div class="form-check">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    <label>Add Room Setup</label>
+                    <div class="registrartinnotext">
+                         <input type="text" name="" id="AddRoomSetup" placeholder="">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-check">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+
+                    <div class="registrartinnotext">
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    <label>RoomCharges</label>
+                    <div class="registrartinnotext">
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-check">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    <label>AddRoomSetup</label>
+                    <div class="registrartinnotext">
+                        <input type="text" name="" id="AddRoomSetup" placeholder="">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class=" form-check" id="SelectBuildingBlock">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    <label>Select Building Block</label>
+                    <div class="registrartinnotext">
+                        <select id="SelectFloorNo" name="Title" class="col-form-label">
+                            <option value="">--Select Building Block--</option>
+
+                        </select>
+                    </div>
+
+                </div>>
+            </div>
+        </div>
+    </div>
+    <div class=" form-check" id="SelectFloorNo">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    <label>Select Floor No</label>
+                    <div class="registrartinnotext">
+                        <select id="SelectFloorNo" name="Title" class="col-form-label">
+                            <option value="">--Select Floor No--</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>       <div class="form-check">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    <label>NoofRooms</label>
+                    <div class="registrartinnotext">
+                        <input type="text" name="" id="NoofRooms" placeholder="">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check">
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+
+                    <label>BuildingID</label>
+                    <div class="registrartinnotext">
+                        <input type="text" name="" id="BuildingID" placeholder="">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@
+
+@*<div>
+        <div class="center-arrow">
+            <input type="button" onclick="SaveRoomDetails()" value="Save" {background-color: #008CBA;} />
+
+        </div>
+
+    </div>*@
+
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/BuildingRoom.js")"></script>
+}
+
+

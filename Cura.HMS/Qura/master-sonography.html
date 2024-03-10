@@ -1,0 +1,698 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Admin Dashboard</title>
+    <!-- Custom fonts for this template-->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+	<link rel="icon" href="img/favicon.png" type="image/favicon">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-labels/src/chartjs-plugin-labels.js"></script>
+</head>
+
+<body id="page-top">
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="dashboard2.html">
+                <div class="sidebar-brand-icon logohead">
+                    <i class="fas fa-laugh-wink">
+                      <img src="img/logoicon.png" alt="logo icon">
+                    </i>
+                </div>
+                <div class="sidebar-brand-text mx-3">
+                    <img src="img/logotext.png" alt="log text">
+                </div>
+            </a>
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+			
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item active">
+                <a class="nav-link" href="dashboard2.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span></a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider">
+
+            <!-- Nav Item - Pages Collapse Menu -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="report.html">
+                    <i class="fas fa-download"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+			
+			<hr class="sidebar-divider d-none d-md-block">
+			
+			<li class="nav-item">
+                <a class="nav-link collapsed" href="bill-report.html">
+                    <i class="fas fa-download"></i>
+                    <span>Billing Reports</span>
+                </a>
+            </li>
+	
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="doctor-statistic.html">
+                    <i class="fas fa-download"></i>
+                    <span>Statistic</span>
+                </a>
+            </li>
+	
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler (Sidebar) -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+        <!-- End of Sidebar -->
+
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+				
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <!-- Sidebar Toggle (Topbar) -->
+                    <ul class="x-navigation x-navigation-horizontal x-navigation-panel">
+                        <!-- TOGGLE NAVIGATION -->
+                        <div>
+                           <ul class="nav site-nav">
+                                <li>
+                                    <a href="dashboard2.html" class="active">
+                                         Master
+                                    </a>
+                                    <div class="bottom_menu active">
+                                        <ul class="submenu">
+                                            <li>
+                                                <a class="icon_img" href="master-data-listitem.html"><img src="img/data.svg" width="30px";/><br>Data/D-list Item</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="master-investigation.html"><img src="img/investigation2.svg" class="icon_img" /><br>Investigation Bill</a>
+                                            </li>
+                                            <li>
+                                                <a class="active icon_img" href="master-sonography.html"><img src="img/sonography.svg" class="icon_img" /><br>Sonography Bill</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="master-inpatient.html"><img src="img/in-patient.svg" class="icon_img" /><br>In-Patient Bill</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="master-outpatient.html"><img src="img/out-patient.svg" class="icon_img" /><br>Outpatient Bill</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="master-consultancy.html"><img src="img/consultancy.svg" class="icon_img" /><br>Consultancy Bill</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="master-xray.html"><img src="img/xray.svg" class="icon_img" /><br>X-Ray Bill</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="master-echo.html"><img src="img/ultrasound.svg" class="icon_img" /><br>ECHO Bill</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="dashboard-staff.html">Staff</a>
+                                    <div class="bottom_menu">
+                                        <ul>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/registration.svg" /> <br>Registration</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/attandence.svg" /><br>Attendance</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/payroll.svg" /> <br>Parole</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/settings.svg" /> <br>Department Configuration</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="dashboard-login.html">Login</a>
+                                    <div class="bottom_menu">
+                                        <ul>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/members1.png" /> <br>Generate Password</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novices.png" /><br>Manage Password</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Login Permission</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/profession.png" /> <br>Login Tracking</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="dashboard-investigation.html">Investigation</a>
+                                    <div class="bottom_menu">
+                                        <ul>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/members1.png" /> <br>Add Test</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novices.png" /><br>Add Normal Value Allocation </a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Allocate Position</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="dashboard-setup.html">Hospital Setup</a>
+                                    <div class="bottom_menu">
+                                        <ul>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/members1.png" /> <br>Building Set Up</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novices.png" /><br>Room Set Up</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Room Type</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novices.png" /><br>Room Manages</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Bed Manage</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="dashboard-drugs.html">Drugs</a>
+                                    <div class="bottom_menu">
+                                        <ul>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/members1.png" /> <br>Vender</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novices.png" /><br>Manifactors</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Add Mediation</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novices.png" /><br>Initial Stock</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Current Stock</a>
+                                            </li>
+                                            <li>
+                                                <a class="icon_img" href="#"><img src="img/novpezprof.png" /> <br>Purchase</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>  
+                    </ul>
+                    <!-- Topbar Navbar -->
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-bell fa-fw"></i>
+                                <!-- Counter - Alerts -->
+                                <!-- <span class="badge badge-danger badge-counter">3+</span> -->
+                            </a>
+                            <!-- Dropdown - Alerts -->
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="alertsDropdown">
+                                <h6 class="dropdown-header">Node Details
+                                </h6>
+                                <div>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-primary">
+                                                <i class="fas fa-hospital-user text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+
+                                            <span class="font-weight-bold">Patient Name</span>
+                                            <div class="small text-gray-500">James Charles</div>
+
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-success">
+                                                <i class="fas fa-receipt text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="font-weight-bold">Receipt No.</span>
+                                            <div class="small text-gray-500">123456</div>
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-warning">
+                                                <i class="fas fa-users-cog text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="font-weight-bold">Admin</span>
+                                            <div class="small text-gray-500">John Xyz</div>
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-primary">
+                                                <i class="fas fa-vials text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+
+                                            <span class="font-weight-bold">Lab</span>
+                                            <div class="small text-gray-500">RML pathlab</div>
+
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-success">
+                                                <i class="fas fa-warehouse text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="font-weight-bold">Ward No.</span>
+                                            <div class="small text-gray-500">102</div>
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-warning">
+                                                <i class="fas fa-warehouse text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="font-weight-bold">Ward Details</span>
+                                            <div class="small text-gray-500">First Floor</div>
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-primary">
+                                                <i class="fas fa-user-nurse text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+
+                                            <span class="font-weight-bold">Asign to</span>
+                                            <div class="small text-gray-500">Ms Jenifer</div>
+
+                                        </div>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <div class="mr-3">
+                                            <div class="icon-circle bg-success">
+                                                <i class="fas fa-notes-medical text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="font-weight-bold">Medical</span>
+                                            <div class="small text-gray-500">4 Days</div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <!-- <a class="dropdown-item text-center small text-gray-500" href="#">Show All Alerts</a> -->
+                            </div>
+                        </li>
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <!-- Nav Item - User Information -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Admin</span>
+                                <img class="img-profile rounded-circle" src="https://source.unsplash.com/QAB-WJcbgJk/60x60">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
+                                </a>
+
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
+                                </a>
+                            </div>
+                        </li>
+
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                
+                <div class="container-fluid" style="padding-top: 6rem;">
+						<div class="row">
+							<div class="col-md-12">
+                                <h4 class="sub-header" style="background-color: #3c6b9a;">Master</h4>
+                            </div>
+						</div>
+                    <div class="submenu-border">
+                        <div class="container-fluid">
+                            <div class="row" style="padding-top: 15px;">
+                                <div class="col-md-1">
+                                    <label>Item Name:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div class="registrartinnotext">
+                                            <input type="text" class="institutiontextbox form-control">
+                                            <i style="padding-left: 10px;" class="fas fa-plus pointer" data-toggle="modal" data-target="#dataname" data-dismiss="modal">
+                                            </i>
+                                            <i style="padding-left: 10px;" class="fas fa-edit pointer" data-toggle="modal" data-target="#dataname" data-dismiss="modal">
+                                            </i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1"> 
+                                    <a href="#"><button class="btn btn-new" type="button">Save</button></a>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="modal-footer">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Item Name List:</label>
+                                        <select class="form-control">
+                                            <option value="">Country</option>
+                                            <option value="">State</option>
+                                            <option value="">District</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Value:</label>
+                                        <input type="text" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-1" style="padding-top: 20px;"> 
+                                    <a href="#"><button class="btn btn-new" type="button">Save</button></a>
+                                </div>
+                            </div>
+                            <div class="row" style="padding-bottom: 5px;">
+                                <div class="col-md-1">
+                                        
+                                </div>
+                                <div class="col-md-1">
+                                    
+                                </div>
+                                <div class="col-md-6"> 
+                                    
+                                </div>
+                                <div class="col-md-4"> 
+                                    <div id="custom-search-input" style="padding-bottom: 10px;">
+                                        <div class="search-container button">
+                                            <form>
+                                              <input type="text" placeholder="Search.." class="form-control" name="search">
+                                              <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                            </form>
+                                      </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive"><!-- col-msx-12 started -->
+                                    <table class="table table-bordered">
+                                        <thead style="background-color: #3c6b9a; color: white;">
+                                          <tr>
+                                            <th>
+                                                <div class="sexbox">
+                                                    <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                                </div>
+                                            </th>
+                                            <th>S.No</th>
+                                            <th>D-List Item</th>
+                                            <th>Name</th>
+                                            <th>Action</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <th>
+                                                <div class="sexbox">
+                                                    <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                                </div>
+                                            </th>
+                                            <td>1</td>
+                                            <td>Country</td>
+                                            <td>India</td>
+                                            <td>
+                                                <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <th>
+                                                <div class="sexbox">
+                                                    <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                                </div>
+                                            </th>
+                                            <td>2</td>
+                                            <td>Country</td>
+                                            <td>India</td>
+                                            <td>
+                                                <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                            </td> 
+                                          </tr>
+                                          <tr>
+                                            <th>
+                                                <div class="sexbox">
+                                                    <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                                </div>
+                                            </th>
+                                            <td>3</td>
+                                            <td>Country</td>
+                                            <td>India</td>
+                                            <td>
+                                                <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                            </td> 
+                                          </tr>
+                                          <tr>
+                                            <th>
+                                                <div class="sexbox">
+                                                    <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                                </div>
+                                            </th>
+                                            <td>4</td>
+                                            <td>Country</td>
+                                            <td>India</td>
+                                            <td>
+                                                <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <th>
+                                                <div class="sexbox">
+                                                    <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                                </div>
+                                            </th>
+                                            <td>5</td>
+                                            <td>Country</td>
+                                            <td>India</td>
+                                            <td>
+                                                <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                            </td> 
+                                          </tr>
+                                        </tbody>
+                                    </table>
+                                </div><!-- col-msx-12  closed -->
+                            </div>
+                            
+                                <div class="row">
+                                    <div class="col-sm-12"><!--pagination started--> 
+                                        <div class="pagination">
+                                              <a href="#">&laquo;</a>
+                                              <a href="#" class="active">1</a>
+                                              <a href="#">2</a>
+                                              <a href="#">3</a>
+                                              <a href="#">4</a>
+                                              <a href="#">5</a>
+                                              <a href="#">6</a>
+                                              <a href="#">&raquo;</a>
+                                        </div> 
+                                    </div> <!--pagination closed-->
+                                </div>
+                        </div>
+                    </div>
+
+				</div>
+            <!-- End of Page Wrapper -->
+   
+            <!-- Scroll to Top Button-->
+            <a class="scroll-to-top rounded" href="#page-top">
+                <i class="fas fa-angle-up"></i>
+            </a>
+
+            <div class="modal fade" id="dataname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">List Item</h5>
+                            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">×</span>
+							</button>
+                        </div>
+                        
+                        <div class="col-md-12 col-sm-12 col-xs-12 table-responsive"><!-- col-msx-12 started -->
+                            <div class="row" style="padding-top: 10px;">
+                                <div class="col-md-1">
+                                        
+                                </div>
+                                <div class="col-md-1">
+                                    
+                                </div>
+                                <div class="col-md-6"> 
+                                    
+                                </div>
+                                <div class="col-md-4"> 
+                                    <div id="custom-search-input" style="padding-bottom: 10px;">
+                                        <div class="search-container button">
+                                            <form>
+                                              <input type="text" placeholder="Search.." class="form-control" name="search">
+                                              <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                            </form>
+                                      </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <table class="table table-bordered" style="margin-bottom: 10px;">
+                                <thead style="background-color: #3c6b9a; color: white;">
+                                  <tr>
+                                    <th>S.No</th>
+                                    <th>Data</th>
+                                    <th>Action</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr>
+                                    <td>1</td>
+                                    <td>Country</td>
+                                    <td>
+                                        <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+										<span class="delete-icon"><a href="#"><img src="img/delete.png" alt="Delete Image" height="15px;"></a></span>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td>2</td>
+                                    <td>Country</td>
+                                    <td>
+                                        <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+										<span class="delete-icon"><a href="#"><img src="img/delete.png" alt="Delete Image" height="15px;"></a></span>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td>3</td>
+                                    <td>Country</td>
+                                    <td>
+                                        <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+										<span class="delete-icon"><a href="#"><img src="img/delete.png" alt="Delete Image" height="15px;"></a></span>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td>4</td>
+                                    <td>Country</td>
+                                    <td>
+                                        <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+										<span class="delete-icon"><a href="#"><img src="img/delete.png" alt="Delete Image" height="15px;"></a></span>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td>5</td>
+                                    <td>Country</td>
+                                    <td>
+                                        <span class="edit-icon"><a href="#"><img src="img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+										<span class="delete-icon"><a href="#"><img src="img/delete.png" alt="Delete Image" height="15px;"></a></span>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bootstrap core JavaScript-->
+            <script src="js/jquery.min.js"></script>
+            <script src="js/bootstrap.bundle.min.js"></script>
+
+            <!-- Core plugin JavaScript-->
+            <script src="js/jquery.easing.min.js"></script>
+
+            <!-- Custom scripts for all pages-->
+            <script src="js/sb-admin-2.min.js"></script>
+
+            <!-- Page level plugins -->
+            <!-- <script src="js/Chart.min.js"></script> -->
+
+
+            <!-- Page level custom scripts -->
+            <script src="js/demo/chart-area-demo.js"></script>
+            <script src="js/demo/chart-area-demo3.js"></script>
+            <script src="js/demo/chart-pie-demo.js"></script>
+            <script src="js/demo/chart-bar-demo.js"></script>
+            <script src="js/demo/patienthistory.js"></script>
+            <script src="js/demo/billing.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.min.js"></script>
+            <script>
+                $(function() {
+                    $("#julian").popover();
+                });
+
+                $(document).ready(function() {
+
+                    $('#calendar').fullCalendar({})
+
+                    // Tab Patient registrartin
+                    $('#tab-content> div').hide();
+                    $('#tab-content>div:first').show();
+
+                    $('#New_patient_registration ul li').click(function() {
+                        $('#New_patient_registration ul li a').removeClass("active");
+                        $(this).find('a').addClass("active");
+                        $('#tab-content > div').hide();
+                        var indexer = $(this).index();
+                        $('#tab-content>div:eq(' + indexer + ')').fadeIn();
+                    });
+
+                });
+            </script>
+
+
+</body>
+
+</html>

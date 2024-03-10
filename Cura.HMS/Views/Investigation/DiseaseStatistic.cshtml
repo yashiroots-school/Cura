@@ -1,0 +1,167 @@
+﻿
+@{
+    ViewData["Title"] = "DiseaseStatistic";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid" style="padding-top: 6rem;">
+    <div class="border">
+        <div class="container">
+            <div class="row" style="padding-top: 15px;">
+                <div class="col-md-6">
+                    <div class="form-group">
+
+                        <label>From Date</label>
+                        <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>To Date</label>
+                        <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="padding-bottom: 15px;">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Disease</label><label style="color:red">*</label>
+                        <select class="form-control" id="ddlDisease">
+                            <option disabled selected value="">Select Disease</option>
+                            @foreach (var item in ViewBag.DiseaseList as IEnumerable<string>)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="padding-bottom: 15px;">
+                <div class="col-md-12" style="text-align:center">
+                    <button class="btn btn-save" onclick="GetTblDiseaseStatistics()" type="button">Search</button>
+                    <button class="btn btn-new" type="button" id="downloadButton" style="display:none" onclick="GetDiseasedPatientExcelReport()" data-dismiss="modal">Download Excel</button>
+                    <button class="btn btn-new" type="button" id="printButton" style="display:none" onclick="PrintDiseasedPatient()" data-dismiss="modal">Print</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr style="height:10px">
+                                <th>Disease Name</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblDiseaseCount"><tr>No Records Found!!</tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <br />
+            <div class="row" id="patientDiseaseGrid" style="display:none">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <table class="table table-bordered table-striped" id="tblPatientDisease">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr style="height:10px">                                
+                                <th>Name</th>
+                                <th>CardNo</th>
+                                <th>Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            $("#Open_Investigation .submenu li a").eq(4).addClass("active");
+        });
+
+        function GetTblDiseaseStatistics() {
+            var disease = $("#ddlDisease option:selected").val();
+            var from_date = $("#fromDate").val();
+            var to_date = $("#toDate").val();
+            $.ajax({
+                url: '/Investigation/GetDiseaseCount',
+                data: {
+                    DiseaseName: disease,
+                    fromDate: from_date,
+                    toDate: to_date
+                },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    $("#tblDiseaseCount").html('');
+                    $("#tblDiseaseCount").append('<tr style="background:white"><td>' + data.diseaseName + '</td><td><a href="#" onclick="displayPatientDetails()"><b>' + data.diseaseCount + '</b></a></td></tr>');
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        };
+
+        function displayPatientDetails() {
+            $("#patientDiseaseGrid").show();
+            $("#downloadButton").show();
+            $("#printButton").show();            
+            var disease = $("#ddlDisease option:selected").val();
+            var fromDate = $("#fromDate").val();
+            var toDate = $("#toDate").val();
+            $('#tblPatientDisease').DataTable().destroy();
+            $("#tblPatientDisease").DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+
+                searching: { regex: true },
+                ajax: {
+                    url: "/Investigation/GetDiseasedPatientDetail?DiseaseName=" + disease + "&fromdate=" + fromDate + "&todate=" + toDate + "&name=" + name + "",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                    }
+                },
+                columns: [                   
+                    { data: "patientName" },
+                    { data: "cardNo" },
+                    { data: "contactNumber" }
+                    //{
+                    //    data: "labInvestigationId",
+                    //    render: function (data, type, dataToSet) {
+                    //        if (isAdmin == "true") {
+                    //            return `<span class="edit-icon"><a href="/Investigation/EditLabInvestigation/${dataToSet.labInvestigationId}"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                    //            <span class="print-icon"><a href="/Investigation/PrintLabReport/${dataToSet.labInvestigationId}" target="_blank"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>
+                    //            <span class="delete-icon" style="display:none" onclick="OnClickDelete('${dataToSet.name}','${dataToSet.patientRegistrationId}')"><img src="/Cura/img/delete.png" alt="Delete Image" height="15px;"></span>`;
+                    //        }
+                    //        else {
+                    //            return `<span class="edit-icon"><a href="/Investigation/EditLabInvestigation/${dataToSet.labInvestigationId}"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>
+                    //                <span class="print-icon"><a href="/Investigation/PrintLabReport/${dataToSet.labInvestigationId}" target="_blank"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>`;
+                    //        }
+                    //    }
+                    //}
+                ]
+            });
+        };
+        function GetDiseasedPatientExcelReport() {
+            var disease = $("#ddlDisease option:selected").val();
+            var fromDate = $("#fromDate").val();
+            var toDate = $("#toDate").val();
+            window.location = "/Investigation/GetDiseasedPatientExcelReport?DiseaseName=" + disease + "&fromdate=" + fromDate + "&todate=" + toDate + "&name=" + name + "";
+        }
+
+        function PrintDiseasedPatient() {
+            var disease = $("#ddlDisease option:selected").val();
+            var fromDate = $("#fromDate").val();
+            var toDate = $("#toDate").val();
+            window.open("/Investigation/PrintDiseasedPatient?DiseaseName=" + disease + "&fromdate=" + fromDate + "&todate=" + toDate + "&name=" + name + "", "_blank") 
+            //window.location = "/Investigation/PrintDiseasedPatient?DiseaseName=" + disease + "&fromdate=" + fromDate + "&todate=" + toDate + "&name=" + name + "";
+        }
+    </script>
+}

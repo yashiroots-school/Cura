@@ -1,0 +1,169 @@
+﻿
+@{
+    ViewData["Title"] = "ViewPatient";
+}
+
+<div class="container"  style="padding-top: 6rem;">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>View Patient</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="index.html"><img src="img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container" style="padding-top: 20px;">
+        <div class="row border2" style="padding-top: 15px;">
+            <!-- col-sm-12 started -->
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">Card No: 16432</label>
+                </div>
+                <div class="form-group">
+                    <label>Admission Date: 25-08-2020</label>
+                </div>
+            </div>
+            <div class="col-md-3"></div>
+            <div class="col-md-4"></div>
+            <div class="col-md-2">
+                <img src="img/patient.jpg" alt="No file" style="width:100%;margin-bottom:10px;" class="img-thumbnail" />
+            </div>
+            <!-- col-sm-12 closed -->
+        </div>
+    </div>
+    <div id="tab-content">
+        <div id="tab1">
+            <div class="container" style="padding-top: 20px;">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="title-of-h5" style="padding-left: 10px;">Patient Primary Details</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 table-responsive">
+                    <!-- col-sm-12 started -->
+                    <table class="table table-bordered">
+                        <tr>
+                            <td class="full_h">Name </td>
+                           <td class="full_h"><span id="PersonName"></span></td>
+                            <td class="full_h">Surname</td>
+                            <td class="full_d"><span id="PersonSurName"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">DOB </td>
+                            <td class="full_d">10-07-1979</td>
+                            <td class="full_h">Blood Group</td>
+                            <td class="full_d">O+</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Age</td>
+                            <td class="full_d">41</td>
+                            <td class="full_h">Profession</td>
+                            <td class="full_d">Private Employee</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Contact Number</td>
+                            <td class="full_d">9884686821</td>
+                            <td class="full_h">Contact Person</td>
+                            <td class="full_d">Jessica John</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Sex</td>
+                            <td class="full_d">Male</td>
+                            <td class="full_h">Marital Status</td>
+                            <td class="full_d">Married</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Alternative Number</td>
+                            <td class="full_d">7397136488</td>
+                            <td class="full_h">Email ID </td>
+                            <td class="full_d">jason007@gmail.com</td>
+                        </tr>
+                    </table>
+                </div><!-- col-sm-12 closed -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="title-of-h5" style="padding-left: 10px;">Address Details</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 table-responsive">
+                    <!-- col-sm-12 started -->
+                    <table class="table table-bordered">
+                        <tr>
+                            <td class="full_h">District</td>
+                            <td class="full_d">Chennai</td>
+                            <td class="full_h">State</td>
+                            <td class="full_d">Tamilnadu</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">City</td>
+                            <td class="full_d">Chennai</td>
+                            <td class="full_h">Tehsil</td>
+                            <td class="full_d">Chennai</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Village</td>
+                            <td class="full_d">Chengalpattu</td>
+                            <td class="full_h">country</td>
+                            <td class="full_d">India</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Pincode</td>
+                            <td class="full_d">600016</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Address   </td>
+                            <td class="full_d" colspan="3">4/194, Ramasamy Street,Chennai,Tamilnadu,Pincode:600016</td>
+                        </tr>
+                    </table>
+                </div><!-- col-sm-12 closed -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="title-of-h5" style="padding-left: 10px;">Officials Details and Document</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 table-responsive">
+                    <!-- col-sm-12 started -->
+                    <table class="table table-bordered">
+                        <tr>
+                            <td class="full_h">Aadhaar Number</td>
+                            <td class="full_d">367298761356</td>
+                            <td class="full_h">Aadhaar Document Upload</td>
+                            <td class="full_d">images/aadhar.png</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Pancard Number</td>
+                            <td class="full_d">EBAIP0722C</td>
+                            <td class="full_h">Pancard Document Upload</td>
+                            <td class="full_d">images/pancard.png</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Insurance / Institution</td>
+                            <td class="full_d">Bajaj Insurance Company</td>
+                            <td class="full_h">Barcode Generater</td>
+                            <td class="full_d"><img src="img/barcode.png" height="30px;"></td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Thumb Impression</td>
+                            <td class="full_d"><img src="img/barcode.png" height="30px;"></td>
+                        </tr>
+                    </table>
+                </div><!-- col-sm-12 closed -->
+            </div>
+            <div class="row" style="padding-top: 20px;">
+                <div class="col-md-5">
+                </div>
+                <div class="col-md-2">
+                    <a href="#"><button class="btn btn-new" type="button">Print</button></a>
+                </div>
+                <div class="col-md-5">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+			</div>
+        </div>
+	</div>
+

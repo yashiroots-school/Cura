@@ -1,0 +1,426 @@
+﻿@model List<Cura.HMS.Controllers.InvestigationController.InvestigationList>
+
+
+@{
+    ViewData["Title"] = "LabInvestigation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Lab Investigation</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="/DashboardReception/LabBillingList?IsLabIn=True"><img src="~/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="border" style="padding:20px;">
+    <div class="container">
+        <div style="padding: 15px;display:none">
+            <div class="scroll2">
+                <div class="row" id="InvestigationListName">
+                    @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="sexbox">
+                                    <input type="checkbox" id="@("checkbox_"+item.InvestigationListId)" data-listid="@item.InvestigationListId" class="form-control" name="defaultExampleRadios">
+                                    <label for="@item.InvestigationListName">@item.InvestigationListName</label>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="" style="margin-top: 15px;">
+            <div id="pmhPatient">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Name</label><label style="color:red">*</label>
+                            <input type="hidden" value="@ViewBag.PatientRegistrationId" id="txtPatientRegistrationId" class="form-control">
+                            <input type="hidden" value="@ViewBag.BillNo" id="txtBillNo" class="form-control">
+                            <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                                <input type="text" id="txtPatientName" class="form-control txtPatientName" value="@ViewBag.Name" readonly>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="text" id="age" value="@ViewBag.Age" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <div class="sexbox">
+                                @{
+                                    if (ViewBag.Sex == "MALE")
+                                    {
+                                        <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" checked disabled />
+                                        <label for="Male">Male</label>
+                                        <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" />
+                                        <label for="Female">Female</label>
+                                    }
+                                    else
+                                    {
+                                        <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" />
+                                        <label for="Male">Male</label>
+                                        <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" checked disabled />
+                                        <label for="Female">Female</label>
+                                    }
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Card No</label>
+                            <input type="text" id="CardNo" value="@ViewBag.CardNo" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Select Doctor</label><label style="color:red">*</label>
+                            <input type="text" id="ddlDoctor" value="@ViewBag.Doctor" class="form-control" readonly>
+                            @*<select class="form-control" id="ddlDoctor">
+                                    <option disabled selected value="">Select Doctor</option>
+                                    @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                                    {
+                                        <option value="@item.Name">@item.Name</option>
+                                    }
+                                </select>*@
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+
+                            <label>Department</label><label style="color:red">*</label>
+                            <input type="text" id="ddlDepartment" value="@ViewBag.Dept" class="form-control" readonly>
+                            @*<select class="form-control" id="ddlDepartment">
+                                    <option disabled selected value="">Select Department</option>
+                                    @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                    {
+                                        <option value="@item.DataListItem">@item.DataListItem</option>
+                                    }
+                                </select>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="nonPmhPatient" style="display:none">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Name</label><label style="color:red">*</label>
+                            <input type="text" id="nonPmhPatientName" class="form-control txtPatientName">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="text" id="nonPmhAge" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <div class="sexbox">
+
+                                <input type="radio" class="form-control" id="NonPmhMale" name="NonPmhSex" />
+                                <label for="Male">Male</label>
+                                <input type="radio" id="NonPmhFemale" class="form-control" name="NonPmhSex">
+                                <label for="Female">Female</label>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Contact No</label>
+                            <input type="number" id="nonPmhContactNo" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Doctor</label><label style="color:red">*</label>
+                            <input type="text" id="nonPmhDoctor" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="sexbox">
+                            <input type="checkbox" id="btnNonPMHPatient" data-listid="" class="form-control" name="" onclick="btnNonPMHPatient();">
+                            <label for="">Non-PMH Patient</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="container" id="CreateTabls">
+
+        <ul class="nav nav-tabs">
+            @{var i = 0;
+                foreach (var item in @Model)
+                {
+                    if (i == 0)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#@item.InvestigationListName.Replace(" ","")">@item.InvestigationListName</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#@item.InvestigationListName.ToString().Replace(" ","")">@item.InvestigationListName</a>
+                        </li>
+                    }
+
+                    i++;
+                }
+            }
+        </ul>
+        <div class="tab-content">
+            @{
+                var j = 0;
+                foreach (var item in @Model)
+                {
+                    string activeCls = "";
+                    if (j == 0)
+                    {
+                        activeCls = "active";
+                    }
+                    <div class="tab-pane fade show @activeCls" id="@item.InvestigationListName.Replace(" ","")" role="tabpanel" aria-labelledby="home-tab">
+
+                        <div class="row">
+                            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                <table class="table table-bordered" id="InvestigationDetails">
+                                    <thead style="background-color: #3c6b9a; color: white;">
+                                        <tr>
+                                            <th style="display:none">InvestigationSubListId</th>
+                                            <th style="text-align:center;width:300px;">Test</th>
+                                            <th style="text-align:center;width:300px;">Result</th>
+                                            <th style="text-align:center;width:300px;">Normal-Value</th>
+                                            <th>IsEdited</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{
+                                            var temp5 ="";
+                                            foreach (var item1 in item.InvestigationSubLists)
+                                            {
+                                                var IsResltNUll = @item1.Result == null ? (@item1.NegativeValue == "null" ? "" : @item1.NegativeValue) : @item1.Result;
+                                        <tr>
+
+                                            @if(@temp5 == @item1.InvestigationSubListName)
+                                            {
+                                            <td></td>
+                                            }
+                                            else
+                                            {
+                                                <td>@item1.InvestigationSubListName</td>
+                                                temp5 = @item1.InvestigationSubListName;
+                                            }
+
+
+                                            <td><input type="text" id="@item1.InvestigationSubListId" class="form-control" value="@IsResltNUll" /></td>
+                                            <td>
+                                                <center>
+                                                    <select style="width:300px;" id="ddlNormalValue_@item1.InvestigationSubListId" >
+
+                                                        @{
+
+
+                                                            if (item1.IsMultiValue == null)
+                                                            {
+                                                                if (@item1.EditedNormalValue != null)
+                                                                {
+                                                                    <option selected value="@item1.InvestigationListId">@item1.EditedNormalValue</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option selected value="@item1.InvestigationListId">@item1.NormalValue</option>
+                                                                }
+
+                                                            }
+                                                            if (item1.IsMultiValue == true)
+                                                            {
+                                                                <option value="0">Select</option>
+                                                                string[] temp;
+                                                                if (!string.IsNullOrEmpty(item1.EditedNormalValue) && @ViewBag.IsEdited)
+                                                                {
+                                                                    temp = item1.EditedNormalValue.Split("|");
+                                                                }
+                                                                else
+                                                                {
+                                                                    temp = item1.NormalValue.Split("|");
+                                                                }
+
+                                                                foreach (var test in temp)
+                                                                {
+                                                                    var id = test.Split('_')[0];
+                                                                    var name = test.Split('_');
+                                                                    if (name.Length > 1)
+                                                                    {
+                                                                        if (name[1] != "")
+                                                                        {
+                                                                            if (id == item1.NormalValue.Trim())
+                                                                            {
+                                                                                <option selected value="@id">@name[1]</option>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <option value="@id">@name[1]</option>
+                                                                            }
+
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (name[0].ToString() != "")
+                                                                        {
+                                                                            <option value="@id">@name[0]</option>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+
+
+                                                        }
+                                                    </select>
+                                                </center>
+                                            </td>
+                                        </tr>
+                                            }
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                    j++;
+                }
+            }
+        </div>
+    </div>
+</div>
+@if (@Model.Count() > 0)
+{
+    <div class="container">
+        <div class="row" style="padding:20px;">
+            <div class="col-12  text-center">
+                @*<a class="btn btn-primary" href="/DashboardReception/PrintLabTestBill?BillNo=@ViewBag.BillNo" target="_blank">Print</a>*@
+                <button type="button" id="save1" class="btn btn-primary" onclick="SaveTestData();">Save</button>
+
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script src="@Url.Content("~/Script/Accounts/InvestigationDetail.js")"></script>
+    <script type="text/javascript">
+        function SaveTestData() {
+            
+            var BillNo = $('#txtBillNo').val()
+            var labInvestigation = {};
+            var nonPMHPatient = {};
+            var isNonPmhPatient = $('#btnNonPMHPatient').is(":checked");
+
+            nonPMHPatient.name = "";
+            nonPMHPatient.age = "";
+            nonPMHPatient.sex = "";
+            nonPMHPatient.contactNumber = "";
+            nonPMHPatient.doctor = "";
+            //nonPMHPatient.department = "";
+
+            labInvestigation.patientRegistrationId = "";
+            labInvestigation.doctor = "";
+            labInvestigation.department = "";
+
+            if (isNonPmhPatient) {
+                nonPMHPatient.name = $('#nonPmhPatientName').val();
+                nonPMHPatient.age = $('#nonPmhAge').val();
+                nonPMHPatient.sex = $('#NonPmhMale').is(":checked") ? "Male" : "Female";
+                nonPMHPatient.contactNumber = $('#nonPmhContactNo').val();
+                nonPMHPatient.doctor = $('#nonPmhDoctor').val();
+                //nonPMHPatient.department = $('#nonPmhDepartment').val();
+            }
+            else {
+                labInvestigation.patientRegistrationId = $('#txtPatientRegistrationId').val();
+                labInvestigation.doctor = $("#ddlDoctor").val();
+                labInvestigation.department = $("#ddlDepartment").val();
+            }
+
+            var labInvestigationDetails = new Array();
+            
+
+            $('#InvestigationDetails tr').each(function () {
+                var labInvestigationDetail = {};
+                labInvestigationDetail.investigationDataId = $(this).find('input').attr('id');
+                if (labInvestigationDetail.investigationDataId != undefined) {
+                    labInvestigationDetail.result = $("[id=" + labInvestigationDetail.investigationDataId + "]").val();
+                    var selectId = $(this).find('select').attr('id');
+                    labInvestigationDetail.normalValue = $("[id=" + selectId + "]").val();
+                    labInvestigationDetails.push(labInvestigationDetail);
+                }
+                //var id = $(this)[0].id;
+                ////if ($(this).val().length > 0 && editedLabValues.indexOf(id) != -1) {
+                //labInvestigationDetail.investigationDataId = id.id;
+                //labInvestigationDetail.result = $(this).val();
+                //$('#InvestigationDetails select').each(function () {
+                //    labInvestigationDetail.normalValue = $(this).val();
+                //});
+                //labInvestigationDetails.push(labInvestigationDetail);
+            });
+            if (labInvestigationDetails.length == 0) {
+                alert("Please lab investigation details");
+                return;
+            }
+
+            else {
+                $.ajax({
+                    url: "/DashboardReception/SaveLabDetails",
+                    data: {
+                        strLabInvestigation: JSON.stringify(labInvestigation),
+                        strLabInvestigationDetails: JSON.stringify(labInvestigationDetails),
+                        strNonPmhPatient: JSON.stringify(nonPMHPatient),
+                        isNonPmhPatient: isNonPmhPatient,
+                        "BillNo": BillNo
+                    },
+                    type: "POST",
+                    dataType: "json",
+                    success: function (result) {
+                        // alert(result.message);
+                        //window.location.href = "/DashboardReception/LabBillingList?IsLabIn=True";
+                        window.open("/DashboardReception/PrintLabReport/?Billno=" + null + "&Id=" + result.id + "&OldId=" + result.oldId, "_blank");
+                    },
+                    error: function (errormessage) {
+                        alert('Error occured !');
+                    }
+                });
+            }
+        }
+    </script>
+}
+
+

@@ -1,0 +1,290 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_InvestigationDataList
+
+@{
+    ViewData["Title"] = "Investigation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+</style>
+<div class="container-fluid" style="padding-top: 6rem;">
+    <div class="row">
+        <div class="col-6">
+            <div class="border">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <form asp-action="AddNormalValue">
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="InvestigationListId" class="control-label"></label>
+                                            <select asp-for="InvestigationListId" class="form-control">
+                                                @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                                {
+                                                    <option value="@item.InvestigationListId">@item.InvestigationListName</option>
+                                                }
+                                            </select>
+                                            <span asp-validation-for="InvestigationListId" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="InvestigationListItem" class="control-label"></label>
+                                            <input asp-for="InvestigationListItem" class="form-control" />
+                                            <span asp-validation-for="InvestigationListItem" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="NormalValue" class="control-label"></label>
+                                            <input asp-for="NormalValue" class="form-control" />
+                                            <span asp-validation-for="NormalValue" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Unit" class="control-label"></label>
+                                            <input asp-for="Unit" class="form-control" />
+                                            <span asp-validation-for="Unit" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="InvestigationCategoryId" class="control-label"></label>
+                                            <select asp-for="InvestigationCategoryId" class="form-control">
+                                                @foreach (var item in ViewBag.InvestigationCategory as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationCategory>)
+                                                {
+                                                    <option value="@item.InvestigationCategoryId">@item.InvestigationCategoryName</option>
+                                                }
+                                            </select>
+                                            <span asp-validation-for="InvestigationCategoryId" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="NegativeValue" class="control-label"></label>
+                                            <input asp-for="NegativeValue" class="form-control" />
+                                            <span asp-validation-for="NegativeValue" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6" style="padding-top: 20px;">
+                                        <div class="form-group">
+                                            <button class="btn btn-new" type="submit">Save</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6.5">
+            <div class="border">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="InvestigationListId" class="control-label"></label>
+                                        <select asp-for="InvestigationListId" class="form-control" id="Tests">
+                                            @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                            {
+                                                <option value="@item.InvestigationListId">@item.InvestigationListName</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="InvestigationListId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="InvestigationListItem" class="control-label"></label>
+                                        <input asp-for="InvestigationListItem" class="form-control" id="txtTestParam" />
+                                        <span asp-validation-for="InvestigationListItem" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="row">
+                                        <div class="col-9">
+                                            <div class="form-group">
+                                                <label asp-for="NormalValue" class="control-label"></label>
+                                                <input asp-for="NormalValue" class="form-control" id="txtNormal" />
+                                                <span asp-validation-for="NormalValue" class="text-danger"></span>
+                                            </div>
+
+                                        </div>
+                                        <div class="col-1" style="padding-top:20px;text-align:right;" id="btnAdd">
+                                            <div class="form-group">
+                                                <button class="btn btn-new" type="submit" onclick="add()">Add</button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Unit" class="control-label"></label>
+                                        <input asp-for="Unit" class="form-control" id="txtunit"/>
+                                        <span asp-validation-for="Unit" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12" id="tblMulti" style="overflow-y: auto;height:100px;border:groove;">
+                                    <table class="ar">
+                                        <thead style="background-color: #3c6b9a; color: white; text-align:center;">
+                                            <tr>
+                                                <th style="text-align:center;">Test Name</th>
+                                                <th style="text-align:center;">Test Parameter</th>
+                                                <th style="text-align:center;">Normal Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbAdd"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="InvestigationCategoryId" class="control-label"></label>
+                                        <select asp-for="InvestigationCategoryId" class="form-control" id="InvestigationCategory">
+                                            @foreach (var item in ViewBag.InvestigationCategory as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationCategory>)
+                                            {
+                                                <option value="@item.InvestigationCategoryId">@item.InvestigationCategoryName</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="InvestigationCategoryId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="NegativeValue" class="control-label"></label>
+                                        <input asp-for="NegativeValue" class="form-control" id="txtNeg"/>
+                                        <span asp-validation-for="NegativeValue" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <center>
+                                <div class="form-group">
+                                    <button class="btn btn-new" onclick="SaveMulti()" type="submit">Save</button>
+                                </div>
+                            </center>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+            <table class="table table-bordered table-striped" id="tblInvestigationListItem">
+                <thead style="background-color: #3c6b9a; color: white;">
+                    <tr style="height:10px">
+                        <th>InvestigationListId</th>
+                        <th>InvestigationListName</th>
+                        <th>InvestigationDataId</th>
+                        <th>InvestigationListItem</th>
+                        <th>NormalValue</th>
+                        <th>Default Value</th>
+                        <th>Unit</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/Script/Master/Investigation.js"></script>
+    <script>
+        
+        LoadTblInvestigationListItem();
+        $(document).ready(function () {
+            $("#Open_Investigation .submenu li a").eq(1).addClass("active");
+        });
+
+        var InvestigationList = @Html.Raw(Json.Serialize(ViewBag.InvestigationData));
+        var investigationCategory = @Html.Raw(Json.Serialize(ViewBag.InvestigationCategory));
+
+    </script>
+
+    <script type="text/template" id="modelEditInvestigationDataList">
+        <div class="">
+            <div class="form-group">
+                <label>Test Name</label>
+                <select class="form-control js-example-basic-single" id="editTestName">
+                    {{each investigationList}}
+                    {{if investigationListId == listId}}
+                    <option selected value="${investigationListId}">${investigationListName}</option>
+                    {{else}}
+                    <option value="${investigationListId}">${investigationListName}</option>
+                    {{/if}}
+                    {{/each}}
+                </select>
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Test Parameter</label>
+                <input type="text" name="Test" id="editTest" placeholder="" value="${investigationListItem}" class="form-control">
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-2">
+                        <label>Normal Value</label>
+                        <input type="text" name="Test" id="editNormalValue" placeholder="" value="${normalValue}" class="form-control">
+                    </div>
+                    <div class="col-2">
+                        <label>Normal Value</label>
+                        <input type="text" name="Test" id="editNormalValue" placeholder="" value="${normalValue}" class="form-control">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Default Value</label>
+                <input type="text" name="Test" id="editNegativeValue" placeholder="" value="${negativeValue}" class="form-control">
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Unit</label>
+                <input type="text" name="Test" id="editUnit" placeholder="" value="${unit}" class="form-control">
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Category Name</label>
+                <select class="form-control js-example-basic-single" id="editCategoryName">
+                    {{each investigationCategory}}
+                    {{if investigationCategoryName == categoryName}}
+                    <option selected value="${investigationCategoryId}">${investigationCategoryName}</option>
+                    {{else}}
+                    <option value="${investigationCategoryId}">${investigationCategoryName}</option>
+                    {{/if}}
+                    {{/each}}
+                </select>
+            </div>
+        </div>
+    </script>
+}
+

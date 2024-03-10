@@ -1,0 +1,270 @@
+﻿
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+           
+            <h3>Admit Patient</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Lab")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="/AdmitPatient/create">Admit Patient</a></li>
+                    <li><a href="/AdmitPatient/BedTransfer">Bed Transfer</a></li>
+                    <li><a href="/AdmitPatient/Advance">Advance Amount</a></li>
+                    @*<li><a href="/AdmitPatient/DataListItem">Data List</a></li>*@
+                    <li><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
+                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
+                    @*<li><a href="/AdmitPatient/Billing">Billing</a></li>*@
+                    @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
+        <li><a href="death-certificate.html">Death Certificate</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 inside-menu">
+                <span><a href="~/AdmitPatient/index"><img src="@Url.Content("~/Cura/img/manage.svg")" width="25px;" alt="manage"></a></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                    <label>Name</label>
+                    <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                        <input type="text" id="txtPatientName" class="form-control">
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Card No</label>
+                    <input type="text" id="CardNo" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="sexbox">
+                        <input type="radio" class="form-control" id="Male" name="defaultExampleRadios">
+                        <label for="Male">Male</label>
+                        <input type="radio" id="Female" class="form-control" name="defaultExampleRadios">
+                        <label for="Female">Female</label>
+                        <input type="radio" id="Other" class="form-control" name="defaultExampleRadios">
+                        <label for="Other">Other</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="text" id="age" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Contact Number</label>@*<label style="color:red">*</label>*@
+                    <input type="number" id="ContNum" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Aadhaar Number</label>
+                    <input type="text" name="" id="AadhaarNum" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Address</label>@*<label style="color:red">*</label>*@
+                    <input type="text" name="" id="Address" placeholder="" class="form-control" style="height: 50px;">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div style="width: 20%; float: left;">
+                    <div class=" form-group" id="Title1">
+                        <label>Title</label><label style="color:red">*</label>
+                        <input type="text" name="Title" id="Title" placeholder="" class="form-control">
+                        @*<select id="Title" name="Title" class="form-control">
+            <option value="">--Select Title--</option>
+            @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+            {
+                <option value="@item.DataListItemId">@item.DataListItem</option>
+            }
+        </select>*@
+                    </div>
+                </div>
+                <div style="width: 78%; float: right;">
+                    <div class="form-group">
+                        <label>C/O</label><label style="color:red">*</label>
+                        <input type="text" name="CareOf" id="CareOf" placeholder="" class="form-control">
+                    </div>
+                </div>
+                @*<div class="form-group">
+                    <label>C/O</label>
+                    <input type="text" name="CareOf" id="CareOf" placeholder="" class="form-control">
+                </div>*@
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Department</label><label style="color:red">*</label>
+                    <select class="form-control" id="Department">
+                        <option disabled selected value="">Select Department</option>
+                        @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Doctor</label><label style="color:red">*</label>
+                    <select class="form-control" id="Doctor">
+                        <option disabled selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            <option value="@item.StaffId">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Admit Date</label>
+                    <input type="date" id="AdmitDate" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                @*<div class="form-group">
+                    <label>IDPI Number</label>
+                    <input type="text" id="IDBINumber" class="form-control">
+                </div>*@
+                <div class="form-group">
+                    <label>Language</label>
+                    <select class="form-control" id="language">
+                        <option value="">Select</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="English">English</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <input type="hidden" id="hdnBedId" />
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Bed Number</label>
+                    <input type="text" id="BedNo" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Select Bed</label>
+                    <p>
+                        <a href="/HospitalBed/HospitalBed" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                            <input type="text" id="selectBed" class="form-control">
+                        </a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Room No</label>
+                    <input type="text" id="RoomNo" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Room Type</label>
+                    <input type="text" id="RoomType" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group" id="company">
+                    <label>Provider Name</label>
+                    <select id="Insurance" class="form-control">
+                        <option value="">--Select Insurance--</option>
+                        @foreach (var institute in ViewBag.Insurance as IEnumerable<CuraHMS.Data.Models.Tables.Tb_Insurance>)
+                        {
+                            <option value="@institute.Id">@institute.InsuranceName</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group" id="policy">
+                    <label>Policy Number</label>
+                    <input type="text" name="" id="policynumber" placeholder="" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group" id="institute">
+                    <label>Institution</label>
+                    <select id="Institution" class="form-control">
+                        <option value="">--Select Institution--</option>
+                        @foreach (var institute in ViewBag.Institution as IEnumerable<CuraHMS.Data.Models.Tables.Tb_Institution>)
+                        {
+                            <option value="@institute.Id">@institute.InstituteName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+            </div>
+        </div>
+        <div class="row" style="padding-bottom: 15px;">
+            <div class="col-md-1">
+            </div>
+            <div class="col-md-4">
+
+            </div>
+            <div class="col-md-5">
+                <div>
+                    <button class="btn btn-save" onclick="saveBilling()" type="button" id="btnSave">Save</button>
+                    <a href="/AdmitPatient/PrintReport/"><button class="btn btn-new" id="btnTokenPrint" type="button">Print</button></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+
+            </div>
+        </div>
+
+    </div>
+</div>
+@section Scripts{
+    <script src="~/Script/Master/AdmitPatient.js"></script>
+    <script type="text/javascript">
+        LoadCurrentDate();
+    </script>
+}
+

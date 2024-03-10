@@ -1,0 +1,112 @@
+﻿@model Cura.HMS.Viewmodels.BedPriceSetupViewModel
+
+@{
+    ViewData["Title"] = "Price Setup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .failureStyle {
+        color: red;
+    }
+
+    .successStyle {
+        color: green;
+    }
+</style>
+
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        @using (Html.BeginForm("AddBedPriceSetup", "HospitalBed", FormMethod.Post, new { @id = "bedpriceForm" }))
+        {
+
+            @if (!string.IsNullOrWhiteSpace(Model.successMsg))
+            {
+                <div class="successStyle">
+                    @Html.Raw(Model.successMsg)
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.errorMsg))
+            {
+                <div class="failureStyle">
+                    @Html.Raw(Model.errorMsg)
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-md-12"><br /></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Bed Type</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(model => model.RoomType, new SelectList(Model.RoomTypes), "Select", new { @class = "form-control" })
+                        <span class="failureStyle" id="errorRoomType" style="display:none;">Please select a bed type!</span>
+                        <span class="failureStyle" id="errorRoomTypeExists" style="display:none;">Cost already defined for this bed!</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>Cost</label>
+                    <div class="form-group">
+                        @Html.TextBoxFor(model => model.Cost, new { @class = "form-control", @type = "number" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <input class="btn btn-new" type="submit" value="Save" />
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12"><br /><br /></div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblBedPrice">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Bed Type</th>
+                            <th>Cost</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (CuraHMS.Data.Models.Tables.Tb_BedPriceSetup setup in Model.Data)
+                        {
+                            <tr id="row_@setup.BedPriceSetupID">
+                                <td class="roomTypeCls">
+                                    @setup.RoomType
+                                </td>
+                                <td>
+                                    <input type="number" id="txtCost_@setup.BedPriceSetupID" value="@setup.Cost" style="display: none;" />
+                                    <input type="hidden" name="hdnBedPriceSetupID" value="@setup.BedPriceSetupID" />
+                                    <label id="lblCost_@setup.BedPriceSetupID">@setup.Cost</label>
+                                </td>
+                                <td>
+                                    <a id="editBedPrice_@setup.BedPriceSetupID" href="javascript:void(0);" target="_self" onclick="EditPrice('@setup.BedPriceSetupID');">
+                                        <img src="/Cura/img/edit.png" alt="edit" width="20px;" />
+                                    </a>
+                                    &nbsp;&nbsp;
+                                    <a id="deleteBedPrice_@setup.BedPriceSetupID" href="javascript:void(0);" target="_self" onclick="DeletePrice('@setup.BedPriceSetupID');">
+                                        <img src="/Cura/img/delete.png" alt="delete" width="20px;" />
+                                    </a>
+                                    <a id="updateBedPrice_@setup.BedPriceSetupID" href="javascript:void(0);" target="_self" onclick="UpdatePrice('@setup.BedPriceSetupID');"  style="display:none;">
+                                        <img src="/Cura/img/tick.png" alt="Update" width="20px;" />
+                                    </a>
+                                    <a id="cancelBedPrice_@setup.BedPriceSetupID" href="javascript:void(0);" target="_self" style="display:none;" onclick="CancelEditPrice('@setup.BedPriceSetupID');">
+                                        <img src="/Cura/img/cancel.png" alt="Cancel" width="20px;" />
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/Script/Master/BedCostSetup.js"></script>
+}

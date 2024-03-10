@@ -1,0 +1,94 @@
+﻿
+@{
+    ViewData["Title"] = "DoctorStatistics";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="border">
+    
+    <div class="container">
+        <Center><div class="row" style="padding:10px;"><h2> Doctor Statistics</h2></div></Center>
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+        </div>
+        <div class="row" style="padding-bottom: 15px;">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Doctor</label><label style="color:red">*</label>
+                    <select class="form-control" id="ddlDoctor">
+                        <option disabled selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            <option value="@item.Name">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6" style="display:none">
+                <div class="form-group">
+                    <label>Department</label><label style="color:red">*</label>
+                    <select class="form-control" id="ddlDepartment">
+                        <option disabled selected value="">Select Department</option>
+                        @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItem">@item.DataListItem</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row" style="padding-bottom: 15px;">
+            <div class="col-md-12" style="text-align:center">
+                <button class="btn btn-save" onclick="GetTblDoctorStatistics()" type="button">Search</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <h4 class="sub-header" style="background-color: #3c6b9a;">Doctor Statistics</h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="TblDoctorStatistics" style="font-size: 12px; padding: 5px;">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Total Amount</th>
+                            <th>Count</th>
+                            @*<th>Action</th>*@
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="row" style="padding-top: 15px;">
+                    <div class="col-md-12">
+                        <div class="table-print" style="text-align:center">
+                            @*<button class="btn btn-new" onclick="" type="button">Print</button>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/DoctorStatistics.js")"></script>
+    <script type="text/javascript">
+        LoadFromToDate(); //cura.js       
+    </script>
+}

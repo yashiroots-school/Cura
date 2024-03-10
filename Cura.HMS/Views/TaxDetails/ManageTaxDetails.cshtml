@@ -1,0 +1,105 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/TaxDetails/ManageTaxDetails")">Manage TaxDetails</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+
+        
+        @*<div class="row">
+                <div class="col-md-12">
+                    <div class="modal-footer">
+                        <button class="btn btn-new" type="button" onclick="GetStaffExcelReport()" data-dismiss="modal">Download Excel</button>
+                        <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                    </div>
+                </div>
+            </div>*@
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Code</label>
+                    <input type="hidden" name="" id="TaxDetailsId" placeholder="" class="form-control">
+                    <input type="text" name="" id="Code" required placeholder="" class="form-control">
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" name="" id="Name" required placeholder="" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                 </div>
+                <div class="form-group" style="margin-top: 20px;
+">
+                    <button class="btn btn-new" id="SaveBtn" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblTaxDetailsReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Id</th>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/TaxDetails.js")"></script>
+    <script type="text/javascript">
+    var url_Create = '@Url.Content("~/TaxDetails/GetEdit/")';
+        var url_SaveData = '@Url.Content("~/TaxDetails/SaveData/")';
+        var url_Delete = '@Url.Content("~/TaxDetails/Delete/")';
+        var url_ManageTaxDetails  = '@Url.Content("~/TaxDetails/ManageTaxDetails/")';
+        var url_TaxLoadTable  = '@Url.Content("~/TaxDetails/LoadTable/")';
+
+        //
+        LoadData();
+
+
+    </script>
+}

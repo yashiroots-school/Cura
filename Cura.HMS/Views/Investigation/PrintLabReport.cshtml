@@ -1,0 +1,131 @@
+﻿@model Cura.HMS.Controllers.InvestigationController.PatientLabDetails
+@{
+    Layout = "";
+    var category = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <!-- Custom fonts for this template-->
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">*@
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">*@
+    @* <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">*@
+    <!-- Font Awesome -->
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">*@
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+        /*th, td {
+            padding: 5px;
+        }
+
+        th {
+            text-align: left;
+        }
+
+        td {
+            border-bottom: 1px dashed;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0 1.5em;
+        }*/
+
+        table.table tr td {
+            page-break-inside:avoid !important;
+            page-break-after:always;
+            page-break-before:always;
+        }
+        table.print-friendly tr td, table.print-friendly tr th {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+            /*margin-bottom:4px;
+            margin-top:1px;*/
+        }
+    </style>
+</head>
+
+<body id="page-top">
+    <div class="container" style="font-family:'Segoe UI'; color:black">
+        <div class="search-items ">
+            <div id="InvestigationDetails">
+                @foreach (var item in Model.InvestigationLists)
+                {
+                    category = "";
+                    <div class="">
+                        <div class="row">
+                            <div class="col-xs-12">
+                                <h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">@item.InvestigationListName</h3>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-xs-12">
+                                <table class="table table-bordered print-friendly">
+                                    <thead style="background-color:lightblue; color: black;font-size:16px; font:bold">
+                                        <tr style="page-break-inside:avoid !important">
+                                            <th>Category</th>
+                                            <th>Test</th>
+                                            <th>Result</th>
+                                            <th>Normal-Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="font-size:18px;color:black">
+                                        @foreach (var sub in item.InvestigationSubLists)
+                                        {
+                                            <tr style="page-break-inside:avoid !important">
+                                                @if (category != sub.CategoryName)
+                                                {
+                                                    <td style="font-size:18px;font:bold">@sub.CategoryName</td>
+                                                }
+                                                else
+                                                {
+                                                    <td></td>
+                                                }
+                                                <td style="font-display:auto">@sub.InvestigationSubListName</td>
+                                                <td>@sub.Result @sub.Unit</td>
+                                                <td>@sub.NormalValue @sub.Unit</td>
+                                            </tr>
+                                            category = sub.CategoryName;
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="row">
+                <div class="col-xs-1">
+                    <h4>Remark:</h4>
+                </div>
+                <div class="col-xs-11">
+                    @if (!string.IsNullOrEmpty(Model.Remark))
+                    {
+                        <p>@Model.Remark</p>
+                    }
+                    else
+                    { 
+                        <p>All pathological tests have technical &Aacute; biological limitations. Please correlate clinically as well as with other investigative findings. A review should be requested in case of any disparity. This report is not valid for medicolegal purpose.</p>
+                    }
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</body>
+</html>

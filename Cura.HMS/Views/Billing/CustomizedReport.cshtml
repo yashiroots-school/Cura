@@ -1,0 +1,139 @@
+﻿ <!-- End of Topbar -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-sm-6">
+            <h3>Customized Report</h3>
+        </div>
+        <div class="col-md-6 col-sm-6">
+            <p class="back-btn"><a href="#"><img src="~/Cura/img/back-btn.svg" title="back" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+@*<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="/PatientRegistration/HospitalVisit">Hospital Visit</a></li>
+                    <li>@Html.ActionLink("Patient Registration", "PatientRegistration", "PatientRegistration")</li>
+                    <li><a href="/ManagePatient/ManagePatient">Manage Patient</a></li>
+                    <li><a href="/PatientRegistration/Billing">Billing</a></li>
+                    <li class="active"><a href="/Billing/CustomizedReport">Manage Billing</a></li>
+                    @*<li><a href="generate-card.html">Generate Card</a></li>
+                    <li><a href="#">Generate Card</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>*@
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Current Date</label>
+                    <input type="date" id="Datecurrent" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblBillingCustomizedReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+
+                            <th>Bill No</th>
+                            <th>Patient Name</th>
+                            <th>Date</th>
+                            <th>Cross Amount</th>
+                            <th>Discount</th>
+                            <th>Advance Amount</th>
+                            <th>Due Amount</th>
+                            <th>Total Bill</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+@section Scripts
+    {
+    <script type="text/javascript">
+        var url_getBillReport = "@Url.Content("~/Billing/GetBillingDetails")";
+        LoadCurrentDate() //cura.js
+        LoadFromToDate(); //cura.js
+
+        $(document).ready(function () {
+            var todayDate = $("#Datecurrent").val();
+            LoadData(todayDate, todayDate);
+        })
+        function GetDataDateWise() {
+            var fromDate = $("#fromDate").val();
+            var toDate = $("#toDate").val();
+            $('#tblBillingCustomizedReport').DataTable().destroy();
+            // $('#tblBillingReport').DataTable().ajax.reload();
+            LoadData(fromDate, toDate);
+        }
+        function LoadData(fromDate, toDate) {
+            $("#tblBillingCustomizedReport").DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                retrieve: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/Billing/LoadTableCustomized?fromdate=" + fromDate + "&todate=" + toDate + "",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                    }
+                },
+                columnDefs: [{
+                    "defaultContent": "-",
+                    "targets": "_all"
+                }],
+                columns: [
+                    { data: "billNo" },
+                    { data: "patientname" },
+                    { data: "date" },
+                    { data: "totalAmount" },
+                    { date: "discount" },
+                    { date: "amoundRecieved" },
+                    { date: "totalDue" },
+                    { date: "totalAmount" }
+                ]
+            });
+        }
+    </script>
+}

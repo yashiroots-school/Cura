@@ -1,0 +1,68 @@
+﻿@model Cura.HMS.Controllers.AdmitPatientController.HospitalVisit
+
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <!-- Custom fonts for this template-->
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">*@
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">*@
+    @* <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">*@
+    <!-- Font Awesome -->
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">*@
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-labels/src/chartjs-plugin-labels.js"></script>*@
+    <style>
+    </style>
+</head>
+
+<body id="page-top">
+    <div class="">
+        <table>
+            <tr>
+                <td>IPD No : @Model.IPDNo</td>
+            </tr>
+            <tr>
+                <td>Name : @Model.PatientName</td>
+            </tr>
+            <tr>
+                <td>Sex : @Model.Sex</td>
+            </tr>
+            <tr>
+                <td>Age : @Model.AgeYMD</td>
+            </tr>
+            <tr>
+                <td>OPD No : @Model.OPDNo</td>
+            </tr>
+            <tr>
+                <td>Date : @Model.IPDRegDate</td>
+            </tr>
+            <tr>
+                <td>Doctor : @Model.Doctor</td>
+            </tr>
+            <tr>
+                <td>Mobile : @Model.ContactNo</td>
+            </tr>
+            <tr>
+                <td>Address : @Model.Address</td>
+            </tr>
+        </table>
+    </div>
+
+    </div>
+    </div>
+</body>
+</html>

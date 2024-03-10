@@ -1,0 +1,249 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.CommonBillModel>
+@{
+    ViewData["Title"] = "Edititems";
+}
+
+<div class="border" style="margin-bottom:10px;margin-top:10px;padding:10px;">
+    <p class="back-btn"><a href="/CommonBilling/Index"><img src="/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+    <h5>Final Settelment</h5>
+    <div class="container">
+        <div class="row">
+            <div class="col-1">
+                <div class="form-group">
+                    Token No
+                    <select id="TokenNo" class="form-control">
+                        @{
+                            foreach (var item in @ViewBag.Token as List<CuraHMS.Data.Models.ViewModels.HelpModel>)
+                            {
+                                <option id="@item.Id">@item.Token</option>
+                            }
+                        }
+
+                    </select>
+                </div>
+            </div>
+            <div class="col-3">
+                @{
+                    var Amt = 0.0;
+                    foreach (var item in Model)
+                    {
+                        Amt = Amt + Convert.ToDouble(@item.DueAmount);
+                    }
+                }
+                Pending Amount
+                <input id="SettelmentAmt" value="@Amt" min="0" class="form-control" readonly />
+            </div>
+            <div class="col-3">
+                Settlemnt Amount
+                <input id="Amt" value="@Amt" min="0" class="form-control" />
+            </div>
+            <div class="col-3">
+                Discount
+                <input id="Dis" value="0" min="0" class="form-control" onkeyup="Applay()" />
+            </div>
+            <div class="col-2" style="padding-top:20px;">
+                <button class="btn btn-new" onclick="SaveFinal()">Settelment</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border" style="padding:15px;height:580px;">
+    <h5>Indivisual Settelment</h5>
+    <div class="row">
+        <div class="col-4">
+
+        </div>
+        <div class="col-4">
+            <center><h5>Pharmacy Items</h5></center>
+        </div>
+        <div class="col-4 text-right">
+            <div class="row">
+                <div class="col-8">
+                    Search
+                </div>
+                <div class="col-4">
+                    <input type="text" id="txtSearch" class="form-control" onkeyup="btnSearch()" />
+                    <input type="text" id="txtId" value="@ViewBag.IsId" style="display:none;" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" style="overflow:auto;height:400px;display:block;">
+            <table class="table table-bordered" id="tblPOEdit">
+                <thead style="background-color: #3c6b9a; color: white;">
+                    <tr>
+                        <th style="text-align:center;">Id</th>
+                        <th style="width:25%;text-align:center;">Patient name</th>
+                        <th style="text-align:center;">Bill No</th>
+                        <th style="text-align:center;">Bill date</th>
+                        <th style="text-align:center;">Received Amount</th>
+                        <th style="text-align:center;">Total Amount</th>
+                        <th style="text-align:center;">Discount Amount</th>
+                        <th style="text-align:center;">Due Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="tblBiils">
+                    @{
+                        var cnt = 0;
+                        foreach (var item in Model)
+                        {
+                            cnt++;
+                            <tr>
+                                <td style="padding:5px;">@item.SrNo</td>
+                                <td style="padding:5px;display:none;"><input type="text" id="Id_@item.SrNo" value="@item.Id" /></td>
+                                <td style="padding:5px;">@item.Name</td>
+                                <td style="padding:5px;">@item.BillNo</td>
+
+                                <td style="padding:5px;">@item.BillDate</td>
+                                <td style="padding:5px;"><input class="form-control" type="number" min="0" id="rec_@item.SrNo" class="form-control" onkeyup="updateAmount(@item.SrNo)" style="padding:5px;" /></td>
+                                <td style="padding:5px;"><input class="form-control" readonly type="text" id="TotalAmount_@item.SrNo" value="@item.TotalAmount" /></td>
+                                <td style="padding:5px;"><input class="form-control" readonly type="text" id="Discount_@item.SrNo" value="@item.DiscountAmount" /></td>
+                                <td style="padding:5px;"><input class="form-control" readonly type="text" id="Due_@item.SrNo" value="@item.DueAmount" /></td>
+                                <td style="padding:5px;display:none;"><input type="text" id="BillNO_@item.SrNo" value="@item.BillNo"></td>
+                            </tr>
+                        }
+                        <tr>
+                            <td style="padding:5px;display:none;"><input type="text" style="display:none;" id="RowCount" value="@cnt"></td>
+
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <div class="row justify-content-center" style="padding-top:10px;">
+        <input type="button" class="btn btn-new form-control" style="text-align:center; padding-left:5px; width:160px;" value="Save" id="btnSave" onclick="Save()" />
+    </div>
+</div>
+@section Scripts{
+
+    <script type="text/javascript">
+        var url_load = '@Url.Content("~/CommonBilling/Index/")';
+        function SaveFinal() {
+            
+            var HospitalVistId = $('#TokenNo').val();
+            var Amt = $('#SettelmentAmt').val();
+            var Dis = $('#Dis').val();
+            var Id = $('#txtId').val();
+
+            $.ajax({
+                url: "/CommonBilling/SaveFinalSettelment",
+                data: { HospitalVistId: HospitalVistId, Amt: Amt, Dis: Dis, Id: Id },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    alert(data);
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+
+        }
+        function Applay() {
+            
+            var sett = parseFloat($('#SettelmentAmt').val());
+            if ($('#Dis').val() == "") {
+                $('#Amt').val(sett);
+                return;
+            }
+            var dis = parseFloat($('#Dis').val());
+            var amt = sett * dis / 100;
+            $('#Amt').val(sett - amt);
+        }
+        function btnSearch() {
+            var id = $('#txtId').val();
+            var searchText = $('#txtSearch').val();
+            $.ajax({
+                url: "/CommonBilling/GetSearchDetails",
+                data: { id: id, searchText: searchText },
+                type: "POST",
+                dataType: "json",
+                success: function (item) {
+                    
+                    if (item != "") {
+                        $('#tblBiils').html('');
+                        for (var i = 0; i < item.length; i++) {
+                            var htm = '';
+                            htm +='<tr>'
+                                htm +='<td style="padding:5px;">'+item[i].srNo+'</td>'
+                                htm +='<td style="padding:5px;display:none;"><input type="text" id="Id_'+item[i].srNo+' value="'+item[i].id+' /></td>'
+                                htm +='<td style="padding:5px;">'+item[i].name+'</td>'
+                                htm +='<td style="padding:5px;">'+item[i].billNo+'</td>'
+                                htm +='<td style="padding:5px;">'+item[i].billDate+'</td>'
+                                htm +='<td style="padding:5px;"><input class="form-control" type="number" min="0" id="rec_'+item[i].srNo+' class="form-control" onkeyup="updateAmount('+item[i].srNo+')" style="padding:5px;" /></td>'
+                                htm +='<td style="padding:5px;"><input class="form-control" readonly type="text" id="TotalAmount_'+item[i].srNo+'" value="'+item[i].totalAmount+'" /></td>'
+                                htm +='<td style="padding:5px;"><input class="form-control" readonly type="text" id="Discount_'+item[i].srNo+'" value="'+item[i].discountAmount+'" /></td>'
+                                htm +='<td style="padding:5px;"><input class="form-control" readonly type="text" id="Due_'+item[i].srNo+'" value="'+item[i].dueAmount+'" /></htm +=td>'
+                                htm +='<td style="padding:5px;display:none;"><input type="text" id="BillNO_'+item[i].srNo+'" value="'+item[i].billNo+'"></td>'
+                            htm += '</tr>'
+                            $('#tblBiils').append(htm);
+                        }
+                    }
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+        function updateAmount(srno) {
+            
+            if ($('#rec_' + srno).val() == undefined || $('#rec_' + srno).val() == null || $('#rec_' + srno).val() == "") {
+                $('#Due_' + srno).val($('#TotalAmount_' + srno).val());
+                return;
+            }
+            var rec = $('#rec_' + srno).val();
+            var total = $('#TotalAmount_' + srno).val();
+            var due = parseFloat(total) - parseFloat(rec)
+            $('#Due_' + srno).val(due);
+        }
+        function Save() {
+            
+            var rowcount = $('#RowCount').val();
+            var IsEmpty = 0;
+            for (var i = 1; i <=rowcount; i++) {
+                if ($('#rec_' + i).val()!='') {
+                    IsEmpty = 1;
+                }
+            }
+            if (IsEmpty == 0) {
+                alert('At least one received amount entered');
+                return;
+            }
+
+            var obj = {};
+            var items = [];
+            for (var i = 1; i <= rowcount; i++) {
+                if ($('#rec_' + i).val() != '') {
+                    obj = {};
+                    obj.Id = $('#Id_' + i).val();
+                    obj.BillNo = $('#BillNO_' + i).val();
+                    obj.ReceivedAmount = $('#rec_' + i).val();
+                    items.push(obj);
+                }
+            }
+            var model = {
+                "CommonBillModel": items
+            }
+            $.ajax({
+                url: "/CommonBilling/SaveData",
+                data: model,
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    alert(data);
+                    window.location.href = url_load;
+                },
+                error: function (errormessage) {
+                    //alert(errormessage.responseText);
+                }
+            });
+        }
+    </script>
+}
+

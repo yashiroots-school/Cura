@@ -1,0 +1,226 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.LabBillingModel>
+@{
+    ViewData["Title"] = "AllIssuedReports";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-4" style="float:right;">
+        </div>
+        <div class="col-md-4" style="float:right;">
+            <h4>All Issued Report</h4>
+        </div>
+        <div class="col-sm-4">
+            <p class="back-btn"><a href="/DashboardReception/LabBillingList?IsLabIn=True"><img src="/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border" style="padding:20px;">
+    <div class="container" style="padding-top:10px;">
+        <div class="row">
+            <div class="col-2 form-horizontal" style="padding-top:20px;">
+                <input type="text" style="display:none;" id="PageStartFrom" value="@ViewBag.PageStartFrom" />
+                <input type="text" style="display:none;" id="PagesCount" value="@ViewBag.PagesCount" />
+                <input type="text" style="display:none;" id="RowsAddition" value="@ViewBag.RowsAddition" />
+                Shows
+                <select id="RowPerPage" style="width:45px;" onchange="RefreshTable();">
+                    @{
+                        var j = Convert.ToInt16(ViewBag.PageStartFrom);
+                        var r = j;
+                        var selected = Convert.ToInt16(ViewBag.RowPerPage);
+                        var rowcount = Convert.ToInt16(ViewBag.PagesCount);
+                        var rowAdd = Convert.ToInt16(ViewBag.RowsAddition);
+                        for (int i = 0; i < rowcount; i++)
+                        {
+
+                            if (r == selected)
+                            {
+                                <option selected value="@r">@r</option>
+                            }
+                            else
+                            {
+                                <option value="@r">@r</option>
+                            }
+                            r = (r + rowAdd);
+                        }
+                    }
+                </select>
+                Per Page
+            </div>
+
+            <div class="col-2">
+                <div class="form-group">
+                    From Date
+
+                    <input type="date" id="txtFromDate" class="form-control" />
+                </div>
+            </div>
+            <div class="col-2">
+                <div class="form-group">
+                    To Date
+
+                    <input type="date" id="txtToDate" class="form-control" />
+                </div>
+            </div>
+            <div class="col-2">
+                <div class="form-group" style="padding-top:20px;">
+                    @{
+                        var IsInv = @ViewBag.IsLanIn; }
+                    @if (IsInv)
+                    {
+                        <input type="text" style="display:none;" value="true" id="txtIsLanIn" />
+                    }
+                    else
+                    {
+                        <input type="text" style="display:none;" value="false" id="txtIsLanIn" />
+                    }
+
+
+                    <input type="button" value="Search" onclick="SearchIussesBillData()" id="txtSearch" class="btn btn-new" />
+                </div>
+            </div>
+                <div class="col-2" style="padding-top:20px;">
+                </div>
+
+            <div class="col-2">
+                <div class="form-group">
+                    Search
+                    <input type="text" id="txtAllSearch1" class="form-control" onkeyup="SearchIussesBillData()" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            @{
+                int Icnt = 0;
+            }
+
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive border-bottom border-top" style="overflow:auto;height:490px;display:block;">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered">
+
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th style="text-align:center;width:50px;">S.No</th>
+                            <th style="text-align:center;width:150px;">Patient Name</th>
+                            <th style="text-align:center;width:150px;">Surname</th>
+                            <th style="text-align:center;width:150px;">UH Id</th>
+                            <th style="text-align:center;width:150px;">BillNo</th>
+                            <th style="text-align:center;width:150px;">Billdate</th>
+                            <th style="text-align:center;width:150px;">Return Bill date</th>
+                            <th style="text-align:center;width:120px;">Amount</th>
+                            <th style="text-align:center;width:140px;">Return Amount</th>
+                            <th style="text-align:center;width:150px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblIssuedLabBill_">
+
+
+                        @foreach (var item in @Model)
+                        {
+                            Icnt++;
+                            <tr>
+                                <td style="padding-left:15px;width:50px;">@Icnt</td>
+                                <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Name</td>
+                                <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Surname</td>
+                                <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.CardNo</td>
+                                <td style="padding-left:15px;width:170px;">@item.Tb_LabBills.BillNumber</td>
+                                <td style="padding-left:15px;width:160px;">@item.Tb_LabBills.BillDate.ToShortDateString()</td>
+                                <td style="padding-left:15px;width:160px;">@item.Tb_LabBills.ReturnDatetime</td>
+                                <td style="padding-left:15px;width:160px;">@item.Tb_LabBills.TotalAmount</td>
+                                <td style="padding-left:15px;width:160px;">@item.Tb_LabBills.ReturnAmount</td>
+                                <td style="text-align:center;width:160px;"><span class="print-icon" onclick="print('@item.Tb_LabBills.BillNumber')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span></td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+            <div class="container">
+                    <div class="row">
+                        <div class="col-12" id="ColAppnedPage">
+                            <ul class="pagination d-flex justify-content-xl-center flex-wrap" id="PaginationRow">
+                                @{
+                                    var count = ViewBag.ListCount;
+                                }
+                                @for (int i = 1; i <= count; i++)
+                                {
+                                    if (i == 1)
+                                    {
+                                        <li id="@i" style="outline :1px solid;" class="page-item active"><a class="page-link" onclick="pages(@i);" href="#" id="@i">@i</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li id="@i" style="outline :1px solid;" class="page-item"><a class="page-link" onclick="pages(@i);" href="#" id="@i">@i</a></li>
+                                    }
+
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Accounts/LabBilling.js")"></script>
+    <script type="text/javascript">
+        function RefreshTable() {
+            var count = $('#RowPerPage').val();
+            var IsIn = $('#txtIsLanIn').val();
+
+            window.location.href = "/DashboardReception/AllIssuedReports?IsLabIn=True&RowPerPage=" + count;
+        }
+
+        function print(billno) {
+            window.open('/DashboardReception/PrintLabReport?BillNo=' + billno + '&Id=0', '_blank')
+        }
+
+        function SearchIussesBillData() {
+            var count = $('#RowPerPage').val();
+            var IsIn = $('#txtIsLanIn').val();
+            var txtFromDate = $('#txtFromDate').val();
+            var txtToDate = $('#txtToDate').val();
+            var txtAllSearch = $('#txtAllSearch1').val();
+            var RowPerPage = $('#RowPerPage').val();
+
+            $.ajax({
+                url: "/DashboardReception/SearchIussesBillData",
+                data: { frmdate: txtFromDate, txtToDate: txtToDate, txtAllSearch: txtAllSearch, RowPerPage: RowPerPage},
+                type: "POST",
+                dataType: "json",
+                success: function (result) {
+                    
+                    if (result != null) {
+                        $('#tblIssuedLabBill_').html('');
+                        var htm = '';
+                        var p = 0;
+                        for (var i = 0; i <= result.length; i++) {
+                            p++;
+                            var htm = '';
+                            htm += '<tr>';
+                            htm += '<td style="padding-left:15px;">' + p + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.name + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.surname + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.cardNo + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.billNumber + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.billDate + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.returnDatetime + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.totalAmount + '</td>';
+                            htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.returnAmount + '</td>';
+                            htm += '<td style="text-align:center;width:160px;"> <span class="print-icon" onclick=""><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span></td>';
+                            htm += '</tr>';
+                            $('#tblIssuedLabBill_').append(htm);
+                        }
+                        
+                    }
+
+                },
+                error: function (errormessage) {
+
+                }
+            });
+
+            //window.location.href = "/DashboardReception/SearchIussesBillData?IsLabIn=True&RowPerPage=" + count + "&frmdate=" + txtFromDate + "&todate=" + txtToDate + "&searchText=" + txtAllSearch;
+        }
+    </script>
+}

@@ -1,0 +1,364 @@
+﻿@model IEnumerable<CuraHMS.Data.Models.Tables.Tb_PatientRegistration>
+@{
+    ViewData["Title"] = "GetToken";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Hospital Visit</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="#"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active">@Html.ActionLink("Hospital Visit", "Index", "HospitalVisit")</li>
+                    @*<li><a href="@Url.Content("~/RegisterationBilling/Index")">Billing</a></li>*@
+                    <li><a href="@Url.Content("~/HospitalVisit/GetToken")">Get Token</a></li>
+                    @*<li><a href="/Billing/Report">Manage Billing</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+        @*<div style="text-align:left;display:none" id="txtDoctorToken">
+                <h4><span id="DoctorToken"></span></h4>
+            </div>*@
+        <div style="text-align:right;display:none" id="txtDoctorCount">
+            <h4>Active Token :<span id="countToken">0</span> Inactive Token : <span id="inactiveCountToken">0</span></h4>
+        </div>
+        <div class="row" style="padding-top:15px;">
+            <input type="hidden" id="txtPatientCardNo" class="form-control">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Name</label><label style="color:red">*</label>
+                    <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                    @*<input type="text" id="txtPatientName" data-toggle="modal" data-target=".bd-example-modal-xl" class="form-control">*@
+                    <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                        <input type="text" id="txtPatientName" class="form-control txtPatientName">
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="Datecurrent" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Department</label><label style="color:red">*</label>
+                    <select class="form-control" id="ddlDepartment" onchange="GetConsultancyBill()">
+                        <option disabled selected value="">Select Department</option>
+                        @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                        }
+                    </select>
+                    @*<select class="form-control">
+                            <option value="">Select</option>
+                            <option value="">ENT</option>
+                            <option value="">General</option>
+                            <option value="">Physio</option>
+                        </select>*@
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label id="labToDoctor">Doctor</label><label style="color:red">*</label>
+                    <select class="form-control" onchange="LoadPatientCount()" id="ddlDoctor">
+                        <option disabled selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            <option value="@item.StaffId">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Patient Type</label><label style="color:red">*</label>
+                    <select id="PatientType" class="form-control" onchange="LoadPatientCount()">
+                        <option value="@ViewBag.PatientTypeId">@ViewBag.PatientTypeName</option>
+                        @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="text" id="txtAmount" class="form-control" readonly />
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Due Amount</label>
+                    <input type="text" id="DueAmount" class="form-control" readonly />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Received Amount</label>
+                    <input type="text" id="ReceivedAmount" class="form-control" onkeyup="updateDueamount();" />
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row" style="display: none" id="divReferTo">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>From Doctor</label>
+                    <select class="form-control" id="fromDoctor">
+                        <option disabled selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            <option value="@item.StaffId">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive form-group">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered">
+                    <tbody style="background-color: #454545; color: white;">
+                        <tr>
+                            <td>Due Amount: <span data-toggle="modal" data-target="#due-amount" data-dismiss="modal" id="totalDue">0</span></td>
+                            <td>Department: <span id="txtDepartment">-</span></td>
+                            <td>Last Visit Date: <span id="lastVisit">-</span></td>
+                            <td>No of Days: <span id="totalDays">0 Days</span></td>
+                            <td>Status: <span id="txtstatus">-</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>	<!-- End of Page Wrapper -->
+        @*<div class="row" style="padding-top: 10px;;">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select class="form-control" id="ddlCategory">
+                            <option disabled selected value="">Select Category</option>
+                            @foreach (var item in ViewBag.Category as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                            {
+                                <option value="@item.DataListItem">@item.DataListItem</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Purpose of Visit</label>
+                        <input type="text" id="txtPurposeVisit" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <input type="text" id="txtRemarks" class="form-control">
+                    </div>
+                </div>
+            </div>*@
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group">
+                    <div class="sexbox">
+                        <label style="margin-left:0px">Free Consultation</label>
+                        <input type="checkbox" id="chkFreeConsultation" onclick="btnFreeConsultation();" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <div class="sexbox">
+                        <label style="margin-left:0px">Refer To</label>
+                        <input type="checkbox" id="chkReferTo" onclick="btnReferTo();" class="form-control">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer2">
+            @{
+                if (@ViewBag.IsCreate)
+                {
+                    <button class="btn btn-new" type="button" onclick="saveHistoryVisit()" data-dismiss="modal" id="btnSaveHistoryVisit">Save</button>
+                }
+                if (@ViewBag.IsPrint)
+                {
+                    <button class="btn btn-new" type="button" data-dismiss="modal" @*id="btnTokenPrint" *@ onclick="btnTokenPrint()">Token Print</button>
+                    <span onclick="PrintLastBillReport()"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></span>
+                }
+            }
+
+            @*<button class="btn btn-new" type="button" onclick="loadtblPatientVisits()">Load History</button>*@
+
+            @*<a href="/PatientRegistration/PatientRegistration"><button class="btn btn-new" type="button" data-dismiss="modal">Registration</button></a>
+        <a href="/Billing/Index"><button class="btn btn-new" type="button" data-dismiss="modal">Billing</button></a>*@
+        </div>
+    </div>
+
+    <div class="container" style="display:block" id="tblPatientVisitsContainer">
+        <div class="discharge-border" style="margin-top: 15px;">
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <!-- col-msx-12 started -->
+                    <table class="table table-bordered" id="tblPatientVisits">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Department</th>
+                                <th>Doctor</th>
+                                <th>Free Consultation</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade bd-example-modal-xl" id="modelPatient" tabindex="-1" role="dialog" aria-labelledby="myExtraLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div id="wrapper">
+                <!-- Sidebar -->
+                <!-- Content Wrapper -->
+                <div id="content-wrapper" class="d-flex flex-column">
+
+                    <!-- Main Content -->
+                    <div id="content">
+                        <!-- End of Topbar -->
+                        <div class="top" style="padding-bottom: 20px;">
+                            <p></p>
+                        </div>
+                        <div class="print-border">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h3 class="sub-header">Patient Name List</h3>
+                                </div>
+                            </div>
+                            <div class="container">
+
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                        <!-- col-msx-12 started -->
+                                        <table class="table table-bordered" id="tblPatientReg">
+                                            <thead style="background-color: #3c6b9a; color: white;">
+                                                <tr>
+                                                    <th style="display:none">S.No</th>
+                                                    <th>Name</th>
+                                                    <th>Surname</th>
+                                                    <th>Card Number</th>
+                                                    <th>Phone Number</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{int count = 0;
+                                                    foreach (var data in Model)
+                                                    {
+                                                        count = count + 1;
+                                                        <tr class="test1">
+                                                            <td style="display:none">@data.PatientRegistrationId</td>
+                                                            @*<td>@data.PatientRegistrationId</td>*@
+                                                            <td>@data.Name</td>
+                                                            <td>@data.CardNo</td>
+                                                            <td>@data.BatchNo</td>
+                                                            <td>@data.ContactNumber</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div><!-- col-msx-12  closed -->
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Modal title</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                ...
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+                
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/HospitalVisit.js")"></script>
+    <script type="text/javascript">
+    var url_SaveHospitalVisit = "@Url.Content("~/HospitalVisit/AddHospitalVisit")";
+    var url_getPatientDetails = "@Url.Content("~/HospitalVisit/GetPatientDetails")";
+        LoadCurrentDate() //cura.js
+        $(document).ready(function () {
+            $('#tblPatientReg').DataTable({
+                "autoWidth": false,
+            });
+            btnFreeConsultation();
+            loadtblPatientVisits();
+            btnReferTo();
+        });
+    var totalRecords = '@Model.Count()';
+    //if (totalRecords > 0) {
+    //    document.getElementById("totalRecords").innerHTML  = totalRecords;
+    //}
+    //    window.onload = addRowHandlers();  // get Name in table row click
+
+        // clien Enter Button to load data using keycode 13
+        $('html').keyup(function (e) {
+            if (e.keyCode == 13)
+                saveHistoryVisit();
+        });
+    </script>
+}

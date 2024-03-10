@@ -1,0 +1,48 @@
+﻿@model Cura.HMS.Viewmodels.InPatientBillingViewModel
+
+@{
+    decimal totalAdvancePaid = Model.Advances != null && Model.Advances.Count > 0 ? Model.Advances[0].Total : 0.00m;
+}
+
+<h6>Bed Charges</h6>
+<table class="table table-borderless" id="tblBedCharges">
+    <thead style="background-color: #3c6b9a; color: white;">
+        <tr>
+            <th>Building</th>
+            <th>Room</th>
+            <th>Bed</th>
+            <th>Admitted On</th>
+            <th>Discharged On</th>
+            <th>Cost</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.PatientBed == null || Model.PatientBed.Count == 0)
+        {
+            <tr>
+                <td colspan="6" style="text-align:center;">No data found!</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (Cura.HMS.Viewmodels.PatientBedMovementTrackingDTO bedItem in Model.PatientBed)
+            {
+                <tr>
+                    <td>@bedItem.Building</td>
+                    <td>@bedItem.RoomCode</td>
+                    <td>@bedItem.BedCode</td>
+                    <td>@bedItem.AdmittedOn</td>
+                    <td>@bedItem.DischargedOn</td>
+                    <td class="clsCharge">@Math.Round(bedItem.Cost, 2)</td>
+                </tr>
+            }
+        }
+
+    </tbody>
+</table>
+
+<style>
+    th, td {
+        text-align: center;
+    }
+</style>

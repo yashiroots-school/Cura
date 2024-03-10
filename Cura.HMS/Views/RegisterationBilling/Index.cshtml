@@ -1,0 +1,484 @@
+﻿@model Cura.HMS.Controllers.Accounts.HospitalVisit
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Add Bill</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="#"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li>@Html.ActionLink("Hospital Visit", "Index", "HospitalVisit")</li>
+                    <li class="active"><a href="@Url.Content("~/RegisterationBilling/Index")">Billing</a></li>
+                    <li><a href="@Url.Content("~/HospitalVisit/GetToken")">Get Token</a></li>
+                    <li><a href="/Billing/Report">Manage Billing</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-11">
+                <div class="row" style="padding-top:15px;">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="hidden" value="@Model.PatientRegistrationId" id="txtPatientRegistrationId" class="form-control">
+
+                            @*<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myModal">*@
+
+                            @* <input type="text" id="txtName" placeholder="Select Name" data-toggle="modal" data-target=".bd-example-modal-xl" class="form-control2" readonly>*@
+                            <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                                @*<input type="text" value="@Model.PatientName" id="txtPatientName" class="form-control">*@
+                                <input type="text" value="@Model.PatientName" placeholder="Enter Patient Name" id="txtPatientName" class="form-control">
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" value="@Model.Date.ToString("yyyy-MM-dd")" id="Datecurrent" class="form-control" readonly>
+                        </div>
+                    </div><div class="col-md-3">
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select class="form-control" id="Department">
+                                <option value="@Model.DepartmentId">@Model.Department</option>
+
+                                @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                {
+                                    <option value="@item.DataListItemId">@item.DataListItem</option>
+                                }
+
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Doctor</label>
+                            <select id="sltDoctor" style="width:100%" class="form-control2">
+                                <option disabled selected value="@Model.DoctorId">@Model.Doctor</option>
+                                @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                                {
+                                    <option value="@item.StaffId">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="padding-bottom: 10px;">
+                    <div class="col-md-3">
+                        @*<div class="add-delete" style="float: left !important;">
+                                <a href="#" onclick="AddConsultancy()"><img src="~/Cura/img/add.png" title="Add" width="30px;" alt="add image"></a>
+                                <a href="#" onclick="RemoveConsultancy()"><img src="@Url.Content("~/Cura/img/less.png")" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image"></a>
+                            </div>*@
+                    </div>
+
+                    <div class="col-md-7">
+                    </div>
+                    <div class="col-md-2">
+                        <div style="float: right;">
+                            <a href="/Billing/PrintLastBillReport"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="col-md-11">
+                            <div class="row" style="padding-bottom: 15px;">
+                                <div class="col-md-1">
+                                    <div class="sexbox" style="background-color: #3c6b9a;">
+                                        <input type="checkbox" id="chkAll" class="form-control2" name="defaultExampleRadios" style=" margin-left: 17px;">
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="header">
+                                        <p>Consultancy Type</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="header">
+                                        <p>Consultancy Charges</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="ConsultancyDiv">
+                                @*<div class="row">
+                                        <div class="col-md-1">
+                                            <div class="sexbox">
+                                                <input type="checkbox" id="Female" class="form-control" name="defaultExampleRadios" style=" margin-left: 17px;">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                <input type="text" id="ConsultancyType_0" class="form-control2">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <input type="text" class="form-control2">
+                                            </div>
+                                        </div>
+                                    </div>*@
+
+                                @*<div class="row">
+                                        <div class="col-md-1">
+                                            <div class="sexbox">
+                                                <input type="checkbox" id="Female" class="form-control" name="defaultExampleRadios" style=" margin-left: 17px;">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                <input type="text" id="ConsultancyType_1" class="form-control2">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <input type="text" class="form-control2">
+                                            </div>
+                                        </div>
+                                    </div>*@
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Total Bill</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtTotalBill" value="0" class="form-control" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="display:none">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Discount</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtDiscount" value="0" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="display:none">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Pre Due</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtPreDue" value="@Model.DueAmount" readonly class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="display:none">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Total Payable</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtTotalPayable" value="0" readonly class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" id="divAmountReceived">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Amount Received</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtRecievedAmt" value="0" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="display:none">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Total Due</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtTotalDue" readonly value="0" class="form-control">
+                                    </div>
+                                </div>
+                                @*<div class="col-md-3">
+                                        <div>
+                                            <button class="btn btn-adjust" type="button">Adjust Due</button>
+                                        </div>
+                                    </div>*@
+                            </div>
+                            <div class="row" id="returnAmountDiv" style="display:none">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Return Amount</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="returnAmount" value="0" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="row">
+                                    <div class="col-md-1">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label style="float: right;">Previous Due</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <input type="text" id="PreviousDue" value="0" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3" style="display:none">
+                                        <div>
+                                            <button class="btn btn-advance" type="button">Adjust Advance</button>
+                                        </div>
+                                    </div>
+                                </div>*@
+                            <div class="row" style="padding-bottom: 15px;">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+
+                                </div>
+                                <div class="col-md-4">
+                                    <div>
+                                        <button class="btn btn-save" onclick="saveBilling()" type="button" id="btnSave">Save</button>
+                                        @*<button class="btn btn-return" type="button" onclick="returnAmount()">Return Amount</button>*@
+                                        <button class="btn btn-new" id="btnTokenPrint" type="button" data-dismiss="modal" onclick="btnTokenPrint()" style="display:none">Token Print</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            @*<div class="col-md-1">
+                    <div class="right-menu right-border">
+                        <ul class="right-menu">
+                            <li><a href="billing.html"><img title="consultancy" class="tooltip2" src="~/Cura/img/consultancy.png" width="30px;">
+
+                            <li><a href="#"><img title="Investigation" src="@Url.Content("~/Cura/img/investigation.png")" alt="print" width="30px;">
+
+                            <li><a href="bill-inpatient.html"><img title="In-Patient" src="@Url.Content("~/Cura/img/inpatient.png")" alt="print" width="30px;">
+
+                            <li><a href="#"><img title="Out Patient" src="@Url.Content("~/Cura/img/opd.png")" alt="print" width="35px;">
+
+                            <li><a href="bill-emergency.html"><img title="Emergency" src="@Url.Content("~/Cura/img/emergency.png")" alt="print" width="30px;">
+
+                            <li><a href="#"><img title="X-Ray" src="@Url.Content("~/Cura/img/xray.png")" alt="print" width="30px;">
+
+                            <li><a href="#"><img title="ECG" src="@Url.Content("~/Cura/img/ecg.png")" alt="print" width="30px;">
+
+                            <li><a href="#"><img title="Advance" src="@Url.Content("~/Cura/img/advance.png")" alt="print" width="30px;">
+
+                            <li><a href="#"><img title="ECHO" src="@Url.Content("~/Cura/img/echo.svg")" alt="print" width="27px;">
+                        </ul>
+                    </div>
+                </div>*@
+
+            @*<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myModal">
+                    Open modal
+                </button>*@
+        </div>
+    </div>
+</div>
+
+<input type="text" style="display:none" value="@ViewBag.PatientRegistrationId" id="patientRegistrationId" />
+<input type="text" style="display:none" value="" id="hospitalVisitId" />
+
+@*<button type="button" class="btn btn-primary" data-toggle="modal" data-target=".bd-example-modal-xl">Extra large modal</button>*@
+
+<div class="modal fade bd-example-modal-xl" id="modelName" tabindex="-1" role="dialog" aria-labelledby="myExtraLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div id="content">
+                <!-- End of Topbar -->
+                <div class="top" style="padding-bottom: 20px;">
+                    <p></p>
+                </div>
+                <div class="print-border">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h3 class="sub-header">Patient Name List</h3>
+                        </div>
+                    </div>
+                    <div class="container">
+                        @*<div class="row">
+                                <div class="col-md-12">
+                                    <div style="float: right;">
+                                        <p class="back-btn"><a href="index.html"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                                    </div>
+                                </div>
+
+                            </div>*@
+                        @*<div class="row" style="padding-bottom: 5px;">
+                                <div class="col-md-1">
+                                    <select class="form-control">
+                                        <option value="">5</option>
+                                        <option value="">10</option>
+                                        <option value="">25</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <span style="float: left; margin-top:7px;">Shows</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span style="float: right; margin-top:7px;">Total No Of Records : 5 </span>
+                                </div>
+                                <div class="col-md-4">
+                                    <div id="custom-search-input" style="padding-bottom: 10px;">
+                                        <div class="search-container button">
+                                            <form>
+                                                <input type="text" placeholder="Search.." class="form-control" name="search">
+                                                <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>*@
+                        <div class="row">
+                            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                <!-- col-msx-12 started -->
+                                @*<table class="table table-bordered">
+                                        <thead style="background-color: #3c6b9a; color: white;">
+
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>*@
+
+                                <table class="table table-bordered" id="tblPatientReg">
+                                    @*<table class="col-md-12 col-sm-12 col-xs-12 table-responsive">*@
+                                    <thead style="background-color: #3c6b9a; color: white;">
+                                        <tr>
+                                            @*<th>S.No</th>*@
+                                            <th>Card No</th>
+                                            <th>Name</th>
+                                            <th>SurName</th>
+                                            <th style="display:none">Id</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @*@{
+                                                int Icnt = 0;
+                                            }*@
+                                        @foreach (var item in ViewBag.PatientRegistration as IEnumerable<CuraHMS.Data.Models.Tables.Tb_PatientRegistration>)
+                                        {
+                                            //Icnt++;
+                                            <tr class="test1">
+                                                @*<td>@Icnt</td>*@
+                                                <td>@item.CardNo</td>
+                                                <td>@item.Name</td>
+                                                <td>@item.Surname</td>
+                                                <td style="display:none">@item.PatientRegistrationId</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div><!-- col-msx-12  closed -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script Type="text/javascript">
+        var pationRegistrationId;
+        var TotalBill;
+        var consultancyType = JSON.parse('@Html.Raw(Json.Serialize(@ViewBag.ConsultancyType))');
+    </script>
+    
+    <script src="@Url.Content("~/Script/Accounts/RegisterationBilling.js")"></script>
+
+    <script type="text/javascript">
+        LoadCurrentDate();
+        $(document).ready(function () {
+
+            // Initialize Select2
+
+            //// Set option selected onchange
+            //$('select').change(function () {
+            //    var value = $(this).val();
+
+            //    // Set selected
+            //    $('select').val(value);
+            //    $('select').select2().trigger('change');
+
+            //});
+        });
+        $(document).ready(function () {
+            $('#chkAll:checkbox').change(function () {
+                $(".chkConsultancy").prop('checked', $(this).prop('checked'));// click or unclick all check box
+            });
+
+        });
+        $(document).ready(function () {
+            $('#tblPatientReg').DataTable({
+                "autoWidth": false,
+
+            });
+        });
+
+        function updateBillingDropdown(lastvisit,doctorID,departmentID) {  
+           
+            $("#Datecurrent").val(lastvisit.split("-")[2] + "-" + lastvisit.split("-")[1] + "-" + lastvisit.split("-")[0]);
+            $('#Department').val(departmentID).trigger('change');
+            $('#sltDoctor').val(doctorID).trigger('change');
+
+        }
+
+       
+    </script>
+}
+

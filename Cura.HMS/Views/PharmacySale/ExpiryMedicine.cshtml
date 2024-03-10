@@ -1,0 +1,218 @@
+﻿@model CuraHMS.Data.Models.ViewModels.ExpiryReportModel
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row" style="display:none">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/PharmacySale/ExpiryMedicine")">Expiry Medicine</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+
+        <div class="row">
+            <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
+                <h4> Expiry Medicine</h4>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
+
+                @*<div class="col-md-2">
+            <div class="row" style="float:right; padding-bottom: 15px;">
+                <label style="padding-right: 15px;" for="">FromDate</label>
+                <input type="date" id="FromDate" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="row" style="float:right; padding-bottom: 15px;">
+                <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
+                <input type="date" id="ToDate" />
+            </div>
+        </div>*@
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">Supplier:</label>
+                        <select id="ddlSupId" class="form-control">
+                            <option>-- Select --</option>
+                            @foreach (var item in @Model.SupplyInformationModel)
+                            {
+                                <option value="@item.SupplyInformationId">@item.SupplierName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                @*<div class="col-md-3">
+            <div class="row" style="float:left; padding-bottom: 15px;">
+                <label style="padding-right: 15px;" for="txtTotalCharge">Medicine Type :</label>
+                <select>
+                    <option> --Select--</option>
+                </select>
+            </div>
+        </div>*@
+
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <label></label>
+                        <input type="button" id="" class="form-control btn-primary" onclick="Search()" value="Search" />
+                    </div>
+                </div>
+                @if(@ViewBag.IsView)
+                {
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="button" class="form-control btn-primary" id="" onclick="ExpiryReportPDF()" value="PDF" />
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="button" class="form-control btn-primary" id="" onclick="ExpiryReportExcel()" value="Excel" />
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" style="padding-bottom:30px;">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPhSaleReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>SNo</th>
+                            <th>Medicine Name</th>
+                            <th>Supplier Name</th>
+                            <th>Batch No</th>
+                            <th>Expiry Date</th>
+                            <th>Gross</th>
+                            <th>Quantity</th>
+                            <th>IGST</th>
+                            <th>CGST</th>
+                            <th>SGST</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyEXPhSaleReport">
+                        @{
+                            var i = 0;
+                            decimal? Gross = 0;
+                            decimal? Quantity = 0;
+                            decimal? GST = 0;
+                            decimal? CGST = 0;
+                            decimal? SGST = 0;
+                            decimal? Amount = 0;
+
+                            foreach (var item in @Model.PurchaseItemModel)
+                            {
+                                i = i + 1;
+                                //var Gross_ = @item.Gross != null ? (decimal)@item.Gross : 0;
+                                //var Quantity_ = @item.Quantity != null ? (decimal)@item.Quantity : 0;
+                                //var GST_ = @item.GST != null ? (decimal)@item.GST : 0;
+                                //var CGST_ = @item.CGST != null ? (decimal)@item.CGST : 0;
+                                //var SGST_ = @item.SGST != null ? (decimal)@item.SGST : 0;
+                                //var Amount_ = @item.Amount != null ? (decimal)@item.Amount : 0;
+
+                        <tr>
+                            @*<th>@i</th>
+                                <th>@item.ProductName</th>
+                                <th>@item.SupplierName</th>
+                                <th>@item.BatchNo</th>
+                                <th>@item.ExpiryDate</th>
+                                <th>@Gross_.ToString("N")</th>
+                                <th>@Quantity_.ToString("N")</th>
+                                <th>@GST_.ToString("N")</th>
+                                <th>@CGST_.ToString("N")</th>
+                                <th>@SGST_.ToString("N")</th>
+                                <th>@Amount_.ToString("N")</th*@
+
+                                <th>@i</th>
+                                <th>@item.ProductName</th>
+                                <th>@item.SupplierName</th>
+                                <th>@item.BatchNo</th>
+                                <th>@item.ExpiryDate</th>
+                                <th>@item.Gross</th>
+                                <th>@item.Quantity</th>
+                                <th>@item.GST</th>
+                                <th>@item.CGST</th>
+                                <th>@item.SGST</th>
+                                <th>@item.Amount</th>
+                            </tr>
+
+                            Gross = Gross + (item.Gross != null ? item.Gross : 0);
+                            Quantity = (item.Quantity != null ? item.Quantity : 0);
+                            GST = GST + (item.GST != null ? item.GST : 0);
+                            CGST = CGST + (item.CGST != null ? item.CGST : 0);
+                            SGST = SGST + (item.SGST != null ? item.SGST : 0);
+                            Amount = Amount + (item.Amount != null ? item.Amount : 0);
+                        }
+                            <tr>
+                                @{
+                                    @*var b = "";
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th>Total :</th>
+        <th>@(((decimal)@Gross).ToString("N"))</th>
+        <th>@(((decimal)Quantity).ToString("N"))</th>
+        <th>@(((decimal)GST).ToString("N"))</th>
+        <th>@(((decimal)CGST).ToString("N"))</th>
+        <th>@(((decimal)SGST).ToString("N"))</th>
+        <th>@(((decimal)Amount).ToString("N"))</th>*@
+                            var b = "";
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th>Total :</th>
+                            <th>@Gross</th>
+                            <th>@Quantity</th>
+                            <th>@GST</th>
+                            <th>@CGST</th>
+                            <th>@SGST</th>
+                            <th>@Amount</th>
+                            }
+
+
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/PharmacySale.js")"></script>
+    <script type="text/javascript">
+        var url_ExpiryReportPDF  = '@Url.Content("~/PharmacySale/ExpiryReportPDF/")';
+        var url_ExpiryReportExcel  = '@Url.Content("~/PharmacySale/ExpiryReportExcel/")';
+        var url_GetReportDetails  = '@Url.Content("~/PharmacySale/GetReportDetails/")';
+        var url_PharmacySaleReport  = '@Url.Content("~/PharmacySale/PharmacySaleReport/")';
+        var url_SearchReport = '@Url.Content("~/PharmacySale/SearchSupplier/")';
+        var ReportType = "";
+    </script>
+}

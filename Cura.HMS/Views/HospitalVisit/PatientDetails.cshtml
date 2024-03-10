@@ -1,0 +1,97 @@
+﻿
+@{
+    ViewData["Title"] = "GetToken";
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var url = (!string.IsNullOrWhiteSpace(ViewBag.Mode) && Convert.ToString(ViewBag.Mode).Equals("bed"))
+        ? "/HospitalVisit/PatientDetailsGrid?mode=bed" : "/HospitalVisit/PatientDetailsGrid";
+
+}
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPatientReg">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Surname</th>
+                            <th>Title</th>
+                            <th>Care Of</th>
+                            <th>Card Number</th>
+                            <th>Address</th>
+                            <th>Phone Number</th>
+                            <th>Sex</th>
+                            <th>Age</th>
+                            <th>Aadhaar Number</th>
+                            <th>Patient Type</th>
+                            <th>Patient Category</th>
+                            <th>Company</th>
+                            <th>Insurance Provider</th>
+                            <th>PolicyNumber</th>
+                            <th>AdvAmount</th>
+                        </tr>
+                    </thead>
+
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript">
+        
+        $(".navbar").hide();
+        $(".sidebar").hide();
+
+
+        $(document).ready(function () {
+            bindDatatable();
+        });
+
+        function bindDatatable() {          
+            $("#tblPatientReg").DataTable({
+                "processing": true,
+                "serverSide": true,
+                "filter": true,
+                "ajax": {
+                    "url": "@url",
+                    "type": "POST",
+                    "datatype": "json"
+                },
+                "columns": [
+                    { "data": "patientRegistrationId", "name": "PatientRegistrationId", "autoWidth": true},
+                    { "data": "name", "name": "Name", "autoWidth": true },
+                    { "data": "surname", "name": "Surname", "autoWidth": true },
+                    { "data": "title", "name": "Title", "autoWidth": true },
+                    { "data": "careOf", "name": "CareOf", "autoWidth": true },
+                    { "data": "cardNo", "name": "UHID", "autoWidth": true },
+                    { "data": "address", "name": "address", "autoWidth": true },
+                    { "data": "contactNumber", "name": "contactNumber", "autoWidth": true },
+                    { "data": "sex", "name": "Sex", "autoWidth": true },
+                    { "data": "age", "name": "Age", "autoWidth": true },
+                    { "data": "aadhaarNumber", "name": "AadhaarNumber", "autoWidth": true, "visible": false },
+                    { "data": "patientType", "name": "PatientType", "autoWidth": true, "visible": true },
+                    { "data": "patientCategory", "name": "PatientCategory", "autoWidth": true, "visible": true },
+                    { "data": "company", "name": "Company", "autoWidth": true, "visible": true },
+                    { "data": "insuranceProvider", "name": "InsuranceProvider", "autoWidth": true, "visible": true },
+                    { "data": "policyNumber", "name": "PolicyNumber", "autoWidth": true, "visible": true },
+                    { "data": "advAmount", "name": "AdvAmount", "autoWidth": true, "visible": true },
+
+                ],
+                createdRow: function (row, data, dataIndex) {                 
+                    // Set the data-status attribute, and add a class
+                    $(row).addClass('test1');
+                }
+            });
+        }
+    </script>
+    <script src="~/Script/Master/PatientDetails.js">
+        
+    </script>
+}
+
+

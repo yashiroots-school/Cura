@@ -1,0 +1,228 @@
+﻿@model CuraHMS.Data.Models.ViewModels.PurchaseOrderModel
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+
+            <p class="back-btn">
+                <a asp-action="Index"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<center><h4>Purchase Order Edit</h4></center>
+<div class="border" style="padding:20px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <div class="form-group">
+                        <label>PO No </label>
+                        <input type="hidden" id="PurchaseOrderId" value="@Model.PurchaseOrderId">
+                        <input type="text" name="" id="PONo" value="@Model.PONo" readonly placeholder="" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-group">
+                        <label>Supplier Name </label>
+                        <input type="hidden" id="SupplyInformationId" value="@Model.SupplyInformationId">
+                        <input type="text" name="" id="SupplierName" value="@Model.SupplierName" placeholder="" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-group">
+                        <label>Supplier Code </label>
+                        <input type="text" name="" id="SupplierCode" value="@Model.SupplierCode" readonly placeholder="" class="form-control">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="form-group">
+                    <div class="form-group">
+                        <label>PO Date</label><label style="color:red">*</label>
+
+                        <input type="date" name="" id="PODate" value="@Model.PODate.ToString("yyyy-MM-dd")" placeholder="" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-group">
+                        <label>Delivery Date</label><label style="color:red">*</label>
+
+                        <input type="date" name="" id="DeliveryDate" value="@Model.DeliveryDate.ToString("yyyy-MM-dd")" placeholder="" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-group">
+                        <label>Description </label>
+                        <input type="text" name="" id="Description" value="@Model.Description" placeholder="" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6" style="display:none">
+                <div class="form-group">
+                    <label asp-for="TotalAmount" class="control-label"></label>
+                    <input asp-for="TotalAmount" class="form-control" />
+                    <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="DiscountAmount" class="control-label"></label>
+                    <input asp-for="DiscountAmount" class="form-control" />
+                    <span asp-validation-for="DiscountAmount" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="GSTAmount" class="control-label"></label>
+                    <input asp-for="GSTAmount" class="form-control" />
+                    <span asp-validation-for="GSTAmount" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="GrandTotal" class="control-label"></label>
+                    <input asp-for="GrandTotal" class="form-control" />
+                    <span asp-validation-for="GrandTotal" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <hr />
+
+                <h4>PurchaseOrder Item Details</h4>
+                <hr />
+                <div style="width:100%;float:left;">
+                    <div style="padding-left:5px;width:20%;float:left;">
+                        Product Name
+                    </div>
+                    <div style="padding-left:5px;width:20%;float:left;">
+                        Manufacture
+                    </div>
+                    <div style="padding-left:5px;width:20%;float:left;">
+                        Product Type
+                    </div>
+                    <div style="padding-left:5px;width:10%;float:left;">
+                        Qty
+                    </div>
+                    <div style="padding-right:40px;width:15%;float:left;">
+                        Qty Type
+                    </div>
+                </div>
+
+                <div style="width:100%;float:left;" id="addItem">
+                    @for (int i = 0; i < 1; i++)
+                    {
+                    <div id="remove_@i">
+                        <input type="hidden" name="PurchaseOrderItem.Index" value="@i" />
+                        <div style="width:20%;float:left;padding:5px;">
+                            <input type="hidden" name="" id="PurchaseOrderItemId" required class="form-control">
+                            <input type="hidden" name="" id="ProductInformationId" required class="form-control">
+                            <input type="text" name="" id="ProductName" required class="form-control">
+                            <span id="ProductNameError" style="color:red"></span>
+                        </div>
+                        <div style="width:20%;float:left;padding:5px;">
+                            <select id="ddlManufacture" class="form-control">
+                                <option value="0">Select</option>
+                                @{
+                                    foreach (var item in @ViewBag.Manu as List<CuraHMS.Data.Models.Tables.Tb_Manufacture>)
+                                    {
+                                        <option value="@item.ManufactureId">@item.MfrName</option>
+                                    }
+                                }
+
+                            </select>
+                        </div>
+                        <div style="width:15%;float:left;padding:5px;">
+                            <input type="text" name="" disabled id="ProductType" required class="form-control">
+                            <input type="hidden" name="" disabled id="ProductTypeId" required class="form-control">
+                        </div>
+                        <div style="width:15%;float:left;padding:5px;">
+                            <input type="number" name="" id="Quantity" required class="form-control">
+                            <span id="QuantityError" style="color:red"></span>
+                        </div>
+                        <div style="width:15;float:left;padding:5px;">
+                            <select id="ddlPQty" class="form-control" style="width:100px;">
+                                <option value="0">Select</option>
+                                @{
+                                    foreach (var item in @ViewBag.Productqty as List<CuraHMS.Data.Models.Tables.Tb_ProductTypeQty>)
+                                    {
+                                        <option value="@item.ProductQtyIs">@item.ProductQty</option>
+                                    }
+                                }
+
+                            </select>
+                            <input style="display:none;" id="PQ"  class="form-control">
+                        </div>
+                        <div style="width:15%;float:left;padding:5px;">
+                            <button type="button" style="background-color: #3c6b9a; color: white;" onclick="AddTable();" class="btn btn-new">Add</button>
+                            <button type="button" style="background-color: #3c6b9a; color: white;" onclick="ClearText();" class="btn btn-new">Clear</button>
+                            @*<input type="button" onclick="Add();" value="Add" />*@
+                        </div>
+                    </div>
+                    }
+                </div>
+
+
+                <table class="table table-bordered" id="tablePOItem" style="text-align:center">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Product Name</th>
+                            <th>Product Type</th>
+                            <th>Manifature</th>
+                            <th>Qty</th>
+                            <th>Qty Type</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPOItem"></tbody>
+                </table>
+                <div class="col-md-12" style="padding-top:20px;">
+                    <center>
+                        <div class="form-group">
+                            <input type="button" style="background-color: #3c6b9a; color: white;" value="Save" onclick="SaveData()" class="btn btn-info" />
+                            <input type="button" style="background-color: #3c6b9a; color: white;" value="Back" onclick="BackPO()" class="btn btn-danger" />
+                        </div>
+                    </center>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+
+    <script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.10.0.min.js" type="text/javascript"></script>
+    <script src="https://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/jquery-ui.min.js" type="text/javascript"></script>
+    <link href="https://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/themes/blitzer/jquery-ui.css"
+          rel="Stylesheet" type="text/css" />
+
+    <script src="@Url.Content("~/Script/Master/PurchaseOrder.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/PurchaseOrder/Create/")';
+        var url_SaveData = '@Url.Content("~/PurchaseOrder/SaveData/")';
+        var url_Delete = '@Url.Content("~/PurchaseOrder/Delete/")';
+        var url_ManagePurchaseOrder  = '@Url.Content("~/PurchaseOrder/Index/")';
+
+    </script>
+
+    <script>
+        @*cnt = '@Model.PurchaseOrderItem.Count()';
+        alert(cnt);*@
+        GetOrderItem();
+
+        function BackPO() {
+            window.location.href = url_ManagePurchaseOrder;
+        }
+
+    </script>
+}
+
+
+
+@*</body>
+    </html>*@

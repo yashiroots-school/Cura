@@ -1,0 +1,24 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_XrayBillData
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>Tb_XrayBillData</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.XrayDataName)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.XrayDataName)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.XrayDataId">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

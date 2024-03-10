@@ -1,0 +1,174 @@
+﻿
+@{
+    ViewData["Title"] = "GetToken";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Reports</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="index.html"><img src="img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Current Date</label>
+                    <input type="date" id="Datecurrent" value="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Batch</label>
+                    <select class="form-control">
+                        <option value="">Select</option>
+                        <option value="">Batch1</option>
+                        <option value="">Batch2</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    <label>Patient Type</label>
+                    <div class="sexbox">
+                        <input type="checkbox" class="form-control" id="Inpatient" name="defaultExampleRadios">
+                        <label for="Inpatient">Inpatient</label>
+                        <input type="checkbox" class="form-control" id="Outpatient" name="defaultExampleRadios">
+                        <label for="Outpatient">Outpatient</label>
+                        <input type="checkbox" class="form-control" id="ICU" name="defaultExampleRadios">
+                        <label for="ICU">ICU</label>
+                        <input type="checkbox" class="form-control" id="Operation" name="defaultExampleRadios">
+                        <label for="Operation">Operation</label>
+                        <input type="checkbox" class="form-control" id="Emergency" name="defaultExampleRadios">
+                        <label for="Emergency">Emergency</label>
+                        <input type="checkbox" class="form-control" id="NICU" name="defaultExampleRadios">
+                        <label for="NICU">NICU</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select class="form-control">
+                        <option value="">Select</option>
+                        <option value="">Category1</option>
+                        <option value="">Category2</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label>Name / Card No </label>
+                <input type="text" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Department</label>
+                    <select class="form-control">
+                        <option value="">Select</option>
+                        <option value="">General OP</option>
+                        <option value="">ENT Specialist</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Doctors</label>
+                    <select class="form-control">
+                        <option value="">Select</option>
+                        <option value="">Huge Jackman</option>
+                        <option value="">Jessica William</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" data-dismiss="modal">Excel Download</button>
+                    <button class="btn btn-new" type="button" data-dismiss="modal">Print</button>
+                    <button class="btn btn-new" type="button" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>
+        @*<div class="row">
+            <div class="col-md-4">
+            </div>
+            <div class="col-md-4">
+            </div>
+            <div class="col-md-4">
+                <div id="custom-search-input" style="padding-bottom: 10px;">
+                    <div class="search-container button">
+                        <form>
+                            <input type="text" placeholder="Search.." class="form-control" name="search">
+                            <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>*@
+        @*<div class="row" style="padding-bottom: 15px;">
+            <div class="col-md-1">
+                <select class="form-control">
+                    <option value="">10</option>
+                    <option value="">25</option>
+                    <option value="">50</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <span style="float: left; margin-top:7px;">Shows</span>
+            </div>
+            <div class="col-md-7">
+            </div>
+            <div class="col-md-3">
+                <span style="float: right; margin-top:7px;">Total No Of Patients : 10 </span>
+            </div>
+        </div>*@
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Card Number</th>
+                            <th>Batch</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+@section Scripts{
+
+    <script type="text/javascript">
+        LoadCurrentDate() //cura.js
+        LoadFromToDate(); //cura.js
+    </script>
+}

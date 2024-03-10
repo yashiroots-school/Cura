@@ -1,0 +1,164 @@
+﻿@model Cura.HMS.Controllers.AdmitPatientController.HospitalVisit
+
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <!-- Custom fonts for this template-->
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">*@
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">*@
+    @* <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">*@
+    <!-- Font Awesome -->
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">*@
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-labels/src/chartjs-plugin-labels.js"></script>*@
+    <style>
+        th, td {
+            padding: 5px;
+        }
+
+        th {
+            text-align: left;
+        }
+
+        td {
+            border-bottom: 1px dashed;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0 1.5em;
+        }
+    </style>
+</head>
+
+<body id="page-top">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                </div>
+            </div>
+        </div>
+        <div id="admitPatient" class="search-items print-page" style="margin-top: 150px;">
+            <div class="container" style="display:none">
+                <div class="row">
+                    <div class="col-md-4">
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="title-of-print">PUSHPA MISSION HOSPITAL & MATERNITY HOME</h3>
+                        <h4 class="title-of-print" style="text-transform:uppercase">dewas road ujjain,m.p.456016</h4>
+                        <h5 class="title-of-print" style="text-transform:uppercase">Reg.No.NH/2515/AUG-16</h5>
+                    </div>
+                    <div class="col-md-4">
+                    </div>
+                </div>
+            </div>
+            <div class="container">
+                <table style="width:100%;font-size:18px">
+                    <tr>
+                        <th>IPD No : </th>
+                        <td>@Model.IPDNo</td>
+                        <th>OPD No : </th>
+                        <td>@Model.OPDNo</td>
+                    </tr>
+                    <tr>
+                        <th>UHID : </th>
+                        <td>@Model.CardNo</td>
+                    </tr>
+                    <tr>
+                        <th>Patient Name:</th>
+                        <td>@Model.PatientName</td>
+                    </tr>
+                    <tr>
+                        <th>Age : </th>
+                        <td>@Model.AgeYMD</td>
+                        <th>Sex :</th>
+                        <td>@Model.Sex</td>
+                    </tr>
+                    <tr>
+                        <th>Guardian : </th>
+                        <td>@string.Format("{0} {1}", Model.Title, Model.CareOf)</td>
+                        <th>Contact No :</th>
+                        <td>@Model.ContactNo</td>
+                    </tr>
+                    <tr>
+                        <th>Address : </th>
+                        <td colspan="3">@Model.Address</td>
+                    </tr>
+                    <tr>
+                        <th>Aadhar No :</th>
+                        <td>@Model.Aadhaar</td>
+                        <th>Room Type : </th>
+                        <td>@Model.RoomType</td>
+                    </tr>
+                    <tr>
+                        <th>Room No :</th>
+                        <td>@Model.RoomNo</td>
+                        <th>Bed No :</th>
+                        <td>@Model.BedNo</td>
+                    </tr>
+                    <tr>
+                        <th>Language :</th>
+                        <td>@Model.Language</td>
+                    </tr>
+                    <tr>
+                        <th>Department : </th>
+                        <td>@Model.Department</td>
+                        <th>Doctor Name :</th>
+                        <td>@Model.Doctor</td>
+                    </tr>
+                    <tr>
+                        <th>Consulting Doctors : </th>
+                        <td colspan="1"></td>
+                        <th colspan="1"></th>
+                        <td colspan="1"></td>
+                    </tr>
+                    @*<tr>
+                        <td colspan="4"></td>
+                    </tr>*@
+                    <tr>
+                        <th>Admission Date : </th>
+                        <td>@(Model.IPDRegDate.HasValue ? Model.IPDRegDate.Value.ToString("dd/MM/yyyy hh:mm:ss tt") : "")</td>
+                    </tr>
+                    <tr>
+                        <th>Discharge Date :</th>
+                        <td></td>
+                        <th>Time :</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th>Diagnosis : </th>
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr>
+                        <th>Admission : </th>
+                        <td colspan="3">Routine / Emergency  /MLC / Accident</td>
+                    </tr>
+                    <tr>
+                        <th>MLC No : </th>
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr>
+                        <th>Result :</th>
+                        <td colspan="3">Recovered / DOPR / LAMA / Abscond / Unchanged / Referred / Expired</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,204 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_Staff
+
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>View Staff</h3>
+        </div>
+    </div>
+</div>
+
+<div class="border" style="margin-top: 110px;">
+    <div class="container" style="padding-top: 20px;">
+        <div class="row border2" style="padding-top: 15px;">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">ID No: PMH-@Model.StaffId</label>
+                </div>
+                <div class="form-group">
+                    <label>Date of Joining: @Model.DateOfJoining.ToString("yyyy-MM-dd")</label>
+                </div>
+                <div class="form-group">
+                    @if (Model.EmployeeId != 0)
+                    {
+                        <label>Employee Id: @Model.EmployeeId</label>
+                    }
+                    else
+                    {
+                        <label>Employee Id: </label>
+                    }
+
+                </div>
+            </div>
+            <div class="col-md-3"></div>
+            <div class="col-md-2"></div>
+            <div class="col-md-2">
+                <img src="~/Cura/Staff/@Model.StaffName/@Model.Image" alt="No file" style="width:100%;margin-bottom:10px;" class="img-thumbnail" />
+            </div>
+            <div class="col-md-2">
+                <div style="margin-top:60px;">
+                    <a target="_blank" href="/Staff/PrintViewReport/@Model.StaffId"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" style="padding-top: 20px;">
+            <div class="col-md-12">
+                <h5 class="title-of-h5">Staff Primary Details</h5>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 table-responsive">
+                <table class="table table-bordered">
+                    <tr>
+                        <td class="full_h">Name </td>
+                        <td class="full_d">@Model.StaffName</td>
+                        <td class="full_h">Surname</td>
+                        <td class="full_d">@Model.SurName</td>
+                    </tr>
+                    <tr>
+                        <td class="full_h">DOB </td>
+                        <td class="full_d">@Model.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                        <td class="full_h">Blood Group</td>
+                        <td class="full_d">@Model.BloodGroup</td>
+                    </tr>
+                    <tr>
+                        <td class="full_h">Contact Number</td>
+                        <td class="full_d">@Model.PhoneNumber</td>
+                        <td class="full_h">Email Id</td>
+                        <td class="full_d">@Model.EmailId</td>
+                    </tr>
+                    <tr>
+                        <td class="full_h">Sex</td>
+                        <td class="full_d">@Model.Gender</td>
+                        <td class="full_h">Place</td>
+                        <td class="full_d">@Model.Place</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="row" style="padding-top: 20px;">
+            <div class="col-md-12">
+                <h5 class="title-of-h5">Education Details</h5>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 table-responsive">
+                <table class="table table-bordered">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Education Qualification</th>
+                            <th>Registeration Number</th>
+                            <th>Place</th>
+                            <th>View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Educations.Any())
+                        {
+                            foreach (var data in Model.Educations)
+                            {
+                                <tr>
+                                    <td>@data.Qualification</td>
+                                    <td>@data.RegNo</td>
+                                    <td>@data.Place</td>
+                                    <td><a target="_blank" href="~/Cura/Staff/@Model.StaffName/@data.Document">@System.IO.Path.GetFileNameWithoutExtension(data.Document)</a></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4">No Education Details Found</td></tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="row" style="padding-top: 20px;">
+            <div class="col-md-6">
+                <h5 class="title-of-h5">Work Experience</h5>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 table-responsive">
+                <table class="table table-bordered">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Organization Name</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Place</th>
+                            <th>View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.WorkExperience.Any())
+                        {
+                            foreach (var data in Model.WorkExperience)
+                            {
+                                <tr>
+                                    <td>@data.OrganizationName</td>
+                                    <td>@data.FromDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@data.ToDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@data.Place</td>
+                                    <td><a target="_blank" href="~/Cura/Staff/@Model.StaffName/@data.Document">@System.IO.Path.GetFileNameWithoutExtension(data.Document)</a></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="5">No Work Experience Found</td></tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row" style="padding-top: 20px;">
+            <div class="col-md-6">
+                <h5 class="title-of-h5">Official Document</h5>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 table-responsive">
+                <table class="table table-bordered" id="tblDocument" readonly>
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <td>Document Type</td>
+                            <td>View</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Documents.Any())
+                        {
+                            foreach (var data in Model.Documents)
+                            {
+                                <tr>
+                                    <td>@data.Type</td>
+                                    <td><a target="_blank" href="~/Cura/Staff/@Model.StaffName/@data.Document">@System.IO.Path.GetFileNameWithoutExtension(data.Document)</a></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="2">No Document Found</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

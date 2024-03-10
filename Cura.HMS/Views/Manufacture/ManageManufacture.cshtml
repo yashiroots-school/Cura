@@ -1,0 +1,117 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row"  style="display:none">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="@Url.Content("~/Manufacture/Manufacture")">New Manufacture</a></li>
+                    <li><a href="@Url.Content("~/Manufacture/ManageManufacture")">Manage Manufacture</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row" style="display:none">
+        <div class="col-md-6">
+            <h3>Staff Reports</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="index"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="sub-menu">
+                    <center>
+                        <h2>Manufacture</h2>
+                    </center>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <button class="btn btn-new" id="SaveBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+
+                </div>
+            </div>
+            <div class="col-md-4"> </div>
+            <div class="col-md-4">
+                <!-- <div class="text-lg-right">
+                        <button class="btn btn-new" type="button" onclick="GetStaffExcelReport()" data-dismiss="modal">Download Excel</button>
+                        <button class="btn btn-new" type="button" onclick="GetDataDateWise()"  data-dismiss="modal">Search</button>
+                        @*<div class="form-group">
+                <button class="btn btn-new" id="SaveBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+
+            </div>*@
+                        @*<div class="modal-footer">
+
+            </div>*@
+                    </div>-->
+            </div>
+
+        </div>
+        @*<div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" onclick="GetStaffExcelReport()" data-dismiss="modal">Download Excel</button>
+                    <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>*@
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblManufactureReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Id</th>
+                            <th>MfrCode</th>
+                            <th>MfrName</th>
+                            <th>Address</th>
+                            <th>State</th>
+                            <th>City</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+    
+     
+    <script src="@Url.Content("~/Script/Master/Manufacture.js")"></script>
+    <script type="text/javascript">
+    var url_Manufacture = '@Url.Content("~/Manufacture/Manufacture/")';
+        $(document).ready(function () {
+            $("input[type='search']").wrap("<form>");
+            $("input[type='search']").closest("form").attr("autocomplete", "off");
+        });
+        //
+        LoadData();
+    </script>
+}

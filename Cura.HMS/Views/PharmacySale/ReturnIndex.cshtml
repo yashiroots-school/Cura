@@ -1,0 +1,88 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/PharmacySale/Index")">Manage PharmacySale</a></li>
+                    <li><a href="@Url.Content("~/PharmacySale/ReturnIndex")">Manage Pharmacy Sale Return</a></li>
+                    @*<li><a href="@Url.Content("~/PharmacySale/Create")">Add Billing</a></li>
+                    <li><a href="@Url.Content("~/PharmacySale/PharmacySaleReport")">Report</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+
+
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <div class="form-group">
+                </div>
+                <div class="form-group" style="margin-top: 20px;
+">
+                    <button class="btn btn-new" id="CreateBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Add Return</button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Id</th>
+                            <th>Patient Name</th>
+                            <th>Date</th>
+                            <th>Discount Amount</th>
+                            <th>Grand Total</th>
+                            <th>Received Amount</th>
+                            <th>Due Amount</th>
+                            <th>Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/PharmacySale.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/PharmacySale/Create/")';
+        var url_SaveData = '@Url.Content("~/PharmacySale/SaveData/")';
+        var url_Delete = '@Url.Content("~/PharmacySale/Delete/")';
+        var url_PharmacySaleLoadTable  = '@Url.Content("~/PharmacySale/ReturnLoadTable/")';
+        var url_ManagePharmacySale  = '@Url.Content("~/PharmacySale/Index/")';
+         //
+        ReturnLoadData();
+
+
+
+    </script>
+}

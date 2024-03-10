@@ -1,0 +1,111 @@
+﻿ <!-- End of Topbar -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-sm-6">
+            <h3>Manage Billing</h3>
+        </div>
+        <div class="col-md-6 col-sm-6">
+            <p class="back-btn"><a href="#"><img src="~/Cura/img/back-btn.svg" title="back" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    @*<li>@Html.ActionLink("Hospital Visit", "Index", "HospitalVisit")</li>*@
+                    @*<li><a href="@Url.Content("~/RegisterationBilling/Index")">Billing</a></li>*@
+                    @*<li><a href="@Url.Content("~/HospitalVisit/GetToken")">Get Token</a></li>*@
+                    <li class="active"><a href="/Billing/Report">Manage Billing</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Current Date</label>
+                    <input type="date" id="Datecurrent" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblBillingReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            @*<th>S.No</th>*@
+                            <th>Patient Name</th>
+                            <th>Bill Date</th>
+                            <th>Bill No</th>
+                            <th>Created By</th>
+                            <th>Edited By</th>
+                            <th>Print</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+@section Scripts
+    {
+    <script src="@Url.Content("~/Script/Accounts/BillingReport.js")"></script>
+    <script type="text/javascript">
+        var url_getBillReport = "@Url.Content("~/Billing/GetBillingDetails")";
+        LoadCurrentDate() //cura.js
+        LoadFromToDate(); //cura.js
+        $(document).ready(function () {
+            var todayDate = $("#Datecurrent").val();
+            LoadData(todayDate, todayDate);
+        })
+    </script>
+
+
+    <script type="text/template" id="modelEditBilling">
+        <div class="">
+            <div class="form-group">
+                <label>Total Bill</label>
+                <input type="text" name="Total Bill" id="editBillTotalBill" placeholder="Total Bill" value="${totalAmount}" class="form-control" readonly>
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Return Amount</label>
+                <input type="number" name="Return Amount" id="editBillreturnAmount" placeholder="Return Amount" value="" class="form-control">
+            </div>
+        </div>
+    </script>
+}

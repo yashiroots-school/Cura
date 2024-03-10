@@ -1,0 +1,354 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.LabBillingModels>
+@{
+    ViewData["Title"] = "EditLabBill";
+}
+<h3 style="text-align:center;">Edit Lab Bill</h3>
+<div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
+    <div class="container-fluid" style="padding-top: 5px;">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <input type="hidden" value="@ViewBag.LabBillData.LabBillId" id="EditLabBillId" class="form-control">
+                    <label>Name</label>
+                    <input type="text" id="EchoName" class="form-control" value="@ViewBag.PatientData.Name" readonly="readonly" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Card No</label>
+                    <input type="text" readonly="readonly" id="EchoCardNo" value="@ViewBag.PatientData.CardNo" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" readonly="readonly" id="EchotxtAge" value="@ViewBag.PatientData.Age" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Sex</label>
+                    <input type="text" readonly="readonly" id="EchotxtSex" class="form-control" value="@ViewBag.PatientData.Sex" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" readonly="readonly" id="EchotxtAddress" class="form-control" value="@ViewBag.PatientData.Address" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Company</label>
+                    <input type="text" readonly="readonly" id="EchotxtCompany" class="form-control" value="@ViewBag.PatientData.CompanyName" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Insurance Provider</label>
+                    <input type="text" readonly="readonly" id="EchotxtInsuranceProvider" class="form-control" value="@ViewBag.PatientData.Institution" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Policy Number</label>
+                    <input type="text" readonly="readonly" id="EchotxtPolicyNumber" class="form-control" value="@ViewBag.PatientData.PolicyNumber" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label>Patient Type</label>
+                <input type="text" readonly="readonly" id="EchotxCalegory" class="form-control" value="@ViewBag.PatientData.PatientCategory" />
+            </div>
+        </div>
+        <div class="row" style="padding-top: 10px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    Advance Amount
+                    @if (@ViewBag.LabBillData.IsAdvancePayment)
+                    {
+                        <input type="number" readonly="readonly" id="EchotxtADVAmount" min="0" class="form-control" value="@ViewBag.PatientData.AdvanceAmount" />
+                    }
+                    else
+                    {
+                        <input type="number" readonly="readonly" id="EchotxtADVAmount" min="0" class="form-control" value="" />
+                    }
+
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    Add Advance Payment
+                </div>
+                <div class="form-group">
+                    @if (@ViewBag.LabBillData.IsAdvancePayment)
+                    {
+                        <input type="checkbox" onclick="AddAdvancePayment();" id="chkAdvancePayment" disabled="disabled" checked />
+                    }
+                    else
+                    {
+                        <input type="checkbox" onclick="AddAdvancePayment();" id="chkAdvancePayment" disabled="disabled" />
+                    }
+
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    InPatient/OutPatient
+                    <input type="text" readonly="readonly" id="EchotxtPatientType" class="form-control" value="@ViewBag.PatientData.PatientType" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label>Department</label>
+                <input type="text" readonly class="form-control" id="EchotxDEPT" value="@ViewBag.DeptName" />
+            </div>
+            <div class="col-md-2">
+                <label>Doctor Name</label>
+                <input type="text" readonly class="form-control" id="EchotxtDoctor" value="@ViewBag.doctorName" />
+            </div>
+        </div>
+        <div class="row" style="border-top: 1px solid #CFC8C8;">
+            <div class="col-md-8">
+                <div style="padding-top: 10px;">
+                    <table class="table table-borderless" style="width:800px;" id="EdittblEcholist">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th style="text-align:center;">Sr.No</th>
+                                <th style="text-align:center;">Test Name</th>
+                                <th style="text-align:center;">Charges</th>
+                                <th style="text-align:center;">Total Amount</th>
+                                @*<th style="text-align:center;">Action</th>*@
+                            </tr>
+                        </thead>
+                        <tbody id="EdittblEchoBill">
+                            @{
+                                var i = 0;
+                                foreach (var item in Model)
+                                {
+                                    i++;
+                                    <tr id="Row_@i">
+                                        <td style="width:50px; text-align:center;">@i</td>
+                                        <td style="width:200px;padding:3px;text-align:center;">
+                                            <select id="ddlTest_@i" style="width:300px;" onchange="Updateamount(@i);">
+                                                @if (item.Id != 0)
+                                                {
+                                                    <option selected value="@item.Id">@item.Name</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="">---Select  List ---</option>
+                                                }
+
+                                                @foreach (var item1 in ViewBag.Tests as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                                {
+                                                    <option value="@item1.InvestigationListId">@item1.InvestigationListName</option>
+                                                }
+
+                                            </select>
+                                        </td>
+                                        <td style="width:100px;text-align:center;">
+                                            <input id="Value_@i" type="text" readonly value="@item.Amount"
+                                                   style="padding-left:10px;" />
+                                        </td>
+                                        <td style="width:100px;text-align:center;"><input id="Total_@i" readonly value="@item.Amount" type="text" /></td>
+                                        <td style="display:none;"><input id="Amount_@i" type="hidden" value="@item.Amount" /></td>
+                                        <td style="display:none;"><input id="BillItemId_@i" type="hidden" value="@item.LabBillItemId" /></td>
+                                        @*<td style="width:100px;text-align:center;"><span id="Delete_" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRow(@i);" alt="Delete" height="15px;" width="15px"></a></span></td>*@
+                                    </tr>
+                                }
+                                <tr><td><input type="hidden" id="RowCount" value="@i" /></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-4" style="padding-right:40px;padding-top:10px;">
+                <div class="row" style="float:right; padding-bottom: 15px;">
+                    <label style="padding-right: 15px;">Total Amount</label>
+                    <input type="text" readonly="readonly" value="@ViewBag.LabBillData.TotalAmount" id="EdittxtTAmount" />
+                </div>
+                <div class="row" style="float:right; padding-bottom: 15px;">
+                    <label style="padding-right: 15px;">Discount Amount: </label>
+                    <input type="text" value="0" id="EdittxtDiscountAmount" onblur="" />
+                </div>
+
+
+                <div class="row" style="float:right; padding-bottom: 15px;">
+                    <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
+                    @if (@ViewBag.LabBillData.IsAdvancePayment)
+                    {
+                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" value="@ViewBag.PatientData.AdvanceAmount" />
+                    }
+                    else
+                    {
+                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" value="0" />
+                    }
+                    @*<input type="text" readonly="readonly" value="0" id="EdittxtAdvanceAmount1" />*@
+                </div>
+                <div class="row" style="float:right; padding-bottom: 15px;">
+                    <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
+                    <input type="text" readonly="readonly" value="@ViewBag.LabBillData.GrandTotal" id="EdittxtGrandTotal" />
+                </div>
+                <div class="row" style="float:right; padding-bottom: 15px;">
+                    <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
+                    <input type="text" onkeyup="updateDueAmount()" id="EdittxtReceivedAmount" />
+                </div>
+                <div class="row" style="float:right; padding-bottom: 15px;">
+                    <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
+                    <input type="text" readonly="readonly" id="EdittxtTotalDue" min="0" value="@ViewBag.LabBillData.DueAmount" />
+                </div>
+            </div>
+            <div class="row col-md-12">
+                <div style="margin-left: auto; margin-right: 0;">
+                    <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
+                    <button class="btn btn-save" onclick="saveBilling();" type="button" id="btnSave">Save</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script Type="text/javascript">
+        var url_LabBillingList = '@Url.Content("~/DashboardReception/LabBillingList/")'
+        function RedirectToIndex() {
+            window.location.href = url_LabBillingList;
+        }
+        function Updateamount(id) {
+            
+            var selectedtestid = $('#ddlTest_'+id).val();
+            $.ajax({
+                url: "/DashboardReception/GetTestAmountByTestId",
+                data: { Id: selectedtestid },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    var t = parseFloat(data);
+
+                    $('#Value_' + id).attr('value',t);
+
+                    $('#Amount_' + id).attr('value',t);
+                    $('#testvalue').attr('value', t);
+
+                    var countRow = $('#RowCount').val();
+                    var enteredValue = $('#Value_' +id).val();
+                   // $('#Total_' + id).val(enteredValue);
+                    $('#Total_'+id).attr('value', enteredValue);
+
+                    var amoutfial = 0;
+                    for (var i = 1; i <= countRow; i++) {
+                        if ($('#Value_' + i).val() != '') {
+                            amoutfial = amoutfial + parseFloat($('#Value_' + i).val());
+                        }
+                    }
+                    var grand = parseFloat(amoutfial) - parseFloat($('#EdittxtAdvanceAmount1').val())
+                    $('#EdittxtTAmount').attr('value', amoutfial);
+                    $('#EdittxtGrandTotal').attr('value', grand);
+                    $('#EdittxtTotalDue').val(grand);
+                    //$('#EdittxtGrandTotal').val(amoutfial);
+
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                },
+            });
+        }
+        function DeleteRow(a) {
+            var deleteAmount = $('#Amount_' + a).val();
+            var Total = $('#EdittxtTAmount').val();
+            var finaltotal = parseFloat(Total) - parseFloat(deleteAmount);
+            $('#EdittxtTAmount').val(finaltotal);
+            $('#EdittxtGrandTotal').val(finaltotal);
+            $('#Row_' + a).closest('tr').remove();
+        }
+        function updateDueAmount() {
+            
+            var grnd = $('#EdittxtGrandTotal').val();
+            var updateDueAmount = $('#EdittxtReceivedAmount').val();
+            if (updateDueAmount=="") {
+                $('#EdittxtTotalDue').val(grnd);
+                return;
+            }
+            var due = parseFloat(grnd) - parseFloat(updateDueAmount)
+            $('#EdittxtTotalDue').val(due);
+        }
+        function UpdateValues(t) {
+            
+            var countRow = $('#RowCount').val();
+            var enteredValue =  $('#Value_'+t).val();
+            $('#Total_' + t).val(enteredValue);
+
+            var amoutfial = 0;
+            for (var i = 1; i <= countRow; i++) {
+                if ($('#Value_' + i).val()!='') {
+                    amoutfial = amoutfial + parseFloat($('#Value_' + i).val());
+                }
+            }
+            //var Total = $('#EdittxtTAmount').val();
+            //var finaltotal = parseFloat(Total) + parseFloat(enteredValue);
+            $('#EdittxtTAmount').val(amoutfial);
+            $('#EdittxtGrandTotal').val(amoutfial);
+
+        }
+        function saveBilling() {
+            
+            var Total = $('#EdittxtTAmount').val();
+            var grnd = $('#EdittxtGrandTotal').val();
+            var Rec = $('#EdittxtReceivedAmount').val();
+            var deu = $('#EdittxtTotalDue').val();
+            if (Rec=="") {
+                alert("Please enter the received amount !..");
+                return;
+            }
+            if (deu == null || deu == undefined || deu == 'NaN') {
+                due = 0;
+            }
+            var result = parseFloat(Rec) + parseFloat(deu);
+            if (grnd<0) {
+                alert("Grand total should not be negative!.");
+                return;
+            }
+            var countRow = $('#RowCount').val();
+                var obj = {};
+                var BillItem = [];
+            for (var i = 1; i <= countRow; i++) {
+                    if ($('#Row_' + i).val() != undefined) {
+                        obj = {};
+                        obj.LabBillItemId = $('#BillItemId_'+i).val();
+                            obj.TestId = $('#ddlTest_' + i).val();
+                            obj.TestAmount = $('#Amount_' + i).val();
+                        BillItem.push(obj);
+                    }
+                }
+            var Lab = {
+                    "LabBillId": $('#EditLabBillId').val(),
+                    "TotalAmount": $("#EdittxtTAmount").val(),
+                    "ReceivedAmount": $("#EdittxtReceivedAmount").val(),
+                    "DueAmount": $("#EdittxtTotalDue").val(),
+                    "LabBillItems": BillItem,
+                    "GrandTotal": $('#EdittxtGrandTotal').val()
+                }
+
+                //var data = JSON.stringify(Lab);
+
+                $.ajax({
+                    url: '/DashboardReception/AddLabBill',
+                    type: 'POST',
+                    data: Lab,
+                    success: function (response) {
+                        alert(response);
+                        if (response != 'Something went wrong...') {
+                            window.location.href = url_LabBillingList;
+                        }
+                    }
+                });
+        }
+
+    </script>
+}
+

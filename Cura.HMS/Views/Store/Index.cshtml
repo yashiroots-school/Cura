@@ -1,0 +1,89 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/Stock/Index")">Manage Stock</a></li>
+                    <li><a href="@Url.Content("~/Store/Index")">Manage Store</a></li>
+                    @*<li><a href="@Url.Content("~/PharmacySale/Index")">Manage Store</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <div class="form-group">
+                </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <button class="btn btn-new" id="CreateBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Add New Store</button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Id</th>
+                            <th>product Name</th>
+                            <th>Batch No</th>
+                            <th>Batch Store</th>
+                            <th>ExpiryDate</th>
+                            <th>MRP</th>
+                            <th>GST</th>
+                            <th>SGST</th>
+                            <th>CGST</th>
+                            <th>Sale Unit</th>
+                            @*<th style="width:7%;display:none">PurchasePrice</th>
+                                <th style="width:7%;display:none">PurchaseUnit</th>*@
+                            <th>Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/Store.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/Store/Create/")';
+        var url_SaveData = '@Url.Content("~/Store/SaveData/")';
+        var url_Delete = '@Url.Content("~/Store/Delete/")';
+        var url_ManagePurchaseOrder  = '@Url.Content("~/Store/Index/")';
+        var url_StoreLoadTable  = '@Url.Content("~/Store/LoadTable/")';
+
+        //
+        LoadData();
+
+
+    </script>
+}

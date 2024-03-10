@@ -1,0 +1,196 @@
+﻿@model Cura.HMS.Viewmodels.InPatientPrintBillingViewModel
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Billing</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        td {
+            border: 2px solid black;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+        }
+
+        .table-borderless tr td {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body style="height:1300px;border-color:black;border-style:double;page-break-inside:avoid !important;font-family:'Times New Roman'">
+    <div class="row" style="padding:20px;">
+        <center>
+            <h1>Invoice</h1>
+        </center>
+    </div>
+    <hr />
+    <div class="container" style="padding:10px;">
+        <div class="row" style="padding:20px;">
+            <div class="col-md-12">
+                <table>
+                    <tr style="border:none">
+                        <td style="border:none">Invoice No</td>
+                        <td style="border:none">1000897</td>
+                        <td style="border:none">Patient Name</td>
+                        <td style="border:none">@Model.Registration.Name</td>
+                    </tr>
+                    <tr style="border:none">
+                        <td style="border:none">Card Number</td>
+                        <td style="border:none">@Model.Registration.CardNo</td>
+                        <td style="border:none">Age</td>
+                        <td style="border:none">@Model.Registration.Age</td>
+                    </tr>
+                    <tr style="border:none">
+                        <td style="border:none">Gender</td>
+                        <td style="border:none">@Model.Registration.Sex</td>
+                        <td style="border:none">Address</td>
+                        <td style="border:none">@Model.Registration.Address</td>
+                    </tr>
+                    @if (!string.IsNullOrWhiteSpace(Model.Registration.Institution) || !string.IsNullOrWhiteSpace(Model.Registration.CompanyName))
+                    {
+                        <tr style="border:none">
+                            @if (!string.IsNullOrWhiteSpace(Model.Registration.Institution))
+                            {
+                                <td style="border:none">Company Name</td>
+                                <td style="border:none">@Model.Registration.Institution</td>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Registration.CompanyName))
+                            {
+                                <td style="border:none">Insurance Provider</td>
+                                <td style="border:none">@Model.Registration.CompanyName</td>
+                                @*<td style="border:none">Policy Number</td>
+                                    <td style="border:none">@Model.Registration.PolicyNumber</td>*@
+                            }
+
+                        </tr>
+                    }
+
+                </table>
+            </div>
+        </div>
+        <hr />
+        <div class="row" style="padding-top:20px;">
+            <div class="col-md-12">
+                <h2>Bed Charges</h2>
+                <table class="table table" id="tblBedCharges" style="font-size: 17px;padding:10px;">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Building</th>
+                            <th>Room</th>
+                            <th>Bed</th>
+                            <th>Admitted On</th>
+                            <th>Discharged On</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.PatientBed == null || Model.PatientBed.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" style="text-align:center;">No data found!</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (Cura.HMS.Viewmodels.PatientBedMovementTrackingDTO bedItem in Model.PatientBed)
+                            {
+                                <tr>
+                                    <td>@bedItem.Building</td>
+                                    <td>@bedItem.RoomCode</td>
+                                    <td>@bedItem.BedCode</td>
+                                    <td>@bedItem.AdmittedOn</td>
+                                    <td>@bedItem.DischargedOn</td>
+                                    <td class="clsCharge">@bedItem.Cost</td>
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row" style="padding-top:30px;">
+            <div class="col-md-5">
+                <h2>Advance Amount</h2>
+                <table class="table table" id="tblAdvance" style="font-size: 17px;padding:10px;">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Amount</th>
+                            <th>Paid On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Advances != null && Model.Advances.Count > 0)
+                        {
+                            @foreach (Cura.HMS.Viewmodels.AdvanceAmountDTO advance in Model.Advances)
+                            {
+                                <tr>
+                                    <td>@advance.Amount</td>
+                                    <td>@advance.PaidOn</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5">No transactions found!</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-2"></div>
+            <div class="col-md-5" style="padding-top: 40px;">
+                <h2>Other Charges</h2>
+                <div>
+                    <table class="table table" id="tblDataListCharges"  style="font-size: 17px;;padding:10px;">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th>Item</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Doctor Charges (5 days)</td>
+                                <td>3500</td>
+                            </tr>
+                            <tr>
+                                <td>Surgeon Charges</td>
+                                <td>5000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <table style="border:none;padding-top:20px;">
+            <tr style="border:none;">
+                <td style="width:90%;border:none; text-align:right;">Total Charges:</td>
+                <td style="border:none; text-align:right;">15000.00</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;">Total Advance Paid:</td>
+                <td style="border:none; text-align:right;">3500.00</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;">Total Amount Due:</td>
+                <td style="border:none; text-align:right;">11500.00</td>
+            </tr>
+        </table>
+        <div class="row col-md-12" style="padding-top: 50px;"></div>
+    </div>
+</body>
+</html>

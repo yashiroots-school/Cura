@@ -1,0 +1,35 @@
+﻿
+@{
+    ViewData["Title"] = "RoomAndBedSetupDetails";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblBuildingBlock">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Building Block</th>
+                            <th>Floor No</th>
+                            <th>Room No</th>
+                            <th>Room Type</th>
+                            <th>Room Code</th>
+                            <th>No Of Beds</th>
+
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(".navbar").hide();
+        $(".sidebar").hide();
+    </script>
+    <script src="~/Script/Master/RoomAndBedSetupDetails.js"></script>
+}
+

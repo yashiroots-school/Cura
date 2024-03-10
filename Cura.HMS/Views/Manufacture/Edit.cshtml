@@ -1,0 +1,103 @@
+﻿
+@{
+    ViewData["Title"] = "Staff";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<form action="/Staff/AddStaffDetails" method="post">*@
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="@Url.Content("~/Manufacture/Manufacture")">New Manufacture</a></li>
+                    <li><a href="@Url.Content("~/Manufacture/ManageManufacture")">Manage Manufacture</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>MfrCode</label>
+                            <input type="hidden" name="" id="ManufactureId" value="@Model.ManufactureId" placeholder="" class="form-control">
+                            <input type="text" name="" id="MfrCode" value="@Model.MfrCode" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Abbreviation</label>
+                            <input type="text" name="" id="Abbreviation" value="@Model.Abbreviation" placeholder="" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="City" value="@Model.City" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="Pincode" value="@Model.Pincode" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>MfrName</label><label style="color:red">*</label>
+                            <input type="text" name="" id="MfrName" value="@Model.MfrName" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="" id="State" value="@Model.State" placeholder="" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>ContactPerson</label>
+                            <input type="text" name="" id="ContactPerson" value="@Model.ContactPerson" placeholder=""
+                                   class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" name="" id="Address" value="@Model.Address" placeholder="" class="form-control"
+                                   style="height: 50px;">
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <div class="form-group">
+            <button class="btn btn-new" id="SaveBtn" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+
+        </div>
+
+    </div>
+
+</div>
+@*</form>*@
+@section Scripts{
+
+    <script type="text/javascript">
+
+    </script>
+    <script src="@Url.Content("~/Script/Master/Manufacture.js")"></script>
+    <script type="text/javascript">
+        var url_Manufacture = '@Url.Content("~/Manufacture/Manufacture/")';
+        var url_ManageManufacture = '@Url.Content("~/Manufacture/ManageManufacture/")';
+
+    </script>
+
+    
+}

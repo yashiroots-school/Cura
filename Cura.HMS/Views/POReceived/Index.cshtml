@@ -1,0 +1,100 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/PurchaseOrder/Index")">Manage PurchaseOrder</a></li>
+                    <li><a href="@Url.Content("~/POReceived/Index")">PO Received History</a></li>
+                    @*<li><a href="@Url.Content("~/Stock/Index")">Manage Stock Received</a></li>*@
+                    @*<li><a href="@Url.Content("~/PharmacySale/Index")">Manage PharmacySale</a></li>*@
+                    @*<li><a href="@Url.Content("~/POReceived/PharmacyPOReport")">PO Report</a></li>*@
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="sub-menu">
+                    <center>
+                        <h2>PO Received History</h2>
+                    </center>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <div class="form-group">
+                </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <button class="btn btn-new" id="CreateBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Supplier Name</th>
+                            <th>PONo</th>
+                            <th>BillNo</th>
+                            <th>PO Date</th>
+                            <th>Delivery Date</th>
+                            <th>Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/POReceived.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/POReceived/Create/")';
+        var url_SaveData = '@Url.Content("~/POReceived/SaveData/")';
+        var url_Delete = '@Url.Content("~/POReceived/Delete/")';
+        var url_ManagePurchaseOrder  = '@Url.Content("~/POReceived/Index/")';
+        var url_POReceivedLoadTable  = '@Url.Content("~/POReceived/LoadTable/")';
+
+        //
+        LoadData();
+
+
+    </script>
+}

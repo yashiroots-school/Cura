@@ -1,0 +1,210 @@
+﻿
+@{
+    ViewData["Title"] = "LabInvestigation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Lab Investigation</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="index.html"><img src="~/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="border">
+    <div class="container">
+        <div class="discharge-border" style="margin-top: 15px;">
+            <div class="scroll2">
+                <div class="row" id="InvestigationListName">
+                    @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                    {
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="sexbox">
+                                    <input type="checkbox" id="@("checkbox_"+item.InvestigationListId)" data-listid="@item.InvestigationListId" class="form-control" name="defaultExampleRadios">
+                                    <label for="@item.InvestigationListName">@item.InvestigationListName</label>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="discharge-border" style="margin-top: 15px;">
+            <div id="pmhPatient">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Name</label><label style="color:red">*</label>
+                            <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                            <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                                <input type="text" id="txtPatientName" class="form-control txtPatientName">
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="text" id="age" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <div class="sexbox">
+                                <input type="radio" class="form-control" id="Male" name="defaultExampleRadios" readonly>
+                                <label for="Male">Male</label>
+                                <input type="radio" id="Female" class="form-control" name="defaultExampleRadios" readonly>
+                                <label for="Female">Female</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Card No</label>
+                            <input type="text" id="CardNo" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Select Doctor</label><label style="color:red">*</label>
+                            <select class="form-control" id="ddlDoctor">
+                                <option disabled selected value="">Select Doctor</option>
+                                @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                                {
+                                    <option value="@item.Name">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Department</label><label style="color:red">*</label>
+                            <select class="form-control" id="ddlDepartment">
+                                <option disabled selected value="">Select Department</option>
+                                @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                {
+                                    <option value="@item.DataListItem">@item.DataListItem</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="nonPmhPatient" style="display:none">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Name</label><label style="color:red">*</label>
+                            <input type="text" id="nonPmhPatientName" class="form-control txtPatientName">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="text" id="nonPmhAge" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <div class="sexbox">
+                                <input type="radio" class="form-control" id="NonPmhMale" name="NonPmhSex">
+                                <label for="Male">Male</label>
+                                <input type="radio" id="NonPmhFemale" class="form-control" name="NonPmhSex">
+                                <label for="Female">Female</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Contact No</label>
+                            <input type="number" id="nonPmhContactNo" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Doctor</label><label style="color:red">*</label>
+                            <input type="text" id="nonPmhDoctor" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="sexbox">
+                            <input type="checkbox" id="btnNonPMHPatient" data-listid="" class="form-control" name="" onclick="btnNonPMHPatient();">
+                            <label for="">Non-PMH Patient</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <ul class="nav nav-tabs" id="tabs_Menu"></ul>
+        <div class="tab-content" id="InvestigationDetails"></div>
+        <div class="modal-footer2">
+            <button class="btn btn-new" type="button" onclick="saveLabDetails()" style="display:none" id="btnSaveLabDetails">Save</button>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/Script/Master/LabInvestigation.js"></script>
+    <script type="text/template" id="InvestigationTableTemplate">
+        <div class="discharge-border tab-pane " style="margin-top: 15px;" id="Category${investigationListId}" data-InvestigationTable="${investigationListId}">
+            <div class="row">
+                <div class="col-md-12">
+                    <h4 class="sub-header" style="background-color: #3c6b9a;">${investigationListName}</h4>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <table class="table table-bordered">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th style="display:none">InvestigationSubListId</th>
+                                <th>Test</th>
+                                <th>Result</th>
+                                <th>Normal-Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{each investigationSubLists}}
+                            <tr>
+                                <td style="display:none">${investigationSubListId}</td>
+                                <td>${investigationSubListName}</td>
+                                {{if negativeValue != null}}
+                                <td><input type="text" id="${investigationSubListId}" value="${negativeValue}" class="form-control" onfocus="Edited(this.id)"></td>
+                                {{else}}
+                                <td><input type="text" id="${investigationSubListId}" class="form-control" onfocus="Edited(this.id)"></td>
+                                {{/if}}
+                                <td>${normalValue}</td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </script>
+    <script type="text/template" id="InvestigationTabTemplate">
+        <li class="li_item">
+            <a data-toggle="tab" href="#Category${investigationListId}">${investigationListName}</a>
+        </li>
+    </script>
+}

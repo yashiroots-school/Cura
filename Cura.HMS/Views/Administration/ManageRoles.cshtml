@@ -1,0 +1,105 @@
+﻿@model IEnumerable<ApplicationRole>
+@{
+    ViewData["Title"] = "ListRole";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/Staff/Staff")">Staff Registration</a></li>
+                    <li><a href="@Url.Content("~/Staff/ManageStaff")">Manage Staff</a></li>
+                    <li><a href="@Url.Content("~/Staff/DepartmentConfiguration")">Department Configuration</a></li>
+                    <li><a href="@Url.Content("~/Account/logInGeneratePassword")">Generate Username</a></li>
+                    <li class="active"><a href="@Url.Content("~/Administration/ManageRoles")">Manage Roles</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row" style="display:none">
+        <div class="col-md-6 col-sm-6">
+            <h3>Manage Roles</h3>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Create Role</label><label style="color:red">*</label>
+                    <input type="text" id="txtCreateRole" class="form-control txtPatientName">
+                </div>
+            </div>
+        </div>
+        <div class="row" style="padding-bottom: 20px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <button class="btn btn-new" type="button" onclick="createRole()">Create Role</button>
+                </div>
+            </div>
+        </div>
+        @if (Model.Any())
+        {
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <table class="table table-bordered">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th>Role Id</th>
+                                <th>Role Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var role in Model)
+                            {
+                                <tr>
+                                    <td>@role.Id</td>
+                                    <td>@role.Name</td>
+                                    <td style="align-items:center">
+                                        <span class="edit-icon" onclick="editRoleName('@role.Id','@role.Name')"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px" width="15px"></span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <h3>No Roles created yet</h3>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts
+    {
+    <script src="@Url.Content("~/Script/Master/ManageRoles.js")"></script>
+
+    <script type="text/template" id="modelEditRoleName">
+        <div class="">
+            <div class="form-group">
+                <label>Role Name</label>
+                <input type="text" name="Role Name" value="${roleName}" class="form-control" readonly>
+            </div>
+        </div>
+        <div class="">
+            <div class="form-group">
+                <label>Edit Role Name</label>
+                <input type="text" name="editRoleName" id="editRoleName" placeholder="Edit Role Name" value="" class="form-control">
+            </div>
+        </div>
+    </script>
+}

@@ -1,0 +1,213 @@
+﻿@model CuraHMS.Data.Models.ViewModels.StockModel
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/Stock/Index")">Manage Stock</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <h4>Stock Item Details </h4>
+    <hr />
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+
+                    <div class="col-md-12">
+                        <hr />
+
+                        <div>
+                            <input type="hidden" name="" id="PurchaseOrderItemId" required class="form-control">
+                            <input type="hidden" name="" id="ProductInformationId" required class="form-control">
+                            <input type="hidden" name="" id="ProductName" required class="form-control">
+                            <input type="hidden" name="" disabled id="ProductCode" required class="form-control">
+                            <input type="hidden" name="" id="Quantity" class="form-control">
+                            <input type="hidden" name="" id="UnitPrice" class="form-control">
+                            <input type="hidden" name="" id="GST" class="form-control">
+                            <input type="hidden" name="" id="SGST" class="form-control">
+                            <input type="hidden" name="" id="CGST" class="form-control">
+                        </div>
+
+
+
+
+                        <div class="col-md-12">
+                            <table class="table table-bordered" id="tablePOItem" style="text-align:center;width:100%">
+                                <thead>
+                                    <tr>
+                                        <th style="width:5%">S.No</th>
+                                        <th style="width:40%">Product Name</th>
+                                        <th style="width:7%">Batch No</th>
+                                        @*<th style="width:7%">Is MultiBatch </th>*@
+                                        <th style="width:7%">BatchStock</th>
+                                        <th style="width:7%">ExpiryDate</th>
+                                        @*<th style="width:7%">SalesPrice</th>*@
+                                        <th style="width:7%">MRP</th>
+                                        <th style="width:7%">GST</th>
+                                        <th style="width:7%">SGST</th>
+                                        <th style="width:7%">CGST</th>
+                                        <th style="width:7%">Sale Unit</th>
+                                        <th style="width:7%;display:none">PurchasePrice</th>
+                                        <th style="width:7%;display:none">PurchaseUnit</th>
+                                        @*<th style="width:3%">Action</th>*@
+                                    </tr>
+                                </thead>
+
+                                <tbody class="tablebody" id="tbodyPOItem"></tbody>
+                            </table>
+                        </div>
+                        <hr />
+
+
+                    </div>
+
+                    <div class="col-md-12">
+                        <hr />
+                        <div class="form-group">
+
+                            <input type="button" value="Save" onclick="SaveData()" class="btn btn-info" />
+                            <input type="button" value="Back" onclick="Back()" class="btn btn-danger" />
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.css">
+
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.js"></script>
+<table id="newexample1">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Employee</th>
+            <th>InTime</th>
+        </tr>
+    </thead>
+    <tbody class="tablebody"></tbody>
+</table>
+
+
+
+
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.22/css/jquery.dataTables.min.css" />
+
+<!-- jQuery library file -->
+<script type="text/javascript"
+        src="https://code.jquery.com/jquery-3.5.1.js">
+</script>
+
+<!-- Datatable plugin JS library file -->
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js">
+</script>
+
+<script src="@Url.Content("~/Script/Master/Stock.js")"></script>
+
+@section Scripts{
+
+    <script>
+        function newfunction() {
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>"); $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>Sasi Kumar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+            $(".tablebody").append("<tr onclick='historyfunction()'><td>omar omar</td><td>Suresh       Kumar</td><td>21/06/2019 10:59:02</td></tr>");
+        }
+
+        $(document).ready(function () {
+            newfunction();
+            $('#newexample1').DataTable();
+        });
+
+    </script>
+
+    <script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.10.0.min.js" type="text/javascript"></script>
+    <script src="https://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/jquery-ui.min.js" type="text/javascript"></script>
+    <link href="https://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/themes/blitzer/jquery-ui.css"
+          rel="Stylesheet" type="text/css" />
+
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/Stock/Create/")';
+        var url_SaveData = '@Url.Content("~/Stock/SaveData/")';
+        var url_Delete = '@Url.Content("~/Stock/Delete/")';
+        var url_ManageStock  = '@Url.Content("~/Stock/Index/")';
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            //GetPORecOrderItem();
+            for (var i = 0; i < 20; i++) {
+                AddStockTable();
+
+            } i
+            $('#tablePOItem').DataTable({
+            });
+        })
+    </script>
+
+    <script>
+
+        //$(document).ready(function () {
+        //    $('#tableID').DataTable({});
+        //});
+
+        //$(document).ready(function () {
+        //    $('#tablePOItem').DataTable({
+        //        pagingType: 'full_numbers',
+        //    });
+        //});
+
+        //GetPORecOrderItem();
+        //$(document).ready(function () {
+        //    GetPORecOrderItem();
+        //    $('#tablePOItem').DataTable({
+        //    });
+        //});
+
+        function Back() {
+            window.location.href = url_ManageStock;
+        }
+
+    </script>
+}
+
+
+<style>
+    table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+    }
+</style>

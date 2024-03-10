@@ -1,0 +1,95 @@
+﻿@model Cura.HMS.Models.PrintInPatientBillingReport
+
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report Summary</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        table, th, td {
+            height: 50px;
+            text-align: center;
+            border-collapse: collapse;
+            border: 1px solid;
+        }
+    </style>
+</head>
+
+<body style="height:1300px;border-color:black;border-style:double;page-break-inside:avoid !important;font-family:'Times New Roman'">
+    <div class="container">
+        <div class="row" style="padding:20px;">
+
+            <div class="col-md-12">
+                <h2 style="text-align:center">In Patient Billing Report Summary</h2>
+            </div>
+        </div>
+        <hr />
+        <div class="row" style="padding:20px;">
+            <table style="border:none;">
+                <tbody style="border:none;">
+                    <tr style="border:none;">
+                        <td style="border:none;text-align:left;">
+                            <div class="col-3">
+                                <h2>User Name: <span>@User.Identity.Name</span></h2>
+                            </div>
+                        </td>
+                        <td style="border:none;">
+                            <div style="text-align:right;">
+                                <h2><span>@DateTime.Now.ToLongDateString()</span></h2>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row" style="padding: 20px;">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table class="table table-bordered" style="font-size: 17px">
+                    <thead>
+                        <tr>
+                            <th>Particulars</th>
+                            <th>Total Advance Received</th>
+                            <th>Total Advance Adjusted</th>
+                            <th>Total Bill</th>
+                            <th>Total Amount Received</th>
+                            <th>Total Amount Returned</th>
+                            <th>Grand Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>In Patient Billing</td>
+                            <td>@Model.TotalAdvanceReceived</td>
+                            <td>@Model.TotalAdvanceAdjusted</td>
+                            <td>@Model.TotalCharges</td>
+                            <td>@Model.TotalAmountPaid</td>
+                            <td>@Model.TotalAmountReturned</td>
+                            <td>@Model.GrandTotal</td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td>@Model.TotalAdvanceReceived</td>
+                            <td>@Model.TotalAdvanceAdjusted</td>
+                            <td>@Model.TotalCharges</td>
+                            <td>@Model.TotalAmountPaid</td>
+                            <td>@Model.TotalAmountReturned</td>
+                            <td>@Model.GrandTotal</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

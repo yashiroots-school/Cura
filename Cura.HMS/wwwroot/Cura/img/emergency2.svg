@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112.632" height="108.439" viewBox="0 0 112.632 108.439">
+  <g id="emergency2" transform="translate(-2 -2)">
+    <rect id="Rectangle_10" data-name="Rectangle 10" width="106" height="20" rx="2" transform="translate(5.316 90.439)" fill="#4bb4e8"/>
+    <path id="Path_81" data-name="Path 81" d="M15.14,38.509a3.754,3.754,0,0,0,0-7.509H5.754a3.754,3.754,0,1,0,0,7.509Z" transform="translate(0 25.439)" fill="#f2a326"/>
+    <path id="Path_82" data-name="Path 82" d="M66.14,29H56.754a3.754,3.754,0,1,0,0,7.509H66.14a3.754,3.754,0,1,0,0-7.509Z" transform="translate(44.738 23.685)" fill="#f2a326"/>
+    <path id="Path_83" data-name="Path 83" d="M63.244,22.105a3.754,3.754,0,0,0-3.754-6.5L51.361,20.3a3.754,3.754,0,1,0,3.754,6.5Z" transform="translate(41.533 11.563)" fill="#f2a326"/>
+    <path id="Path_84" data-name="Path 84" d="M44.383,20.823a3.754,3.754,0,0,0,3.248-1.877l4.693-8.128a3.754,3.754,0,0,0-6.5-3.754l-4.693,8.128a3.754,3.754,0,0,0,3.248,5.632Z" transform="translate(33.888 2.915)" fill="#f2a326"/>
+    <path id="Path_85" data-name="Path 85" d="M36.509,15.14V5.754a3.754,3.754,0,1,0-7.509,0V15.14a3.754,3.754,0,0,0,7.509,0Z" transform="translate(23.685 0)" fill="#f2a326"/>
+    <path id="Path_86" data-name="Path 86" d="M23.624,21.951a3.754,3.754,0,0,0,3.248-5.632L22.179,8.191a3.754,3.754,0,1,0-6.5,3.754l4.693,8.128A3.754,3.754,0,0,0,23.624,21.951Z" transform="translate(11.49 3.664)" fill="#f2a326"/>
+    <path id="Path_87" data-name="Path 87" d="M20.317,27.158a3.754,3.754,0,0,0-1.37-5.125L10.818,17.34a3.754,3.754,0,0,0-3.754,6.5l8.128,4.693a3.754,3.754,0,0,0,5.125-1.37Z" transform="translate(2.915 13.081)" fill="#f2a326"/>
+    <path id="Path_88" data-name="Path 88" d="M44.4,62.354,14.835,24.81A33.64,33.64,0,0,0,12,38.42V62.711H44.757A3.755,3.755,0,0,1,44.4,62.354Z" transform="translate(8.772 20.009)" fill="#f2a326"/>
+    <path id="Path_89" data-name="Path 89" d="M53.272,28.06l30.58,36.624V47.79A33.79,33.79,0,0,0,50.062,14H42.553A33.677,33.677,0,0,0,15.69,27.347L50.569,72.193h29.7L47.49,32.772a3.759,3.759,0,0,1,5.782-4.806Z" transform="translate(12.009 10.526)" fill="#f2a326"/>
+  </g>
+</svg>

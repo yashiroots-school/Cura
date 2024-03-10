@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "ReportSummary";
+}
+<div class="border">
+    <div class="container">
+        <center>
+            <div class="col-md-6" style="padding:20px;">
+                <h3>Consultancy Summary</h3>
+            </div>
+        </center>
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Current Date</label>
+                    <input type="date" id="Datecurrent" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row" style="padding-bottom: 15px;">
+           
+            <div class="col-md-12">
+                <center>
+                    <button class="btn btn-save" onclick="GetReport()" type="button">Search</button>
+                    @*<button class="btn btn-save" onclick="GetPrint()" type="button">Print</button>*@
+                </center>
+            </div>
+            
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <h4 class="sub-header" style="background-color: #3c6b9a;">Lab Investigation Summary </h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="TblConsultancySummary" style="font-size: 12px; padding: 5px;">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Particulars</th>
+                            <th>Total Received</th>
+                            <th>Total Bill</th>
+                            @*<th>Pre Due</th>*@
+                            <th>Return Amount</th>
+                            <th>Grand Total</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                @if (@ViewBag.IsView)
+                {
+                    <div class="row" style="padding: 15px;">
+                        <div class="col-md-12">
+                            <center>
+                                <div class="table-print">
+                                    <button class="btn btn-new" onclick="GetPrint()" type="button">Print</button>
+                                </div>
+                            </center>
+                        </div>
+                    </div>
+                }
+
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Accounts/ConsultancySummary.js")"></script>
+    <script type="text/javascript">
+        LoadCurrentDate() //cura.js
+        LoadFromToDate(); //cura.js
+        $(document).ready(function () {
+            var todayDate = $("#Datecurrent").val();
+            GetReportData(todayDate, todayDate);
+        })
+    </script>
+}

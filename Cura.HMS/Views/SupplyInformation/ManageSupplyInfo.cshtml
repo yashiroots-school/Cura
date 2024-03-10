@@ -1,0 +1,95 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row"  style="display:none">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="@Url.Content("~/SupplyInformation/Create")">New SupplyInformation</a></li>
+                    <li><a href="@Url.Content("~/SupplyInformation/ManageSupplyInfo")">Manage SupplyInformation</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="sub-menu">
+                    <center>
+                        <h2>Supply Information</h2>
+                    </center>
+                 </div>
+            </div>
+            <div class="col-sm-12">
+                <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <button class="btn btn-new" id="SaveBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+            </div>
+            <div class="col-md-4"> </div>
+
+            </div>
+
+        </div>
+        @*<div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" onclick="GetStaffExcelReport()" data-dismiss="modal">Download Excel</button>
+                    <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>*@
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblSupplyInfoReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Id</th>
+                            <th>SupplierCode</th>
+                            <th>SupplierName</th>
+                            <th>Address</th>
+                            <th>State</th>
+                            <th>City</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/SupplyInformation.js")"></script>
+    <script type="text/javascript">
+    var url_Create = '@Url.Content("~/SupplyInformation/Create/")';
+        var url_ManageSupplyInfo  = '@Url.Content("~/SupplyInformation/ManageSupplyInfo/")';
+        var url_SupplyInformationLoadTable  = '@Url.Content("~/SupplyInformation/LoadTable/")';
+
+        //
+        LoadData();
+
+
+    </script>
+}

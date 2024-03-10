@@ -1,0 +1,440 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+}
+
+<style>
+    th {
+        text-align: center;
+    }
+</style>
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="/Accounts/Index"><img src="/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<center><h2>All billing at one place</h2></center>
+
+<div class="border">
+    <div class="container" style="padding">
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>SrNo</th>
+                            <th>Patient Name</th>
+                            <th>Received Amount</th>
+                            <th>Total Amount</th>
+                            <th>Discount Amount</th>
+                            <th>Due Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 80%;" role="document">
+        <div id="mContent" class="modal-content">
+            <div class="container-fluid" style="padding-top: 2rem;">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="BilltxtPatientName" readonly class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Card No</label>
+                            <input type="text" readonly="readonly" id="BillCardNo" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" readonly="readonly" id="BilltxtAge" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <input type="text" readonly="readonly" id="BilltxtSex" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" readonly="readonly" id="BilltxtAddress" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Company</label>
+                            <input type="text" readonly="readonly" id="BilltxtCompany" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Insurance Provider</label>
+                            <input type="text" readonly="readonly" id="BilltxtInsuranceProvider" class="form-control          />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Policy Number</label>
+                            <input type="text" readonly="readonly" id="BilltxtPolicyNumber" class="form-control" />
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+
+                        <div class="form-group">
+                            <label>Advance Amount</label>
+                            <input type="text" readonly="readonly" id="BilltxtAdvanceAmount" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Discharged On</label>
+                            <input type="text" readonly="readonly" id="BilltxtDischargedOn" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label>Add Advance Payment</label>
+                        <div class="form-group">
+                            <input type="checkbox" name="chkAdvancePayment" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            Patient Type  <input type="text" value="OutPatient" readonly="readonly" id="BilltxtPatientType" class="form-control" />
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            Return Medicine
+                        </div>
+                        <div class="form-group">
+                            <input type="checkbox" disabled readonly name="chkIsSaleRetrn" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            Bill No  <input type="text" readonly="readonly" id="BilltxtBillNo" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <!-- col-msx-12 started -->
+                    <table class="table table-bordered" id="tblPOEdit">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th>Id</th>
+                                <th style="width:25%">Item</th>
+                                <th>Batch</th>
+                                <th>Expiry date</th>
+                                <th>Quantity</th>
+                                <th>Sale Price</th>
+                                <th>Amount</th>
+                                <th>GST</th>
+                                <th>TotalAmount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPOItem"></tbody>
+                    </table>
+                </div><!-- col-msx-12  closed -->
+            </div>
+            <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
+                <div class="col-md-8">
+
+                </div>
+                <div class="col-md-4">
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">Total Amount:</label>
+                        <input type="text" style="padding-left:5px;" readonly" value="0" id="txtTotalCharge_" />
+                    </div>
+
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label style="padding-right: 15px;">GST: </label>
+                        <input type="text" style="padding-left:5px;" value="0" id="txtGSTAmount_" />
+                    </div>
+
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label style="padding-right: 15px;">Discount Amount: </label>
+                        <input type="text" style="padding-left:5px;" value="0" id="txtDiscountAmount_" />
+                    </div>
+
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
+                        <input type="text" style="padding-left:5px;" readonly="readonly" min="0" value="0" id="txtGrandTotal_" />
+                    </div>
+
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
+                        <input type="text" style="padding-left:5px;" readonly="readonly" value="0" id="txtAdvanceAmount1_" />
+                    </div>
+
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
+                        <input type="text" style="padding-left:5px;" onkeyup="updatedue()" value="0" id="txtReceivedAmount_" />
+                    </div>
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
+                        <input type="text" style="padding-left:5px;" readonly="readonly" id="txtTotalDue_" />
+                        <input type="hidden" id="BillPharmacySaleId_" class="form-control" />
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="ClearFailds();" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="UpdateBillData();" data-dismiss="modal">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+@*Echo*@
+<div class="modal fade" id="exampleModal1" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 80%;" role="document">
+        <div id="mContent" class="modal-content">
+            <div class="modal-body">
+                <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
+                    <div class="container-fluid" style="padding-top: 5px;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                                    <input type="hidden" value="" id="txtNoOfDays" class="form-control">
+                                    <label>Name</label>
+                                    <input type="text" id="EchoPatientName" readonly class="form-control" onclick="Showdata();">
+                                    </a>
+                                    <input type="button" style="display:none;" id="btnDummy" />
+                                    <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Card No</label>
+                                    <input type="text" readonly="readonly" id="EchoCardNo" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Age</label>
+                                    <input type="number" readonly="readonly" id="EchotxtAge" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Sex</label>
+                                    <input type="text" readonly="readonly" id="EchotxtSex" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Address</label>
+                                    <input type="text" readonly="readonly" id="EchotxtAddress" class="form-control">
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Insurance Provider</label>
+                                    <input type="text" readonly="readonly" id="EchotxtInsuranceProvider" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Policy Number</label>
+                                    <input type="text" readonly="readonly" id="EchotxtPolicyNumber" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Discharged On</label>
+                                    <input type="text" readonly="readonly" id="EchotxtDischargedOn" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    Patient Type
+                                    <input type="text" readonly="readonly" id="EchotxtPatientType" class="form-control">
+                                    @*<select id="EchotxtPatientType" class="form-control">
+                                            <option value="0">Select Patient Type</option>
+                                            <option value="1">InPatient</option>
+                                            <option value="2">OutPatient</option>
+                                        </select>*@
+                                </div>
+                            </div>
+
+                            @*<div class="col-md-2">
+                                    <div class="form-group">
+                                        Bill No  <input type="text" value="" readonly="readonly" id="txtBillNo" onblur="GetSalesReturnBillData()" class="form-control" />
+                                        <input type="hidden" id="PharmacySaleId" class="form-control" />
+                                    </div>
+                                </div>*@
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Company</label>
+                                    <input type="text" readonly="readonly" id="EchotxtCompany" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    Advance Amount
+                                </div>
+                                <div class="form-group">
+                                    <input type="number" readonly="readonly" id="EchotxtAdvanceAmount" min="0" value="0" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    Add Advance Payment
+                                </div>
+                                <div class="form-group">
+                                    <input type="checkbox" onclick="AddAdvancePayment();" id="EchochkAdvancePayment" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-group">Department</label>
+                                <input type="text" readonly id="EchoddlDeptId" class="form-control" />
+                                @*<select id="EchoddlDeptId" class="form-control" onchange="getdoctorName();">
+                                        <option value="0">Select Dpartment</option>
+                                        @foreach (CuraHMS.Data.Models.ViewModels.Departments
+                                          listItem in ViewBag.Department)
+                                        {
+                                            <option value="@listItem.DeptId">@listItem.DeptName</option>
+                                        }
+                                    </select>*@
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-group">Doctor Name</label>
+                                <input type="text" readonly class="form-control" id="EchotxtDoctor" />
+                            </div>
+                        </div>
+                        <div class="row">
+
+                        </div>
+                        @*<div class="row" style="border-top: 1px solid #CFC8C8; padding-top: 10px;">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        Add Medicines
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="ddlEchoDataId" class="form-control">
+                                                <option value="">---Select  List ---</option>
+                                                @foreach (var item in ViewBag.EchoList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_EchoBillData>)
+                                                {
+                                                    <option value="@item.EchoDataId">@item.EchoDataName</option>
+                                                }
+                                            </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <div class="form-group">
+                                        .
+                                    </div>
+                                    <div class="form-group">
+                                        <button class="btn btn-save form-control" onclick="addEchoBillItems()" type="button"
+                                                id="btnAdd">
+                                            Add
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>*@
+                        <div class="row" style="border-top: 1px solid #CFC8C8;">
+                            <div class="col-md-8">
+                                <div style="padding-top: 10px;">
+                                    <table class="table table-borderless" style="width:800px;" id="tblEcholist">
+                                        <thead style="background-color: #3c6b9a; color: white;">
+                                            <tr>
+                                                <th style="width:50px;text-align:center;">Id</th>
+                                                <th style="width:200px;text-align:center;">Data List Item</th>
+                                                <th style="width:200px;text-align:center;">Value</th>
+                                                <th style="text-align:center;">Total Amount</th>
+                                                @*<th style="width:200px;text-align:center;">Action</th>*@
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tblEchoBill1"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-md-4" style="padding-right:40px;padding-top:10px;">
+                                <div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label style="padding-right: 15px;">Total Amount</label>
+                                    <input type="text" readonly="readonly" value="0" id="_txtTAmount" />
+                                </div>
+                                <div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label style="padding-right: 15px;">Discount Amount: </label>
+                                    <input type="text" value="0" id="_txtDiscountAmount" onblur="DiscountCaluculation();" />
+                                </div>
+
+
+                                <div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
+                                    <input type="text" readonly="readonly" value="0" id="_txtAdvanceAmount1" />
+                                </div>
+                                <div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
+                                    <input type="text" readonly="readonly" value="0" id="_txtGrandTotal" />
+                                </div>
+                                <div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
+                                    <input type="text" value="0" onkeyup="DueAmountCalculation_()" id="_txtReceivedAmount" />
+                                </div>
+                                <div class="row" style="float:right; padding-bottom: 15px;">
+                                    <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
+                                    <input type="text" readonly="readonly" id="_txtTotalDue" min="o" />
+                                </div>
+                            </div>
+                            <div class="row col-md-12">
+                                <div style="margin-left: auto; margin-right: 0;">
+                                    <button type="button" class="btn btn-secondary" onclick="ClearFailds();" data-dismiss="modal">Close</button>
+                                    <button type="button" class="btn btn-primary" onclick="SaveEditEchoBilling();" data-dismiss="modal">Save changes</button>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+
+    <script src="@Url.Content("~/Script/Master/PharmacySale.js")"></script>
+    <script src="@Url.Content("~/Script/Master/CommonBilling.js")"></script>
+    <script src="@Url.Content("~/Script/Master/EchoBill.js")"></script>
+    <script type="text/javascript">
+        var url_load = '@Url.Content("~/CommonBilling/LoadTable/")';
+        getPemissions();
+        LoadData();
+    </script>
+}
+

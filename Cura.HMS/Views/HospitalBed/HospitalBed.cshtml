@@ -1,0 +1,266 @@
+﻿@model Cura.HMS.Viewmodels.HospitalBedViewModel
+@{
+    ViewData["Title"] = "HospitalBed";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .gray {
+        background-color: #cbcbcb !important
+    }
+</style>
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Search By</label>
+                    <select class="form-control" id="RoomType" onchange="GetReport()">
+                        <option value="All">All</option>
+                        @foreach (var item in Model.RoomTypes)
+                        {
+                            <option value="@item">@item</option>
+                        }
+
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3" style="padding-top: 30px;">
+                <div class="sexbox">
+                    <input type="checkbox" id="Empty" class="form-control" name="defaultExampleRadios">
+                    <label for="Female">Total Empty: @Model.AvailableBedCount</label>
+                </div>
+            </div>
+            <div class="col-md-3" style="padding-top: 30px;">
+                <div class="sexbox">
+                    <input type="checkbox" id="Occupied" class="form-control" name="defaultExampleRadios">
+                    <label for="Female">Total Occupied: @Model.OccupiedBedCount</label>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblHospitalBed">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Room Type</th>
+                            <th>Building/Block</th>
+                            <th>Floor Number</th>
+                            <th>Room No</th>
+                            <th>Room Code</th>
+                            <th>Bed No</th>
+                            <th>Bed Code</th>
+                            <th style="display:none">Id</th>
+                            <th style="display:none">Active</th>
+                            <th style="display:none;">Building</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @foreach (var data in Model.Beds)
+                        {
+
+                        <tr class="test1">
+                            <td>@data.RoomType</td>
+                            <td>@data.BuildingBlockName</td>
+                            <td>@data.FloorNo</td>
+                            <td>@data.RoomNo</td>
+                            <td>@data.RoomCode</td>
+                            <td>@data.BedNo</td>
+                            <td>@data.BedCode</td>
+                            <td class="hdnId" style="display:none">@data.Id</td>
+                            <td style="display:none">@data.Active</td>
+                            <td class="hdnBuilding" style="display:none;">@data.BuildingBlockName</td>
+                        </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript">
+        $(".navbar").hide();
+        $(".sidebar").hide();
+        $(document).ready(function () {
+            //$('#tblHospitalBed').DataTable();
+            $("#tblHospitalBed").DataTable({
+                //"columnDefs": [
+                //    {
+                //        "targets": [7],
+                //        "visible": false,
+                //        "searchable": false
+                //    },
+                //    {
+                //        "targets": [8],
+                //        "visible": false,
+                //        "searchable": false
+                //    }
+                //],
+                createdRow: function (row, data, dataIndex) {
+                    if (data[8] == 'False') {
+                        $(row).addClass('gray');
+                    }
+                }
+            });
+        });
+
+        $('#Empty').on('change', function () {
+            GetReport();
+        });
+
+        $('#Occupied').on('change', function () {
+            GetReport();
+        });
+
+        $(".test1").click(function (e) {
+            var $row = $(this).closest("tr");
+            
+            if ($row.hasClass('gray')) {
+            }
+            else {
+                var bedCode = $row.find("td:nth-child(9)").text();
+                var BedNo = $row.find("td:nth-child(6)").text();
+                var roomType = $row.find("td:nth-child(1)").text();
+                var bedId = $row.find("td:nth-child(7)").text();
+                if (window.opener != null && !window.opener.closed) {
+                    window.opener.document.getElementById("selectBed").value = bedCode;
+                    window.opener.document.getElementById("BedNo").value = BedNo;
+                    window.opener.document.getElementById("RoomType").value = roomType;
+                    window.opener.document.getElementById("hdnBedId").value = bedId;
+                }
+                window.close();
+            }
+        });
+
+        function GetReport() {
+            var RoomType = $("#RoomType option:selected").text();
+            var isEmptyChecked = $('#Empty').is(":checked") == true;
+            var isOccupiedChecked = $('#Occupied').is(":checked") == true;
+            let emptyParameter = 0;
+            let occupiedParameter = 0;
+            if ((isEmptyChecked == false && isOccupiedChecked == false) || (isEmptyChecked == true && isOccupiedChecked == true)) {
+                emptyParameter = 1;
+                occupiedParameter = 1;
+            }
+            else if (isEmptyChecked == true) {
+                emptyParameter = 1;
+            }
+            else if (isOccupiedChecked == true) {
+                occupiedParameter = 1;
+            }
+
+            $('#tblHospitalBed').DataTable().destroy();
+            $("#tblHospitalBed").DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                retrieve: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/HospitalBed/GetReport?RoomType=" + RoomType + "&emptyParameter=" + emptyParameter + "&occupiedParameter=" + occupiedParameter + "",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                        alert(data);
+                    }
+                },
+                columns: [
+                    { data: "roomType" },
+                    { data: "buildingBlockName" },
+                    { data: "floorNo" },
+                    { data: "roomNo" },
+                    { data: "roomCode" },
+                    { data: "bedNo" },
+                    { data: "bedCode" },
+                    { data: "id" },
+                    { data: "active" },
+                    { data: "buildingBlockName" }
+                ],
+                "columnDefs": [
+                    {
+                        "targets": [7],
+                        "visible": false,
+                        "searchable": false
+                    },
+                    {
+                        "targets": [8],
+                        "visible": false,
+                        "searchable": false
+                    },
+                    {
+                        "targets": [9],
+                        "visible": false,
+                        "searchable": false
+                    }
+                ],
+                createdRow: function (row, data, dataIndex) {
+                    if (data["active"] == false) {
+                        $(row).addClass('gray');
+                    }
+                }
+            });
+        }
+        
+        $('#tblHospitalBed tbody').on('click', 'tr', function () {
+            var $row = $(this).closest("tr");
+            if ($row.hasClass('gray')) {
+            }
+            else {
+                var bedCode = $row.find("td:nth-child(7)").text();
+                var BedNo = $row.find("td:nth-child(6)").text();
+                var roomType = $row.find("td:nth-child(1)").text();
+                var roomNo = $row.find("td:nth-child(4)").text();
+                var bedId = $row.find(".hdnId").text();
+                var building = $row.find(".hdnBuilding").text();
+                var building = $row.find("td:nth-child(2)").text()
+                
+                if (window.opener != null && !window.opener.closed) {
+                    window.opener.document.getElementById("selectBed").value = bedCode;
+                    window.opener.document.getElementById("BedNo").value = BedNo;
+                    window.opener.document.getElementById("RoomType").value = roomType;
+                    window.opener.document.getElementById("RoomNo").value = roomNo;
+                    window.opener.document.getElementById("hdnBedId").value = bedId;
+
+                    if (window.opener.document.getElementById("BuildingName") != null) {
+                        window.opener.document.getElementById("BuildingName").value = building;
+                    }
+
+                    if (window.opener.document.getElementById("txtNewAdmittedOn") != null) {
+                        var date = new Date();
+                        var hours = date.getHours();
+                        var ampm = "AM";
+                        if (hours > 12) {
+                            hours = hours - 12
+                            ampm = "PM";
+                        }
+                        else if (hours == 12) {
+                            ampm = "PM";
+                        }
+
+                        var Str =
+                            ("00" + (date.getMonth() + 1)).slice(-2)
+                            + "/" + ("00" + date.getDate()).slice(-2)
+                            + "/" + date.getFullYear() + " "
+                            + ("00" + hours).slice(-2) + ":"
+                            + ("00" + date.getMinutes()).slice(-2)
+                            + ":" + ("00" + date.getSeconds()).slice(-2)
+                            + " " + ampm;
+
+                        window.opener.document.getElementById("txtNewAdmittedOn").value = Str;
+                    }
+                }
+                window.close();
+            }
+        });
+    </script>
+}

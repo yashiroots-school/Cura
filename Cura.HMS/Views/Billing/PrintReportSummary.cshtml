@@ -1,0 +1,106 @@
+﻿@model Cura.HMS.Controllers.Accounts.PrintConsutancyReportSummary
+
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report Summary</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        table, th, td {
+            height: 50px;
+            text-align: center;
+            border-collapse: collapse;
+            border: 1px solid;
+        }
+    </style>
+</head>
+
+<body style="height:1300px;border-color:black;border-style:double;page-break-inside:avoid !important;font-family:'Times New Roman'">
+    <div class="container">
+        <div class="row" style="padding:20px;">
+
+            <div class="col-md-12">
+                <h2 style="text-align:center">Consultancy Total Collection</h2>
+            </div>
+        </div>
+        <hr />
+        <div class="row" style="padding:20px;">
+            <table style="border:none;">
+                <tbody style="border:none;">
+                    <tr style="border:none;">
+                        <td style="border:none;text-align:left;">
+                            <div class="col-3">
+                                <h2>User Name: <span>@User.Identity.Name</span></h2>
+                            </div>
+                        </td>
+                        <td style="border:none;">
+                            <div style="text-align:right;">
+                                <h2><span>@DateTime.Now.ToLongDateString()</span></h2>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="container" style="padding:10px;">
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table class="table-bordered" style="font-size: 17px;">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Bill No</th>
+                            <th>Patient Name</th>
+                            <th>Bill Date</th>
+                            <th>Total Received</th>
+                            <th>Total Bill</th>
+                            <th>Return Amount</th>
+                            <th>User Name</th>
+                            <th>Return By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int sno = 0;
+                            foreach (var data in Model.ConsultancySummary)
+                            {
+                                sno++;
+                                <tr style="font-size: 17px;">
+                                    <td>@sno</td>
+                                    <td>@data.BillNo</td>
+                                    <td>@data.Name</td>
+                                    <td>@data.Date.ToString("dd-MM-yyyy")</td>
+                                    <td>@data.TotalRecieved</td>
+                                    <td>@data.TotalAmount</td>
+                                    <td>@data.ReturnAmount</td>
+                                    <td>@data.Username</td>
+                                    <td>@data.ReturnBy</td>
+
+                                </tr>
+                            }
+                            <tr style="font-size: 17px;">
+                                <td colspan="4" style="text-align:center">Total</td>
+                                <td>@Model.TotalRecieved</td>
+                                <td>@Model.TotalAmount</td>
+                                <td>@Model.ReturnAmount</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

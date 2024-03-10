@@ -1,0 +1,72 @@
+﻿
+@{
+    ViewData["Title"] = "ManageLab";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Manage Investigation</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="#"><img src="/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    <button class="btn btn-new" type="button" onclick="SearchData()">Search</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblManageInvestigation">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>UHID/NonPMHPatientId</th>
+                            <th>Date</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/ManageInvestigation.js")"></script>
+    <script type="text/javascript">
+        LoadFromToDate();
+        SearchData();
+    </script>
+}
+

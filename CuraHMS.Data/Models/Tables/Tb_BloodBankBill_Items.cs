@@ -1,0 +1,25 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace CuraHMS.Data.Models.Tables
+{
+    public class Tb_BloodBankBill_Items
+    {
+
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long BloodBankBillItemId { get; set; }
+
+        [ForeignKey("Tb_EchoBill")]
+        public long BloodBankBillId { get; set; }
+
+        //[ForeignKey("Tb_EchoBillData")]
+        public long? BloodBankDataId { get; set; }
+
+        public double Amount { get; set; }
+
+        //public virtual Tb_EchoBill Tb_EchoBill { get; set; }
+        //public virtual Tb_EchoBillData Tb_EchoData { get; set; }
+
+    }
+}

@@ -1,0 +1,128 @@
+﻿
+
+@model CuraHMS.Data.Models.ViewModels.PharmacyPOPdfModel
+
+@{
+    Layout = "";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+
+        table.table tr td {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+        }
+
+        table.print-friendly tr td, table.print-friendly tr th {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+            /*margin-bottom:4px;
+            margin-top:1px;*/
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div class="container" style="font-family:'Segoe UI'; color:black">
+        <div class="search-items ">
+            <div id="InvestigationDetails">
+
+                <div class="">
+
+
+
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <h3 class="sub-header" style="background-color: white;font-size:18px;font:bold;color: black;height:80px">
+                                @*SUMMARY OF PHARMACY OUTPATIENT TOTAL COLLECTION  REPORT BILLING FOR FromDate TO  ToDate <br /> <br />*@
+                                SUMMARY OF PHARMACY PURCHASE TOTAL COLLECTION  REPORT BILLING FOR @Model.FromDate TO @Model.ToDate <br /> <br />
+                                @*MARIA NAGAR,DEWAS ROAD UJJAIN,M.P.456016 <br /><br />
+                                    Ph No: 07342512933 <br /><br />
+                                    Purchase Order Details Report*@
+                            </h3>
+                            @*<h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">Purchase Order Details </h3>*@
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <table class="table table-bordered print-friendly">
+                                <thead style="background-color:lightblue; color: black;font-size:16px; font:bold">
+                                    <tr style="page-break-inside:avoid !important">
+                                        <th>SNo</th>
+                                        <th>Bill No</th>
+                                        <th>Party Name</th>
+                                        <th>Gross</th>
+                                        <th>Discount Amount</th>
+                                        <th>IGST</th>
+                                        <th>CGST</th>
+                                        <th>SGST</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size:18px;color:black">
+                                    @{ int i = 0;}
+                                    @foreach (var sub in Model.PurchaseOrderModel)
+                                    {
+                                        i = i + 1;
+                                    <tr style="page-break-inside:avoid !important">
+                                        <td>@i</td>
+                                        <td style="font-size:18px;font:bold">@sub.BillNo</td>
+                                        <td style="font-display:auto">@sub.SupplierName</td>
+                                        <td>@sub.GrandTotal</td>
+                                        <td>@sub.DiscountAmount</td>
+                                        <td>@sub.GSTAmount</td>
+                                        <td>@sub.CGST</td>
+                                        <td>@sub.SGST</td>
+                                        <td>@sub.TotalAmount</td>
+                                    </tr>
+                                    }
+                                    <tr style="page-break-inside:avoid !important">
+                                        <td></td>
+                                        <td></td>
+                                        <td>Total</td>
+                                        <td>@Model.TotalAmount</td>
+                                        <td>@Model.DiscountAmount</td>
+                                        <td>@Model.GSTAmount</td>
+                                        <td>@Model.CGST</td>
+                                        <td>@Model.SGST</td>
+                                        <td>@Model.GrandTotal</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </div>
+    </div>
+
+
+
+</body>
+</html>  

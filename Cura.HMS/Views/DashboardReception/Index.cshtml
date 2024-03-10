@@ -1,0 +1,1077 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.RolePermissionModel>
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12">
+            <p class="back-btn"><a href="@Url.Content("~/Dashboard/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+
+    </div>
+
+</div>
+<!-- Begin Page Content -->
+@if ((User.Identity.IsAuthenticated && User.IsInRole("Laboratory")) || ViewBag.Page == "Lab")
+{
+    <div class="border">
+        <div class="row" style="padding:10px;">
+            <div class="col-1">
+                <center> <a class="icon_img" href="/Investigation/AddList"><img src="@Url.Content("~/Cura/img/add-test.svg")" height="30px" /> <br>Add Test</a></center>
+            </div>
+            <div class="col-2">
+                <center> <a class="icon_img" href="/Investigation/AddNormalValue"><img src="@Url.Content("~/Cura/img/allegation.svg")" height="30px" /><br>Add Normal Value Allocation </a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="/Investigation/AddRemark"><img src="@Url.Content("~/Cura/img/add-test.svg")" height="30px" /> <br>Add Remark</a></center>
+            </div>
+            <div class="col-2">
+                <center> <a class="icon_img" href="/Investigation/AllocatePosition"><img src="@Url.Content("~/Cura/img/position.svg")" height="30px" /> <br>Allocate Position</a></center>
+            </div>
+            <div class="col-1.5">
+                <center> <a class="icon_img" c><img src="@Url.Content("~/Cura/img/bar-chart.png")" height="30px" /> <br>Disease Statistics</a></center>
+            </div>
+        </div>
+    </div>
+}
+else if ((User.Identity.IsAuthenticated && (User.IsInRole("Registration") || User.IsInRole("Admin")
+    //|| User.IsInRole("SuperAdmin")
+    )) && ViewBag.Page == "Reception")
+{
+    <div class="border">
+        <div class="row" style="padding:10px;">
+            <div class="col-1">
+                <center> <a class="icon_img" href="/PatientRegistration/HospitalVisit"><img src="@Url.Content("~/Cura/img/add-test.svg")" height="30px" /><br>Registration</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="/HospitalVisit/Index"><img src="@Url.Content("~/Cura/img/allegation.svg")" height="30px" /><br>Out Patient</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="/AdmitPatient/Create"><img src="@Url.Content("~/Cura/img/add-test.svg")" height="30px" /> <br>In Patient</a></center>
+            </div>
+        </div>
+    </div>
+}
+else if (((User.Identity.IsAuthenticated && (User.IsInRole("MPMPharmacists") || User.IsInRole("MPMHospitalPharmacists"))) || ViewBag.Page == "Pharmacy"))
+{
+    var IsAccessible = "";
+    if (User.IsInRole("MPMPharmacists") || User.IsInRole("MPMHospitalPharmacists") /*|| User.IsInRole("SuperAdmin")*/)
+    {
+        IsAccessible = "pointer-events:none;display:none";
+    }
+
+
+    <div class="border">
+        <div class="row" style="padding:20px;@IsAccessible">
+            <div class="col-1">
+                <center><a class="icon_img" href="@Url.Content("~/SupplyInformation/ManageSupplyInfo")"><img src="@Url.Content("~/Cura/img/vendor.svg")" height="30px" /> <br>Vendor</a></center>
+            </div>
+            <div class="col-1">
+                <center><a class="icon_img" href="@Url.Content("~/Manufacture/ManageManufacture")"><img src="@Url.Content("~/Cura/img/manufacture.svg")" height="30px" /><br>Manufactures</a></center>
+            </div>
+            <div class="col-1">
+                <center><a class="icon_img" href="@Url.Content("~/ProductInformation/ProductInfo")"><img src="@Url.Content("~/Cura/img/medicine.svg")" height="30px" /> <br>Add Medicine</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="@Url.Content("~/Stock/Index")"><img src="@Url.Content("~/Cura/img/stock1.svg")" height="30px" /><br>Initial Stock</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="@Url.Content("~/Stock/Index")"><img src="@Url.Content("~/Cura/img/stock1.svg")" height="30px" /><br>Current Stock</a></center>
+                @*<center><a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/stock2.svg")" height="30px" /> <br>Current Stock</a></center>*@
+            </div>
+            <div class="col-1.5">
+                <center> <a class="icon_img" href="@Url.Content("~/PharmacySale/Index")"><img src="~/Cura/img/investigation2.svg" class="icon_img" height="30px" /> <br>Pharmacy Billing</a></center>
+            </div>
+            <div class="col-2">
+                <center><div style="text-align:center"><a class="icon_img" href="@Url.Content("~/ProductPosition/Index")"><img src="~/Cura/img/investigation.svg" class="icon_img" height="30px" /> <br>Product Position</a></div></center>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="container-fluid" style="margin-top:10px;">
+
+    <div class="row">
+        <!-- Area Chart -->
+        @if ((User.Identity.IsAuthenticated && (User.IsInRole("Laboratory") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))) && ViewBag.Page == "Lab")
+        {
+            <div class="col-xl-12 col-lg-12">
+
+                <div class="row">
+                    @*Lab Investigation*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("LabInvestigation")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                @*<a href="/Investigation/LabInvestigation">*@
+                                <a href="@Url.Content("~/DashboardReception/LabBillingList?IsLabIn="+true)">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
+                                            data-target="#New_patient_registration">
+                                            Lab Investigation
+                                        </h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myAreaChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @*Manage Investigation*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("ManageInvestigation")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="@Url.Content("~/Investigation/ManageInvestigation")">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Manage Investigation</h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myBarChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @*Billing*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("Billing")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="@Url.Content("~/DashboardReception/LabBillingList?IsLabIn="+false)">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Billing</h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myAreaChart3"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row">
+                            @*Disease Statistics*@
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <a href="/Investigation/DiseaseStatistics">
+                                        @*<div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                                <h6 class="m-0 font-weight-bold text-primary">In-Patient</h6>
+                                            </div>*@
+                                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                            <h6 class="m-0 font-weight-bold text-primary">Disease Statistics</h6>
+                                        </div>
+                                    </a>
+                                    <div class="card-body">
+                                        <div class="chart-area">
+                                            <canvas id="patienthistory"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*Statistic*@
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Statistic</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-area">
+                                            <canvas id="myPieChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="padding-top: 15px;">
+                            <div class="col-md-12">
+                                <div class="card shadow">
+                                    <!-- Card Header - Dropdown -->
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="border-menu2">
+                                            <div class="row">
+                                                <div class="col-md-11">
+                                                    <div class="form-group" style="display:grid">
+                                                        <select id="deptDropDown_recep" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
+                                                            @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                            {
+                                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                            }
+                                                        </select>
+                                                        <select id="deptUsers_recep" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
+                                                        <input type="text" class="text-line" id="subject_recep" placeholder="Subject">
+                                                        <textarea placeholder="Type your Message" class="text-line" id="messageBody_recep"></textarea>
+                                                    </div>
+                                                    <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
+                                                        <label style="float: left;"></label>
+                                                        <input style="float:left;" type="file" id="notiFile_recep" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div class="border-menu">
+                                                        <div class="bottom-menu">
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/edit.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/more.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/delete.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="clearMsg_recep">
+                                                                        <img src="~/Cura/img/close.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="sendMessage_recep">
+                                                                        <img src="~/Cura/img/sent.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow mb-4">
+                            <div class="card-body">
+                                <div id='calendar'></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if ((User.Identity.IsAuthenticated && User.IsInRole("HR")) || ViewBag.Page == "HR")
+        {
+            <div class="col-xl-12 col-lg-12">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card shadow mb-4">
+                            <!-- Card Header - Dropdown -->
+                            <a href="/Staff/Staff">
+                                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal">
+                                        Staff Management
+                                    </h6>
+                                </div>
+                            </a>
+                            <!-- Card Body -->
+                            <div class="card-body">
+                                <div class="chart-area" style="height:215px;">
+                                    <canvas id="myAreaChart_Staff"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="card shadow mb-4">
+                            <!-- Card Header - Dropdown -->
+                            <a href="#">
+                                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary">Statistics</h6>
+                                </div>
+                            </a>
+                            <!-- Card Body -->
+                            <div class="card-body">
+                                <div class="chart-area" style="height:215px; ">
+                                    <canvas id="myPieChart_Staff"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card shadow">
+                                    <!-- Card Header - Dropdown -->
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="border-menu2">
+                                            <div class="row">
+                                                <div class="col-md-11">
+                                                    <div class="form-group" style="display:grid">
+                                                        <select id="deptDropDown_recep" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
+                                                            @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                            {
+                                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                            }
+                                                        </select>
+                                                        <select id="deptUsers_recep" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
+                                                        <input type="text" class="text-line" id="subject_recep" placeholder="Subject">
+                                                        <textarea placeholder="Type your Message" class="text-line" id="messageBody_recep"></textarea>
+                                                    </div>
+                                                    <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
+                                                        <label style="float: left;"></label>
+                                                        <input style="float:left;" type="file" id="notiFile_recep" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div class="border-menu">
+                                                        <div class="bottom-menu">
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/edit.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/more.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/delete.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="clearMsg_recep">
+                                                                        <img src="~/Cura/img/close.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="sendMessage_recep">
+                                                                        <img src="~/Cura/img/sent.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow mb-4">
+                            <div class="card-body">
+                                <div id='calendar'></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if ((User.Identity.IsAuthenticated && (User.IsInRole("Pharmacy") || User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("MPMPharmacists") || User.IsInRole("MPMHospitalPharmacists"))) && ViewBag.Page == "Pharmacy")
+        {
+            <div class="col-xl-12 col-lg-12">
+
+                <div class="row">
+                    @*Billing*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("Billing")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                @*<a href="/Investigation/LabInvestigation">*@
+                                <a href="/PharmacySale/Index">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
+                                            data-target="#New_patient_registration">
+                                            Billing
+                                        </h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myAreaChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @*PurchaseOrder*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("PurchaseOrder")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="/PurchaseOrder/Index">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">PurchaseOrder</h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myBarChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @*Stock and Store*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("StockAndShare")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="/Stock/Index">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Stock and Store</h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myAreaChart3"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row">
+                            @*Pharmacy Master*@
+                            @if (@Model.Exists(x => x.ItemName.Equals("PharmacyMaster")) || User.IsInRole("SuperAdmin"))
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <a href="/ProductInformation/ProductInfo">
+                                            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                                <h6 class="m-0 font-weight-bold text-primary">Pharmacy Master</h6>
+                                            </div>
+                                        </a>
+                                        <div class="card-body">
+                                            <div class="chart-area">
+                                                <canvas id="patienthistory"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @*Statistic*@
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Statistic</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-area">
+                                            <canvas id="myPieChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="padding-top: 15px;">
+                            <div class="col-md-12">
+                                <div class="card shadow">
+                                    <!-- Card Header - Dropdown -->
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="border-menu2">
+                                            <div class="row">
+                                                <div class="col-md-11">
+                                                    <div class="form-group" style="display:grid">
+                                                        <select id="deptDropDown_recep" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
+                                                            @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                            {
+                                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                            }
+                                                        </select>
+                                                        <select id="deptUsers_recep" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
+                                                        <input type="text" class="text-line" id="subject_recep" placeholder="Subject">
+                                                        <textarea placeholder="Type your Message" class="text-line" id="messageBody_recep"></textarea>
+                                                    </div>
+                                                    <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
+                                                        <label style="float: left;"></label>
+                                                        <input style="float:left;" type="file" id="notiFile_recep" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div class="border-menu">
+                                                        <div class="bottom-menu">
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/edit.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/more.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/delete.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="clearMsg_recep">
+                                                                        <img src="~/Cura/img/close.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="sendMessage_recep">
+                                                                        <img src="~/Cura/img/sent.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow mb-4">
+                            <div class="card-body">
+                                <div id='calendar'></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if ((User.Identity.IsAuthenticated && (User.IsInRole("Registration") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))) && ViewBag.Page == "Reception")
+        {
+            <div class="col-xl-12 col-lg-12">
+                <div class="row">
+                    @*New Patient Registration*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("PatientRegistration")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="/PatientRegistration/HospitalVisit">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
+                                            data-target="#New_patient_registration">
+                                            New Patient Registration
+                                        </h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myAreaChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+                    @*Outpatient*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("OutPatient")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="/HospitalVisit/Index">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Outpatient</h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myBarChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+                    @*Hospital Billing*@
+                    @if (@Model.Exists(x => x.ItemName.Equals("HospitalBilling")) || User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="col-md-4">
+                            <div class="card shadow mb-4">
+                                <!-- Card Header - Dropdown -->
+                                <a href="#">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Hospital Billing</h6>
+                                    </div>
+                                </a>
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myAreaChart3"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row">
+                            @*InPatient*@
+                            @if (@Model.Exists(x => x.ItemName.Equals("InPatient")) || User.IsInRole("SuperAdmin"))
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <a href="/AdmitPatient/Create">
+                                            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                                <h6 class="m-0 font-weight-bold text-primary">In-Patient</h6>
+                                            </div>
+                                        </a>
+                                        <div class="card-body">
+                                            <div class="chart-area">
+                                                <canvas id="patienthistory"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Statistic</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-area">
+                                            <canvas id="myPieChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="padding-top: 15px;">
+                            <div class="col-md-12">
+                                <div class="card shadow">
+                                    <!-- Card Header - Dropdown -->
+                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                        <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="border-menu2">
+                                            <div class="row">
+                                                <div class="col-md-11">
+                                                    <div class="form-group" style="display:grid">
+                                                        <select id="deptDropDown_recep" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
+                                                            @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                            {
+                                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                            }
+                                                        </select>
+                                                        <select id="deptUsers_recep" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
+                                                        <input type="text" class="text-line" id="subject_recep" placeholder="Subject">
+                                                        <textarea placeholder="Type your Message" class="text-line" id="messageBody_recep"></textarea>
+                                                    </div>
+                                                    <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
+                                                        <label style="float: left;"></label>
+                                                        <input style="float:left;" type="file" id="notiFile_recep" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div class="border-menu">
+                                                        <div class="bottom-menu">
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/edit.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/more.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#">
+                                                                        <img src="~/Cura/img/delete.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="clearMsg_recep">
+                                                                        <img src="~/Cura/img/close.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="add">
+                                                                    <a href="#" id="sendMessage_recep">
+                                                                        <img src="~/Cura/img/sent.svg" width="20px" alt="add">
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow mb-4">
+                            <div class="card-body">
+                                <div id='calendar'></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-12">
+                    <center><h3>You don't have permission for this page.</h3></center>
+                </div>
+            </div>
+        }
+        <!-- /.container-fluid -->
+    </div>
+
+
+    <!-- End of Content Wrapper -->
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+    <div class="modal fade" id="institutionname" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Institution Name</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group registrartinnotext">
+                                        <select>
+                                            <option value="">Search Institutuion</option>
+                                            <option value="">Lorem ipsum </option>
+                                            <option value="">Lorem ipsum </option>
+                                            <option value="">Lorem ipsum</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group registrartinnotext">
+                                        <input type="text" class="contactbox" name="" id="" placeholder="Type Something">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" type="button" data-dismiss="modal">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            //StaffPieChartBindData();
+        });
+
+        var $eventSelect = $('#deptDropDown_recep');
+        $eventSelect.select2();
+        $eventSelect.on('select2:select', function (e) {
+            var data = e.params.data;
+            GetUserList(data.id)
+        });
+
+        function GetUserList(DepartmentID) {
+            var $userSelect = $('#deptUsers_recep');
+            $.ajax({
+                type: 'GET',
+                url: "/DashboardReception/getUsers",
+                data: { departmentID: DepartmentID }
+            }).then(function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    var option = "<option value=" + data[i].staffId + ">" + data[i].userName + "</option>";
+                    $userSelect.append(option);
+                }
+            });
+            $userSelect.select2();
+        }
+        $('#clearMsg_recep').click(function () {
+            $('#deptDropDown_recep').select2("val", "");
+            $('#deptUsers_recep').select2("val", "");
+            $("#subject_recep").val('');
+            $("#messageBody_recep").val('');
+            $("#notiFile_recep").val('');
+        });
+        $('#sendMessage_recep').click(function () {
+            var recepientsID = '';
+            $('#deptUsers_recep').find(':selected').each(function () {
+                var comma = recepientsID.length === 0 ? '' : ',';
+                recepientsID += (comma + this.value);
+            });
+
+
+            var notification = {};
+            notification.ToUserId = recepientsID;
+            notification.Subject = $("#subject_recep").val();
+            notification.Message = $("#messageBody_recep").val();
+            if ($("#notiFile_recep").get(0).files.length != 0) {
+                notification.UploadedFile = $("#notiFile_recep").get(0).files[0].name;
+            }
+            var formData = new FormData();
+            if ($("#notiFile_recep").get(0).files != undefined) {
+                var fileUpload = $("#notiFile_recep").get(0);
+                formData.append("image", fileUpload.files[0]);
+            }
+            formData.append("notification", JSON.stringify(notification));
+            $.ajax({
+                url: "/DashboardReception/AddNotification",
+                data: formData,
+                type: "POST",
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    alert("Notification Sent Successfully");
+                    $('#deptDropDown_recep').select2("val", "");
+                    $('#deptUsers_recep').select2("val", "");
+                    $("#subject_recep").val('');
+                    $("#messageBody_recep").val('');
+                    $("#notiFile_recep").val('');
+                },
+                error: function (errormessage) {
+
+                }
+            });
+
+        });
+
+        var ctx = document.getElementById("myPieChart_Staff");
+            var myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.DeptLabel)),
+                    datasets: [{
+                        data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.DeptCount)),
+                        backgroundColor: ['#6f42c1', '#007bff', '#00cccc', '#969dab', '#6f42c1', '#007bff', '#00cccc', '#969dab', '#6f42c1', '#007bff', '#00cccc', '#969dab', '#6f42c1', '#007bff', '#00cccc', '#969dab'],
+                        hoverBackgroundColor: ['#6f42c1', '#007bff', '#00cccc', '#969dab', '#6f42c1', '#007bff', '#00cccc', '#969dab', '#6f42c1', '#007bff', '#00cccc', '#969dab', '#6f42c1', '#007bff', '#00cccc', '#969dab'],
+                        hoverBorderColor: "rgba(234, 236, 244, 1)",
+                    }],
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    styling: {
+                        borderWidth: '60px',
+                        weight: 15
+                    },
+                    tooltips: {
+                        backgroundColor: "rgb(255,255,255)",
+                        bodyFontColor: "#858796",
+                        borderColor: '#dddfeb',
+                        borderWidth: 1,
+                        xPadding: 15,
+                        yPadding: 15,
+                        displayColors: false,
+                        caretPadding: 2,
+                    },
+
+                    legend: {
+                         //display: false,
+                        position: 'right',
+                        labels: {
+                            boxWidth: 5
+                        }
+                    },
+                    plugins: {
+                        labels: {
+                            render: 'percentage',
+                            fontColor: ['white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white'],
+                            precision: 2
+                        }
+                    },
+                    cutoutPercentage: 40,
+                },
+            });
+
+    // Area Chart Example
+    var ctx = document.getElementById("myAreaChart_Staff");
+    var myLineChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.joinMonth)),
+            datasets: [{
+                label: "Staffs Enrolled",
+                lineTension: 0.3,
+                backgroundColor: "rgba(78, 115, 223, 0.05)",
+                borderColor: "rgba(78, 115, 223, 1)",
+                pointRadius: 3,
+                pointBackgroundColor: "rgba(78, 115, 223, 1)",
+                pointBorderColor: "rgba(78, 115, 223, 1)",
+                pointHoverRadius: 3,
+                pointHoverBackgroundColor: "rgba(78, 115, 223, 1)",
+                pointHoverBorderColor: "rgba(78, 115, 223, 1)",
+                pointHitRadius: 10,
+                pointBorderWidth: 2,
+                data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.joinedSaff)),
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    left: 10,
+                    right: 25,
+                    top: 25,
+                    bottom: 0
+                }
+            },
+            scales: {
+                xAxes: [{
+                    time: {
+                        unit: 'date'
+                    },
+                    gridLines: {
+                        display: false,
+                        drawBorder: false
+                    },
+                    ticks: {
+                        maxTicksLimit: 12
+                    }
+                }],
+                yAxes: [{
+                    ticks: {
+                        maxTicksLimit: 5,
+                        padding: 10,
+                        callback: function (value, index, values) {
+                            return number_format(value);
+                        }
+                    },
+                    gridLines: {
+                        color: "rgb(234, 236, 244)",
+                        zeroLineColor: "rgb(234, 236, 244)",
+                        drawBorder: false,
+                        borderDash: [2],
+                        zeroLineBorderDash: [2]
+                    }
+                }],
+            },
+            legend: {
+                display: false
+            },
+            tooltips: {
+                backgroundColor: "rgb(255,255,255)",
+                bodyFontColor: "#858796",
+                titleMarginBottom: 10,
+                titleFontColor: '#6e707e',
+                titleFontSize: 14,
+                borderColor: '#dddfeb',
+                borderWidth: 1,
+                xPadding: 15,
+                yPadding: 15,
+                displayColors: false,
+                intersect: false,
+                mode: 'index',
+                caretPadding: 10,
+                callbacks: {
+                    label: function (tooltipItem, chart) {
+                        var datasetLabel = chart.datasets[tooltipItem.datasetIndex].label || '';
+                        return datasetLabel + ': ' + number_format(tooltipItem.yLabel);
+                    }
+                }
+            }
+        }
+    });
+
+    </script>
+}

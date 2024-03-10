@@ -1,0 +1,502 @@
+﻿
+@{
+    ViewData["Title"] = "ManageRolesPermissions";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Roles Permissions</title>
+
+</head>
+<body id="page-top">
+
+    <div class="container-fluid">
+        @*<div class="row">
+                <div class="col-md-12">
+                    <h4 class="sub-header" style="background-color: #3c6b9a;">Login</h4>
+                </div>
+            </div>*@
+        <div class="submenu-border" style="height:650px;">
+            <div class="container-fluid">
+                <div class="submenu-border2" style="margin-top: 15px;">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5>Roles & Permissions</h5>
+                        </div>
+                        <div class="col-md-6">
+                            @*<div class="form-group">
+                                <label>Department</label>
+                                <select class="form-control" id="ddldept">
+                                    <option value="0">Select</option>
+                                    @foreach (var item in @ViewBag.dept as List<CuraHMS.Data.Models.Tables.Department>)
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+                                    }
+                                </select>
+                            </div>*@
+                            <div class="form-group">
+                                <label>Role</label>
+                                <select class="form-control" id="ddlRole">
+                                    <option>Select</option>
+                                    @foreach (var item in ViewBag.RoleList as IEnumerable<ApplicationRole>)
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            @*<div class="form-group">
+                                <label>Name</label>
+                                <select class="form-control" id="ddlStaff">
+                                    <option value="0">Select</option>
+                                    @foreach (var item in @ViewBag.Staff as List<CuraHMS.Data.Models.Tables.Tb_Staff>)
+                                    {
+                                        <option value="@item.StaffId">@item.StaffName</option>
+                                    }
+                                </select>
+                            </div>*@
+                            <div class="form-group">
+                                <label>Select Module For Home DashBoard</label>
+                                <select class="form-control" id="ddlModule">
+                                    <option value="0">Select</option>
+                                    @foreach (var item in @ViewBag.Module as List<CuraHMS.Data.Models.Tables.Tb_Modules>)
+                                    {
+                                        <option value="@item.ModuleId">@item.ModuleName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <center style="padding:5px;"> <button id="btnSaveRoll" onclick="SaveRoll();" class="btn btn-new" style="width:100px;" type="button">Save</button></center>
+
+                </div>
+                <div class="submenu-border" style="margin-top:10px;padding-bottom:5px;">
+
+                    <div class="col-md-12" style="margin-top:10px;">
+                        <h5>Module Permissions</h5>
+                    </div>
+                    <div class="row" style=" text-align:center;padding-left:10px;">
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Roles</label>
+                                <select class="form-control" id="ddlPermmissionStaff">
+                                    <option value="0">Select</option>
+                                    @foreach (var item in ViewBag.RoleList as IEnumerable<ApplicationRole>)
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Select Modul</label>
+                                <select class="form-control" id="ddlModules" onchange="showModules();">
+                                    <option value="0">Select</option>
+                                    @foreach (var item in @ViewBag.Module as List<CuraHMS.Data.Models.Tables.Tb_Modules>)
+                                    {
+                                        <option value="@item.ModuleId">@item.ModuleName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Select Sub Module</label>
+                                <select class="form-control" id="ddlSubModules" onchange="showSubModules();">
+                                    <option value="0">Select</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <div class="row">
+                            <div class="col-12">
+                                <center>
+                                    <table class="table table-bordered" style="width:800px;padding:10px;">
+                                        <thead style="background-color: #3c6b9a; color: white;">
+                                            <tr>
+                                                <th style="text-align:center;width:180px;">SubModule</th>
+                                                <th style="text-align:center;width:80px;">Create</th>
+                                                <th style="text-align:center;width:80px;">View/Print</th>
+                                                <th style="text-align:center;width:80px;">Edit</th>
+                                                <th style="text-align:center;width:80px;">Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tblModule">
+                                            <tr></tr>
+                                        </tbody>
+                                    </table>
+                                </center>
+                                <center style="padding:10px;"> <button class="btn btn-new" id="btnSavePermission" onclick="SavePermision()" style="width:100px;" type="button" data-dismiss="modal">Save</button></center>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="submenu-border" style="margin-top:10px;padding-bottom:5px;">
+                    <div class="col-md-12" style="margin-top:10px;">
+                        <h5>Menu Permissions</h5>
+                    </div>
+
+                    <div class="row" style=" text-align:center;padding-left:10px;">
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Roles</label>
+                                <select class="form-control" id="ddlPermmissionStaff1">
+                                    <option value="0">Select</option>
+                                    @foreach (var item in ViewBag.RoleList as IEnumerable<ApplicationRole>)
+                                    {
+                                        <option value="@item.Id">@item.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Select Menu</label>
+                                <select class="form-control" id="ddlMenu" onchange="showMenu();">
+                                    <option>Select</option>
+                                    @foreach (var item in @ViewBag.Menu as List<CuraHMS.Data.Models.Tables.Tb_LeftMenus>)
+                                    {
+                                        <option value="@item.LeftMenuId">@item.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Select Sub Menu</label>
+                                <select class="form-control" id="ddlSubMenu" onchange="SubItemMenu();">
+                                    <option value="0">Select</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <div class="row">
+                            <div class="col-12">
+                                <center>
+                                    <table class="table table-bordered" style="width:800px;padding:10px;">
+                                        <thead style="background-color: #3c6b9a; color: white;">
+                                            <tr>
+                                                <th style="text-align:center;width:180px;">Menu</th>
+                                                <th style="text-align:center;width:80px;">Create</th>
+                                                <th style="text-align:center;width:80px;">View/Print</th>
+                                                <th style="text-align:center;width:80px;">Edit</th>
+                                                <th style="text-align:center;width:80px;">Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tblMenu">
+                                            <tr></tr>
+                                        </tbody>
+                                    </table>
+                                </center>
+                                <center style="padding:10px;"> <button class="btn btn-new" id="btnSavePermission" onclick="SavePermisionMenu()" style="width:100px;" type="button" data-dismiss="modal">Save</button></center>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div><!-- col-msx-12  closed -->
+    </div>
+
+
+</body>
+</html>
+
+@section Scripts{
+    <script>
+        function SavePermisionMenu() {
+            
+            var staffId = $('#ddlPermmissionStaff1').val();
+            if (staffId == 0) {
+                alert("Please select the role.")
+                return;
+            }
+            var MenuId = $('#ddlMenu').val();
+            var SubMenuId = $('#ddlSubMenu').val();
+            var create = $('#CreateMenu').is(':checked')
+            var View = $('#ViewMenu').is(':checked')
+            var Edit = $('#EditMenu').is(':checked')
+            var Delete = $('#DeleteMenu').is(':checked')
+            var rollid = $('#ddlPermmissionStaff1').val();
+            $.ajax({
+                url: "/Administration/SaveMenuPermission",
+                data: {MenuId: MenuId, SubMenuId: SubMenuId, create: create, View: View, Edit: Edit, Delete: Delete, rollid: rollid },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+        function SavePermision() {
+            
+            var staffId = $('#ddlPermmissionStaff').val();
+            if (staffId == 0) {
+                alert("Please select the role.")
+                return;
+            }
+
+            var ModuleId = $('#ddlModules').val();
+            var SubModuleId = $('#ddlSubModules').val();
+            var create = $('#Create').is(':checked')
+            var View = $('#View').is(':checked')
+            var Edit = $('#Edit').is(':checked')
+            var Delete = $('#Delete').is(':checked')
+            var rollid = $('#ddlPermmissionStaff').val();
+            $.ajax({
+                url: "/Administration/SavePermissionSt",
+                data: { staffId: staffId, ModuleId: ModuleId, SubModuleId: SubModuleId, create: create, View: View, Edit: Edit, Delete: Delete, rollid: rollid },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    //alert(data);
+                    $('#tblModule').html('');
+                    $('#ddlSubModules option[value="0"]').attr('selected');
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+        function SubItemMenu() {
+            
+            var id = $('#ddlSubMenu').val();
+            var Name = $('#ddlSubMenu option:selected').text();
+            var rollid = $('#ddlPermmissionStaff1').val();
+            if (rollid == 0) {
+                alert("Please select the role.")
+                return;
+            }
+            var MenuId = $('#ddlMenu').val();
+            var SubMenuId = $('#ddlSubMenu').val();
+            $.ajax({
+                url: "/Administration/GetPermissionMenu",
+                data: { MenuId: MenuId, SubMenuId: SubMenuId, rollid: rollid },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    
+                    var htm = '';
+                    $('#tblMenu').html('');
+                    if (data != null) {
+                        htm += '<td style="padding-left:10px;">' + Name + '</td>'
+                        if (data.create == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" checked id="CreateMenu"></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="CreateMenu"></td>';
+                        }
+                        if (data.view == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" checked id="ViewMenu"></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="ViewMenu"></td>';
+                        }
+                        if (data.edit == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="EditMenu" checked ></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="EditMenu" ></td>';
+                        }
+                        if (data.delete == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="DeleteMenu" checked ></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="DeleteMenu" ></td>';
+                        }
+
+                    } else {
+                        htm += '<td style="padding-left:10px;">' + Name + '</td>'
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="CreateMenu"></td>';
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="ViewMenu"></td>';
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="EditMenu"></td>';
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="DeleteMenu"></td>';
+                    }
+                    $('#tblMenu').html(htm);
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+        function showSubModules() {
+            
+            var id = $('#ddlSubModules').val();
+            var Name = $('#ddlSubModules option:selected').text();
+            var ModuleId = $('#ddlModules').val();
+            var SubModuleId = $('#ddlSubModules').val();
+            var rollid = $('#ddlPermmissionStaff').val();
+            
+            $.ajax({
+                url: "/Administration/GetPermissionSt",
+                data: { ModuleId: ModuleId, SubModuleId: SubModuleId, rollid: rollid },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    
+                    var htm = '';
+                    $('#tblModule').html('');
+                    if (data != null) {
+                        htm += '<td style="padding-left:10px;">' + Name + '</td>'
+                        if (data.create == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" checked id="Create"></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="Create"></td>';
+                        }
+                        if (data.view == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" checked id="View"></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="View"></td>';
+                        }
+                        if (data.edit == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="Edit" checked ></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="Edit" ></td>';
+                        }
+                        if (data.delete == true) {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="Delete" checked ></td>';
+                        }
+                        else {
+                            htm += '<td style="text-align:center;"><input type="checkbox" id="Delete" ></td>';
+                        }
+
+                    } else {
+                        htm += '<td style="padding-left:10px;">' + Name + '</td>'
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="Create"></td>';
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="View"></td>';
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="Edit" ></td>';
+                        htm += '<td style="text-align:center;"><input type="checkbox" id="Delete" ></td>';
+                    }
+                    $('#tblModule').html(htm);
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+
+        }
+        function showMenu() {
+            
+            var id = $('#ddlMenu').val();
+            $.ajax({
+                url: "/Administration/GetSubMenus",
+                data: { MenuId: id },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    if (data != null) {
+                        var newSel = document.getElementById("ddlSubMenu");
+                        newSel.innerHTML = '';
+                        newSel.innerHTML = '<option value="0">Select</option>';
+                        for (var i = 0; i < data.length; i++) {
+
+                            newSel.innerHTML += "<option value=" + data[i].leftSideMenusSubItemsId + ">" + data[i].subItemName + "</option>";
+                        }
+                    }
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+        function showModules() {
+            
+            var id = $('#ddlModules').val();
+            //var SubModuleId = $('#ddlSubModules').val();
+            //var rollid = $('#ddlPermmissionStaff').val();
+            //if (rollid == 0) {
+            //    alert('Please select role.')
+            //    return;
+            //}
+            //if (ModuleId == 0) {
+            //    alert('Please select Module.')
+            //    return;
+            //}
+            $.ajax({
+                url: "/Administration/GetSubModules",
+                data: { ModuleId: id },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    if (data != null) {
+                        var newSel = document.getElementById("ddlSubModules");
+                        newSel.innerHTML = '';
+                        newSel.innerHTML = '<option value="0">Select</option>';
+                        for (var i = 0; i < data.length; i++) {
+
+                            newSel.innerHTML += "<option value=" + data[i].moduleItemId + ">" + data[i].itemName + "</option>";
+                        }
+                    }
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+
+        function SaveRoll() {
+            
+            var role = $('#ddlRole').val();
+            var module = $('#ddlModule').val();
+            $.ajax({
+                url: "/Administration/SaveRoles",
+                data: {Role: role,ModuleId: module },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    alert(data);
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+
+        $(function () {
+            $("#julian").popover();
+        });
+
+        $(document).ready(function () {
+
+            $('#calendar').fullCalendar({})
+
+            // Tab Patient registrartin
+            $('#tab-content> div').hide();
+            $('#tab-content>div:first').show();
+
+            $('#New_patient_registration ul li').click(function () {
+                $('#New_patient_registration ul li a').removeClass("active");
+                $(this).find('a').addClass("active");
+                $('#tab-content > div').hide();
+                var indexer = $(this).index();
+                $('#tab-content>div:eq(' + indexer + ')').fadeIn();
+            });
+
+        });
+    </script>
+}
+
+
+

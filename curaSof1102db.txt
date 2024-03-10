@@ -1,0 +1,27 @@
+--ALTER table Tb_PatientRegistration 
+--ADD CareOf [nvarchar](max) NULL
+
+--ALTER table Tb_PatientRegistration 
+--ADD ImagePatient varbinary(max) NULL
+
+--ALTER table Tb_HospitalVisit 
+--ADD UserId int FOREIGN KEY REFERENCES Tb_UserLogins([Id])
+
+ALTER table Tb_ConsultancyTotalBill 
+ADD TotalPayable [float] NOT NULL Default(0)
+
+SELECT * INTO #TEMP FROM dbo.__EFMigrationsHistory
+DELETE FROM dbo.__EFMigrationsHistory
+
+
+
+Alter Table Tb_ConsultancyTotalBill
+Add ReturnAmount float not null Default(0)
+
+
+------------------------------
+SELECT * FROM Tb_PatientRegistration where PatientRegistrationId= 189
+SELECT * FROM Tb_ConsultancyBill where StaffId= 189 order by ConsultancyBillId desc
+SELECT * FROM Tb_ConsultancyBillDeatil WHERE ConsulBillId in (SELECT ConsultancyBillId FROM Tb_ConsultancyBill where StaffId= 189 )
+SELECT * FROM Tb_ConsultancyTotalBill WHERE ConsulTotalBillId in (SELECT ConsulTotalBillId FROM Tb_ConsultancyBill where StaffId= 189 )
+SELECT * FROM Tb_ConsultancyDue WHERE ConsultancyDueId in (SELECT ConsultancyDueId FROM Tb_ConsultancyBill where StaffId= 189 )

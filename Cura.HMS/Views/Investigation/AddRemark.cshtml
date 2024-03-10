@@ -1,0 +1,61 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_InvestigationData
+@{
+    ViewData["Title"] = "Investigation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid" style="padding-top: 6rem;">
+    <div class="border">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Test</label><label style="color:red">*</label>
+                            <select class="form-control" id="ddlTest">
+                                <option disabled selected value="">Select Test</option>
+                                @foreach (var item in ViewBag.Test as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                {
+                                    <option value="@item.InvestigationListId">@item.InvestigationListName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="remark">Remark</label>
+                            <textarea id="remark" name="remark" cols="50">
+  
+                             </textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="desc">Description</label>
+                            <textarea id="desc" name="desc" cols="100">
+  
+                             </textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <button class="btn btn-new" type="button" onclick="SaveRemarkData()" id="btnSaveLabDetails">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/Script/Master/Investigation.js"></script>
+    <script>
+       
+        $(document).ready(function () {
+            $("#Open_Investigation .submenu li a").eq(2).addClass("active");
+        });
+    </script>
+}

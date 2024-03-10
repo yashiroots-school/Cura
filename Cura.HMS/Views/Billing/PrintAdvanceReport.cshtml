@@ -1,0 +1,74 @@
+﻿@model Cura.HMS.Viewmodels.PrintAdvanceViewModel
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        td {
+            border: 2px solid black;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <center style="height:1300px;border-color:black;border-style:double;">
+        <center>
+            <h1 style="padding:30px;page-break-inside:avoid !important;font-family:'Times New Roman';">Bill Reports</h1>
+        </center>
+        <div class="container">
+            <div class="row" style="padding-top: 20px;">
+                <center>
+                    <table class="table" style="padding:20px;">
+                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                            <td style="border:1px solid;">Invoice No : </td>
+                            <td style="border:1px solid;">@Model.InvoiceNum</td>
+                        </tr>
+                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                            <td style="border:1px solid;">Patient Name: </td>
+                            <td style="border:1px solid;">@Model.patientName</td>
+                        </tr>
+                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                            <td style="border:1px solid;">Card Number : </td>
+                            <td style="border:1px solid;">@Model.CardNo</td>
+                        </tr>
+                        @if (!string.IsNullOrWhiteSpace(Model.CompanyName))
+                        {
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Company Name : </td>
+                                <td style="border:1px solid;">@Model.CompanyName</td>
+                            </tr>
+                        }
+
+                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                            <td style="border:1px solid;">Paid On : </td>
+                            <td style="border:1px solid;">@Model.PaidOn.ToString("dd-MM-yyyy")</td>
+                        </tr>
+                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                            <td style="border:1px solid;">Amount Paid : </td>
+                            <td style="border:1px solid;">@Model.Amount</td>
+                        </tr>
+                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                            <td style="border:1px solid;">Total Advance Remaining : </td>
+                            <td style="border:1px solid;">@Model.TotalBalance</td>
+                        </tr>
+
+                    </table>
+                </center>
+            </div>
+        </div>
+    </center>
+</body>
+</html>

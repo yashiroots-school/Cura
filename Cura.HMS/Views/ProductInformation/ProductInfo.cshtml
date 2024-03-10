@@ -1,0 +1,126 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <center>
+                    <h2>Product Information</h2>
+                </center>
+                <ul class="nav nav-tabs">
+                    @*<h2>Product Information</h2>*@
+                    @*<li class="active"><a href="@Url.Content("~/ProductInformation/ProductInfo")">Product Information</a></li>
+            <li><a href="@Url.Content("~/Staff/ManageStaff")">Manage PO Recived history</a></li>*@
+                    @*<li><a href="@Url.Content("~/PurchaseOrder/Index")">Manage PurchaseOrder</a></li>
+            <li><a href="@Url.Content("~/POReceived/Index")">PO Received History</a></li>*@
+                    @*<li><a href="@Url.Content("~/Stock/Index")">Manage Stock Received</a></li>*@
+                    @*<li><a href="@Url.Content("~/PharmacySale/Index")">Manage PharmacySale</a></li>*@
+                    @*<li><a href="@Url.Content("~/POReceived/PharmacyPOReport")">PO Report</a></li>*@
+                </ul>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+
+    </div>
+
+</div>
+<div class="container">
+    <div class="row" style="display:none">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="@Url.Content("~/ProductInformation/Create")">New ProductionInformation</a></li>
+                    <li><a href="@Url.Content("~/ProductInformation/ProductInfo")">Manage ProductionInformation</a></li>
+
+                </ul>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+
+        <div class="row">
+            @{
+                if (@ViewBag.IsCreate)
+                {
+                    <div class="col-md-4">
+                        <div class="sub-menu">
+                            <button class="btn btn-new" id="SaveBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="col-md-4">
+                @*<div class="form-group">
+                <button class="btn btn-new" id="SaveBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+
+            </div>*@
+
+            </div>
+
+        </div>
+        @*<div class="row">
+                <div class="col-md-12">
+                    <div class="modal-footer">
+                        <button class="btn btn-new" type="button" onclick="GetStaffExcelReport()" data-dismiss="modal">Download Excel</button>
+                        <button class="btn btn-new" type="button" onclick="GetDataDateWise()" data-dismiss="modal">Search</button>
+                    </div>
+                </div>
+            </div>*@
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblProductInfoReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Id</th>
+                            @*<th>ProductCode</th>*@
+                            <th>ProductName</th>
+                            <th>HNSCode</th>
+                            <th>Tax</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/ProductInformation.js")"></script>
+    <script type="text/javascript">
+    var url_Create = '@Url.Content("~/ProductInformation/Create/")';
+        var url_ManageProductInfo  = '@Url.Content("~/ProductInformation/ProductInfo/")';
+        var url_ProductLoadTable  = '@Url.Content("~/ProductInformation/LoadTable/")';
+        getPemissions();
+        //
+        LoadData();
+
+
+    </script>
+}

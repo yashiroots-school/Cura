@@ -1,0 +1,190 @@
+﻿@model IEnumerable<CuraHMS.Data.Models.Tables.Tb_PatientRegistration>
+@{
+    ViewData["Title"] = "PatientRegistration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-sm-6">
+            <h3>Manage Patient</h3>
+        </div>
+        <div class="col-md-6 col-sm-6">
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="~/PatientRegistration/HospitalVisit">New Patient Token</a></li>
+                    <li>@Html.ActionLink("Patient Registration", "PatientRegistration", "PatientRegistration")</li>
+                    <li><a href="/PatientRegistration/Billing">Billing</a></li>
+                    <li class="active"><a href="/ManagePatient/ManagePatient">Manage Patient</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top: 15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Current Date</label>
+                    <input type="date" id="Datecurrent" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Age</label>
+                    <input type="number" value="" placeholder="Search Age" id="filterAge" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select class="form-control" name="Religion" id="filterSex">
+                            <option value="">--Select Gender--</option>
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE">Female</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Religion</label>
+                        <select class="form-control" name="Religion" id="filterReligion">
+                            <option value="">--Select Religion--</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Christian">Christian</option>
+                            <option value="Muslim">Muslim</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>District</label>
+                        <select id="filterDistrict" class="form-control">
+                            <option value="">--Select District--</option>
+                            @foreach (var item in ViewBag.District as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label>Tehsil</label>
+                    <select class="form-control" id="filterTehsil">
+                        <option value="">--Select Tehsil--</option>
+                        @foreach (var item in ViewBag.Tehsil as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label>Village</label>
+                    <select class="form-control" id="filterVillage">
+                        <option value="">--Select Village--</option>
+                        @foreach (var item in ViewBag.Village as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-md-12">
+                <div class="modal-footer">
+                    @{
+                        if (@ViewBag.IsPrint)
+                        {
+                            <button class="btn btn-new" type="button" onclick="GetManagePatientExcelReport()" data-dismiss="modal">Download Excel</button>
+                        }
+                    }
+
+                    <button class="btn btn-new" type="button" onclick="SearchData()" data-dismiss="modal">Search</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblManagePatient">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Name</th>
+                            <th>UHID</th>
+                            <th>BatchNo</th>
+                            <th>Title</th>
+                            <th>Care Of</th>
+                            <th>Contact No</th>
+                            <th>Address</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>District</th>
+                            <th>Tehsil</th>
+                            <th>Village</th>
+                            <th>Religion</th>
+                            <th>Registered By</th>
+                            <th>Edited By</th>
+                            <th>Status</th>                            
+                            <th>Cancelled By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+    @*<div class="container col-sm-12">
+        <!--pagination started-->
+        <div class="pagination">
+            <a href="#">&laquo;</a>
+            <a href="#" class="active">1</a>
+            <a href="#">2</a>
+            <a href="#">3</a>
+            <a href="#">4</a>
+            <a href="#">5</a>
+            <a href="#">6</a>
+            <a href="#">&raquo;</a>
+        </div>
+    </div> <!--pagination closed-->*@
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/ManagePatient.js")"></script>
+    <script type="text/javascript">
+        var url_getManagePatient = "@Url.Content("~/ManagePatient/GetPatientDetails")";
+        getPemissions();
+        LoadCurrentDate() //cura.js
+        LoadFromToDate(); //cura.js
+        SearchData();
+    </script>
+}

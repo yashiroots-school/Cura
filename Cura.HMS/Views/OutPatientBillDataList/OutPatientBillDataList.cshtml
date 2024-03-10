@@ -1,0 +1,145 @@
+﻿
+
+@{
+    ViewData["Title"] = "OutPatientBillDataList";
+}
+
+
+
+<div class="container-fluid" style="padding-top: 6rem;">
+    <div class="row">
+        <div class="col-md-12">
+            <h4 class="sub-header" style="background-color: #3c6b9a;">Master</h4>
+        </div>
+    </div>
+    <div class="submenu-border">
+        <div class="container-fluid">
+            <div class="row" style="padding-top: 15px;">
+                <div class="col-md-1">
+                    <label>Item Name:</label>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="registrartinnotext">
+                            <input type="text" id="OutPatientDataName" readonly="readonly" class="institutiontextbox form-control">
+                            <input type="hidden" id="OutPatientDataId" class="institutiontextbox form-control">
+                            <i style="padding-left: 10px;" class="fas fa-plus pointer" onclick="ClickOutPatientDataName();">
+                            </i>
+                            <i style="padding-left: 10px;" class="fas fa-edit pointer" data-toggle="modal" data-target="#dataname" data-dismiss="modal">
+                            </i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <a href="#" onclick="SaveOutPatientList();"><button class="btn btn-new" type="button">Save</button></a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="modal-footer">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Item Name List:</label>
+                        @*<select class="form-control">
+                                <option value="">Country</option>
+                                <option value="">State</option>
+                                <option value="">District</option>
+                            </select>*@
+                        <select id="OutPatientDataId1" class="form-control">
+                            <option value="">---Select  List ---</option>
+                            @foreach (var item in ViewBag.OutPatientList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_OutPatientBillData>)
+                            {
+                                <option value="@item.OutPatientDataId">@item.OutPatientDataName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Value:</label>
+                        <input type="hidden" id="OutPatientListId" class="form-control">
+                        <input type="text" id="OutPatientListName" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-1" style="padding-top: 20px;">
+                    <a href="#"><button class="btn btn-new" id="ItemSaveBtnId" onclick="SaveOutPatientListItem();" type="button">Save</button></a>
+                </div>
+            </div>
+            <div class="row" style="padding-bottom: 5px;">
+                <div class="col-md-1">
+
+                </div>
+                <div class="col-md-1">
+
+                </div>
+                <div class="col-md-6">
+
+                </div>
+                @*<div class="col-md-4">
+                        <div id="custom-search-input" style="padding-bottom: 10px;">
+                            <div class="search-container button">
+                                <form>
+                                    <input type="text" placeholder="Search.." class="form-control" name="search">
+                                    <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>*@
+            </div>
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <!-- col-msx-12 started -->
+                    <table class="table table-bordered">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                @*<th>
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                        </div>
+                                    </th>*@
+                                <th>S.No</th>
+                                <th>D-List Item</th>
+                                <th>Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int Icnt = 0;
+                            }
+                            @foreach (var item in ViewBag.OutPatientListName as IEnumerable<CuraHMS.Data.Models.Tables.Tb_OutPatientBillDataList>)
+                            {
+                                Icnt++;
+                                <tr>
+                                    <td>@Icnt</td>
+                                    <td>@item.Tb_OutPatientBillData.OutPatientDataName</td>
+                                    <td>@item.OutPatientListName</td>
+                                    <td>
+
+                                        <span class="edit-icon"><a href="#"><img src="Cura/img/edit.png" onclick="GetOutPatientItem(@item.OutPatientListId);" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                    </td>
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Script/Master/OutPatientBill.js"></script>
+
+
+
+
+
+
+

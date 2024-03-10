@@ -1,0 +1,147 @@
+﻿@model Cura.HMS.Controllers.InvestigationController.DiseasedReport
+@{
+    Layout = "";    
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <!-- Custom fonts for this template-->
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">*@
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">*@
+    @* <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">*@
+    <!-- Font Awesome -->
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">*@
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+        /*th, td {
+            padding: 5px;
+        }
+
+        th {
+            text-align: left;
+        }
+
+        td {
+            border-bottom: 1px dashed;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0 1.5em;
+        }*/
+    </style>
+</head>
+
+<body id="page-top">
+    <div class="container">
+        <div class="search-items print-page">
+            <div class="discharge-border">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xs-2">
+                            <img src="~/Cura/img/PMHLogo.png" alt="logo icon" width="100px" style="display:inline-block;padding-top: 30px;">
+                        </div>
+                        <div class="col-xs-8">
+                            <h3 class="title-of-labprint">PUSHPA MISSION HOSPITAL</h3>
+                            <h4 class="title-of-labprint" style="text-transform:uppercase">dewas road ujjain,m.p.456016</h4>
+                            <h5 class="title-of-labprint">PIN: 456016</h5>
+                            <h5 class="title-of-labprint">Ph No: 07342512933</h5>
+                            <h5 class="title-of-labprint">Email: pmhujjain@gmail.com</h5>
+                        </div>
+                        <div class="col-xs-2">
+                        </div>
+                    </div>
+                </div>
+
+
+                @if (@Model.FromDate != null)
+                {
+                    <div class="row" style="padding-top:10px">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>From Date: @Model.FromDate</h4>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (@Model.ToDate != null)
+                {
+                    <div class="row" style="padding-top:10px">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>To Date: @Model.ToDate</h4>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <div id="InvestigationDetails">
+                <div class="row">
+                    <div class="col-xs-12">
+                        <h4 class="sub-header" style="background-color: #3c6b9a;">@Model.Disease</h4>
+                    </div>
+                </div>
+                <div class="">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <table class="table table-bordered">
+                                <thead style="background-color: #3c6b9a; color: white;">
+                                    <tr>
+                                        <th>Investigation Date</th>
+                                        <th>Patient Name</th>
+                                        <th>CardNo</th>
+                                        <th>Contact</th>
+                                        <th>Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.patients)
+                                    {
+                                        <tr>
+                                            <td>@item.InvestigationDate</td>
+                                            <td>@item.PatientName</td>
+                                            <td>@item.CardNo</td>
+                                            <td>@item.ContactNumber</td>
+                                            <td>@item.Address</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-xs-1">
+                    <h4>Remark:</h4>
+                </div>
+                <div class="col-xs-11">
+                    <p>All pathological tests have technical &Aacute; biological limitations. Please correlate clinically as well as with other investigative findings. A review should be requested in case of any disparity. This report is not valid for medicolegal purpose.</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-xs-12 ">
+                    <h4 class="labprint-signature">Pathologist</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

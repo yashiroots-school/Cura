@@ -1,0 +1,134 @@
+﻿
+
+@model CuraHMS.Data.Models.ViewModels.PurchaseOrderModel
+@{
+    Layout = "";
+    ViewData["Title"] = "Create";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+
+        table.table tr td {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+        }
+
+        table.print-friendly tr td, table.print-friendly tr th {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+            /*margin-bottom:4px;
+            margin-top:1px;*/
+        }
+
+        footer {
+            position: absolute;
+            bottom: 0px;
+            right: 50px;
+            height: 35px;
+            margin: 30px 50px 0px 0px;
+            text-align: right;
+            padding: 10px 30px;
+            height: 40px
+        }
+    </style>
+</head>
+<body>
+    <div style="height:1300px;border-color:black;border-style:double;">
+        <center style="font-family:'Times New Roman';font:bold;"><h3>Purchase Order</h3></center>
+        <hr style="height:1px;background:black" />
+        <div class="container">
+
+            <div class="row">
+                <div class="col-xs-6" style="font-family:'Times New Roman';font:bold;">
+                    <p class="align-items-start"><h4>From:</h3></p>
+                    <p class="align-items-start"><h4>M.P.M.HOSPITAL JDP </h3></p>
+                    <p class="align-items-start"><h4>AGHANPUR,JAGDALPUR.</h3></p>
+                    <p class="align-items-start"><h4>Ph No:07782229030 </h3></p>
+                    <p class="align-items-start"><h4>GST No:22AACTS3989E1ZD</h3></p>
+                    <!--  <p class="align-items-start"><h4>PAN No:</h3></p>-->
+                </div>
+                @*<div style="width:0px;height:100%;border:1px inset;"></div>*@
+                <div class="col-xs-6" style="font-family:'Times New Roman';font:bold;">
+                    <p class="align-items-start"><h4>Purchase Order Date :- @Model.PODate.ToShortDateString()</h4></p>
+                    <p class="align-items-start"> <h4> To:</h3></p>
+                    <p class="align-items-start"><h4>@Model.SupplierName</h3></p>
+                    <p class="align-items-start"> <h4>@Model.Address</h3></p>
+                    <p class="align-items-start"> <h4>Ph No: @Model.Telephone </h3></p>
+                    <p class="align-items-start"><h4>GST No: @Model.GSTNumber</h3></p>
+                    <p class="align-items-start"><h4>Adhar No: @Model.AadharNumber</h3></p>
+                </div>
+            </div>
+        </div>
+        <hr style="height:1px;background:black" />
+        <div class="container">
+            <div class="row">
+                <div class="table-border" style="border-color:black;padding-top:20px;">
+                    <div class="col-xs-12">
+                        <table class="table border-dark print-friendly" style="border-style:solid;">
+                            <thead style="background-color:lightblue; color: black;font-size:16px;">
+                                <tr style="page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                    <th style="border:1px solid">S.No</th>
+                                    <th style="border:1px solid">Product Type</th>
+                                    <th style="border:1px solid">Product Name</th>
+                                    <th style="border:1px solid">Manifacture</th>
+                                    <th style="border:1px solid">Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody style="border:1px solid;color:black">
+                                @{
+                                    int j = 0;
+                                    @foreach (var sub in Model.PurchaseOrderItem)
+                                    {
+                                        j++;
+                                <tr style="border:1px solid;page-break-inside:avoid !important">
+                                    <td style="border:1px solid;">@j</td>
+                                    <td style="border:1px solid;">@sub.ProductTypeName</td>
+                                    <td style="border:1px solid;">@sub.ProductName</td>
+                                    <td style="border:1px solid;">@sub.ManufactureName</td>
+                                    <td style="border:1px solid;">@sub.Quantity @sub.ProductQty</td>
+                                </tr>
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row" style="padding-top:80px;">
+                <div class="col-md-6">
+                    <div style="text-align:left;"><h3>Created By</h3></div>
+                </div>
+                <div class="col-md-6">
+                    <div style="text-align:right;"><h3>Authorized Signature</h3></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+</body>
+</html>  

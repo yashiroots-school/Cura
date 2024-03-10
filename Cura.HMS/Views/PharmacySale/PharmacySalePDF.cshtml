@@ -1,0 +1,188 @@
+﻿
+
+@model CuraHMS.Data.Models.ViewModels.PharmacySaleReportModel
+@{
+    Layout = "";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+
+        table.table tr td {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+        }
+
+        table.print-friendly tr td, table.print-friendly tr th {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+            /*margin-bottom:4px;
+            margin-top:1px;*/
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div class="container" style="font-family:'Segoe UI'; color:black">
+        <div class="search-items ">
+            <div id="InvestigationDetails">
+
+                <div class="">
+
+
+
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <h3 class="sub-header" style="background-color: white;font-size:18px;font:bold;color: black;height:80px">
+                                @*SUMMARY OF PHARMACY OUTPATIENT TOTAL COLLECTION  REPORT BILLING FOR FromDate TO  ToDate <br /> <br />*@
+                                SUMMARY OF PHARMACY OUTPATIENT TOTAL COLLECTION  REPORT BILLING FOR @Model.FromDate TO @Model.ToDate <br /> <br />
+                                @*MARIA NAGAR,DEWAS ROAD UJJAIN,M.P.456016 <br /><br />
+                                    Ph No: 07342512933 <br /><br />
+                                    Purchase Order Details Report*@
+                            </h3>
+                            @*<h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">Purchase Order Details </h3>*@
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <table class="table table-bordered print-friendly">
+                                <thead style="background-color:lightblue; color: black;font-size:16px; font:bold">
+                                    <tr style="page-break-inside:avoid !important">
+                                        <th>SNo</th>
+                                        @{
+                                            if (Model.ReportType == "PS")
+                                            {
+
+                                                <th>Bill No</th>
+                                                <th>Patient Name</th>
+                                            }
+                                        }
+                                        <th>Patient Type</th>
+                                        <th>Gross</th>
+                                        <th>Discount Amount</th>
+                                        <th>IGST</th>
+                                        <th>CGST</th>
+                                        <th>SGST</th>
+                                        <th>Advance Received</th>
+                                        <th>Advance Adj</th>
+                                        <th>Due Amount</th>
+                                        <th>Total Received</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size:18px;color:black">
+                                    @{ int i = 0;
+                                        decimal? TotalAmount = 0;
+                                        decimal? DiscountAmount = 0;
+                                        decimal? GSTAmount = 0;
+                                        decimal? CGST = 0;
+                                        decimal? SGST = 0;
+                                        decimal? ReceivedAmount = 0;
+                                        decimal? Adjustamount = 0;
+                                        decimal? DueAmount = 0;
+                                        decimal? GrandTotal = 0;
+                                    }
+                                    @foreach (var sub in Model.PharmacyBillingModel)
+                                    {
+                                        i = i + 1;
+
+                                        <tr style="page-break-inside:avoid !important">
+                                            <td>@i</td>
+                                            @if (Model.ReportType == "PS")
+                                            {
+                                                <td style="font-display:auto">@sub.BillNo</td>
+                                                <td style="font-size:18px;font:bold">@sub.PatientName</td>
+                                            }
+
+                                                @if (@sub.InPaitent != null)
+                                                {
+                                                    if (@sub.InPaitent)
+                                                    {
+                                                        <td>
+                                                            InPatient
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>
+                                                            OutPatient
+                                                        </td>
+                                                    }
+                                                }
+                                                else {<td></td>}
+                                            <td>@sub.TotalAmount?.ToString("N2")</td>
+                                            <td>@sub.DiscountAmount?.ToString("N2")</td>
+                                            <td>@sub.GSTAmount?.ToString("N2")</td>
+                                            <td>@sub.CGST?.ToString("N2")</td>
+                                            <td>@sub.SGST?.ToString("N2")</td>
+                                            <td>@sub.ReceivedAmount?.ToString("N2")</td>
+                                            <td>@sub.Adjustamount?.ToString("N2")</td>
+                                            <td>@sub.DueAmount?.ToString("N2")</td>
+                                            <td>@sub.GrandTotal?.ToString("N2")</td>
+                                        </tr>
+                                        TotalAmount = TotalAmount + @sub.TotalAmount;
+                                        DiscountAmount = DiscountAmount + @sub.DiscountAmount;
+                                        GSTAmount = GSTAmount + @sub.GSTAmount;
+                                        CGST = CGST + @sub.CGST;
+                                        SGST = SGST + @sub.SGST;
+                                        ReceivedAmount = ReceivedAmount + @sub.ReceivedAmount;
+                                        Adjustamount = Adjustamount + @sub.Adjustamount;
+                                        DueAmount = DueAmount + @sub.DueAmount;
+                                        GrandTotal = GrandTotal + @sub.GrandTotal;
+                                    }
+
+                                        <tr style="page-break-inside:avoid !important">
+                                            @*@if (Model.ReportType == "PS")
+        {
+            <th></th>
+            <th></th>
+        }*@
+                                            <th></th>
+                                            <th>Tota:</th>
+                                            <th>@TotalAmount?.ToString("N2")</th>
+                                            <th>@DiscountAmount?.ToString("N2")</th>
+                                            <th>@GSTAmount?.ToString("N2")</th>
+                                            <th>@CGST?.ToString("N2")</th>
+                                            <th>@SGST?.ToString("N2")</th>
+                                            <th>@ReceivedAmount?.ToString("N2")</th>
+                                            <th>@Adjustamount?.ToString("N2")</th>
+                                            <th>@DueAmount?.ToString("N2")</th>
+                                            <th>@GrandTotal?.ToString("N2")</th>
+                                        </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </div>
+    </div>
+
+
+
+</body>
+</html>  

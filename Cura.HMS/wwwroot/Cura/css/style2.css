@@ -1,0 +1,719 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700;1,900&display=swap');
+
+/*************************
+*******Typography******
+**************************/
+
+body {
+  background: #fff;
+  font-family: 'Source Sans Pro', sans-serif;
+  color:#4e4e4e;
+  line-height: 22px;
+  font-size: 15px;
+}
+
+* {
+    padding: 0;
+    margin: 0;
+}
+
+.removebgimg_login {
+    background: transparent;
+}
+
+.removebgimg_login svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.logingbg {
+    background: rgb(2, 0, 36) important;
+    background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 50%, rgba(0, 212, 255, 1) 100%) !important;
+}
+
+.logingbg img {
+    position: absolute;
+    top: 50%;
+    transform: translate(0, -50%);
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.logohead i::before {
+    display: none
+}
+
+.nodemenu {
+    width: 100% !important;
+    min-height: 100% !important;
+    padding-top: 0 !important;
+    height: auto !important;
+}
+
+.nodemenu ul {
+    width: 100% !important;
+    min-height: 100% !important;
+}
+
+.nodemenu ul li a {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+    font-weight: 400 !important;
+}
+
+@media (min-width: 768px) {
+    .chart-area {
+        height: 7rem;
+    }
+}
+
+.topbar .dropdown .dropdown-menu>div {
+    max-height: 300px;
+    overflow: auto;
+}
+
+.bg-gradient-primary {
+    background-color: rgba(78, 115, 223, .7);
+    background-image: linear-gradient(180deg, rgba(78, 115, 223, .7) 10%, rgba(34, 74, 190, .7) 100%);
+}
+
+#alertsDropdown {
+    color: #fff !important;
+}
+
+#calendar h2 {
+    font-size: 16px;
+    line-height: 30px;
+}
+
+#calendar .fc-header-right span {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    height: auto;
+    padding: 0;
+    margin: 0;
+}
+
+.fc-grid .fc-day-number {
+    float: none;
+    text-align: center;
+}
+
+.fc-state-highlight {
+    background-color: transparent !important;
+    background: transparent;
+}
+
+.fc-state-highlight>div {
+    background-color: transparent;
+    border: 2px solid #3366ff !important;
+    color: #3366ff;
+    border-radius: 50%;
+}
+
+ul.bg-gradient-primary {
+    background-color: #04a8e5 !important;
+    background-image: none;
+}
+
+table.fc-border-separate,
+table.fc-border-separate tr,
+table.fc-border-separate tr td,
+table.fc-border-separate tr th {
+    border: none;
+}
+
+span.fc-button.fc-button-today.fc-state-default.fc-corner-left.fc-corner-right.fc-state-disabled {
+    display: none;
+}
+
+td.fc-header-left {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+}
+
+td.fc-header-right span.fc-button.fc-button-prev.fc-state-default.fc-corner-left {
+    position: absolute;
+    left: 18px;
+}
+
+td.fc-day>div {
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fc-grid .fc-day-content {
+    display: none;
+}
+
+.topbar {
+    height: 3.5rem;
+    background: #04a8e5 !important;
+    color: #fff !important;
+}
+
+.sidebar .sidebar-brand {
+    background: #fff;
+    height: 3.5rem;
+}
+
+#userDropdown>span {
+    color: #fff !important;
+}
+
+#New_patient_registration>div {
+    max-width: 750px;
+}
+
+#New_patient_registration>div h5,
+#institutionname>div h5 {
+    color: #04a8e5;
+}
+
+#institutionname>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#institutionname>div .modal-body input,
+#institutionname>div .modal-body button,
+#institutionname>div .modal-footer button,
+#institutionname>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+
+#companyname>div h5 {
+    color: #04a8e5;
+}
+
+#companyname>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#companyname>div .modal-body input,
+#companyname>div .modal-body button,
+#companyname>div .modal-footer button,
+#companyname>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+#villagename>div h5 {
+    color: #04a8e5;
+}
+
+#villagename>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#villagename>div .modal-body input,
+#villagename>div .modal-body button,
+#villagename>div .modal-footer button,
+#villagename>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+
+#tehsilname>div h5 {
+    color: #04a8e5;
+}
+
+#tehsilname>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#tehsilname>div .modal-body input,
+#tehsilname>div .modal-body button,
+#tehsilname>div .modal-footer button,
+#tehsilname>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+
+#districtname>div h5 {
+    color: #04a8e5;
+}
+
+#districtname>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#districtname>div .modal-body input,
+#districtname>div .modal-body button,
+#districtname>div .modal-footer button,
+#districtname>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+
+#statename>div h5 {
+    color: #04a8e5;
+}
+
+#statename>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#statename>div .modal-body input,
+#statename>div .modal-body button,
+#statename>div .modal-footer button,
+#statename>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+
+#cityname>div h5 {
+    color: #04a8e5;
+}
+
+#cityname>div {
+    max-width: 250px;
+	margin-top: 150px;
+}
+
+#cityname>div .modal-body input,
+#cityname>div .modal-body button,
+#cityname>div .modal-footer button,
+#cityname>div .modal-body select {
+    min-width: 100%;
+    width: 100%;
+}
+
+#New_patient_registration>div .modal-body {
+    padding-top: 0;
+}
+
+#New_patient_registration>div .modal-body ul {
+    display: flex;
+    list-style: none;
+}
+
+#New_patient_registration>div .modal-body ul li {
+    margin-right: 20px;
+}
+
+#New_patient_registration>div .modal-body ul li a {
+    text-decoration: none;
+    text-decoration: none;
+    color: #6f42c1;
+    padding-left: 10px;
+    padding-right: 10px;
+    border: 1px solid #e3e6f0;
+    /* border-top: none; */
+    margin-top: -1px;
+    display: flex;
+    background: #fff;
+    padding-top: 10px;
+    padding-bottom: 5px;
+    transition: all .50s ease-in-out;
+}
+
+#New_patient_registration>div .modal-body ul li a.active {
+    border-top-color: transparent;
+    transition: .50s ease-in-out;
+    color: #04a8e5;
+    border-radius: 0 0 10px 10px;
+}
+
+#New_patient_registration>div .modal-body .container,
+#institutionname>div .container {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#New_patient_registration>div .modal-body form .container input {
+    padding-left: 10px;
+    width: 100%;
+}
+
+#New_patient_registration>div .modal-body form .container input::placeholder,
+#institutionname>div input::placeholder {
+    color: #000;
+}
+
+#New_patient_registration>div .modal-body form .container label {
+    color: #000;
+}
+
+.registrartinnotext {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.registrartinnotext input {
+    max-width: 155px;
+}
+
+.villagebox {
+    width: calc(100% - 30px);
+}
+
+.institutiontextbox {
+    min-width: calc(100% - 30px);
+}
+
+.pointer {
+    cursor: pointer;
+}
+
+.dobsec input {
+    min-width: calc(50% - 10px) !important;
+}
+
+.tehsilsec select {
+    width: calc(32% - 10px);
+}
+
+.sexbox {
+    display: flex;
+    align-items: center;
+}
+
+.sexbox label {
+    margin: 0;
+    margin-left: 7px;
+    margin-right: 10px;
+}
+
+.sexbox input {
+    max-width: 15px;
+}
+
+.contactbox {
+    min-width: 70%;
+}
+
+.form-group textarea {
+    width: 100%;
+    padding-left: 10px;
+}
+
+input, select{
+	width: 100%;
+	border: 1px solid #9c9c9c;
+	height: 40px;
+	padding-left: 10px;
+	color: 454545;
+	border-radius: 3px;
+}
+
+.title {
+	width: 20%;
+}
+
+.topnav {
+  overflow: hidden;
+  border-radius: 5px;
+  padding-bottom: 20px;
+}
+
+.topnav a {
+  float: left;
+  color: #f2f2f2;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-size: 15px;
+  background-color: #ababab;
+}
+
+.topnav a:hover {
+  background-color: #ddd;
+  color: black;
+}
+
+.topnav a.active {
+  background-color: #04a8e5;
+  color: white;
+}
+
+label.cameraButton {
+  display: inline-block;
+  margin: 1em 0;
+
+  /* Styles to make it look like a button */
+  padding: 0.5em;
+  border: 2px solid #666;
+  border-color: #EEE #CCC #CCC #EEE;
+  background-color: #DDD;
+}
+
+/* Look like a clicked/depressed button */
+label.cameraButton:active {
+  border-color: #CCC #EEE #EEE #CCC;
+}
+
+/* This is the part that actually hides the 'Choose file' text box for camera inputs */
+label.cameraButton input[accept*="camera"] {
+  display: none;
+}
+
+/*
+ * Component: Table
+ * ----------------
+ */
+ 
+ table{
+	 width: 100%;
+ }
+ 
+ th{
+	 background-color: red;
+	 color: white;
+ }
+ 
+ table, th, td {
+  border: 1px solid black;
+}
+td{
+border-radius: 3px;
+}
+  .sub-menu {
+	  padding-bottom: 0px;
+  }
+  
+  .nav-tabs>li.active>a, .nav-tabs>li.active>a:hover, .nav-tabs>li.active>a:focus {
+    background-color: #5BC0DE;
+    border: 1px solid transparent;
+    border-bottom-color: transparent;
+    cursor: default;
+    color: #fff;
+}
+.nav-tabs>li>a {
+    margin-right: 2px;
+    line-height: 1.42857143;
+    border: 1px solid transparent;
+    border-radius: 4px 4px 0 0;
+    background-color: /*#F0AD4E*/ #2A3F54;
+    color: #fff;
+	padding-bottom: 20px;
+}
+
+.nav>li>a {
+    position: relative;
+    display: block;
+    padding: 7px 15px;
+	color: #fff;
+}
+
+.glyphicon {
+    position: relative;
+    top: 1px;
+    display: inline-block;
+    font-family: 'Glyphicons Halflings';
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* PAGINATION */
+.pagination {
+  display: inline-block;
+  padding-bottom: 20px;
+}
+
+.pagination a {
+  color: black;
+  float: left;
+  padding: 8px 16px;
+  text-decoration: none;
+  transition: background-color .3s;
+  border: 1px solid #ddd;
+}
+
+.pagination a.active {
+  background-color: #04a8e5;
+  color: white;
+  border: 1px solid #04a8e5;
+}
+
+.pagination a:hover:not(.active) {background-color: #ddd;}
+
+.std-head{
+	padding-bottom: 10px;
+}
+
+.form-control {
+	border-radius: 0;
+    box-shadow: none;
+    border-color: #d2d6de;
+	height: 34px;
+}
+
+.back-btn {
+	float: right;
+	border-radius: 3px;
+	padding: 4px 0px;
+	color: white !important;
+}
+
+.barcode { position: relative;}
+.barcode input { border:none; background-color:#fff; display:block; width: 100%; box-sizing: border-box }
+.barcode img { position: absolute; top: -14px; right: -10px }
+
+.material-icons{
+	position: relative;
+}
+
+.print-btn {
+	color: #fff;
+    border-color: #4e73df;
+}
+
+.menu-footer {
+    justify-content: flex-end;
+    padding: 1rem;
+    border-top: 1px solid #e3e6f0;
+}
+
+.print-page{
+	border: 2px solid #ddd;
+	border-radius: 5px;
+	height: 650px;
+}
+
+.view-icon {
+	margin-left: 10px;
+}
+
+.delete-icon {
+	margin-left: 10px;
+}
+
+.title-of-h5 {
+	color: red;
+}
+  
+ .search-container button {
+  float: right;
+  padding: 6px 9px;
+  margin-top: -34px;
+  margin-right: 1px;
+  background: #04a8e5;
+  font-size: 17px;
+  border: none;
+  cursor: pointer;
+}
+
+.border{
+	border: 1px solid #dadada;
+	margin: 0px 23px;
+}
+
+.print-border{
+	border: 1px solid #dadada;
+	margin: 0px 60px;
+}
+
+.border2{
+	border: 1px solid #dadada;
+	margin: 0px 5px;
+	padding-top: 10px;
+}
+
+.modal-footer{
+	padding: 16px 0px !important;
+}
+
+.title-of-h3{
+	padding-top: 15px; 
+	text-align: center;
+	color: #5BC0DE;
+}
+
+.sub-header{
+	text-align: center;
+	color: #fff;
+	background-color: #2A3F54;
+	font-size: 20px;
+	height: 35px;
+	padding-top: 5px;
+}
+
+.inside-menu {
+    text-align: right;
+    padding-top: 20px;
+}
+
+.right-menu > ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  line-height: 40px;
+} 
+
+.right-border {
+	border: 1px solid #ddd;
+	background-color: #dadada;
+}
+
+.right-menu > li a {
+  display: block;
+  color: #000;
+  padding: 8px 10px;
+  text-decoration: none;
+}
+
+.right-menu > li a:hover {
+  color: white;
+}
+
+.right-menu >li. active{
+	background-color: red;
+}
+
+.border-footer {
+	width: 100%;
+	border: 1px solid #ddd;
+}
+
+.right-menu > span {
+	padding-left: 13px;
+}
+
+.header{
+	background-color: #3c6b9a; 
+	height: 34px; 
+	color:white; 
+	text-align: center; 
+	padding-top: 5px;
+}
+
+.img__description {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(29, 106, 154, 0.72);
+  color: #000;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.:hover .img__description {
+  visibility: visible;
+  opacity: 1;
+}
+
+.btn-new{
+	color: #fff;
+    background-color: #3c6b9a;
+    height: 36px;
+	border-radius: 3px;
+}

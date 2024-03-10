@@ -1,0 +1,162 @@
+﻿@model Cura.HMS.Viewmodels.AdmitPatientDataListViewModel
+
+@{
+    ViewData["Title"] = "Data List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Data List</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="@Url.Action("Index", "DashboardReception")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    @*<li><a href="/AdmitPatient/create">Admit Patient</a></li>
+                    <li><a href="/AdmitPatient/BedTransfer">Bed Transfer</a></li>
+                    <li><a href="/AdmitPatient/Advance">Advance Amount</a></li>*@
+                    @*<li class="active"><a href="/AdmitPatient/DataListItem">Data List</a></li>*@
+                    @*<li><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
+                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
+                    <li><a href="/AdmitPatient/Billing">Billing</a></li>*@
+                    @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
+        <li><a href="death-certificate.html">Death Certificate</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Begin Page Content -->
+<div class="border">
+    <div class="container-fluid" style="padding-top: 2rem;">
+        <div class="row">
+            <div class="col-md-12">
+                <h4 class="sub-header" style="background-color: #3c6b9a;">Master</h4>
+            </div>
+        </div>
+        <div class="submenu-border">
+            <div class="container-fluid">
+                <div class="row" style="padding-top: 15px;padding-bottom: 15px;">
+                    <div class="col-md-1" style="text-align:right;">
+                        <label>Data:</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" id="DataListName" class="institutiontextbox form-control">
+                    </div>
+                    <div class="col-md-1">
+                        <a href="#" onclick="SaveDataList();"><button class="btn btn-new" type="button">Save</button></a>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="modal-footer">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>D List Item:</label>
+                            <select id="DataListId1" class="form-control">
+                                <option value="">---Select Data List ---</option>
+                                @foreach (CuraHMS.Data.Models.Tables.Tb_InPatientDataList item in Model.DataList)
+                                {
+                                    <option value="@item.InPatientDataListID">@item.DataListName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Value:</label>
+                            <input type="hidden" id="DataListItemId" class="form-control">
+                            <input type="number" id="DataListItem" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group" style="align-items: center;">
+                            <label>Is Day Based?</label>
+                            <input type="checkbox" id="chkDayBased" class="form-check" style="height: 26px;" />
+                        </div>
+                    </div>
+                    <div class="col-md-1" style="padding-top: 20px;">
+                        <a href="#"><button class="btn btn-new" id="ItemSaveBtnId" onclick="SaveDataListItem();" type="button">Save</button></a>
+                    </div>
+                </div>
+                <div class="row" style="padding-bottom: 5px;">
+                    <div class="col-md-1">
+
+                    </div>
+                    <div class="col-md-1">
+
+                    </div>
+                    <div class="col-md-6">
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <table class="table table-bordered" id="DataListItemTable">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th class="col-md-1">S.No</th>
+                                    <th class="col-md-3">D-List Item</th>
+                                    <th class="col-md-3">Name</th>
+                                    <th class="col-md-3">Is Day Based</th>
+                                    <th class="col-md-2">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int Icnt = 0;
+                                }
+
+                                @foreach (CuraHMS.Data.Models.Tables.Tb_InPatientDataListItem listItem in Model.ListItem)
+                                {
+                                    Icnt++;
+                                    <tr id="row_@listItem.InPatientDataListItemID">
+                                        <td class="col-md-1">@Icnt</td>
+                                        <td class="col-md-3 clsListName">@listItem.DataList.DataListName</td>
+                                        <td class="col-md-3">
+                                            <label id="lblListItemValue_@listItem.InPatientDataListItemID">@listItem.DataListItemValue</label>
+                                            <input style="display:none;" type="number" class="form-control" id="txtListValue_@listItem.InPatientDataListItemID" value="@listItem.DataListItemValue" />
+                                        </td>
+                                        <td class="col-md-3">
+                                            <label id="lblDayBased_@listItem.InPatientDataListItemID">@(listItem.IsDayBased ? "Yes" : "No")</label>
+                                            <input type="checkbox" style="display:none;" class="form-check" id="chkDayBased_@listItem.InPatientDataListItemID" checked="@listItem.IsDayBased" />
+                                        </td>
+                                        <td class="col-md-2">
+
+                                            <span id="spnEdit_@listItem.InPatientDataListItemID" class="edit-icon"><a href="#"><img src="/Cura/img/edit.png" onclick="EditDataListItem(@listItem.InPatientDataListItemID);" alt="Edit" height="15px;" width="15px"></a></span>
+
+                                            <span id="spnDelete_@listItem.InPatientDataListItemID" class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteDataListItem(@listItem.InPatientDataListItemID);" alt="Delete" height="15px;" width="15px"></a></span>
+
+                                            <span id="spnUpdate_@listItem.InPatientDataListItemID" class="edit-icon" style="display:none;"><a href="#"><img src="/Cura/img/tick.png" onclick="UpdateDataListItem(@listItem.InPatientDataListItemID);" alt="Update" height="15px;" width="15px"></a></span>
+
+                                            <span id="spnCancel_@listItem.InPatientDataListItemID" class="edit-icon" style="display:none;"><a href="#"><img src="/Cura/img/cancel.png" onclick="CancelEditDataList(@listItem.InPatientDataListItemID);" alt="Cancel" height="15px;" width="15px"></a></span>
+                                        </td>
+                                    </tr>
+
+                                }
+
+                            </tbody>
+                        </table>
+                    </div><!-- col-msx-12  closed -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of Page Wrapper -->
+
+<script src="~/Script/Master/InPatientDataList.js"></script>

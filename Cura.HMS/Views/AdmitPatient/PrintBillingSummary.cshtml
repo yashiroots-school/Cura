@@ -1,0 +1,162 @@
+﻿@model Cura.HMS.Viewmodels.InPatientPrintBillingViewModel
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Billing</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        td {
+            border: 2px solid black;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+        }
+
+        .table-borderless tr td {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="col-md-4">
+            </div>
+            <div class="col-md-4" >
+                <h1>Invoice</h1>
+            </div>
+            <div class="col-md-4">
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row" style="padding-top: 30px;" >
+            <div class="col-md-12">
+                <table>
+                    <tr style="border:none">
+                        <td style="border:none">Invoice No</td>
+                        <td style="border:none">1000897</td>
+                        <td style="border:none">Patient Name</td>
+                        <td style="border:none">@Model.Registration.Name</td>
+                        <td style="border:none">Card Number</td>
+                        <td style="border:none">@Model.Registration.CardNo</td>
+                    </tr>
+                    <tr style="border:none">
+                        <td style="border:none">Age</td>
+                        <td style="border:none">@Model.Registration.Age</td>
+                        <td style="border:none">Gender</td>
+                        <td style="border:none">@Model.Registration.Sex</td>
+                        <td style="border:none">Address</td>
+                        <td style="border:none">@Model.Registration.Address</td>
+                    </tr>
+                    @if (!string.IsNullOrWhiteSpace(Model.Registration.Institution) || !string.IsNullOrWhiteSpace(Model.Registration.CompanyName))
+                    {
+                        <tr style="border:none">
+                            @if (!string.IsNullOrWhiteSpace(Model.Registration.Institution))
+                            {
+                                <td style="border:none">Company Name</td>
+                                <td style="border:none">@Model.Registration.Institution</td>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Registration.CompanyName))
+                            {
+                                <td style="border:none">Insurance Provider</td>
+                                <td style="border:none">@Model.Registration.CompanyName</td>
+                                <td style="border:none">Policy Number</td>
+                                <td style="border:none">@Model.Registration.PolicyNumber</td>
+                            }
+
+                        </tr>
+                    }
+
+                </table>
+            </div>
+        </div>
+        <div class="row" style="padding-top:30px;">
+            <div class="col-md-12">
+                
+            </div>
+        </div>
+        <div class="row" style="padding-top:30px;">
+            <div class="col-md-3"></div>
+            <div class="col-md-6" style="padding-top: 40px;">
+                <h1>Charges</h1>
+                <br/>
+                <div>
+                    <table class="table table-borderless" id="tblDataListCharges">
+                        <thead>
+                            <tr style="border:none;">
+                                <td style="border:none;">Item</td>
+                                <td style="border:none;">Amount</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(Cura.HMS.Viewmodels.InPatient_DataListDTO dto in Model.DataList)
+                            {
+                                <tr style="border:none;">
+                                    <td style="border:none;">@dto.DataListName</td>
+                                    <td style="border:none;">@dto.DataListItemValue</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-3"></div>
+        </div>
+
+        <table style="border:none;padding-top:50px;">
+            <tr style="border:none;">
+                <td style="border:none; text-align:right;" colspan="8">&nbsp;</td>
+                <td style="border:none; text-align:right;" colspan="2">Bed Charges:</td>
+                <td style="border:none; text-align:right;" colspan="1">@Model.TotalBedCharges</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;" colspan="8"></td>
+                <td style="border:none; text-align:right;" colspan="2">Total Charges:</td>
+                <td style="border:none; text-align:right;" colspan="1">@Model.TotalCharges</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;" colspan="8"></td>
+                <td style="border:none; text-align:right;" colspan="2">Total Advance Paid:</td>
+                <td style="border:none; text-align:right;" colspan="1">@Model.TotalAdvancePaid</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;" colspan="8"></td>
+                <td style="border:none; text-align:right;" colspan="2">Advance Adjusted:</td>
+                <td style="border:none; text-align:right;" colspan="1">-@Model.AdvanceAdjusted</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;" colspan="8"></td>
+                <td style="border:none; text-align:right;" colspan="2">Receive Amount:</td>
+                <td style="border:none; text-align:right;" colspan="1">-@Model.TotalReceiveAmount</td>
+            </tr>
+            <tr>
+                <td style="border:none; text-align:right;" colspan="8"></td>
+                @if (Model.RefundDue > 0)
+                {
+                    <td style="border:none; text-align:right;" colspan="2">Total Refund Due:</td>
+                    <td style="border:none; text-align:right;" colspan="1">@Model.RefundDue</td>
+                }
+                else
+                {
+                    <td style="border:none; text-align:right;" colspan="2">Total Amount Due:</td>
+                    <td style="border:none; text-align:right;" colspan="1">@Model.AmountDue</td>
+                }
+
+            </tr>
+        </table>
+        <div class="row col-md-12" style="padding-top: 50px;"></div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+﻿
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-md-3">
+                <label>Building Block Name</label>
+                <div class="form-group">
+                    <input type="text" id="buildingName" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label>No Of Floors</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" id="NoOFFloors" />
+                </div>
+            </div>
+            <div class="col-md-3" style="padding-top: 20px;">
+                <input class="btn btn-new" type="button" onclick="SaveBildingDetails()" value="save" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblBuildingBlock">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Bilding Block Name</th>
+                            <th>No Of Floors</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/Script/Master/BuildingType.js")"></script>
+    <script type="text/javascript">   
+    </script>
+}
+

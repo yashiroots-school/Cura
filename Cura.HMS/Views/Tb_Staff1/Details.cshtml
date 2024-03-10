@@ -1,0 +1,145 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_Staff
+
+@{
+    ViewData["Title"] = "Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>Tb_Staff</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.StaffName)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.StaffName)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.PhoneNumber)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.PhoneNumber)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.Address)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Address)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.SurName)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.SurName)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.DateOfJoining)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.DateOfJoining)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.DateOfBirth)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.DateOfBirth)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.Gender)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Gender)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.BloodGroup)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.BloodGroup)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.EmailId)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.EmailId)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.Place)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Place)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.AdarCardNumber)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.AdarCardNumber)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.DocumentAdarCard)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.DocumentAdarCard)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.PanCardNumber)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.PanCardNumber)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.DocumentPancard)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.DocumentPancard)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.PassportNumber)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.PassportNumber)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.DocumentPassport)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.DocumentPassport)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.Department)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Department)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.Designation)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Designation)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.Document)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.Document)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.EdcationId)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.EdcationId)
+        </dd>
+        <dt>
+            @Html.DisplayNameFor(model => model.WorkExperienceId)
+        </dt>
+        <dd>
+            @Html.DisplayFor(model => model.WorkExperienceId)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.StaffId">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

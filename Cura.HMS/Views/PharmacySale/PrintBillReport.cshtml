@@ -1,0 +1,183 @@
+﻿@model CuraHMS.Data.Models.ViewModels.PrintBillReportModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report Summary</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" />
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        th, td {
+            height: 50px;
+            text-align: center;
+        }
+    </style>
+    <title>PrintBillReport</title>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h2 style="text-align:center">MPM HOSPITAL PHARMACY</h2>
+                <h4 style="text-align:center">AGHANPUR, JAGDALAPUR - 494001</h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-6">
+                <h4 style="text-align:left">LICENCE NO : CG-BAS-11716</h4>
+                <h4 style="text-align:left">LICENCE NO : CG-BAS-11716</h4>
+            </div>
+            <div class="col-md-6 col-sm-6 col-xs-6">
+                <h4 style="text-align:right">Tele No. 01234567890</h4>
+                <h4 style="text-align:right">GSTIN No. 01234567890</h4>
+            </div>
+        </div>
+        <h4 style="text-align:center">Issue Receipt</h4>
+        <hr style="height:4px;border-color:gray;" />
+        <div class="row">
+            <div class="col-md-2 col-sm-2 col-xs-2">
+                <h4 style="text-align:left">Reg No : </h4>
+                <h4 style="text-align:left">Bill No : </h4>
+                <h4 style="text-align:left">Patient Name : </h4>
+                <h4 style="text-align:left">Phone No : </h4>
+            </div>
+            <div class="col-md-2 col-sm-2 col-xs-2">
+                <h4 style="text-align:left">:</h4>
+                <h4 style="text-align:left">:</h4>
+                <h4 style="text-align:left">:</h4>
+                <h4 style="text-align:left">:</h4>
+            </div>
+            <div class="col-md-2 col-sm-2 col-xs-2">
+                <h4 style="text-align:left">@Model.RegId</h4>
+                <h4 style="text-align:left">@Model.BillNo</h4>
+                <h4 style="text-align:left">@Model.PatientName</h4>
+                <h4 style="text-align:left">@Model.ContactNumber</h4>
+            </div>
+            <div class="col-md-2 col-sm-2 col-xs-2">
+                <h4 style="text-align:left">Docotr Name : </h4>
+                <h4 style="text-align:left">Date :</h4>
+            </div>
+            <div class="col-md-2 col-sm-2 col-xs-2">
+                <h4 style="text-align:left">:</h4>
+                <h4 style="text-align:left">:</h4>
+            </div>
+            <div class="col-md-2 col-sm-2 col-xs-2">
+                <h4 style="text-align:left">@Model.DoctorName</h4>
+                <h4 style="text-align:left">@Model.PatientRegDate</h4>
+            </div>
+        </div>
+        <hr style="height:4px;border-color:gray;" />
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table style="font-size: 17px;">
+                    <thead>
+                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                            <th>#</th>
+                            <th>Item Name</th>
+                            <th>HSN Code</th>
+                            <th>Bill No</th>
+                            <th>ExpiryDate</th>
+                            <th>Qty</th>
+                            <th>MRP</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int sno = 0;
+                            foreach (var data in Model.ProductBill)
+                            {
+                                sno++;
+                                <tr>
+                                    <td>@sno</td>
+                                    <td>@data.ProductName</td>
+                                    <td>@data.HSNCode</td>
+                                    <td>@Model.BillNo</td>
+                                    <td>@data.ExpiryDate</td>
+                                    <td>@data.Quantity</td>
+                                    <td>@data.SalePrice</td>
+                                    <td>@data.Amount</td>
+                                </tr>
+                            }
+
+                        }
+                    </tbody>
+
+                </table>
+                <hr style="height:4px;border-color:gray;" />
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xs-12">
+                        <table style="font-size: 17px;">
+                            <tr>
+                                <td colspan="4" style="text-align:right"><b>Total :</b></td>
+                                <td style="width:150px; text-align:right;padding-right:35px;"><b>@Model.TotalAmount</b></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <hr style="height:4px;border-color:gray;" />
+                <table style="font-size: 17px;">
+                    <tbody>
+                        @{
+                            //int sno = 0;
+                            foreach (var data in Model.ProductReturnBill)
+                            {
+                                sno++;
+                                <tr>
+                                    <td style="width:120px;text-align:left;">@data.ReturnItemNo</td>
+                                    <td style="text-align:left;">@data.ProductName</td>
+                                    <td style="width:10px;text-align:right;">@data.HNSCode</td>
+                                    <td style="width:420px;text-align:right;">@data.Quantity</td>
+                                    <td style="text-align:center;">@data.SalePrice</td>
+                                    <td>@data.Amount</td>
+                                </tr>
+                            }
+
+                        }
+                    </tbody>
+
+                </table>
+                @{
+                    if (Model.ProductReturnBill.Count() > 0)
+                    {
+                        <hr style="height:4px;border-color:gray;" />
+                        <div style="padding-right :30px; font-size: 17px;text-align:right"><b>@Model.ReturnItemTotalAmount</b></div>
+                        <hr style="height:4px;border-color:gray;" />
+                    }
+                }
+
+                <table style="font-size: 17px;">
+                    <tbody>
+                        @{
+                            if (Model.ProductReturnBill.Count() > 0)
+                            {
+                                <tr>
+                                    <td style="width:700px;text-align:right;"><b>Net Return :</b></td>
+                                    <td style="width:100px;text-align:center;">@Model.ReturnItemTotalAmount</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td style="width:700px;text-align:right;"><b>Net Payable :</b></td>
+                                <td style="width:100px;text-align:center;">@Model.NetPayable</td>
+                            </tr>
+                            <tr>
+                                <td style="width:700px;text-align:right;"><b>Net Amount :</b></td>
+                                <td style="width:100px;text-align:center;">@Model.TotalAmount</td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

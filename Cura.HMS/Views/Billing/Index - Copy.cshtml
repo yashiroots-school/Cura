@@ -1,0 +1,572 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Add Bill</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="index.html"><img src="~/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+
+<div class="container border">
+    <div class="">
+        <div class="row">
+            <div class="col-md-11">
+                <div class="row" style="padding-top:15px;">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Name</label>
+                            @*<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myModal">*@
+
+                            <input type="text" data-toggle="modal" data-target=".bd-example-modal-xl" class="form-control2">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" class="form-control2">
+                        </div>
+                    </div><div class="col-md-3">
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select class="form-control2">
+                                <option value="">Select</option>
+                                <option value="">ENT</option>
+                                <option value="">General</option>
+                                <option value="">Physio</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Doctor</label>
+                            <select class="form-control2">
+                                <option value="">Select</option>
+                                <option value="">Heart Specialist</option>
+                                <option value="">General/OP</option>
+                                <option value="">Bone Specialist</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="padding-bottom: 10px;">
+                    <div class="col-md-3">
+                        <div class="add-delete" style="float: left !important;">
+                            <a href="#" onclick="AddConsultancy()"><img src="~/Cura/img/add.png" title="Add" width="30px;" alt="add image"></a>
+                            <a href="#" onclick="RemoveConsultancy()"><img src="~/Cura/img/less.png" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image"></a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                    </div>
+                    <div class="col-md-2">
+                        <div style="float: right;">
+                            <a href="view-report.html"><img src="~/Cura/img/print.svg" alt="print" width="20px;"></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="col-md-11">
+                            <div class="row" style="padding-bottom: 15px;">
+                                <div class="col-md-1">
+                                    <div class="sexbox" style="background-color: #3c6b9a;">
+                                        <input type="checkbox" id="Female" class="form-control2" name="defaultExampleRadios" style=" margin-left: 17px;">
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="header">
+                                        <p>Consultancy Type</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="header">
+                                        <p>Consultancy Charges</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="ConsultancyDiv">
+                                @*<div class="row">
+                                <div class="col-md-1">
+                                    <div class="sexbox">
+                                        <input type="checkbox" id="Female" class="form-control" name="defaultExampleRadios" style=" margin-left: 17px;">
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <input type="text" id="ConsultancyType_0" class="form-control2">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                            </div>*@
+
+                                @*<div class="row">
+                                <div class="col-md-1">
+                                    <div class="sexbox">
+                                        <input type="checkbox" id="Female" class="form-control" name="defaultExampleRadios" style=" margin-left: 17px;">
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <input type="text" id="ConsultancyType_1" class="form-control2">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                            </div>*@
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Total Bill</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Discount</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Pre Due</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Amount Received</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div>
+                                        <a href="#"><button class="btn btn-return" type="button">Return Amount</button></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Total Due</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div>
+                                        <a href="#"><button class="btn btn-adjust" type="button">Adjust Due</button></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group">
+                                        <label style="float: right;">Previous Due</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control2">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div>
+                                        <a href="#"><button class="btn btn-advance" type="button">Adjust Advance</button></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="padding-bottom: 15px;">
+                                <div class="col-md-1">
+                                </div>
+                                <div class="col-md-5">
+
+                                </div>
+                                <div class="col-md-4">
+                                    <div>
+                                        <a href="#"><button class="btn btn-save" type="button">Save</button></a>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-1">
+                <div class="right-menu right-border">
+                    <ul class="right-menu">
+                        <li><a href="billing.html"><img title="consultancy" class="tooltip2" src="~/Cura/img/consultancy.png" width="30px;">
+
+                        <li><a href="#"><img title="Investigation" src="~/Cura/img/investigation.png" alt="print" width="30px;">
+
+                        <li><a href="bill-inpatient.html"><img title="In-Patient" src="~/Cura/img/inpatient.png" alt="print" width="30px;">
+
+                        <li><a href="#"><img title="Out Patient" src="~/Cura/img/opd.png" alt="print" width="35px;">
+
+                        <li><a href="bill-emergency.html"><img title="Emergency" src="~/Cura/img/emergency.png" alt="print" width="30px;">
+
+                        <li><a href="#"><img title="X-Ray" src="~/Cura/img/xray.png" alt="print" width="30px;">
+
+                        <li><a href="#"><img title="ECG" src="~/Cura/img/ecg.png" alt="print" width="30px;">
+
+                        <li><a href="#"><img title="Advance" src="~/Cura/img/advance.png" alt="print" width="30px;">
+
+                        <li><a href="#"><img title="ECHO" src="~/Cura/img/echo.svg" alt="print" width="27px;">
+                    </ul>
+                </div>
+            </div>
+
+            @*<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myModal">
+            Open modal
+        </button>*@
+
+            <!-- The Modal -->
+            <div class="modal" id="myModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+
+                        <!-- Modal Header -->
+                        @*<div class="modal-header">
+                        <h4 class="modal-title">Modal Heading</h4>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>*@
+
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            <div id="content">
+                                <!-- End of Topbar -->
+                                <div class="top" style="padding-bottom: 20px;">
+                                    <p></p>
+                                </div>
+                                <div class="print-border">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h3 class="sub-header">Patient Name List1</h3>
+                                        </div>
+                                    </div>
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div style="float: right;">
+                                                    <p class="back-btn"><a href="index.html"><img src="img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="row" style="padding-bottom: 5px;">
+                                            <div class="col-md-1">
+                                                <select class="form-control">
+                                                    <option value="">5</option>
+                                                    <option value="">10</option>
+                                                    <option value="">25</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-1">
+                                                <span style="float: left; margin-top:7px;">Shows</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <span style="float: right; margin-top:7px;">Total No Of Records : 5 </span>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div id="custom-search-input" style="padding-bottom: 10px;">
+                                                    <div class="search-container button">
+                                                        <form>
+                                                            <input type="text" placeholder="Search.." class="form-control" name="search">
+                                                            <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                                <!-- col-msx-12 started -->
+                                                <table class="table table-bordered">
+                                                    <thead style="background-color: #3c6b9a; color: white;">
+                                                        <tr>
+                                                            <th>S.No</th>
+                                                            <th>Name</th>
+                                                            <th>Surname</th>
+                                                            <th>Card Number</th>
+                                                            <th>Phone Number</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>1</td>
+                                                            <td>Jason Statham</td>
+                                                            <td>John</td>
+                                                            <td>24783</td>
+                                                            <td>9876543210</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>2</td>
+                                                            <td>Jason Statham</td>
+                                                            <td>John</td>
+                                                            <td>24783</td>
+                                                            <td>9876543210</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>3</td>
+                                                            <td>Jason Statham</td>
+                                                            <td>John</td>
+                                                            <td>24783</td>
+                                                            <td>9876543210</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>4</td>
+                                                            <td>Jason Statham</td>
+                                                            <td>John</td>
+                                                            <td>24783</td>
+                                                            <td>9876543210</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>5</td>
+                                                            <td>Jason Statham</td>
+                                                            <td>John</td>
+                                                            <td>24783</td>
+                                                            <td>9876543210</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div><!-- col-msx-12  closed -->
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <!--pagination started-->
+                                                    <div class="pagination">
+                                                        <a href="#">&laquo;</a>
+                                                        <a href="#" class="active">1</a>
+                                                        <a href="#">2</a>
+                                                        <a href="#">3</a>
+                                                        <a href="#">4</a>
+                                                        <a href="#">5</a>
+                                                        <a href="#">6</a>
+                                                        <a href="#">&raquo;</a>
+                                                    </div>
+                                                </div> <!--pagination closed-->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal footer -->
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            @*<button type="button" class="btn btn-primary" data-toggle="modal" data-target=".bd-example-modal-xl">Extra large modal</button>*@
+
+            <div class="modal fade bd-example-modal-xl" tabindex="-1" role="dialog" aria-labelledby="myExtraLargeModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-xl" role="document">
+                    <div class="modal-content">
+                        <div id="content">
+                            <!-- End of Topbar -->
+                            <div class="top" style="padding-bottom: 20px;">
+                                <p></p>
+                            </div>
+                            <div class="print-border">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h3 class="sub-header">Patient Name List</h3>
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div style="float: right;">
+                                                <p class="back-btn"><a href="index.html"><img src="img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="row" style="padding-bottom: 5px;">
+                                        <div class="col-md-1">
+                                            <select class="form-control">
+                                                <option value="">5</option>
+                                                <option value="">10</option>
+                                                <option value="">25</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <span style="float: left; margin-top:7px;">Shows</span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <span style="float: right; margin-top:7px;">Total No Of Records : 5 </span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div id="custom-search-input" style="padding-bottom: 10px;">
+                                                <div class="search-container button">
+                                                    <form>
+                                                        <input type="text" placeholder="Search.." class="form-control" name="search">
+                                                        <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                            <!-- col-msx-12 started -->
+                                            <table class="table table-bordered">
+                                                <thead style="background-color: #3c6b9a; color: white;">
+                                                    <tr>
+                                                        <th>S.No</th>
+                                                        <th>Name</th>
+                                                        <th>Surname</th>
+                                                        <th>Card Number</th>
+                                                        <th>Phone Number</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>1</td>
+                                                        <td>Jason Statham</td>
+                                                        <td>John</td>
+                                                        <td>24783</td>
+                                                        <td>9876543210</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>2</td>
+                                                        <td>Jason Statham</td>
+                                                        <td>John</td>
+                                                        <td>24783</td>
+                                                        <td>9876543210</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>3</td>
+                                                        <td>Jason Statham</td>
+                                                        <td>John</td>
+                                                        <td>24783</td>
+                                                        <td>9876543210</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>4</td>
+                                                        <td>Jason Statham</td>
+                                                        <td>John</td>
+                                                        <td>24783</td>
+                                                        <td>9876543210</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>5</td>
+                                                        <td>Jason Statham</td>
+                                                        <td>John</td>
+                                                        <td>24783</td>
+                                                        <td>9876543210</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div><!-- col-msx-12  closed -->
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <!--pagination started-->
+                                                <div class="pagination">
+                                                    <a href="#">&laquo;</a>
+                                                    <a href="#" class="active">1</a>
+                                                    <a href="#">2</a>
+                                                    <a href="#">3</a>
+                                                    <a href="#">4</a>
+                                                    <a href="#">5</a>
+                                                    <a href="#">6</a>
+                                                    <a href="#">&raquo;</a>
+                                                </div>
+                                            </div> <!--pagination closed-->
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+         
+            @*@section scripts
+                {*@
+                
+
+                <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+                <link rel="stylesheet" href="/resources/demos/style.css">
+                <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+                <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+                <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+                <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+                <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+                <script src="~/Script/Accounts/Billing.js"></script>
+
+
+             
+@*}*@

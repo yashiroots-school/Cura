@@ -1,0 +1,144 @@
+﻿@model Cura.HMS.Viewmodels.AdvanceAmountViewModel
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Advance Amount</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="@Url.Action("Index", "DashboardReception")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <input type="hidden" id="IsView" value="@ViewBag.IsView"/>
+            <br />
+        </div>
+
+        @if (@ViewBag.IsCreate)
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-new" id="CreateBtn" onclick="CreateAdvancebillBill();" type="button">Add Billing</button>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-md-12"><br /><br /></div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblReceiveadvReport_div">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblReceiveadvReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th class="al">Id</th>
+                            <th>PatientName</th>
+                            <th>Patient Card No.</th>
+                            <th>Amount</th>
+                            <th>Paid On</th><th>Total Advance Remaining</th><th class="al">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+       
+    </div>
+</div>
+@section Scripts{
+    <script src="~/Script/Master/Advance.js"></script>
+    <script>
+        function GetPrint(id) {
+            window.open("/Billing/PrintAdvanceReport?id=" + id);
+        }
+    </script>
+    <script>
+          var url_CreateNew = '@Url.Content("~/AdmitPatient/ReceiveAdvance/")';
+        function CreateAdvancebillBill() {
+             window.location.href = url_CreateNew;
+            }
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            GetReport();
+            var oTable = $("#tblReceiveadvReport").DataTable();
+        });
+    </script>    
+    <script>
+        function GetReport() {           
+            var dataclear = document.getElementById('tblReceiveadvReport_div');
+            dataclear.innerHTML = '&nbsp;';
+            $('#tblReceiveadvReport_div').append('<table class="table table-bordered" id="tblReceiveadvReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th>PatientName</th><th>Patient Card No.</th><th>Amount</th><th>Paid On</th><th>Total Advance Remaining</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
+            otable = document.getElementById('tblReceiveadvReport');
+            var oTable = $("#tblReceiveadvReport").DataTable({
+                preDrawCallback: function () {
+                    let el = $('div.dataTables_filter label');
+                    if (!el.parent('form').length) {
+                        el.wrapAll('<form action="javascript:void(0);"></form>').parent()
+                            .attr('autocomplete', false)
+                            .attr('autofill', false);
+                    }
+                },
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                retrieve: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/AdmitPatient/BindAdvanceAmount/",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        return JSON.stringify(data);
+                    },
+                    error: function (error) {
+                        alert(error.error);
+                    }
+                },
+                columns: [
+                    {
+                        data: "id"
+                    },           
+                    { data: "patientName" },
+                    { data: "paitentCardNo" },
+                    { data: "amount" },
+                    { data: "paidOn" },                   
+                    { data: "total" },
+                    {
+                        data: "advanceAmountID",
+                        render: function (data, type, row) {
+                            var htm = "";
+                            if ($('#IsView').val() == 'value') {
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.advanceAmountID + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                            }                            
+                            return htm
+                        }
+                    }
+                ]
+            });
+        }
+    </script>
+    <script>
+        window.onload = function () {
+            document.getElementById("CreateBtn").focus();
+        }
+    </script>
+}
+

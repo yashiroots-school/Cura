@@ -1,0 +1,260 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="border" style="margin-top:10px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="sub-menu">
+                    <div class="col-sm-12" style="padding-top:10px;">
+                        <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                    </div>
+                    <center><h2>STOCK</h2></center>
+
+                </div>
+            </div>
+        </div>
+        @{
+            if (@ViewBag.IsCreate)
+            {
+                <div class="row">
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                        </div>
+                        <div class="form-group" style="margin-top: 20px;">
+                            <button class="btn btn-new" id="CreateBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Add New Stock</button>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        }
+
+
+        <div class="row">
+            <div>
+                <input type="hidden" name="" id="PurchaseOrderItemId" required class="form-control">
+                <input type="hidden" name="" id="ProductInformationId" required class="form-control">
+                <input type="hidden" name="" id="ProductName" required class="form-control">
+                <input type="hidden" name="" disabled id="ProductCode" required class="form-control">
+                <input type="hidden" name="" id="Quantity" class="form-control">
+                <input type="hidden" name="" id="UnitPrice" class="form-control">
+                <input type="hidden" name="" id="GST" class="form-control">
+                <input type="hidden" name="" id="SGST" class="form-control">
+                <input type="hidden" name="" id="CGST" class="form-control">
+            </div>
+            <!-- Button trigger modal -->
+            @*<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
+                    Launch demo modal
+                </button>*@
+
+            <!-- Modal -->
+            <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                @*<div class="modal-dialog" role="document">*@
+                <div class="modal-dialog" style="max-width: 80%;" role="document">
+
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Stock Edit</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                <!-- col-msx-12 started -->
+                                <table class="table table-bordered" id="tblStockEdit">
+                                    <thead style="background-color: #3c6b9a; color: white;">
+                                        <tr>
+                                            <th style="width:5%">S.No</th>
+                                            <th style="width:40%">Product Name</th>
+                                            <th style="width:7%">Batch No</th>
+                                            @*<th style="width:7%">Is MultiBatch </th>*@
+                                            <th style="width:7%">BatchStock</th>
+                                            <th style="width:7%">ExpiryDate</th>
+                                            @*<th style="width:7%">SalesPrice</th>*@
+                                            <th style="width:7%">MRP</th>
+                                            <th style="width:7%">GST</th>
+                                            <th style="width:7%">SGST</th>
+                                            <th style="width:7%">CGST</th>
+                                            <th style="width:7%">Sale Unit</th>
+                                            <th style="width:7%;display:none">PurchasePrice</th>
+                                            <th style="width:7%;display:none">PurchaseUnit</th>
+                                            @*<th style="width:3%">Action</th>*@
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyPOItem"></tbody>
+                                </table>
+                            </div><!-- col-msx-12  closed -->
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" onclick="SaveData();">Save changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>ID</th>
+                            <th>PRODUCT NAME</th>
+                            <th>BATCH NO</th>
+                            @*<th>Batch Stock</th>*@
+                            <th>EXPIRY DATE</th>
+                            <th>CURRENT STOCK</th>
+                            <th>STOCK POSITION</th>
+
+                            <th>MPM PHARMACY STORE</th>
+                            <th>MPM PHARMACY POSITION</th>
+
+                            <th>MPM HOSPITALPHARMACY STORE</th>
+                            <th>MPM HOSPITAL PHARMACY POISTION</th>
+                            @*@{
+                                    foreach (var item in ViewBag.Stores as List<string>)
+                                    {
+                                        <th>@item</th>
+                                    }
+                                }*@
+                            <th>Action</th>
+
+
+                        </tr>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+<!--department Store Modal -->
+<div class="modal fade" id="departmentStoreModal" tabindex="-1" role="dialog" aria-labelledby="departmentStoreModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 80%;" role="document">
+        <div class="modal-content" style="padding-50px;">
+            <center>
+                <h4 class="modal-title" style="padding:10px;" id="departmentStoreModalLabel">Department Store</h4>
+                <hr>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                @*<div class="col-3">
+                                    Select Department
+                                    <div class="form-group">
+                                        <select name="Department" style="width:200px;" id="DepartmentStoreId" class="form-control" onchange="loadDepartmentStore()">
+                                            <option value="0">-- Select Department --</option>
+                                            @foreach (var item in ViewBag.DepartmentStore as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
+                                        </select>
+                                    </div>
+                                                        </div>*@
+                                <div class="col-12">
+                                    Select Store
+                                    <div class="form-group">
+                                        <select id="DepartmentStore" style="width:200px;" class="form-control" name="DepartmentStore">
+                                            <option value="0">-- Select --</option>
+                                            @*@foreach (var item in ViewBag.Stores as IEnumerable<CuraHMS.Data.Models.Tables.Tb_StoreDataList>)
+                                            {
+                                                <option value="@item.StoreId">@item.StoreDataName</option>
+                                            }*@
+
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                        <center>
+                            <table class="table table-bordered" id="tblPOReport" style="width:1200px;">
+                                <thead style="background-color: #3c6b9a; color: white;">
+                                    <tr>
+                                        <th style="text-align:center;width:2%">Id</th>
+                                        <th style="text-align:center;width:12%">product Name</th>
+                                        <th style="text-align:center;width:3%">Batch No</th>
+                                        <th style="text-align:center;width:3%">Quantity</th>
+                                        <th style="text-align:center;width:5%">ExpiryDate</th>
+                                        <th style="text-align:center;width:3%">MRP</th>
+                                        <th style="text-align:center;width:3%">GST</th>
+                                        <th style="text-align:center;width:3%">SGST</th>
+                                        <th style="text-align:center;width:3%">CGST</th>
+                                        <th style="text-align:center;width:3%">Sale Unit</th>
+                                        <th style="text-align:center;width:5%">Transfer Quantity</th>
+                                        <th style="text-align:center;width:3%">Store Position</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tblPOReportById"></tbody>
+                            </table>
+                        </center>
+                    </div>
+                </div>
+            </center>
+            <div class="row" style="margin:20px;">
+                <div class="col-2"></div>
+                <div class="col-2"></div>
+                <div class="col-2">
+                    <button type="button" class="btn btn-new form-control" onclick="SaveDepartmentStoreData();">Save Department Store</button>
+                </div>
+                <div class="col-2">
+                    <button type="button" class="btn btn-new form-control" data-dismiss="modal" onclick="clear()">Close</button>
+
+                </div>
+                <div class="col-2"></div>
+                <div class="col-2"></div>
+
+            </div>
+            @*</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="SaveDepartmentStoreData();">SaveDepartmentStore</button>
+                    </div>
+                </div>*@
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/Stock.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/Stock/Create/")';
+        var url_SaveData = '@Url.Content("~/Stock/SaveData/")';
+        var url_Delete = '@Url.Content("~/Stock/Delete/")';
+        var url_ManagePurchaseOrder  = '@Url.Content("~/Stock/Index/")';
+        var url_StockLoadTable  = '@Url.Content("~/Stock/LoadTable/")';
+        getPemissions();
+        //
+        LoadData();
+
+
+    </script>
+}
+
+
+

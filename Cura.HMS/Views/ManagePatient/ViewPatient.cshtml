@@ -1,0 +1,176 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_PatientRegistration
+
+
+
+<!-- Begin Page Content -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>View Patient</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="dashboard2.html"><img src="~/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container" style="padding-top: 20px;">
+        <div class="row border2" style="padding-top: 15px;">
+            <!-- col-sm-12 started -->
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="">UHID: @Model.CardNo</label>
+                </div>
+                <div class="form-group">
+                    <label>Admission Date: @Model.AdmissionDate.ToString("dd/MM/yyyy hh:mm:ss tt")</label>
+                </div>
+            </div>
+            <div class="col-md-3"></div>
+            <div class="col-md-4"></div>
+            <div class="col-md-2">
+                <img src="img/patient.jpg" alt="No file" style="width:100%;margin-bottom:10px;" class="img-thumbnail" />
+            </div>
+            <!-- col-sm-12 closed -->
+        </div>
+    </div>
+    <div id="tab-content">
+        <div id="tab1">
+            <div class="container" style="padding-top: 20px;">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="title-of-h5" style="padding-left: 10px;">Patient Primary Details</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 table-responsive">
+                    <!-- col-sm-12 started -->
+                    <table class="table table-bordered">
+                        <tr>
+                            <td class="full_h">Name </td>
+                            <td class="full_d">@Model.Name</td>
+                            <td class="full_h">C/O</td>
+                            <td class="full_d">@Model.CareOf</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">DOB </td>
+                            <td class="full_d">@Model.DOB</td>
+                            <td class="full_h">Blood Group</td>
+                            <td class="full_d">@Model.BloodGroup</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Age</td>
+                            <td class="full_d">@Model.Age</td>
+                            <td class="full_h">Profession</td>
+                            <td class="full_d">@Model.Profession</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Contact Number</td>
+                            <td class="full_d">@Model.ContactNumber</td>
+                            <td class="full_h">Contact Person</td>
+                            <td class="full_d">@Model.ContactPerson</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Sex</td>
+                            <td class="full_d">@Model.Sex</td>
+                            <td class="full_h">Marital Status</td>
+                            <td class="full_d">@Model.MaritalStatus</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Alternative Number</td>
+                            <td class="full_d">@Model.AlternativeNumber</td>
+                            <td class="full_h">Email ID </td>
+                            <td class="full_d">@Model.EmailId</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Status</td>
+                            @if (Model.isCancelled == false)
+                            {
+                                <td class="full_d">Active</td>
+                            }
+                            else
+                            {
+                                <td class="full_d">Cancelled</td>
+                            }
+                        </tr>
+                    </table>
+                </div><!-- col-sm-12 closed -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="title-of-h5" style="padding-left: 10px;">Address Details</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 table-responsive">
+                    <!-- col-sm-12 started -->
+                    <table class="table table-bordered">
+                        <tr>
+                            <td class="full_h">District</td>
+                            <td class="full_d">@ViewBag.District</td>
+                            <td class="full_h">State</td>
+                            <td class="full_d">@ViewBag.State</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">City</td>
+                            <td class="full_d">@ViewBag.City</td>
+                            <td class="full_h">Tehsil</td>
+                            <td class="full_d">@ViewBag.Tehsil</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Village</td>
+                            <td class="full_d">@ViewBag.Village</td>
+                            <td class="full_h">country</td>
+                            <td class="full_d">India</td>
+                        </tr>
+                        @*<tr>
+                            <td class="full_h">Pincode</td>
+                            <td class="full_d"></td>
+                        </tr>*@
+                        <tr>
+                            <td class="full_h">Address   </td>
+                            <td class="full_d" colspan="3">@Model.Address</td>
+                        </tr>
+                    </table>
+                </div><!-- col-sm-12 closed -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="title-of-h5" style="padding-left: 10px;">Officials Details and Document</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 table-responsive">
+                    <!-- col-sm-12 started -->
+                    <table class="table table-bordered">
+                        <tr>
+                            <td class="full_h">Aadhaar Number</td>
+                            <td class="full_d">@Model.AadhaarNumber</td>
+                            <td class="full_h">Aadhaar Document Upload</td>
+                            <td class="full_d">images/aadhar.png</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Pancard Number</td>
+                            <td class="full_d">@Model.PancardNumber</td>
+                            <td class="full_h">Pancard Document Upload</td>
+                            <td class="full_d">images/pancard.png</td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Insurance / Institution</td>
+                            <td class="full_d">@Model.Institution</td>
+                            <td class="full_h">Barcode Generater</td>
+                            <td class="full_d"><img src="~/Cura/img/barcode.png" height="30px;"></td>
+                        </tr>
+                        <tr>
+                            <td class="full_h">Thumb Impression</td>
+                            <td class="full_d"><img src="~/Cura/img/barcode.png" height="30px;"></td>
+                        </tr>
+                    </table>
+                </div><!-- col-sm-12 closed -->
+            </div>
+            <div class="row" style="padding-top: 20px;">
+                <div class="col-md-5">
+                </div>
+                <div class="col-md-2">
+                    <a href="#"><button class="btn btn-new" type="button">Print</button></a>
+                </div>
+                <div class="col-md-5">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,117 @@
+﻿@model Cura.HMS.Controllers.InvestigationController.PatientLabDetails
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="container">
+        <div class="search-items ">
+            <div class="discharge-border" style="font-family:'Segoe UI';color:black">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xs-2">
+                            <img src="~/Cura/img/PMHLogo.png" alt="logo icon" width="80px" style="display:inline-block;padding-top: 25px;">
+                        </div>
+                        <div class="col-xs-8">
+                            <h3 class="title-of-labprintHead">PUSHPA MISSION HOSPITAL & MATERNITY HOME</h3>
+                            <h5 class="title-of-labprint" style="text-transform:uppercase">Maria Nagar,Dewas Road Ujjain,M.P.456016</h5>
+                            <h6 class="title-of-labprint">Ph No: 07342512933</h6>
+                            <h4 class="title-of-labprint" style="text-transform:uppercase">Pathology Report</h4>
+                        </div>
+                        <div class="col-xs-2">
+                        </div>
+                    </div>
+                </div>
+
+
+                @if (@Model.Tb_PatientRegistration != null)
+                {
+                    <div class="row" style="padding-top:3px">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Date: @Model.Date</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Name: @Model.Tb_PatientRegistration.Name</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Age: @Model.Tb_PatientRegistration.Age</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Sex: @Model.Tb_PatientRegistration.Sex</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>UHID: : @Model.Tb_PatientRegistration.CardNo</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Doctor: @Model.Doctor</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Department: @Model.Department</h4>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Name: @Model.Tb_NonPMHPatient.Name</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Age: @Model.Tb_NonPMHPatient.Age</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Sex: @Model.Tb_NonPMHPatient.Sex</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Date: @Model.Date</h4>
+                            </div>
+                        </div>
+                        <div class="col-xs-4">
+                            <div class="">
+                                <h4>Doctor: @Model.Doctor</h4>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

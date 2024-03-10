@@ -1,0 +1,116 @@
+﻿@model Cura.HMS.Controllers.HospitalVisitModel
+
+
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <!-- Custom fonts for this template-->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link rel="icon" href="img/favicon.png" type="image/favicon">
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-labels/src/chartjs-plugin-labels.js"></script>*@
+</head>
+
+<body id="page-top">
+    <div class="">
+        <div class="search-items token-print-outer-div">
+            <div class="container" style="display:none">
+                <div class="row">
+                    <div class="col-md-4">
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="title-of-print">PUSHPA MISSION HOSPITAL & MATERNITY HOME</h3>
+                        <h4 class="title-of-print" style="text-transform:uppercase">dewas road ujjain,m.p.456016</h4>
+                        <h5 class="title-of-print" style="text-transform:uppercase">Reg.No.NH/2515/AUG-16</h5>
+                    </div>
+                    <div class="col-md-4">
+                    </div>
+                </div>
+            </div>
+
+            <div class="token-print-body">
+                <div class="container">
+                    <div class="row" style="padding-top: 30px;">
+                        <div class="col-md-12" style="border:solid;border-radius:10px">
+                            <table>
+                                <tr>
+                                    <th><h5>OPD No: @Model.Id</h5></th>
+                                    <th><h5>UHID: @Model.CardNo</h5></th>
+                                    <th><h5>Date: @Model.Date</h5></th>
+                                </tr>
+
+                                <tr>
+                                    @if (String.IsNullOrEmpty(@Model.GenerateTokenDoctor))
+                                    {
+                                        <th><h5>Inpatient</h5></th>
+                                    }
+                                    else
+                                    {
+                                        <th><h5>Token No: @Model.GenerateTokenDoctor</h5></th>
+                                    }
+                                    <th><h5>Name: @Model.PatientName</h5></th>
+                                </tr>
+
+                                <tr>
+                                    @*<th><h5>Religion : @Model.Religion</h5></th>*@
+                                    <th><h5>Sex: @Model.Sex</h5></th>
+                                    <th><h5>Age : @Model.AgeYMD</h5></th>
+                                    <th><h5>Guardian : @Model.Title @Model.CareOf </h5></th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2"><h5>Address: @Model.Address</h5></th>
+                                    <th><h5>Contact No : @Model.ContactNo</h5></th>
+                                </tr>
+
+                                <tr>
+                                    <th><h5>Department : @Model.Department</h5></th>
+                                    <th><h5>Doctor Name: @Model.Doctor</h5></th>
+                                </tr>
+
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="container" style="padding-top: 10px;">
+                    <div class="row" style="height:200px;">
+                        <h5><b>Complaints and Diagnosis</b></h5>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row" style="height:200px;">
+                        <h5><b>Investigation/Procedures Suggested</b></h5>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row" style="height:500px;">
+                        <h5><b>Prescription Suggested</b></h5>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row">
+                        <h5><span style="float: right;">Signature & Stamp of the Doctor</span></h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

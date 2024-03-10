@@ -1,0 +1,90 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.TestChargesModel>
+@{
+    ViewData["Title"] = "TestCharges";
+}
+
+
+<div class="border" style="margin-top:110px;">
+    <div class="container" style="padding:15px;">
+        <div class="row">
+            <div class="col-7" style="text-align:right;">
+                Search
+            </div>
+            <div class="col-2" style="margin-left:20px;">
+                <input type="text" onkeyup="Search();" id="txtSearch" class="form-control" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive border-bottom border-top" style="overflow:auto;width:650px;height:490px;display:block;">
+                <center>
+                    <table class="table table-bordered" style="width:600px;" id="tblCHarges">
+
+                        <thead style="background-color: #3c6b9a; color: white; text-align:center;">
+                            <tr>
+                                <th style="width:3px;">Sr.No</th>
+                                <th style="width:100px;">Test Name</th>
+                                <th style="width:100px;">Charges</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblTest">
+                            @{
+                                var i = 0;
+                                foreach (var item in @Model)
+                                {
+                                    i++;
+                                    <tr>
+
+                                        <td style="display:none;"><input type="text" id="InvId_@i" value="@item.InvestigationListId" /></td>
+                                        <td style="padding-left:15px;">@i</td>
+                                        <td style="padding-left:15px;">@item.TestName</td>
+                                        <td style="padding:5px;"><input type="text" class="form-control" id="txtCharges_@i" value="@item.Charges" /></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </center>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-6" style="padding-top:20px;text-align:center;">
+                @*<input type="button" value="Save" onclick="SaveCharges();" id="txtSave" class="btn btn-new" />*@
+                <button type="button" class="btn btn-primary" onclick="SaveCharges()">Save</button>
+                <a href="#" onclick="SaveCharges();"></a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/Script/Master/Investigation.js"></script>
+    <script>
+        function Search() {
+            
+            var searchText = $('#txtSearch').val();
+            $.ajax({
+                url: '/Investigation/SearchTest',
+                type: 'POST',
+                data: { search: searchText},
+                success: function (data) {
+                    if (data!=null) {
+                        var html = '';
+                        $('#tblTest').html(tblTest);
+                        var j=0;
+                        for (var i = 0; i < data.length; i++) {
+                            j++;
+                            html+='<tr>'
+                            html += '<td style="display:none;"><input type="text" id="InvId_'+j+'" value="' + data[i].investigationListId + '" /></td>';
+                            html += '<td style="padding-left:15px;">'+j+'</td>';
+                            html += '<td style="padding-left:15px;">'+data[i].testName+'</td>';
+                            html += '<td style="padding:5px;"><input type="text" class="form-control" id="txtCharges_'+j+'" value="'+data[i].charges+'" /></td>';
+                            html += '</tr>';
+                            $('#tblTest').html(html);
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
+

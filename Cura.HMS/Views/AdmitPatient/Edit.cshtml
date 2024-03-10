@@ -1,0 +1,297 @@
+﻿@model CuraHMS.Data.Models.Tables.Tb_AdmitPatient
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Admit Patient</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="~/AdmitPatient/create"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li class="active"><a href="/AdmitPatient/create">Admit Patient</a></li>
+                    <li><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
+                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
+                    @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
+                        <li><a href="death-certificate.html">Death Certificate</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <input type="hidden" value="@Model.Id" id="txtPatientRegistrationId" class="form-control">
+                    <label>Name</label>
+                    <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                        <input type="text" id="txtPatientName" value="@Model.Tb_PatientRegistration.Name" class="form-control">
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Card No</label>
+                    <input type="text" value="@Model.Tb_PatientRegistration.CardNo" id="CardNo" class="form-control" readonly>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="sexbox" id="Gender">
+                        @if (Model.Tb_PatientRegistration.Sex.ToLower() == "Male".ToLower())
+                        {
+                            <input type="radio" class="form-control" id="Male"
+                                   name="defaultExampleRadios" checked>
+                        }
+                        else
+                        {
+                            <input type="radio" class="form-control" id="Male"
+                                   name="defaultExampleRadios">
+                        }
+                        <label for="Male">Male</label>
+                        @if (Model.Tb_PatientRegistration.Sex.ToLower() == "Female".ToLower())
+                        {
+                            <input type="radio" id="Female" class="form-control"
+                                   name="defaultExampleRadios" checked>
+                        }
+                        else
+                        {
+                            <input type="radio" id="Female" class="form-control"
+                                   name="defaultExampleRadios">
+                        }
+                        <label for="Female">Female</label>
+                        @if (Model.Tb_PatientRegistration.Sex.ToLower() == "Others".ToLower())
+                        {
+                            <input type="radio" id="Others" class="form-control"
+                                   name="defaultExampleRadios" checked>
+                        }
+                        else
+                        {
+                            <input type="radio" id="Others" class="form-control"
+                                   name="defaultExampleRadios">
+                        }
+                        <label for="Others">Others</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="text" value="@Model.Tb_PatientRegistration.Age" id="age" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Contact Number</label>@*<label style="color:red">*</label>*@
+                    <input type="number" id="ContNum" value="@Model.Tb_PatientRegistration.ContactNumber" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Aadhaar Number</label>
+                    <input type="text" name="" value="@Model.Tb_PatientRegistration.AadhaarNumber" id="AadhaarNum" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Address</label>@*<label style="color:red">*</label>*@
+                    <input type="text" name="" id="Address" value="@Model.Tb_PatientRegistration.Address" placeholder="" class="form-control" style="height: 50px;">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>C/O</label>@*<label style="color:red">*</label>*@
+                    <input type="text" name="CareOf" id="CareOf" value="@Model.Tb_PatientRegistration.CareOf" placeholder="" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Department</label><label style="color:red">*</label>
+                    <select class="form-control" id="Department">
+                        <option value="">Select Department</option>
+                        @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            @if (Model.DepartmentId == item.DataListItemId)
+                            {
+                                <option selected value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                            else
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Doctor</label><label style="color:red">*</label>
+                    <select class="form-control" id="Doctor">
+                        <option disabled selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            @if (Model.DoctorId == item.StaffId)
+                            {
+                                <option selected value="@item.StaffId">@item.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@item.StaffId">@item.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Admit Date</label>
+                    <input type="date" readonly id="AdmitDate" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                @*<div class="form-group">
+                        <label>IDPI Number</label>
+                        <input type="text" id="IDBINumber" class="form-control">
+                    </div>*@
+                <div class="form-group">
+                    <label>Language</label>
+                    <select class="form-control" id="language">
+                        <option selected value="@Model.Language">@Model.Language</option>
+                        <option value="">Select</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="English">English</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Bed Number</label>
+                    <input type="text" id="BedNo" value="@Model.BedNo" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Select Bed</label>
+                    <p>
+                        <a href="/HospitalBed/HospitalBed" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                            <input type="text" id="selectBed" class="form-control">
+                        </a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Room No</label>
+                    <input type="text" id="RoomNo" value="@Model.RoomNo" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Room Type</label>
+                    <input type="text" id="RoomType" value="@Model.RoomType" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row" style="padding-bottom: 15px;">
+            <div class="col-md-1">
+            </div>
+            <div class="col-md-4">
+
+            </div>
+            <div class="col-md-5">
+                <div>
+                    <button class="btn btn-save" onclick="editInPatient(@Model.Id,@Model.PatientRegistrationId)" type="button" id="btnSave">Save</button>
+                    @* <a href="/AdmitPatient/PrintReport/"><button class="btn btn-new" id="btnTokenPrint" type="button">Print</button></a>*@
+                </div>
+            </div>
+            <div class="col-md-3">
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts{
+
+    <script type="text/javascript">
+        function editInPatient(id,patientRegId) {           
+
+            var Gender = "";
+            if ($('#Male').is(":checked") == true) {
+                Gender = "Male";
+            }
+            if ($('#Female').is(":checked") == true) {
+                Gender = "Female";
+            }
+            if ($('#Others').is(":checked") == true) {
+                Gender = "Others";
+            }
+
+            var formData = new FormData();
+            var inPatient = {};
+            inPatient.Id = id;   
+            inPatient.AdmitDate = $("#AdmitDate").val();
+            inPatient.BedNo = $("#BedNo").val();
+            inPatient.SelectBed = $("#selectBed").val();
+            inPatient.RoomType = $("#RoomType").val();
+            inPatient.RoomNo = $('#RoomNo').val();
+            inPatient.DepartmentId = $("#Department option:selected").val();
+            inPatient.DoctorId = $("#Doctor option:selected").val();
+            inPatient.Language = $('#language option:selected').val();;
+            inPatient.PatientRegistrationId = patientRegId;
+            inPatient.PatientName = $("#txtPatientName").val();   
+            inPatient.CareOf = $("#CareOf").val();
+            inPatient.Gender = Gender;
+            inPatient.Age = $("#age").val();
+            inPatient.Aadhaar = $("#AadhaarNum").val();
+            inPatient.Address = $("#Address").val();
+            inPatient.ContactNum = $("#ContNum").val();              
+            
+            formData.append("inPatient", JSON.stringify(inPatient));
+
+            $.ajax({
+                url: "/AdmitPatient/editInPatient",
+                data: formData,
+                type: "POST",
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    window.location.reload();
+                    alert("Data Updated Successfully");
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        };
+    </script>
+ }

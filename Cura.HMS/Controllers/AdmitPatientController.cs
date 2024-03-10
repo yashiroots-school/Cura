@@ -1,0 +1,1734 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using ClosedXML.Excel;
+using Cura.HMS.Models;
+using Cura.HMS.Models.Context;
+using Cura.HMS.Viewmodels;
+using CuraHMS.Data.Models;
+using CuraHMS.Data.Models.Tables;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using CuraHMS.Data.Models.ViewModels;
+using CuraHMS.DAL.Interface;
+using static Dapper.SqlMapper;
+
+namespace Cura.HMS.Controllers
+{
+    public class AdmitPatientController : BaseHMSController
+    {
+        private readonly CuraDbContext _context;
+        public readonly UserManager<ApplicationUser> _userManager;       
+        private readonly IComplexTypeRepository<InPatientBillingReport> _inpatienteData;
+        private readonly IComplexTypeRepository<AdvanceAmountDTO> _advanceAmountDTO;
+        private readonly IComplexTypeRepository<PatientBedMovementTrackingDTO> _bedtransferDTO;
+        
+        public AdmitPatientController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<InPatientBillingReport> inpatienteData, IDapperUnitOfWork<AdvanceAmountDTO> advanceAmountDTO, IDapperUnitOfWork<PatientBedMovementTrackingDTO> bedtransferDTO)
+        {
+            _context = context;
+            _userManager = userManager;
+            _inpatienteData = inpatienteData.GetSpRepository();
+            _advanceAmountDTO = advanceAmountDTO.GetSpRepository();
+            _bedtransferDTO = bedtransferDTO.GetSpRepository();
+        }
+        
+
+        public IActionResult Index()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.RoomType = _context.Tb_BuildingRoonDetails.ToList();
+            ViewBag.IsActive = _context.Tb_HospitalBed.Where(x => x.Active == true).Count();
+            ViewBag.DeActive = _context.Tb_HospitalBed.Where(x => x.Active == false).Count();
+
+            // Load Department
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Department = _context.Tb_DataListItem.Where(x => x.DataListId == departmentID).OrderBy(x => x.DataListItem).ToList();
+
+            //get Employee
+            ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
+
+            ViewBag.IsTopMenu = "false";
+            return View();
+        }
+
+        public IActionResult Edit(int id)
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+
+            var data = _context.Tb_AdmitPatient.Include(x => x.Tb_PatientRegistration).Where(x => x.Id == id).Select(x => x).FirstOrDefault();
+            ViewBag.RoomType = _context.Tb_BuildingRoonDetails.ToList();
+            ViewBag.IsActive = _context.Tb_HospitalBed.Where(x => x.Active == true).Count();
+            ViewBag.DeActive = _context.Tb_HospitalBed.Where(x => x.Active == false).Count();
+
+            // Load Department
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Department = _context.Tb_DataListItem.Where(x => x.DataListId == departmentID).OrderBy(x => x.DataListItem).ToList();
+
+            //get Employee
+            ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
+
+            ViewBag.IsTopMenu = "false";
+            return View(data);
+        }
+
+        public JsonResult editInPatient(string inPatient)
+        {
+            try
+            {
+                var inPatientDetail = JsonConvert.DeserializeObject<AdmintPatient>(inPatient);
+
+                var admitPatient = _context.Tb_AdmitPatient.Where(x => x.Id == inPatientDetail.Id).Select(x => x).FirstOrDefault();
+
+                var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == inPatientDetail.PatientRegistrationId).Select(x => x).FirstOrDefault();
+
+                if (admitPatient != null)
+                {
+                    //admitPatient.Date = inPatientDetail.AdmitDate;
+                    admitPatient.BedNo = inPatientDetail.BedNo;
+                    admitPatient.RoomNo = inPatientDetail.RoomNo;
+                    admitPatient.SelectBed = inPatientDetail.SelectBed;
+                    admitPatient.RoomType = inPatientDetail.RoomType;
+                    admitPatient.Language = inPatientDetail.Language;
+                    admitPatient.DepartmentId = inPatientDetail.DepartmentId;
+                    admitPatient.DoctorId = inPatientDetail.DoctorId;
+                    _context.Entry(admitPatient).State = EntityState.Modified;
+                }
+
+                if (patientReg != null)
+                {
+                    patientReg.Name = inPatientDetail.PatientName;
+                    patientReg.ContactNumber = inPatientDetail.ContactNum;
+                    patientReg.Sex = inPatientDetail.Gender;
+                    patientReg.CareOf = inPatientDetail.CareOf;
+                    patientReg.Age = inPatientDetail.Age;
+                    patientReg.AadhaarNumber = inPatientDetail.Aadhaar;
+                    patientReg.Address = inPatientDetail.Address;
+                    _context.Entry(patientReg).State = EntityState.Modified;
+                }
+
+                _context.SaveChanges();
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+            return Json("Data Updated Successfully");
+        }
+
+        public JsonResult DeleteInPatient(int id)
+        {
+            try
+            {
+                var admitPatient = _context.Tb_AdmitPatient.Where(x => x.Id == id).Select(x => x).FirstOrDefault();
+
+                if (admitPatient != null)
+                {
+                    admitPatient.isActive = false;
+                    _context.Entry(admitPatient).State = EntityState.Modified;
+                }
+                _context.SaveChanges();
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+            return Json("Data Updated Successfully");
+        }
+        public IActionResult CreateInPatient()
+        {
+
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";
+            InPatientBillingViewModel viewModel = new InPatientBillingViewModel();
+            viewModel.Advances = new List<AdvanceAmountDTO>();
+            viewModel.DataList = _context.Tb_InPatientDataListItem.Select(x => new InPatient_DataListDTO()
+            {
+                InPatientDataListItemID = x.InPatientDataListItemID,
+                InPatientDataListID = x.InPatientDataListID,
+                DataListItemValue = x.DataListItemValue,
+                DataListName = x.DataList.DataListName,
+                IsDayBased = x.IsDayBased
+            }).ToList();
+
+            viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
+            return View(viewModel);
+        }
+        public IActionResult Create()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+
+            //Load Department
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Department = _context.Tb_DataListItem.Where(x => x.DataListId == departmentID).OrderBy(x => x.DataListItem).ToList();
+
+            //Get Employee
+            ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
+            ViewBag.Institution = _context.Tb_Institution.ToList();
+            ViewBag.Insurance = _context.Tb_Insurance.ToList();
+            ViewBag.DataListTitle = _context.Tb_DataListItem.Where(x => x.DataListId == 15).OrderBy(x => x.DataListItem).ToList();
+
+            ViewBag.IsTopMenu = "false";
+            return View();
+        }
+
+        public IActionResult AddAdmitPatient(string Name, string CardNo, string Age, int DepartmentId,
+            long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed, 
+            string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
+            string ContactNum, string Title, string CareOf, string Aadhaar,string Address, string institution, string insurance, string policyNumber)
+        {
+            var model = new Tb_AdmitPatient();
+            model.DepartmentId = DepartmentId;
+            model.Date = DateTime.Now;
+            model.IDBINumber = IDBINumber;
+            model.BedNo = BedNo;
+            model.RoomType = RoomType;
+            model.SelectBed = SelectBed;
+            model.PatientRegistrationId = PatientRegistrationId;
+            model.DoctorId = DoctorId;
+            model.Language = string.IsNullOrEmpty(language) ? null : language.ToUpper();
+            model.RoomNo = RoomNo;
+            model.isActive = true;
+            _context.Tb_AdmitPatient.Add(model);
+            _context.SaveChanges();
+            
+            Tb_DataListItem item = null;
+            if(!string.IsNullOrWhiteSpace(Title))
+                item = _context.Tb_DataListItem.Where(x => x.DataListId == 15 && x.DataListItem.Equals(Title, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+
+            var bed = _context.Tb_HospitalBed.Where(x => x.BedCode == SelectBed && x.RoomNo == RoomNo).FirstOrDefault();
+            if(bed != null)
+            {
+                var model2 = new Tb_PatientBedMovementTracking();
+                model2.BedID = bed.Id;
+                model2.AdmittedOn = DateTime.Now;
+                model2.DischargedOn = null;
+                model2.Cost = null;
+                model2.PatientRegistrationId = PatientRegistrationId;
+                _context.Tb_PatientBedMovementTracking.Add(model2);
+                _context.SaveChanges();
+                bed.Active = false;
+                _context.Entry(bed).Property("Active").IsModified = true;
+               
+            }
+
+            var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == PatientRegistrationId).Select(x => x).FirstOrDefault();
+
+            if (patientReg != null)
+            {                
+                patientReg.ContactNumber = ContactNum;
+                patientReg.Sex = Gender;
+                patientReg.CareOf = CareOf;
+                patientReg.Title = item != null ? item.DataListItemId.ToString() : null;
+                patientReg.Age = Age;
+                patientReg.AadhaarNumber = Aadhaar;
+                patientReg.Address = Address;
+                patientReg.Institution = institution;
+                patientReg.CompanyName = insurance;
+                patientReg.PolicyNumber = policyNumber;
+                _context.Entry(patientReg).State = EntityState.Modified;
+            }
+
+            _context.SaveChanges();
+
+            return Json("Data Saved Successfully");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters, string fromdate, string todate, long doctorId, int departmentId)
+        {
+            try
+            {
+                var searchBy = dtParameters.Search?.Value;
+                var orderCriteria = string.Empty;
+                var orderAscendingDirection = true;
+
+                if (dtParameters.Order != null)
+                {
+                    orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                    orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+                }
+                else
+                {
+                    orderCriteria = "Id";
+                    orderAscendingDirection = true;
+                }
+
+                var fromDate = Convert.ToDateTime(fromdate);
+                var toDate = Convert.ToDateTime(todate).AddHours(23).AddMinutes(59).AddSeconds(59);
+
+                var admitPatient = await _context.Tb_AdmitPatient
+                    .Include(x => x.Tb_PatientRegistration)
+                    .Include(x => x.Tb_DataListItem)
+                    .Include(x => x.Tb_Staff)
+                    .Where(x => x.Date >= fromDate && x.Date <= toDate                    
+                     && (doctorId == 0 || x.DoctorId == doctorId)
+                     && (departmentId == 0 || x.DepartmentId == departmentId)
+                     ).ToListAsync();
+
+                var result = (from m in admitPatient
+                              where m.isActive==true
+                              select new
+                              {
+                                  Id = m.Id,
+                                  Name = m.Tb_PatientRegistration.Name,
+                                  SurName = m.Tb_PatientRegistration.Surname,
+                                  CardNo = m.Tb_PatientRegistration.CardNo,
+                                  CareOf = m.Tb_PatientRegistration.CareOf,
+                                  Gender = m.Tb_PatientRegistration.Sex,
+                                  Age = GetAgeinYMD(m.Tb_PatientRegistration.DOB, m.Tb_PatientRegistration.AdmissionDate),
+                                  Department = m.Tb_DataListItem != null ? m.Tb_DataListItem.DataListItem : "",
+                                  Doctor = m.Tb_Staff != null ? m.Tb_Staff.StaffName : "",
+                                  Date = m.Date.ToString(),
+                                  Address = m.Tb_PatientRegistration.Address,
+                                  ContactNumber = m.Tb_PatientRegistration.ContactNumber
+                                  //IDBINumber = m.IDBINumber,
+                                  //BedNo = m.BedNo,
+                                  //SelectBed = m.SelectBed,
+                                  //RoomType = m.RoomType
+                              });
+
+                if (!string.IsNullOrEmpty(searchBy))
+                {
+                    result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.Id != 0 && r.Id.ToString().Contains(searchBy.ToUpper()))
+                    || (r.SurName != null && r.SurName.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.ContactNumber != null && r.ContactNumber.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.CareOf != null && r.CareOf.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.CardNo != null && r.CardNo.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.Address != null && r.Address.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.Department != null && r.Department.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.Doctor != null && r.Doctor.ToUpper().Contains(searchBy.ToUpper()))
+                    || (r.Date != null && r.Date.ToString().Contains(searchBy.ToUpper()))
+                    ).ToList();
+                }
+
+                var filteredResultsCount = result.Count();
+
+                var output = (from m in result
+                              select new
+                              {
+                                  Id = m.Id,
+                                  Name = m.Name,
+                                  CardNo = m.CardNo,
+                                  Gender = m.Gender,
+                                  Age = m.Age,
+                                  Department = m.Department,
+                                  Doctor = m.Doctor,
+                                  Date = m.Date,
+                                  SurName = m.SurName,
+                                  Address = m.Address,
+                                  ContactNumber = m.ContactNumber,
+                                  CareOf = m.CareOf
+                                  //IDBINumber = m.IDBINumber,
+                                  //BedNo = m.BedNo,
+                                  //SelectBed = m.SelectBed,
+                                  //RoomType = m.RoomType
+                              });
+
+                var totalResultsCount = admitPatient.Count();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = totalResultsCount,
+                    recordsFiltered = filteredResultsCount,
+                    data = output
+                        .Skip(dtParameters.Start)
+                        .Take(dtParameters.Length)
+                        .ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public IActionResult SurgeryUpdates()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";
+            return View();
+        }
+
+        public IActionResult DischargeSummary()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetReport([FromBody]DtParameters dtParameters, string RoomType, string TotalEmpty, string TotalOccupied)
+        {
+            try
+            {
+                var searchBy = dtParameters.Search?.Value;
+                var orderCriteria = string.Empty;
+                var orderAscendingDirection = true;
+                if (dtParameters.Order != null)
+                {
+                    orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                    orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+                }
+                else
+                {
+                    orderCriteria = "Id";
+                    orderAscendingDirection = true;
+                }
+                var admitPatient = await _context.Tb_AdmitPatient
+                    .Include(x => x.Tb_PatientRegistration)
+                    .Include(x => x.Tb_Staff)
+                    .Include(x => x.Tb_DataListItem)
+                    .ToListAsync();
+                if (RoomType.ToLower() != "All".ToLower())
+                {
+                    admitPatient = admitPatient.Where(x => x.RoomType == RoomType).ToList();
+                }
+
+
+                var result = (from m in admitPatient
+
+                              select new
+                              {
+                                  Id = m.Id,
+                                  Name = m.Tb_PatientRegistration.Name,
+                                  CardNo = m.Tb_PatientRegistration.CardNo,
+                                  Gender = m.Tb_PatientRegistration.Sex,
+                                  Age = GetAgeinYMD(m.Tb_PatientRegistration.DOB, m.Tb_PatientRegistration.AdmissionDate),
+                                  Department = m.Tb_DataListItem != null ? m.Tb_DataListItem.DataListItem : "",
+                                  Doctor = m.Tb_Staff != null ? m.Tb_Staff.StaffName : "",
+                                  Date = m.Date,
+                                  IDBINumber = m.IDBINumber,
+                                  BedNo = m.BedNo,
+                                  SelectBed = m.SelectBed,
+                                  RoomType = m.RoomType
+                              });
+
+
+                var filteredResultsCount = result.Count();
+                var output = (from m in result
+                              select new
+                              {
+                                  Id = m.Id,
+                                  Name = m.Name,
+                                  CardNo = m.CardNo,
+                                  Gender = m.Gender,
+                                  Age = m.Age,
+                                  Department = m.Department,
+                                  Doctor = m.Doctor,
+                                  Date = m.Date,
+                                  IDBINumber = m.IDBINumber,
+                                  BedNo = m.BedNo,
+                                  SelectBed = m.SelectBed,
+                                  RoomType = m.RoomType
+                              });
+                var totalResultsCount = admitPatient.Count();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = totalResultsCount,
+                    recordsFiltered = filteredResultsCount,
+                    data = output
+                        .Skip(dtParameters.Start)
+                        .Take(dtParameters.Length)
+                        .ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
+            }
+        }
+
+        public IActionResult PrintReport(int Id = 0)
+        {
+            var patData = new Tb_PatientRegistration();
+            var admitPatientDetails = new Tb_AdmitPatient();
+
+            if (Id > 0)
+            {
+                admitPatientDetails = _context.Tb_AdmitPatient
+                    .Include(x => x.Tb_PatientRegistration)
+                    .Include(x => x.Tb_DataListItem)
+                    .Include(x => x.Tb_Staff)
+                    .Where(x => x.Id == Id).Select(x => x).FirstOrDefault();
+            }
+            else
+            {
+                admitPatientDetails = _context.Tb_AdmitPatient
+                    .Include(x => x.Tb_PatientRegistration)
+                    .Include(x => x.Tb_DataListItem)
+                    .Include(x => x.Tb_Staff)
+                    .OrderByDescending(x => x.Id).Select(x => x).FirstOrDefault();
+            }
+
+
+            var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
+                .Where(x => x.Tb_PatientRegistration.CardNo == admitPatientDetails.Tb_PatientRegistration.CardNo && x.IsActive).Select(x => new HospitalVisit
+                {
+                    GenerateTokenDoctor = x.GenerateTokenDoctor,
+                    //Department = x.Department,
+                    Id = x.Id,
+                    //Doctor = x.Doctor,
+                    PatientName = x.Tb_PatientRegistration.Name,
+                    Date = x.Date,
+                    //IPDRegDate = x.Date,
+                    CardNo = x.Tb_PatientRegistration.CardNo,
+                    FreeConsultation = x.FreeConsultation,
+                    //ReferedDoctor = x.ReferedDoctor,
+                    OPDNo = x.Id
+                }).OrderByDescending(x => x.Id).FirstOrDefault();
+
+            patData = _context.Tb_PatientRegistration.Where(x => x.CardNo == admitPatientDetails.Tb_PatientRegistration.CardNo).Select(x => x).FirstOrDefault();
+
+            if (patData != null)
+            {
+                hospitalVisit.Surname = patData.Surname;
+                hospitalVisit.Address = patData.Address;
+                hospitalVisit.CareOf = patData.CareOf;
+                hospitalVisit.BloodGroup = patData.BloodGroup;
+                hospitalVisit.Age = patData.Age;
+                hospitalVisit.Sex = patData.Sex;
+                hospitalVisit.AgeYMD = GetAgeinYMD(patData.DOB, patData.AdmissionDate);
+                hospitalVisit.Religion = patData.Religion;
+                hospitalVisit.ContactNo = patData.ContactNumber;
+                hospitalVisit.Aadhaar = patData.AadhaarNumber;
+                hospitalVisit.Title = patData.Title;
+
+                int title = 0;
+                if (!string.IsNullOrWhiteSpace(patData.Title) && Int32.TryParse(patData.Title, out title))
+                {
+                    hospitalVisit.Title = _context.Tb_DataListItem.Where(x => x.DataListItemId == title).Select(x => x.DataListItem).FirstOrDefault();
+                }
+            }
+
+
+            if (admitPatientDetails != null)
+            {
+                hospitalVisit.BedNo = admitPatientDetails.BedNo;
+                hospitalVisit.RoomNo = admitPatientDetails.RoomNo;
+                hospitalVisit.RoomType = admitPatientDetails.RoomType;
+                hospitalVisit.Department = admitPatientDetails.Tb_DataListItem != null ? admitPatientDetails.Tb_DataListItem.DataListItem : "";
+                hospitalVisit.Doctor = admitPatientDetails.Tb_Staff != null ? admitPatientDetails.Tb_Staff.StaffName : "";
+                hospitalVisit.IPDNo = admitPatientDetails.Id;
+                hospitalVisit.Language = string.IsNullOrEmpty(admitPatientDetails.Language) ? "" : admitPatientDetails.Language;
+                hospitalVisit.IPDRegDate = admitPatientDetails.Date;
+            }
+
+            return new Rotativa.AspNetCore.ViewAsPdf("PrintReport", hospitalVisit);
+        }
+
+        public IActionResult PrintLabel(int Id = 0)
+        {
+            var patData = new Tb_PatientRegistration();
+            var admitPatientDetails = new Tb_AdmitPatient();
+
+            if (Id > 0)
+            {
+                admitPatientDetails = _context.Tb_AdmitPatient
+                    .Include(x => x.Tb_PatientRegistration)
+                    .Include(x => x.Tb_DataListItem)
+                    .Include(x => x.Tb_Staff)
+                    .Where(x => x.Id == Id).Select(x => x).FirstOrDefault();
+            }
+            else
+            {
+                admitPatientDetails = _context.Tb_AdmitPatient
+                    .Include(x => x.Tb_PatientRegistration)
+                    .Include(x => x.Tb_DataListItem)
+                    .Include(x => x.Tb_Staff)
+                    .OrderByDescending(x => x.Id).Select(x => x).FirstOrDefault();
+            }
+
+
+            var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
+                .Where(x => x.Tb_PatientRegistration.CardNo == admitPatientDetails.Tb_PatientRegistration.CardNo).Select(x => new HospitalVisit
+                {
+                    GenerateTokenDoctor = x.GenerateTokenDoctor,
+                    //Department = x.Department,
+                    Id = x.Id,
+                    //Doctor = x.Doctor,
+                    PatientName = x.Tb_PatientRegistration.Name,
+                    Date = x.Date,
+                    CardNo = x.Tb_PatientRegistration.CardNo,
+                    FreeConsultation = x.FreeConsultation,
+                    //ReferedDoctor = x.ReferedDoctor,
+                    OPDNo = x.Id
+                }).OrderByDescending(x => x.Id).FirstOrDefault();
+
+            patData = _context.Tb_PatientRegistration.Where(x => x.CardNo == admitPatientDetails.Tb_PatientRegistration.CardNo).Select(x => x).FirstOrDefault();
+
+            if (patData != null)
+            {
+                hospitalVisit.Surname = patData.Surname;
+                hospitalVisit.Address = patData.Address;
+                hospitalVisit.CareOf = patData.CareOf;
+                hospitalVisit.BloodGroup = patData.BloodGroup;
+                hospitalVisit.Age = patData.Age;
+                hospitalVisit.Sex = patData.Sex;
+                hospitalVisit.AgeYMD = GetAgeinYMD(patData.DOB, patData.AdmissionDate);
+                hospitalVisit.Religion = patData.Religion;
+                hospitalVisit.ContactNo = patData.ContactNumber;
+                hospitalVisit.Aadhaar = patData.AadhaarNumber;
+
+                if (patData.Title != null)
+                {
+                    hospitalVisit.Title = _context.Tb_DataListItem.Where(x => x.DataListItemId == int.Parse(patData.Title)).Select(x => x.DataListItem).FirstOrDefault();
+                }
+            }
+
+
+            if (admitPatientDetails != null)
+            {
+                hospitalVisit.BedNo = admitPatientDetails.BedNo;
+                hospitalVisit.RoomNo = admitPatientDetails.RoomNo;
+                hospitalVisit.RoomType = admitPatientDetails.RoomType;
+                hospitalVisit.Department = admitPatientDetails.Tb_DataListItem != null ? admitPatientDetails.Tb_DataListItem.DataListItem : "";
+                hospitalVisit.Doctor = admitPatientDetails.Tb_Staff != null ? admitPatientDetails.Tb_Staff.StaffName : "";
+                hospitalVisit.IPDNo = admitPatientDetails.Id;
+                hospitalVisit.Language = string.IsNullOrEmpty(admitPatientDetails.Language) ? "" : admitPatientDetails.Language;
+                hospitalVisit.IPDRegDate = admitPatientDetails.Date;
+
+            }
+
+            return new Rotativa.AspNetCore.ViewAsPdf("PrintLabel", hospitalVisit)
+            {
+                PageHeight = 50,
+                PageWidth = 75,
+                PageMargins = new Rotativa.AspNetCore.Options.Margins(2, 2, 2, 2)
+            };
+        }
+
+        public FileResult GenerateExcelReport(string fromdate, string todate, long doctorId, int departmentId)
+        {
+            try
+            {
+                using (MemoryStream stream = new MemoryStream())
+                {
+                    var workbook = new XLWorkbook();
+                    var fromDate = Convert.ToDateTime(fromdate.Replace("\"", ""));
+                    var toDate = Convert.ToDateTime(todate.Replace("\"", "")).AddHours(23).AddMinutes(59).AddSeconds(59);
+
+                    var admitPatient = (from x in _context.Tb_AdmitPatient
+                                        .Include(x => x.Tb_PatientRegistration)
+                                        .Include(x => x.Tb_DataListItem)
+                                        .Include(x => x.Tb_Staff)
+                                        let hosp = _context.Tb_HospitalVisit.Where(h => h.PatientRegistrationId == x.PatientRegistrationId)
+                                        .OrderByDescending(h => h.Date).FirstOrDefault()
+                                        where (x.Date >= fromDate && x.Date <= toDate
+                                         && (doctorId == 0 || x.DoctorId == doctorId)
+                                         && (departmentId == 0 || x.DepartmentId == departmentId))
+                                         && hosp != null
+                                        select new
+                                        {
+                                            CardNo = x.Tb_PatientRegistration.CardNo,
+                                            IPDNo = x.Id,
+                                            OPDNo = hosp.Id,
+                                            //TokenNo = hosp.TokenNo,
+                                            //Id = hosp.Id,
+                                            PatientName = x.Tb_PatientRegistration.Name,
+                                            Age = x.Tb_PatientRegistration.Age,
+                                            Date = hosp.Date,
+                                            Department = x.Tb_DataListItem != null ? x.Tb_DataListItem.DataListItem : "",
+                                            Doctor = x.Tb_Staff != null ? x.Tb_Staff.StaffName : "",
+                                            //Category = x.CardNo,
+                                            //DueAmount = x.CardNo,
+                                            //PurposeOfVisit = x.CardNo,
+                                            //LastVisitDate = x.CardNo,
+                                            //NumberOfDays = x.CardNo,
+                                            //Remarks = x.CardNo,
+                                            GenerateTokenDoctor = hosp.GenerateTokenDoctor,
+                                            Surname = x.Tb_PatientRegistration.Surname,
+                                            CareOf = x.Tb_PatientRegistration.CareOf,
+                                            BloodGroup = x.Tb_PatientRegistration.BloodGroup,
+                                            Sex = x.Tb_PatientRegistration.Sex,
+                                            Title = x.Tb_PatientRegistration.Title != null ? _context.Tb_DataListItem.Where(d => d.DataListItemId == int.Parse(x.Tb_PatientRegistration.Title)).Select(x => x.DataListItem).FirstOrDefault() : "",
+                                            Address = x.Tb_PatientRegistration.Address,
+                                            FreeConsultation = hosp.FreeConsultation,
+                                            //ReferedDoctor = x.CardNo,
+                                            //FirstAdmissionDate = x.CardNo,
+                                            AgeYMD = GetAgeinYMD(x.Tb_PatientRegistration.DOB, x.Tb_PatientRegistration.AdmissionDate),
+                                            Religion = x.Tb_PatientRegistration.Religion,
+                                            BedNo = x.BedNo,
+                                            RoomType = x.RoomType,
+                                            RoomNo = x.RoomNo,
+                                            ContactNo = x.Tb_PatientRegistration.ContactNumber,
+                                            Aadhaar = x.Tb_PatientRegistration.AadhaarNumber,
+                                            IPDRegDate = x.Date,
+                                            Language = x.Language,
+                                        }).ToList();
+
+                    var worksheet = workbook.Worksheets.Add("InPatient");
+
+                    var columnNames = GetFieldNames(admitPatient.FirstOrDefault());
+
+                    for (int i = 0; i < columnNames.Count(); i++)
+                    {
+                        worksheet.Cell(1, i + 1).Value = columnNames[i];
+                    }
+
+                    worksheet.Cell(2, 1).InsertData(admitPatient);
+
+                    workbook.SaveAs(stream);
+                    stream.Seek(0, SeekOrigin.Begin);
+
+                    return this.File(
+                        fileContents: stream.ToArray(),
+                        contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        fileDownloadName: "InPatient_" + fromdate.Replace("\"", "") + "_" + todate.Replace("\"", "") + ".xlsx");
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+        public void GetPermissionsForCurrentUser()
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoles = (from u in _context.Users
+                                      join ur in _context.UserRoles on u.Id equals ur.UserId
+                                      join r in _context.Roles on ur.RoleId equals r.Id
+                                      where u.Id == loginUserId
+                                      select new { ur.RoleId, role = r.Name, isactive = u.IsActive }).FirstOrDefault();
+
+                var IsCreate = false;
+                var IsView = false;
+                var IsEdit = false;
+                var IsDelete = false;
+                if (loginUserRoles.role.Equals("SuperAdmin"))
+                {
+                    ViewBag.IsSuperAdmin = true;
+                    IsCreate = true;
+                    IsView = true;
+                    IsDelete = true;
+                    IsEdit = true;
+                }
+                else
+                {
+                    var Permission = (from a in _context.Tb_RolePermissions
+                                      join b in _context.Tb_LeftMenus on a.MenuId equals b.LeftMenuId
+                                      join c in _context.Tb_LeftSideMenusSubItems on a.SubMenuId equals c.LeftSideMenusSubItemsId
+                                      where a.RoleId == loginUserRoles.RoleId
+                                      select new MenuRolePermissionModel
+                                      {
+                                          RoleId = a.RoleId,
+                                          ModuleName = b.Name,
+                                          SubModuleName = c.SubItemName,
+                                          Create = a.Create,
+                                          Edit = a.Edit,
+                                          Delete = a.Delete,
+                                          View = a.View
+                                      }).ToList();
+
+                    var reslut = Permission.Where(x => x.ModuleName.Equals("Billing") && x.SubModuleName.Equals("ReceivedAdvance")).FirstOrDefault();
+                    if (reslut != null)
+                    {
+                        IsCreate = reslut.Create;
+                        IsView = reslut.View;
+                    }
+                }
+
+                ViewBag.IsCreate = IsCreate == null ? false : IsCreate;
+                ViewBag.IsDelete = IsDelete == null ? false : IsDelete; ;
+                ViewBag.IsEdit = IsEdit == null ? false : IsEdit; ;
+                ViewBag.IsView = IsView == null ? false : IsView;
+            }
+            catch (Exception ex)
+            {
+                //return Json("");
+            }
+        }
+        public ActionResult ReceiveAdvance()
+        {
+            GetPermissionsForCurrentUser();
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            AdvanceAmountViewModel viewModel = new AdvanceAmountViewModel();
+
+            viewModel.AmountList = _context.Tb_AdvanceAmount.Select(x => new AdvanceAmountDTO()
+            {
+                AdvanceAmountID = x.AdvanceAmountID,
+                Amount = x.Amount,
+                PaidOn = x.PaidOn,
+                PaitentCardNo = x.Registration.CardNo,
+                PatientRegistrationId = x.PatientRegistrationId,
+                PatientName = x.Registration.Name,
+                Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m
+            }).ToList();
+            ViewBag.IsTopMenu = "false";
+            return View(viewModel);
+        }
+        public ActionResult Advance()
+        {
+            GetPermissionsForCurrentUser();
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            AdvanceAmountViewModel viewModel = new AdvanceAmountViewModel();
+
+            viewModel.AmountList = _context.Tb_AdvanceAmount.Select(x => new AdvanceAmountDTO()
+            {
+                AdvanceAmountID = x.AdvanceAmountID,
+                Amount = x.Amount,
+                PaidOn = x.PaidOn,
+                PaitentCardNo = x.Registration.CardNo,
+                PatientRegistrationId = x.PatientRegistrationId,
+                PatientName = x.Registration.Name,
+                Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m
+            }).ToList();
+            ViewBag.IsTopMenu = "false";
+            return View(viewModel);
+        }
+
+        public ActionResult AddAdvance(string patientRegId, string amount)
+        {
+            Tb_AdvanceAmount advance = new Tb_AdvanceAmount();
+            advance.PatientRegistrationId = Convert.ToInt64(patientRegId);
+            advance.Amount = Convert.ToDecimal(amount);
+            advance.PaidOn = DateTime.Now;
+
+            Tb_PatientRegistration reg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == advance.PatientRegistrationId).First();
+            if(reg != null)
+            {
+                reg.AdvanceAmountBalance = reg.AdvanceAmountBalance.HasValue ? reg.AdvanceAmountBalance.Value + advance.Amount : advance.Amount;
+            } 
+            else
+            {
+
+            }
+
+            _context.Tb_AdvanceAmount.Add(advance);
+            _context.SaveChanges();
+
+            return Json("Data saved successfully!");
+        }
+
+        #region Data List
+        public ActionResult DataListItem()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";
+            AdmitPatientDataListViewModel viewModel = new AdmitPatientDataListViewModel();
+            viewModel.DataList = _context.Tb_InPatientDataList.ToList();
+            viewModel.ListItem = _context.Tb_InPatientDataListItem.Select(x => new Tb_InPatientDataListItem()
+            {
+                InPatientDataListItemID = x.InPatientDataListItemID,
+                InPatientDataListID = x.InPatientDataListID,
+                DataListItemValue = x.DataListItemValue,
+                IsDayBased = x.IsDayBased,
+                DataList = x.DataList
+            }).ToList();
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        public JsonResult SaveDataList(string DataListName)
+        {
+            Tb_InPatientDataList list = new Tb_InPatientDataList();
+            list.DataListName = DataListName;
+            _context.Tb_InPatientDataList.Add(list);
+            _context.SaveChanges();
+
+            return Json(list);
+        }
+
+        [HttpPost]
+        public JsonResult SaveDataListItem(string DataListId, string DataListItem, string isDayBased)
+        {
+            Tb_InPatientDataListItem listItem = new Tb_InPatientDataListItem();
+            listItem.InPatientDataListID = Convert.ToInt32(DataListId);
+            listItem.DataListItemValue = Convert.ToDecimal(DataListItem);
+            listItem.IsDayBased = Convert.ToBoolean(isDayBased);
+            _context.Tb_InPatientDataListItem.Add(listItem);
+            _context.SaveChanges();
+
+            return Json(listItem);
+        }
+
+        [HttpPost]
+        public JsonResult UpdateDataListItem(string DataListItemId, string ItemValue, string isDayBased)
+        {
+            string msg = string.Empty;
+            try
+            {
+                Tb_InPatientDataListItem item = _context.Tb_InPatientDataListItem.Where(x => x.InPatientDataListItemID == Convert.ToInt32(DataListItemId)).FirstOrDefault();
+                if (item != null)
+                {
+                    item.DataListItemValue = Convert.ToDecimal(ItemValue);
+                    item.IsDayBased = Convert.ToBoolean(isDayBased);
+                    _context.SaveChanges();
+                }
+                else
+                {
+                    msg = "Unable to find the list item that is being edited.";
+                }
+            }
+            catch (Exception e)
+            {
+                msg = e.Message;
+            }
+
+            return Json(msg);
+        }
+
+        [HttpPost]
+        public ActionResult DeleteDataListItem(string id)
+        {
+            bool isSuccess = false;
+            try
+            {
+                Tb_InPatientDataListItem setup = _context.Tb_InPatientDataListItem.Where(x => x.InPatientDataListItemID == Convert.ToInt32(id)).FirstOrDefault();
+                if (setup != null)
+                {
+                    _context.Remove(setup);
+                    _context.SaveChanges();
+                    isSuccess = true;
+                }
+            }
+            catch (Exception e)
+            {
+
+            }
+
+            return Json(isSuccess);
+        }
+
+        #endregion
+        public async Task<JsonResult> BedTransferNew([FromBody]DtParameters dtParameters)
+        {
+          
+            var searchBy = dtParameters.Search?.Value;
+            var orderCriteria = string.Empty;
+            var orderAscendingDirection = true;
+            if (dtParameters.Order != null)
+            {
+                orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+            }
+            else
+            {
+                orderCriteria = "Id";
+                orderAscendingDirection = true;
+            }          
+            List<PatientBedMovementTrackingDTO> result = new List<PatientBedMovementTrackingDTO>();
+            var count = 0;
+            var userParam = new Dictionary<string, string>();            
+            userParam.Add("@pageindex", dtParameters.Start.ToString());
+            userParam.Add("@pagesize", dtParameters.Length.ToString());
+            userParam.Add("@search", dtParameters.Search.Value.ToString());
+            try
+            {
+
+                await _bedtransferDTO.GetMultiResultSetDataAsync("SP_GetBedTransfer", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<PatientBedMovementTrackingDTO>().ToList();
+                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                    }
+                });
+                var filteredResultsCount = result.Count();
+                var totalResultsCount = result.Count();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = count,
+                    recordsFiltered = count,
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+           
+        }
+        public async Task<JsonResult> BedTransferByPatientID([FromBody]DtParameters dtParameters,int PatientRegistrationId)
+        {
+
+            var searchBy = dtParameters.Search?.Value;
+            var orderCriteria = string.Empty;
+            var orderAscendingDirection = true;
+            if (dtParameters.Order != null)
+            {
+                orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+            }
+            else
+            {
+                orderCriteria = "Id";
+                orderAscendingDirection = true;
+            }
+            List<PatientBedMovementTrackingDTO> result = new List<PatientBedMovementTrackingDTO>();
+            var count = 0;
+            var userParam = new Dictionary<string, string>();            
+            userParam.Add("@PatientRegistrationId", PatientRegistrationId.ToString());
+            userParam.Add("@pageindex", dtParameters.Start.ToString());
+            userParam.Add("@pagesize", dtParameters.Length.ToString());
+            userParam.Add("@search", dtParameters.Search.Value.ToString());
+            try
+            {
+
+                await _bedtransferDTO.GetMultiResultSetDataAsync("SP_GetBedTransferByPatientId", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<PatientBedMovementTrackingDTO>().ToList();
+                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                    }
+                });
+                var filteredResultsCount = result.Count();
+                var totalResultsCount = result.Count();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = count,
+                    recordsFiltered = count,
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+        #region Bed Transfer
+        public ActionResult BedTransfer()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";
+
+            //BedTransferViewModel viewModel = new BedTransferViewModel();
+            //viewModel.BedTransfers = _context.Tb_PatientBedMovementTracking
+            //    .Select(x => new PatientBedMovementTrackingDTO()
+            //    {
+            //        Id = x.Id,
+            //        AdmittedOn = x.AdmittedOn.HasValue ? x.AdmittedOn.Value : DateTime.Now,
+            //        BedID = x.BedID,
+            //        BedCode = x.Bed.BedCode,
+            //        Building = x.Bed.BuildingBlockName,
+            //        RoomCode = x.Bed.RoomCode,
+            //        PatientRegistrationId = x.PatientRegistrationId,
+            //        DischargedOn = x.DischargedOn,
+            //        Cost = x.Cost.HasValue ? x.Cost.Value : 0.00m,
+            //        PatientName = x.Registration.Name,
+            //        CardNo = x.Registration.CardNo
+            //    }).ToList();
+
+            //if (viewModel.BedTransfers == null)
+            //    viewModel.BedTransfers = new List<PatientBedMovementTrackingDTO>();
+            return View();
+        }
+        public ActionResult AddBedTransfer()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";            
+            return View();
+        }
+        [HttpPost]
+        public JsonResult GetCurrentBedByPatientRegistrationId(string patientRegistrationId)
+        {
+            CurrentBedDTO dto = new CurrentBedDTO();
+            Tb_PatientBedMovementTracking pbmt = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId) && !x.DischargedOn.HasValue).FirstOrDefault();
+            if(pbmt == null || pbmt.PatientRegistrationId == 0)
+            {
+                Tb_AdmitPatient ap = _context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId)).FirstOrDefault();
+
+                if(ap == null || ap.PatientRegistrationId == 0 || string.IsNullOrWhiteSpace(ap.BedNo))
+                {
+                    dto.isInvalidPatient = true;
+                }
+                else
+                {
+                    Tb_HospitalBed bed = _context.Tb_HospitalBed.Where(x => x.Id == Convert.ToInt64(ap.BedNo)).FirstOrDefault();
+                    if (bed == null)
+                        dto.isInvalidPatient = true;
+                    else
+                    {
+                        dto.AdmitPatientBedId = bed.Id;
+                        dto.isInvalidPatient = false;
+                        dto.BedNo = bed.BedCode;
+                        dto.Building = bed.BuildingBlockName;
+                        dto.Room = bed.RoomCode;
+                        dto.AdmittedOn = ap.Date.ToString();
+                    }
+                }
+            }
+            else
+            {
+                pbmt.Bed = _context.Tb_HospitalBed.Where(x => x.Id == Convert.ToInt64(pbmt.BedID)).FirstOrDefault();
+                dto.isInvalidPatient = false;
+                dto.BedNo = pbmt.Bed.BedCode;
+                dto.Building = pbmt.Bed.BuildingBlockName;
+                dto.Room = pbmt.Bed.RoomCode;
+                dto.AdmittedOn = pbmt.AdmittedOn.Value.ToString();
+                dto.PatientTrackingId = pbmt.Id;
+            }
+
+            return Json(dto);
+        }
+
+        [HttpPost]
+        public JsonResult AddBedTransfer(long PatientRegId, long PatientTrackingId, long AdmitPatientId, string AdmittedOn, int InsertNewBed, long NewBedId)
+        {
+            if(InsertNewBed == 1)
+            {
+                Tb_PatientBedMovementTracking oldTracking = new Tb_PatientBedMovementTracking();
+                oldTracking.BedID = AdmitPatientId;
+                oldTracking.PatientRegistrationId = PatientRegId;
+                oldTracking.AdmittedOn = Convert.ToDateTime(AdmittedOn);
+                oldTracking.DischargedOn = DateTime.Now;
+                oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.DischargedOn.Value);
+
+                _context.Add(oldTracking);
+                _context.SaveChanges();
+            }
+            else
+            {
+                Tb_PatientBedMovementTracking oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.Id == PatientTrackingId).First();
+                oldTracking.DischargedOn = DateTime.Now;
+                oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.DischargedOn.Value);
+                _context.SaveChanges();
+
+            }
+
+            Tb_PatientBedMovementTracking newTracking = new Tb_PatientBedMovementTracking();
+            newTracking.BedID = NewBedId;
+            newTracking.PatientRegistrationId = PatientRegId;
+            newTracking.AdmittedOn = DateTime.Now;
+
+            _context.Add(newTracking);
+            _context.SaveChanges();
+
+            return Json("Data saved successfully!");
+        }
+
+        private decimal CalculateBedCost(long bedId, DateTime fromDate, DateTime toDate)
+        {
+            decimal cost = 0.00m;
+            try
+            {
+                Tb_HospitalBed bed = _context.Tb_HospitalBed.Where(x => x.Id == bedId).First();
+                Tb_BedPriceSetup priceSetup = _context.Tb_BedPriceSetup.Where(x => x.RoomType.Equals(bed.RoomType, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+
+                List<Tb_DayChargeConfiguration> configList = _context.Tb_DayChargeConfiguration.ToList();
+
+                string[] fromDateArr = configList[0].FromTime.Split(":");
+
+                int fromDateHours = fromDate.Hour;
+                int startHour = Convert.ToInt32(fromDateArr[0]);
+                int noOfDays = (toDate - fromDate).Days;
+                //int startHourDiff = 0;
+                //if(startHour < fromDateHours)
+                //{
+                //    if(noOfDays <= 1)
+                //    startHourDiff = Math.Min((24 - (fromDateHours - startHour)), toDateHours)
+                //}
+                int toDateHours = Convert.ToInt32(Math.Round((toDate - fromDate).TotalHours));// (noOfDays * 24) + toDate.Hour;
+                
+
+                List<int> splitHours = new List<int>();
+                while(toDateHours > 0)
+                {
+                    int hoursToReduce = 0;
+                    if (startHour < fromDateHours)
+                    {
+                        hoursToReduce = Math.Min((24 - (fromDateHours - startHour)), toDateHours);
+                        splitHours.Add(hoursToReduce);
+                        toDateHours -= hoursToReduce;
+                        fromDateHours = startHour;
+                    }
+                    else if(fromDateHours < startHour)
+                    {
+                        hoursToReduce = Math.Min((startHour - fromDateHours), toDateHours);
+                        splitHours.Add(hoursToReduce);
+                        toDateHours -= hoursToReduce;
+                        fromDateHours = startHour;
+                    }
+                    else
+                    {
+                        hoursToReduce = Math.Min(24, toDateHours);
+                        splitHours.Add(hoursToReduce);
+                        toDateHours -= 24;
+                    }
+                }
+
+                SortedDictionary<int, decimal> hourlyCharges = new SortedDictionary<int, decimal>();
+                foreach (Tb_DayChargeConfiguration config in configList)
+                {
+                    int hourComponent = Convert.ToInt32(config.Hours.Split(":")[0]);
+                    if (!hourlyCharges.ContainsKey(hourComponent))
+                        hourlyCharges.Add(hourComponent, config.RatePercentage);
+                }
+
+                decimal roomPrice = priceSetup.Cost;
+                for(int i = 0; i < splitHours.Count; i++)
+                {
+                    if (hourlyCharges.ContainsKey(splitHours[i]))
+                    {
+                        cost += ((hourlyCharges[splitHours[i]] / 100) * roomPrice);
+                    }
+                    else
+                    {
+                        foreach(KeyValuePair<int, decimal> keyValue in hourlyCharges)
+                        {
+                            if(keyValue.Key >= splitHours[i])
+                            {
+                                cost += ((keyValue.Value / 100) * roomPrice);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+
+            }
+
+            return cost;
+        }
+        #endregion
+
+        #region Billing
+        public ActionResult Billing()
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoles = (from u in _context.Users
+                                      join ur in _context.UserRoles on u.Id equals ur.UserId
+                                      join r in _context.Roles on ur.RoleId equals r.Id
+                                      where u.Id == loginUserId
+                                      select new { ur.RoleId, role = r.Name, isactive = u.IsActive }).FirstOrDefault();
+
+                var IsCreate = false;
+                var IsView = false;
+                var IsEdit = false;
+                var IsDelete = false;
+                if (loginUserRoles.role.Equals("SuperAdmin"))
+                {
+                    ViewBag.IsSuperAdmin = true;
+                    IsCreate = true;
+                    IsView = true;
+                    IsDelete = true;
+                    IsEdit = true;
+                }
+                else
+                {
+                    var Permission = (from a in _context.Tb_RolePermissions
+                                      join b in _context.Tb_LeftMenus on a.MenuId equals b.LeftMenuId
+                                      join c in _context.Tb_LeftSideMenusSubItems on a.SubMenuId equals c.LeftSideMenusSubItemsId
+                                      where a.RoleId == loginUserRoles.RoleId
+                                      select new MenuRolePermissionModel
+                                      {
+                                          RoleId = a.RoleId,
+                                          ModuleName = b.Name,
+                                          SubModuleName = c.SubItemName,
+                                          Create = a.Create,
+                                          Edit = a.Edit,
+                                          Delete = a.Delete,
+                                          View = a.View
+                                      }).ToList();
+
+                    var reslut = Permission.Where(x => x.ModuleName.Equals("Billing") && x.SubModuleName.Equals("ReceivedAdvance")).FirstOrDefault();
+                    if (reslut != null)
+                    {
+                        IsCreate = reslut.Create;
+                        IsView = reslut.View;
+                    }
+                }
+
+                ViewBag.IsCreate = IsCreate == null ? false : IsCreate;
+                ViewBag.IsDelete = IsDelete == null ? false : IsDelete; ;
+                ViewBag.IsEdit = IsEdit == null ? false : IsEdit; ;
+                ViewBag.IsView = IsView == null ? false : IsView;
+            }
+            catch (Exception ex)
+            {
+                //return Json("");
+            }
+            //HttpContext.Session.SetString("IsTopMenu", "false");
+            //ViewBag.IsTopMenu = "false";
+            //InPatientBillingViewModel viewModel = new InPatientBillingViewModel();
+            //viewModel.Advances = new List<AdvanceAmountDTO>();
+            //viewModel.DataList = _context.Tb_InPatientDataListItem.Select(x => new InPatient_DataListDTO()
+            //{
+            //    InPatientDataListItemID = x.InPatientDataListItemID,
+            //    InPatientDataListID = x.InPatientDataListID,
+            //    DataListItemValue = x.DataListItemValue,
+            //    DataListName = x.DataList.DataListName,
+            //    IsDayBased = x.IsDayBased
+            //}).ToList();
+
+            //viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
+            GetPermissionsForCurrentUser();
+            ViewBag.IsTopMenu = "false";
+            return View();
+        }
+
+        [HttpPost]
+        public ActionResult GetAdvanceByPatientRegistrationId(string patientRegistrationId)
+        {
+            InPatientBillingViewModel viewModel = new InPatientBillingViewModel();
+            viewModel.Advances = _context.Tb_AdvanceAmount.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId)).Select(x => new AdvanceAmountDTO()
+            {
+                AdvanceAmountID = x.AdvanceAmountID,
+                Amount = x.Amount,
+                PaidOn = x.PaidOn,
+                PaitentCardNo = x.Registration.CardNo,
+                PatientRegistrationId = x.PatientRegistrationId,
+                PatientName = x.Registration.Name,
+                Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m
+            }).ToList();
+
+            if (viewModel.Advances == null)
+                viewModel.Advances = new List<AdvanceAmountDTO>();
+
+            return PartialView("Billing_Advance", viewModel);
+        }
+
+        [HttpPost]
+        public ActionResult GetPatientBedDatByPatientRegistrationId(string patientRegistrationId)
+        {
+            InPatientBillingViewModel viewModel = new InPatientBillingViewModel();
+            viewModel.PatientBed = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId))
+                .Select(x => new PatientBedMovementTrackingDTO()
+            {
+                Id = x.Id,
+                AdmittedOn = x.AdmittedOn.HasValue ? x.AdmittedOn.Value : DateTime.Now,
+                BedID = x.BedID,
+                BedCode = x.Bed.BedCode,
+                Building = x.Bed.BuildingBlockName,
+                RoomCode = x.Bed.RoomCode,
+                PatientRegistrationId = x.PatientRegistrationId,
+                DischargedOn = x.DischargedOn.HasValue ? x.DischargedOn.Value : DateTime.Now,
+                Cost = x.Cost.HasValue ? x.Cost.Value : 0.00m
+            }).ToList();
+
+            if (viewModel.PatientBed == null)
+                viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
+
+            foreach (PatientBedMovementTrackingDTO dto in viewModel.PatientBed)
+            {
+                if (dto.DischargedOn.HasValue && dto.Cost == 0)
+                    dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+            }
+
+            return PartialView("BedCharges", viewModel);
+        }
+
+        [HttpPost]
+        public JsonResult GetPatientInfo(string patientRegistrationId)
+        {
+            PatientRegistration reg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId)).Select(x => new PatientRegistration()
+            {
+                Name = x.Name,
+                Age = x.Age,
+                Sex = x.Sex,
+                Address = x.Address,
+                Institution = x.Institution,
+                CompanyName = x.CompanyName,
+                PolicyNumber = x.PolicyNumber,
+                NoOfDays =  Convert.ToInt32(Math.Round((DateTime.Now - x.AdmissionDate).TotalDays))
+            }).FirstOrDefault();
+
+            if (reg != null)
+            {
+                if (!string.IsNullOrWhiteSpace(reg.Institution))
+                    reg.Institution = _context.Tb_Institution.Where(x => x.Id == reg.Institution).Select(x => x.InstituteName).FirstOrDefault();
+
+                if (!string.IsNullOrWhiteSpace(reg.CompanyName))
+                    reg.CompanyName = _context.Tb_Insurance.Where(x => x.Id == reg.CompanyName).Select(x => x.InsuranceName).FirstOrDefault();
+            }
+
+            return Json(reg);
+        }
+
+        [HttpPost]
+        public JsonResult SaveBilling(long PatientRegistrationId, string PatientName, string CardNo, string Age, string Sex,
+            string Address, string Company, string Insurance, string PolicyNumber, string DischargedOn, string BedInfo,
+            string AdvanceInfo, string DataList, decimal TotalCharges, decimal TotalAdvancePaid, decimal TotalAmountDue, string PatientType, decimal ReceiveAmount)
+        {
+            dynamic result = new System.Dynamic.ExpandoObject();
+            Tb_InPatientBilling billing = new Tb_InPatientBilling();
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoll = GetCurrentUserRole(User);
+                billing.PatientRegistrationId = PatientRegistrationId;
+                billing.PatientName = PatientName;
+                billing.CardNo = CardNo;
+                billing.Age = Age;
+                billing.Sex = Sex;
+                billing.Address = Address;
+                billing.Company = Company;
+                billing.Insurance = Insurance;
+                billing.PolicyNumber = PolicyNumber;
+                billing.DischargedOn = Convert.ToDateTime(DischargedOn);
+                billing.BedInfo = BedInfo;
+                billing.AdvanceInfo = AdvanceInfo;
+                billing.DataList = DataList;
+                billing.TotalCharges = TotalCharges;
+                billing.TotalAdvancePaid = TotalAdvancePaid;
+                billing.TotalAmountDue = TotalAmountDue;
+                billing.CreatedBy = User.Identities.Select(x => x.Name).FirstOrDefault();
+                billing.CreatedById = loginUserId;
+                billing.BillDate = DateTime.Now;
+                billing.PatientType = PatientType;
+                billing.TotalReceiveAmount = ReceiveAmount;
+                
+                _context.Tb_InPatientBilling.Add(billing);
+                _context.SaveChanges();
+            }
+            catch(Exception e)
+            {
+                result.success = "false";
+                result.reason = e.Message;
+                return Json(result);
+            }
+
+            result.success = "true";
+            result.invoice = billing.InvoiceNo.ToString();
+            return Json(result);
+        }
+
+        public IActionResult PrintPatientBilling(int id)
+        {
+            try
+            {
+                InPatientPrintBillingViewModel viewModel = new InPatientPrintBillingViewModel();
+                viewModel.Advances = _context.Tb_AdvanceAmount.Where(x => x.PatientRegistrationId == Convert.ToInt64(id)).Select(x => new AdvanceAmountDTO()
+                {
+                    AdvanceAmountID = x.AdvanceAmountID,
+                    Amount = x.Amount,
+                    PaidOn = x.PaidOn,
+                    PaitentCardNo = x.Registration.CardNo,
+                    PatientRegistrationId = x.PatientRegistrationId,
+                    PatientName = x.Registration.Name,
+                    Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m
+                }).ToList();
+
+                if (viewModel.Advances == null)
+                    viewModel.Advances = new List<AdvanceAmountDTO>();
+
+                viewModel.Registration = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == Convert.ToInt64(id)).Select(x => new PatientRegistration()
+                {
+                    Name = x.Name,
+                    CardNo = x.CardNo,
+                    Age = x.Age,
+                    Sex = x.Sex,
+                    Address = x.Address,
+                    Institution = x.Institution,
+                    CompanyName = x.CompanyName,
+                    PolicyNumber = x.PolicyNumber
+                }).FirstOrDefault();
+
+                if (viewModel.Registration != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(viewModel.Registration.Institution))
+                        viewModel.Registration.Institution = _context.Tb_Institution.Where(x => x.Id == viewModel.Registration.Institution).Select(x => x.InstituteName).FirstOrDefault();
+
+                    if (!string.IsNullOrWhiteSpace(viewModel.Registration.CompanyName))
+                        viewModel.Registration.CompanyName = _context.Tb_Insurance.Where(x => x.Id == viewModel.Registration.CompanyName).Select(x => x.InsuranceName).FirstOrDefault();
+                }
+
+                viewModel.PatientBed = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == Convert.ToInt64(id))
+                .Select(x => new PatientBedMovementTrackingDTO()
+                {
+                    Id = x.Id,
+                    AdmittedOn = x.AdmittedOn.HasValue ? x.AdmittedOn.Value : DateTime.Now,
+                    BedID = x.BedID,
+                    BedCode = x.Bed.BedCode,
+                    Building = x.Bed.BuildingBlockName,
+                    RoomCode = x.Bed.RoomCode,
+                    PatientRegistrationId = x.PatientRegistrationId,
+                    DischargedOn = x.DischargedOn.HasValue ? x.DischargedOn.Value : DateTime.Now,
+                    Cost = x.Cost.HasValue ? x.Cost.Value : 0.00m
+                }).ToList();
+
+                if (viewModel.PatientBed == null)
+                    viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
+
+                foreach (PatientBedMovementTrackingDTO dto in viewModel.PatientBed)
+                {
+                    if (dto.DischargedOn.HasValue && dto.Cost == 0)
+                        dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+                }
+
+                return new Rotativa.AspNetCore.ViewAsPdf("PrintBilling", viewModel);
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
+            }
+
+        }
+
+        public IActionResult PrintPatientBillingSummary(int id)
+        {
+            try
+            {
+                Tb_InPatientBilling billing = _context.Tb_InPatientBilling.Where(x => x.InvoiceNo == id).FirstOrDefault();
+                InPatientPrintBillingViewModel viewModel = new InPatientPrintBillingViewModel();
+
+                viewModel.Registration = new PatientRegistration();
+                viewModel.Registration.Name = billing.PatientName;
+                viewModel.Registration.CardNo = billing.CardNo;
+                viewModel.Registration.Age = billing.Age;
+                viewModel.Registration.Sex = billing.Sex;
+                viewModel.Registration.Address = billing.Address;
+                viewModel.Registration.Institution = billing.Company;
+                viewModel.Registration.CompanyName = billing.Insurance;
+                viewModel.Registration.PolicyNumber = billing.PolicyNumber;
+                viewModel.TotalAdvancePaid = billing.TotalAdvancePaid.Value;
+                viewModel.TotalCharges = billing.TotalCharges.Value;
+                viewModel.TotalReceiveAmount = billing.TotalReceiveAmount;
+                viewModel.AdvanceAdjusted = Math.Min(viewModel.TotalCharges, viewModel.TotalAdvancePaid);
+
+                if (viewModel.TotalCharges < viewModel.TotalAdvancePaid)
+                    viewModel.RefundDue = viewModel.TotalAdvancePaid - viewModel.TotalAdvancePaid;
+                else
+                    viewModel.AmountDue = billing.TotalAmountDue.Value;
+
+
+
+                viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
+                string strBedCharges = billing.BedInfo;
+                JArray bedArr = JsonConvert.DeserializeObject<JArray>(strBedCharges);
+                if (bedArr != null)
+                {
+                    for(int i = 0; i < bedArr.Count; i++)
+                    {
+                        PatientBedMovementTrackingDTO bedItem = new PatientBedMovementTrackingDTO();
+                        JToken token = bedArr[i];
+                        bedItem.Building = Convert.ToString(token["building"]);
+                        bedItem.RoomCode = Convert.ToString(token["room"]);
+                        bedItem.BedCode = Convert.ToString(token["bed"]);                       
+                        if(token["admittedOn"].ToString() != "")
+                        {
+                            bedItem.AdmittedOn = Convert.ToDateTime(token["admittedOn"]);
+                        }
+                        else
+                        {
+                            bedItem.AdmittedOn = null;
+                        }
+                        if (token["dischargedOn"].ToString() != "")
+                        {
+                            bedItem.DischargedOn = Convert.ToDateTime(token["dischargedOn"]);
+                        }
+                        else
+                        {
+                            bedItem.DischargedOn = null;
+                        }
+                        //bedItem.DischargedOn = Convert.ToDateTime(token["dischargedOn"]);
+                        if(token["cost"].ToString() != "")
+                        {
+                            bedItem.Cost = Convert.ToDecimal(token["cost"]);
+                        }
+                        else
+                        {
+                            bedItem.Cost = Convert.ToDecimal("0.00");
+                        }
+                        
+                        viewModel.TotalBedCharges += bedItem.Cost;
+                        viewModel.PatientBed.Add(bedItem);
+                    }
+                }
+
+                viewModel.DataList = new List<InPatient_DataListDTO>();
+                string strDataList = billing.DataList;
+                JArray dataList = JsonConvert.DeserializeObject<JArray>(strDataList);
+                if (dataList != null)
+                {
+                    for (int i = 0; i < dataList.Count; i++)
+                    {
+                        InPatient_DataListDTO dataListItem = new InPatient_DataListDTO();
+                        JToken token = dataList[i];
+                        dataListItem.DataListName = Convert.ToString(token["item"]);
+                        dataListItem.DataListItemValue = Convert.ToDecimal(token["amount"]);
+                        viewModel.DataList.Add(dataListItem);
+                    }
+                }
+
+                return new Rotativa.AspNetCore.ViewAsPdf("PrintBillingSummary", viewModel);
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
+            }
+
+        }
+        public async Task<JsonResult> CommonDataNew([FromBody]DtParameters dtParameters, string fromDates, string todates)
+        {
+           
+            if (fromDates == null && todates == null)
+            {
+                fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+                todates = DateTime.Now.ToString("yyyy-MM-dd");
+            }
+            var searchBy = dtParameters.Search?.Value;
+            var orderCriteria = string.Empty;
+            var orderAscendingDirection = true;
+            if (dtParameters.Order != null)
+            {
+                orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+            }
+            else
+            {
+                orderCriteria = "Id";
+                orderAscendingDirection = true;
+            }
+            var frmDate = (fromDates == string.Empty || fromDates == null) ? DateTime.Now : Convert.ToDateTime(fromDates);
+            var toDate = (todates == string.Empty || todates == null) ? DateTime.Now : Convert.ToDateTime(todates);
+            toDate = toDate.AddDays(1);
+            List<InPatientBillingReport> result = new List<InPatientBillingReport>();
+            var count = 0;
+            var userParam = new Dictionary<string, string>();           
+            userParam.Add("@fromDates", frmDate.ToString("MM/dd/yyyy"));
+            userParam.Add("@toDates", toDate.ToString("MM/dd/yyyy"));
+            userParam.Add("@pageindex", dtParameters.Start.ToString());
+            userParam.Add("@pagesize", dtParameters.Length.ToString());
+            userParam.Add("@search", dtParameters.Search.Value.ToString());
+            try
+            {
+
+                await _inpatienteData.GetMultiResultSetDataAsync("SP_GetInPatientBill", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<InPatientBillingReport>().ToList();
+                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                    }
+                });
+                var filteredResultsCount = result.Count();
+                var totalResultsCount = result.Count();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = count,
+                    recordsFiltered = count,
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+        public async Task<JsonResult> BindAdvanceAmount([FromBody]DtParameters dtParameters)
+        {
+           
+            var searchBy = dtParameters.Search?.Value;
+            var orderCriteria = string.Empty;
+            var orderAscendingDirection = true;
+            if (dtParameters.Order != null)
+            {
+                orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+            }
+            else
+            {
+                orderCriteria = "Id";
+                orderAscendingDirection = true;
+            }
+           
+            List<AdvanceAmountDTO> result = new List<AdvanceAmountDTO>();
+            var count = 0;
+            var userParam = new Dictionary<string, string>();           
+            userParam.Add("@pageindex", dtParameters.Start.ToString());
+            userParam.Add("@pagesize", dtParameters.Length.ToString());
+            userParam.Add("@search", dtParameters.Search.Value.ToString());
+            try
+            {
+
+                await _advanceAmountDTO.GetMultiResultSetDataAsync("SP_Getadvanceamountreceive", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<AdvanceAmountDTO>().ToList();
+                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                    }
+                });
+                var filteredResultsCount = result.Count();
+                var totalResultsCount = result.Count();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = count,
+                    recordsFiltered = count,
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+        #endregion
+
+        public class HospitalVisit
+        {
+            public string CardNo { get; set; }
+            public long TokenNo { get; set; }
+            public long Id { get; set; }
+            public string PatientName { get; set; }
+            public string Age { get; set; }
+            public DateTime? Date { get; set; }
+            public string Department { get; set; }
+            public string Doctor { get; set; }
+            public string Category { get; set; }
+            public string DueAmount { get; set; }
+            public DateTime? LastVisitDate { get; set; }
+            public string PurposeOfVisit { get; set; }
+            public string NumberOfDays { get; set; }
+            public string Remarks { get; set; }
+            public string GenerateTokenDoctor { get; set; }
+            public string Surname { get; set; }
+            public string CareOf { get; set; }
+            public string BloodGroup { get; set; }
+            public string Sex { get; set; }
+            public string Title { get; set; }
+            public string Address { get; set; }
+            public bool FreeConsultation { get; set; }
+            public string ReferedDoctor { get; set; }
+            public DateTime? FirstAdmissionDate { get; set; }
+            public string AgeYMD { get; set; }
+            public string Religion { get; set; }
+
+            public string BedNo { get; set; }
+            public string RoomType { get; set; }
+            public string RoomNo { get; set; }
+
+            public long IPDNo { get; set; }
+            public long OPDNo { get; set; }
+            public string ContactNo { get; set; }
+            public string Aadhaar { get; set; }
+            public DateTime? IPDRegDate { get; set; }
+            public string Language { get; set; }
+
+        }
+    }
+}

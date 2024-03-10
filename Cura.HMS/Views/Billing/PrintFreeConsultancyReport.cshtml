@@ -1,0 +1,95 @@
+﻿@model List<Cura.HMS.Models.FreeConsultation>
+
+@{
+    Layout = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Free Consultation Report</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        table, th, td {
+            height: 50px;
+            text-align: center;
+            border-collapse: collapse;
+            border: 1px solid;
+            page-break-inside: avoid !important;
+        }
+    </style>
+</head>
+
+<body style="height:1300px;border-color:black;border-style:double;page-break-inside:avoid !important;font-family:'Times New Roman'">
+    <div class="container">
+        <div class="row" style="padding:20px;">
+
+            <div class="col-md-12">
+                <h2 style="text-align:center">Free Consultation</h2>
+            </div>
+        </div>
+        <hr />
+        <div class="row" style="padding:20px;">
+            <table style="border:none;">
+                <tbody style="border:none;">
+                    <tr style="border:none;">
+                        <td style="border:none;text-align:left;">
+                            <div class="col-3">
+                                <h2>User Name: <span>@User.Identity.Name</span></h2>
+                            </div>
+                        </td>
+                        <td style="border:none;">
+                            <div style="text-align:right;">
+                                <h2><span>@DateTime.Now.ToLongDateString()</span></h2>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row" style="padding: 20px;">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table class="table-borderless" style="font-size: 17px">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Token No</th>
+                            <th>Patient Name</th>
+                            <th>Bill Date</th>
+                            <th>Department</th>
+                            <th>Doctor</th>
+                            <th>User Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int sno = 0;
+                            foreach (var data in Model)
+                            {
+                                sno++;
+                                <tr>
+                                    <td>@sno</td>
+                                    <td>@data.TokenNo</td>
+                                    <td>@data.PatientName</td>
+                                    <td>@data.Date</td>
+                                    <td>@data.Department</td>
+                                    <td>@data.Doctor</td>
+                                    <td>@data.User</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,160 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.ProductTypModel>
+@{
+    ViewData["Title"] = "ProductInformation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<form action="/Staff/AddStaffDetails" method="post">*@
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <h2>Product Information</h2>
+
+                </ul>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+
+    </div>
+
+</div>
+<div class="border">
+
+    <div id="tab-content">
+        <div id="tab1">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Product Code</label><label style="color:red">*</label>
+
+                            <input type="hidden" name="" id="ProductInformationId" placeholder="" class="form-control" value="MED-@ViewBag.No">
+                            <input type="text" name="" id="ProductCode" required placeholder="Please enter ProductCode" class="form-control" value="MED-@ViewBag.No">
+                        </div>
+                        <div class="form-group">
+                            <label>ProductName</label><label style="color:red">*</label>
+                            <input type="text" name="" id="ProductName" required placeholder="Please enter ProductName" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>HNSCode</label><label style="color:red">*</label>
+                            <input type="text" id="HNSCode" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>FullName</label>
+                            <input type="text" id="FullName" class="form-control">
+                        </div>
+
+
+
+
+                        <div class="form-group">
+                            <label>Product Type</label>
+                            <select id="ProductType" class="form-control">
+                                <option value="0">Select</option>
+                                @foreach (CuraHMS.Data.Models.ViewModels.ProductTypModel item in @Model)
+                                {
+                                    <option value="@item.ProductId">@item.ProductType</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Active Incredianc</label>
+                            <textarea type="text" id="SubCategory" class="form-control" cols="100"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Schedule</label>
+                            <select id="ddlSchedule" class="form-control">
+                                <option value="0">Select</option>
+                                @{
+                                    foreach (var item in @ViewBag.schedule as List<CuraHMS.Data.Models.Tables.Tb_Schedules>)
+                                    {
+                                        <option value="@item.SchedueId">@item.Schedule</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+
+
+
+                        <!-- <div class="form-group">
+                            <label>HSNCode</label>
+                            <input type="text" id="HSNCode" class="form-control">
+                        </div-->
+
+
+
+                    </div>
+                    <div class="col-md-6">
+
+
+                        <div class="form-group">
+                            <label>GST</label><label style="color:red">*</label>
+                            <input type="text" id="Tax" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>IGST</label>
+                            <input type="text" id="Igst" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>SGST</label><label style="color:red">*</label>
+                            <input type="text" id="Sgst" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>CGST</label>
+                            <input type="text" id="Cgst" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>BarCode</label>
+                            <input type="text" id="BarCode" class="form-control" value="@ViewBag.BarCode">
+                        </div>
+
+                        <div class="form-group">
+                            <label>BarCodeDesignDisplayCaption</label>
+                            <input type="text" id="BarCodeDesignDisplayCaption" class="form-control">
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6"></div>
+    <div class="col-md-6">
+        <div class="form-group">
+            <button class="btn btn-new" id="SaveBtn" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+
+        </div>
+
+    </div>
+
+</div>
+@*</form>*@
+@section Scripts{
+
+    <script type="text/javascript">
+
+    </script>
+    <script src="@Url.Content("~/Script/Master/ProductInformation.js")"></script>
+    <script type="text/javascript">
+    var url_Create = '@Url.Content("~/ProductInformation/Create/")';
+        var url_ManageProductInfo  = '@Url.Content("~/ProductInformation/ProductInfo/")';
+
+    </script>
+
+}
