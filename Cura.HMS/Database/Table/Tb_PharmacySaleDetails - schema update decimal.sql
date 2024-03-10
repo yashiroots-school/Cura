@@ -1,0 +1,22 @@
+Go
+ALTER TABLE Tb_PharmacySaleDetails
+ALTER COLUMN TotalAmount DECIMAL(18,2) NULL
+Go
+ALTER TABLE Tb_PharmacySaleDetails
+ALTER COLUMN DiscountAmount DECIMAL(18,2) NULL
+
+Go
+ALTER TABLE Tb_PharmacySaleDetails
+ALTER COLUMN GSTAmount DECIMAL(18,2) NULL
+
+Go
+ALTER TABLE Tb_PharmacySaleDetails
+ALTER COLUMN ReceivedAmount DECIMAL(18,2) NULL
+
+Go
+ALTER TABLE Tb_PharmacySaleDetails
+ALTER COLUMN DueAmount DECIMAL(18,2) NULL
+
+Go
+ALTER TABLE Tb_PharmacySaleDetails
+ALTER COLUMN ReceivedDueAmount DECIMAL(18,2) NULL

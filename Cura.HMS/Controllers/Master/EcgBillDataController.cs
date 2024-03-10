@@ -24,13 +24,12 @@ namespace Cura.HMS.Controllers.Master
 
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-        private readonly IComplexTypeRepository<EcgBillItems> _ecgBill;
-
-        public EcgBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<EcgBillItems> ecgBill)
+        private readonly IUnitOfWork _uow;
+        public EcgBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _ecgBill = ecgBill.GetSpRepository();
+            _uow = uow;
         }
         public void GetPermissionsForCurrentUser()
         {
@@ -215,7 +214,7 @@ namespace Cura.HMS.Controllers.Master
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _ecgBill = _uow.GetSpRepository<EcgBillItems>();
                 await _ecgBill.GetMultiResultSetDataAsync("SP_GetECGBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

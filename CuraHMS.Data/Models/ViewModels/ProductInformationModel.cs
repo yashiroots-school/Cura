@@ -47,6 +47,6 @@ namespace CuraHMS.Data.Models.ViewModels
         public string AcceptRangeForSerialNumber { get; set; }
         public string OrderType { get; set; }
         public string Color { get; set; }
-
+        public int? TransferQuantity { get; set; } = 0;
     }
 }

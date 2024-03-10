@@ -1,5 +1,7 @@
-﻿using Cura.HMS.Models;
+﻿using Cura.HMS.Extension;
+using Cura.HMS.Models;
 using Cura.HMS.Models.Context;
+using Cura.HMS.UnityProviders;
 using CuraHMS.DAL.Interface;
 using CuraHMS.DAL.Repository;
 using CuraHMS.DAL.UoW;
@@ -7,14 +9,18 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Practices.Unity;
 using Rotativa.AspNetCore;
 using System.Collections.Generic;
+
 namespace Cura.HMS
 {
     public class Startup
@@ -38,29 +44,25 @@ namespace Cura.HMS
 
             //newly added 11/11/2020
             services.AddDistributedMemoryCache();
-            services.AddSession();   
+            services.AddSession();
 
             services.AddMvc(config =>
-                {
+            {
                 var policy = new AuthorizationPolicyBuilder()
                     .RequireAuthenticatedUser()
                     .Build();
-                    config.Filters.Add(new AuthorizeFilter(policy));
+                config.Filters.Add(new AuthorizeFilter(policy));
             }).SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
 
-            services.AddDbContext<Models.Context.CuraDbContext>(item => 
-            item.UseSqlServer(Configuration.GetConnectionString("myconn")));
 
-            services.AddDbContext<CuraDbContext>(options => 
-            options.UseSqlServer(Configuration.GetConnectionString("myconn")));
+            services.AddDbContext<Models.Context.CuraDbContext>(item =>
+            item.UseSqlServer(Configuration.GetConnectionString("myconn")), ServiceLifetime.Transient);
 
             services.AddDbContext<CuraDbContext>(options =>
-            options.UseSqlServer(Configuration.GetConnectionString("myconn"), builder => builder.UseRowNumberForPaging()));            
-            services.AddScoped(typeof(IComplexTypeRepository<>), typeof(ComplexTypeRepository<>));
-            services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-            services.AddScoped(typeof(IDapperUnitOfWork<>), typeof(UnitOfWork<>));
+            options.UseSqlServer(Configuration.GetConnectionString("myconn"), builder => builder.UseRowNumberForPaging()));
 
-            services.AddScoped<IConnectionFactory>(s => new ConnectionFactory(GetConnectionStrings(Configuration)));
+
+
             services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
                 options.Password.RequireDigit = false;
@@ -69,6 +71,19 @@ namespace Cura.HMS
                 options.Password.RequireLowercase = false;
             }).AddEntityFrameworkStores<CuraDbContext>()
             .AddDefaultTokenProviders();
+
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+            var unityServiceProvider = new UnityServiceProvider();
+            IUnityContainer container = unityServiceProvider.UnityContainer;
+
+            services.AddSingleton<IControllerActivator>(new UnityControllerActivator(container));
+
+            services.AddScoped<IConnectionFactory>(s => new ConnectionFactory(GetConnectionStrings(Configuration)));
+
+            var defaultProvider = services.BuildServiceProvider();
+            container.AddExtension(new UnityFallbackProviderExtension(defaultProvider));
+            UnityConfig.Register(container);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -89,7 +104,8 @@ namespace Cura.HMS
             app.UseStaticFiles();
             app.UseCookiePolicy();
             app.UseSession();
-            
+
+            //app.UseGlobalExceptionHandler();
 
             app.UseAuthentication();
 
@@ -97,11 +113,12 @@ namespace Cura.HMS
             {
                 routes.MapRoute(
                     name: "default",
-                    template: "{controller=Account}/{action=LogIn}/{id?}");  
-                    //template: "{controller=DataListItem}/{action=DataListItem}/{id?}"); 
+                    template: "{controller=Account}/{action=LogIn}/{id?}");
+                //template: "{controller=DataListItem}/{action=DataListItem}/{id?}"); 
             });
             RotativaConfiguration.Setup(env);
         }
+
         private Dictionary<string, string> GetConnectionStrings(IConfiguration configuration)
         {
             Dictionary<string, string> connectionStrings = new Dictionary<string, string>

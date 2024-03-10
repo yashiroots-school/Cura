@@ -2,7 +2,10 @@
 using Cura.HMS.Models;
 using Cura.HMS.Models.Context;
 using Cura.HMS.Viewmodels;
+using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models;
+using CuraHMS.Data.Models.DTO;
+using CuraHMS.Data.Models.Enum;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
 using Microsoft.AspNetCore.Http;
@@ -14,9 +17,11 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using static Dapper.SqlMapper;
 
 namespace Cura.HMS.Controllers
 {
@@ -26,11 +31,13 @@ namespace Cura.HMS.Controllers
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-
-        public PharmacySaleController(CuraDbContext context, UserManager<ApplicationUser> userManager)
+        private readonly IUnitOfWork _uow;
+        public PharmacySaleController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
+
             _context = context;
             _userManager = userManager;
+            _uow = uow;
         }
         public void GetPermissionsForCurrentUser()
         {
@@ -195,7 +202,7 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters)
+        public async Task<IActionResult> LoadTable([FromBody] DtParameters dtParameters)
         {
             try
             {
@@ -214,111 +221,27 @@ namespace Cura.HMS.Controllers
                     orderCriteria = "Id";
                     orderAscendingDirection = true;
                 }
-                //var purchaseOrderItemIds = _context.Tb_StockDetails.Select(x => x.PurchaseOrderItemId);
 
-                var purchaseOrderIds = _context.Tb_PharmacySaleDetails;
-                int t = 0;
-                var resultValue = new List<PharmacyBillModel>();
-                //var result2 = new List<PharmacyBillModel>();
-                if (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin"))
+                var currentPage = (dtParameters.Start / dtParameters.Length) + 1;
+                var spRepo = _uow.GetSpRepository<PharmacyBillModel>();
+                var output =  spRepo.ExecuteProcedure("A_GetPharmacyBillingList", new Dictionary<string, string>
                 {
-                    var result1 = (from m in _context.Tb_PharmacySaleDetails
-                                   select new PharmacyBillModel
-                                   {
-                                       pharmacySaleId = m.PharmacySaleId + "|false",
-                                       patientName = m.PatientName,
-                                       uhid = m.CardNo,
-                                       billno = m.BillNo,
-                                       dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-                                       doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DoctorId).Select(x => x.Name).FirstOrDefault(),
-                                   }).ToList();
+                    {"CurrentPageNo",  currentPage.ToString()},
+                    {"PageSize", dtParameters.Length.ToString() },
+                    {"Search", searchBy },
+                    {"sortType", orderAscendingDirection ? "1" : "0" },
+                    {"SortColumn", "" },
+                    {"userId", "" }
+                });
 
-                    var result2 = (from m in _context.Tb_PharmacySaleReturnDetails
-                                   select new PharmacyBillModel
-                                   {
-                                       pharmacySaleId = m.PharmacySaleReturnId + "|true",
-                                       patientName = m.PatientName,
-                                       uhid = m.CardNo,
-                                       billno = m.BillNo,
-                                       dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-                                       doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DoctorId).Select(x => x.Name).FirstOrDefault(),
-                                   }).ToList();
-
-                    resultValue = result1.Union(result2).ToList();
-                }
-                else
-                {
-                    var result1 = (from m in _context.Tb_PharmacySaleDetails
-                                   where m.CreatedBy == loginUserId
-                                   select new PharmacyBillModel
-                                   {
-                                       pharmacySaleId = m.PharmacySaleId + "|false",
-                                       patientName = m.PatientName,
-                                       uhid = m.CardNo,
-                                       billno = m.BillNo,
-                                       dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-                                       doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DoctorId).Select(x => x.Name).FirstOrDefault(),
-                                   }).ToList();
-
-                    var result2 = (from m in _context.Tb_PharmacySaleReturnDetails
-                                   where m.CreatedBy == loginUserId
-                                   select new PharmacyBillModel
-                                   {
-                                       pharmacySaleId = m.PharmacySaleReturnId + "|true",
-                                       patientName = m.PatientName,
-                                       uhid = m.CardNo,
-                                       billno = m.BillNo,
-                                       dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-                                       doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == m.DoctorId).Select(x => x.Name).FirstOrDefault(),
-                                   }).ToList();
-
-                    resultValue = result1.Union(result2).ToList();
-                }
-
-                int j = 1;
-                var result = new List<PharmacyBillModel>();
-                foreach (var item in resultValue)
-                {
-                    item.srno = j++;
-                    result.Add(item);
-                }
-
-                if (!string.IsNullOrEmpty(searchBy))
-                {
-                    result = result.Where(r => (r.patientName != null && r.patientName.ToUpper().Contains(searchBy.ToUpper()))
-
-                    ).ToList();
-                }
-
-                var filteredResultsCount = result.Count();
-                var output = (from m in result
-                              select new
-                              {
-                                  pharmacySaleId = m.pharmacySaleId,
-                                  srno = m.srno,
-                                  patientName = m.patientName,
-                                  uhid = m.uhid,
-                                  billno = m.billno,
-                                  dept = m.dept,
-                                  doctor = m.doctor
-                                  //dueAmount = m.dueAmount,
-                                  //productName = m.productName,
-                                  //expiryDate = m.expiryDate,
-                                  //batch = m.batch,
-                                  //quantity = m.quantity,
-                                  //medicineType = m.medicineType,
-                              });
-                var totalResultsCount = result.Count();
-
+                var totalResultsCount = output.Count() > 0 ? output.FirstOrDefault().TotalRowCount : 0;
+                var filteredResultsCount = totalResultsCount;
                 return Json(new
                 {
                     draw = dtParameters.Draw,
                     recordsTotal = totalResultsCount,
-                    recordsFiltered = filteredResultsCount,
-                    data = output
-                        .Skip(dtParameters.Start)
-                        .Take(dtParameters.Length)
-                        .ToList()
+                    recordsFiltered = totalResultsCount,
+                    data = output.ToList()
                 });
             }
             catch (Exception ex)
@@ -329,7 +252,7 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ReturnLoadTable([FromBody]DtParameters dtParameters)
+        public async Task<IActionResult> ReturnLoadTable([FromBody] DtParameters dtParameters)
         {
             try
             {
@@ -1215,94 +1138,29 @@ namespace Cura.HMS.Controllers
             HttpContext.Session.SetString("IsTopMenu", "false");
             ViewBag.IsTopMenu = "false";
             PharmacySaleModel viewModel = new PharmacySaleModel();
-
             StoreModel storeModel = new StoreModel();
-            var loginUserRoll = GetCurrentUserRole(User);
-            if (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin"))
-            {
-                viewModel.StoreModel = (from m in _context.Tb_StoreDetails
-                                        join PI in _context.Tb_ProductInformation on
-                                        m.ProductInformationId equals PI.ProductInformationId
-                                        join SD in _context.Tb_StoreDataList on
-                                        m.DepartmentStoreId equals SD.StoreId
-                                        select new StoreModel
-                                        {
-                                            //StoreId = m.StoreId,
-                                            //StoreName = m.StoreId.ToString() + "-" + m.StoreName
-                                            StoreId = SD.StoreId,
-                                            StoreName = SD.StoreId.ToString() + "-" + SD.StoreDataName
-                                        }).Distinct().ToList();
+            var loginUserId = GetCurrentUserId(_userManager);
+            var userParam = new Dictionary<string, string>();
+            userParam.Add("userID", loginUserId.ToString());
 
-                viewModel.PharmacySaleDetails = _context.Tb_PharmacySaleDetails.Select(zone => new PharmacySaleDetails
-                {
-                    PharmacySaleId = zone.PharmacySaleId,
-                    PatientRegistrationId = zone.PatientRegistrationId
-                }).ToList();
+            var _storeMedicine = _uow.GetSpRepository<StoreMedicineDTO>();
+            var _userDepartmentsRepo = _uow.GetSpRepository<Departments>();
 
-            }
-            else
-            {
-                var loginUserId = GetCurrentUserId(_userManager);
-                var userdept = (from u in _context.Users
-                                join s in _context.Tb_Staff on u.StaffId equals s.StaffId
-                                join df in _context.Tb_DepartmentConfigure on s.StaffId equals df.StaffId
-                                where u.Id == loginUserId
-                                select new
-                                {
-                                    Department = df.Department
-                                }).FirstOrDefault();
+            var storeMedicineDetails = _storeMedicine.ExecuteProcedure("SP_GetStoreAndMedicine", userParam);
 
-                viewModel.StoreModel = (from m in _context.Tb_StoreDetails
-                                        join PI in _context.Tb_ProductInformation on
-                                        m.ProductInformationId equals PI.ProductInformationId
-                                        join SD in _context.Tb_StoreDataList on
-                                        m.DepartmentStoreId equals SD.StoreId
-                                        where SD.StoreDataName == userdept.Department
-                                        select new StoreModel
-                                        {
-                                            //StoreId = m.StoreId,
-                                            //StoreName = m.StoreId.ToString() + "-" + m.StoreName
-                                            StoreId = SD.StoreId,
-                                            StoreName = SD.StoreId.ToString() + "-" + SD.StoreDataName
-                                        }).Distinct().ToList();
-            }
-            List<long> storeIds = viewModel.StoreModel.Select(s => s.StoreId).ToList();
-            var t = _context.Tb_StockDetails.Select(x => new ProductInformationModel()
-            {
-                ProductInformationId = x.ProductInformationId,
-                ProductName = x.Tb_ProductInformation.ProductName + " - " + x.BatchDes + " - " + x.ExpiryDate.Value.ToString("dd/MM/yyyy") + " - " + _context.Tb_StoreDetails.Where(a => a.StockId == x.StockId && storeIds.Contains(a.DepartmentStoreId)).Select(a => a.TransferQuantity).FirstOrDefault(),
-                Color = colorsystem(x.ExpiryDate.Value)
-            }).ToList();
+            viewModel.StoreModel = storeMedicineDetails.Select(x => new { x.StoreId, x.StoreDataName }).Distinct().Select(x => new StoreModel { StoreId = x.StoreId, StoreName = x.StoreDataName }).ToList();
 
-            var P = new List<ProductInformationModel>();
-            foreach (var item in t)
-            {
-                var str = item.ProductName.Split("-")[3];
-                if (str.Trim() != "0")
-                {
-                    P.Add(item);
-                }
-            }
-            viewModel.ProductInformationModel = P;
+            viewModel.ProductInformationModel = storeMedicineDetails.Where(x => x.ProductInformationId > 0).Select(x => new ProductInformationModel() { ProductInformationId = x.ProductInformationId.Value, ProductName = x.ProductNameFromatted, Color = x.Color, TransferQuantity = x.TransferQuantity }).ToList();
 
-            viewModel.Department = (from m in _context.Tb_DepartmentConfigure
-                                    select new Departments
-                                    {
-                                        DeptId = m.IdNumber,
-                                        DeptName = m.Department
-                                    }).ToList();
-            //int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
-            //viewModel.Department = (from x in _context.Tb_DataListItem
-            //                        where x.DataListId == departmentID
-            //                        select new Departments
-            //                        {
-            //                            DeptId = x.DataListItemId,
-            //                            DeptName = x.DataListItem
-            //                        }).ToList();
+
+            viewModel.Department = _userDepartmentsRepo.ExecuteProcedure("SP_GetDepartmentByUser", new Dictionary<string, string> { }).ToList();
 
 
             int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
             ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId).OrderBy(x => x.DataListItemId).ToList();
+
+
+            var ss = GenerateReturnItemBatchNo();
 
             return View(viewModel);
         }
@@ -1331,7 +1189,7 @@ namespace Cura.HMS.Controllers
             StockModel store = _context.Tb_StockDetails.Where(x => x.ProductInformationId == Convert.ToInt64(ProductId)).Select(x => new StockModel()
             {
                 SaleUnit = x.SaleUnit,
-                MRP = x.MRP,
+                MRP = x.PurchasePrice,
                 GST = x.GST,
                 SGST = x.SGST,
                 CGST = x.CGST,
@@ -1400,7 +1258,7 @@ namespace Cura.HMS.Controllers
             foreach (PatientBedMovementTrackingDTO dto in viewModel.PatientBed)
             {
                 if (dto.DischargedOn.HasValue && dto.Cost == 0)
-                    dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+                    dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.GetValueOrDefault(), dto.DischargedOn.Value);
             }
 
             return PartialView("BedCharges", viewModel);
@@ -1909,7 +1767,7 @@ namespace Cura.HMS.Controllers
                 foreach (PatientBedMovementTrackingDTO dto in viewModel.PatientBed)
                 {
                     if (dto.DischargedOn.HasValue && dto.Cost == 0)
-                        dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+                        dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.GetValueOrDefault(), dto.DischargedOn.Value);
                 }
 
                 return new Rotativa.AspNetCore.ViewAsPdf("PrintBilling", viewModel);
@@ -2000,17 +1858,17 @@ namespace Cura.HMS.Controllers
             string[] strData = pharmacySaleDetails.Split("|");
 
             long pharmacySaleId = Convert.ToInt32(strData[0]);
-            bool IsReturnSale = Convert.ToBoolean(strData[1]); ;
+            bool IsReturnSale = Convert.ToBoolean(strData[1]);
 
             var loginUserId = GetCurrentUserId(_userManager);
             var loginUserRoll = GetCurrentUserRole(User);
 
             var summaryAll = new PrintBillReportModel();
 
-            
-            if (IsReturnSale)
+
+            if (!IsReturnSale)
             {
-                               
+
                 var patientDetails = _context.Tb_PharmacySaleDetails.Where(x => x.PharmacySaleId == pharmacySaleId).SingleOrDefault();
 
                 var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
@@ -2109,7 +1967,7 @@ namespace Cura.HMS.Controllers
                         CardNo = x.Tb_PatientRegistration.CardNo
                     }).OrderByDescending(x => x.Id).FirstOrDefault();
 
-                var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
+                var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).FirstOrDefault();
 
                 summaryAll.RegId = patientDetails.PatientRegistrationId;
                 summaryAll.BillNo = patientDetails.BillNo;
@@ -2178,6 +2036,46 @@ namespace Cura.HMS.Controllers
 
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
             //return View(summaryAll);
+        }
+
+        public IActionResult PrintPharmacyBillReport(string pharmacySaleDetails)
+        {
+            string[] strData = pharmacySaleDetails.Split("|");
+
+            long pharmacySaleId = Convert.ToInt32(strData[0]);
+            bool IsReturnSale = Convert.ToBoolean(strData[1]);
+
+            var loginUserId = GetCurrentUserId(_userManager);
+            var loginUserRoll = GetCurrentUserRole(User);
+
+            var billData = new PharmacyBillReportDTO();
+            var billRepo = _uow.GetSpRepository<PharmacyBillReportDTO>();
+
+            billRepo.GetMultiResultSetData("A_GetPrintPharmacyBill", new Dictionary<string, string>
+            { { "pharmacySaleId", pharmacySaleId.ToString() },
+               { "bReturn", IsReturnSale.ToString() }
+            },
+               (multiResulset) =>
+               {
+                   if (multiResulset is GridReader multResultReader)
+                   {
+                       billData.pharmacyDetails = multResultReader.Read<PharmacyPatientDetails>().FirstOrDefault();
+                       billData.ProductBill = multResultReader.Read<PharmacyPatientProducts>().ToList();
+                       billData.ProductReturnBill = multResultReader.Read<PharmacyPatientProductsReturn>().ToList();
+                   }
+               });
+
+            if (billData.ProductBill.Count > 0)
+            {
+                billData.saleTotal = billData.ProductBill.Sum(x => x.Amount);
+            }
+
+            if (billData.ProductReturnBill.Count > 0)
+            {
+                billData.returnotal = billData.ProductReturnBill.Sum(x => x.Amount);
+            }
+
+            return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", billData);
         }
 
         public PharmacyBillingModel GetEditPOItem(int id)
@@ -2426,7 +2324,7 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> LoadTableOld([FromBody]DtParameters dtParameters, string fromdate, string todate, long doctorId, int departmentId)
+        public async Task<IActionResult> LoadTableOld([FromBody] DtParameters dtParameters, string fromdate, string todate, long doctorId, int departmentId)
         {
             try
             {
@@ -2656,7 +2554,7 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetReport([FromBody]DtParameters dtParameters, string RoomType, string TotalEmpty, string TotalOccupied)
+        public async Task<IActionResult> GetReport([FromBody] DtParameters dtParameters, string RoomType, string TotalEmpty, string TotalOccupied)
         {
             try
             {
@@ -3222,7 +3120,6 @@ namespace Cura.HMS.Controllers
 
             return Json("Data saved successfully!");
         }
-
         private decimal CalculateBedCost(long bedId, DateTime fromDate, DateTime toDate)
         {
             decimal cost = 0.00m;
@@ -3350,5 +3247,85 @@ namespace Cura.HMS.Controllers
             public string Language { get; set; }
 
         }
+
+        public JsonResult GetProductByStore(long storeId)
+        {
+            var _storeMedicine = _uow.GetSpRepository<StoreMedicineDTO>();
+            var storeProducts = _storeMedicine.ExecuteProcedure("SP_GetProductByStore", new Dictionary<string, string> { { "StoreId", storeId.ToString() } });
+            return Json(storeProducts);
+        }
+        public JsonResult GetPatientDetailsByCardNo(string cardNo)
+        {
+            var _PatientData = _uow.GetSpRepository<PatientDataGridDTO>();
+            var patientInfo = _PatientData.ExecuteProcedure("SP_GETPatientDetailsByCardNo", new Dictionary<string, string> { { "cardNo", cardNo } }).FirstOrDefault();
+
+            var billDetails = new List<PatientBillDto>();
+            if (patientInfo != null)
+            {
+                var _patientBillRepo = _uow.GetSpRepository<PatientBillDto>();
+                billDetails = _patientBillRepo.ExecuteProcedure("SP_GetPatientBillNo", new Dictionary<string, string> { { "PatientRegistrationId", patientInfo.PatientRegistrationId.ToString() } }).ToList();
+            }
+
+            return Json(new { patientInfo = patientInfo, billDetails = billDetails });
+        }
+
+        public JsonResult GetDoctorbyDepartmentVisit(int department, long patientId)
+        {
+            var _docotrRepo = _uow.GetSpRepository<DoctorDTO>();
+            var response = _docotrRepo.ExecuteProcedure("SP_GETDocotrByDepoartmentVisit", new Dictionary<string, string> {
+                { "department", department.ToString() }, { "patientId", patientId.ToString() } }).FirstOrDefault();
+            return Json(response);
+        }
+
+        public JsonResult GetProductByBill(long billId)
+        {
+            var _storeMedicine = _uow.GetSpRepository<StoreMedicineDTO>();
+            var billDetails = _storeMedicine.ExecuteProcedure("SP_GetProductByBillNo", new Dictionary<string, string> { { "BillId", billId.ToString() } }).ToList();
+
+            var billDepartmentDoctor = new DoctorDTO();
+            if (billDetails != null && billDetails.Count() > 0)
+            {
+                var defaultRecord = billDetails.FirstOrDefault();
+                billDepartmentDoctor = new DoctorDTO
+                {
+                    doctorName = defaultRecord.Doctor,
+                    departmentId = defaultRecord.DepartmentId,
+                    doctorId = defaultRecord.DoctorId.GetValueOrDefault()
+                };
+
+            }
+            return Json(new { billDetails = billDetails, billDepartmentDoctor = billDepartmentDoctor });
+        }
+
+        [HttpPost]
+        public JsonResult PostBill(BillPayment billPayment)
+        {
+            var loginUserId = GetCurrentUserId(_userManager);
+            var loginUserRoll = GetCurrentUserRole(User);
+            var _billRepo = _uow.GetUdtSpRepository<ResponseDTO, BillProductItem>();
+            var response = _billRepo.RunTableValuedProcedure("SP_CREATESALERETURNPharmacy", new Dictionary<string, string>
+                            {
+                                {"patientRegistrationId", billPayment.patientBill.patientRegistrationId.ToString() },
+                                {"registrationNumber", billPayment.patientBill.registrationNumber },
+                                {"isReturnBill", billPayment.patientBill?.isReturnBill?.ToString() },
+                                {"billNumber", billPayment.patientBill?.billNumber },
+                                {"billId", billPayment.patientBill?.billId?.ToString() },
+                                {"storeId", billPayment.patientBill?.storeId?.ToString() },
+                                {"departmentId", billPayment.patientBill?.departmentId?.ToString() },
+                                {"isAdvanceAmount", billPayment.patientBill?.isAdvanceAmount?.ToString() },
+                                {"advanceAmount", billPayment.patientBill?.advanceAmount?.ToString() },
+                                {"doctorId", billPayment.patientBill?.doctorId?.ToString() },
+                                {"discountAmount", billPayment.patientBill?.discountAmount?.ToString() },
+                                {"receivedAmount", billPayment.patientBill?.receivedAmount?.ToString() },
+                                {"userid", loginUserId.ToString() },
+                                {"paymentMode", billPayment.patientBill?.paymentMode == (int)PaymentModeEnum.Cash ? PaymentModeEnum.Cash.ToString() : PaymentModeEnum.Online.ToString() },
+                                {"dueAmount", billPayment.patientBill?.dueAmount?.ToString() }
+                            },
+                            "udtBilling", "@udtBillingData", billPayment.billProductItem).FirstOrDefault();
+
+            return Json(response);
+
+        }
+
     }
 }

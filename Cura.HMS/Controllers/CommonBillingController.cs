@@ -14,6 +14,9 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using System.Transactions;
 using CuraHMS.Data.Models.Tables;
+using CuraHMS.DAL.Interface;
+using CuraHMS.Data.Models.DTO;
+using static Dapper.SqlMapper;
 
 namespace Cura.HMS.Controllers
 {
@@ -21,17 +24,25 @@ namespace Cura.HMS.Controllers
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
+        private readonly IUnitOfWork _uow;
 
-        public CommonBillingController(CuraDbContext context, UserManager<ApplicationUser> userManager)
+        public CommonBillingController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
+            _uow = uow;
         }
         public IActionResult Index()
         {
             //GetPermissionsForCurrentUser();
             ViewBag.IsTopMenu = "false";
-            return View();
+            PharmacySaleReportModel pharmacySaleReportModel = new PharmacySaleReportModel();
+            var _userDepartmentsRepo = _uow.GetSpRepository<Departments>();
+            pharmacySaleReportModel.Department = _userDepartmentsRepo.ExecuteProcedure("SP_GetDepartmentByUser", new Dictionary<string, string> { }).ToList();
+            int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            pharmacySaleReportModel.DataListItem = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "Ayushman card").OrderBy(x => x.DataListItem).ToList();
+
+            return View(pharmacySaleReportModel);
         }
         public JsonResult GetPermissions()
         {
@@ -142,20 +153,58 @@ namespace Cura.HMS.Controllers
             }
             return Json("Bill Paid Successfully");
         }
-        public IActionResult Edititems(Int64 Id)
+
+        public IActionResult PostCommonBill(PostCommonBillDTO postData)
+        {
+            if(postData != null)
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var _billRepo = _uow.GetUdtSpRepository<ResponseDTO, PostCommonBillData>();
+                var response = _billRepo.RunTableValuedProcedure("sp_UpdateCommonBilling", new Dictionary<string, string>
+                            {
+                                {"patientRegistrationId", postData.patientRegistrationId.ToString() },
+                                {"isAdvanceAmount", postData.isAdvanceCheck?.ToString() },
+                                {"advanceAmount", postData.advanceAmount?.ToString() },
+                                {"userid", loginUserId.ToString() },
+                            },
+                                "udtCommonBilling", "@udtBillingData", postData.billItem).FirstOrDefault();
+
+                return Json(response);
+            }
+            else
+            {
+                return Json(new ResponseDTO { IsSuccess = false, Message = "Data required." });
+            }
+        }
+
+        public async Task<IActionResult> Edititems(Int64 Id)
         {
             ViewBag.IsTopMenu = "false";
-            var result = Commomlogic(Id);
-            ViewBag.IsId = Id;
-            ViewBag.Token = (from a in _context.Tb_PatientRegistration
-                             join b in _context.Tb_HospitalVisit on a.PatientRegistrationId equals b.PatientRegistrationId
-                             where a.PatientRegistrationId == Id
-                             select new CuraHMS.Data.Models.ViewModels.HelpModel
-                             {
-                                 Token = b.TokenNo.ToString(),
-                                 Id = b.Id.ToString()
-                             }).ToList();
+            var spRepo = _uow.GetSpRepository<CommonBillDataDTO>();
+            var result = new CommonBillDataDTO();
+
+            spRepo.GetMultiResultSetData("SP_GetCommonBilingPatientWithVisit", new Dictionary<string, string>
+            { { "patientRegistrationId", Id.ToString() } },
+             (multiResulset) =>
+             {
+                 if (multiResulset is GridReader multResultReader)
+                 {
+                     result.PatientVisitToken = multResultReader.Read<PatientVisitToken>().ToList();
+                     result.PatientDetails = multResultReader.Read<PatientDetailsCommonBill>().FirstOrDefault();
+                 }
+             });
+            result.PatientDetails.PatientRegistrationId = Id;
+            ViewBag.Token = result.PatientVisitToken;
             return View(result);
+        }
+
+        public IActionResult GetCommonBillingItems(Int64 Id, long visitId = 0)
+        {
+            var spRepo = _uow.GetSpRepository<CommonBillDataEdit>();
+            var result = spRepo.ExecuteProcedure("SP_GetCommonBilingDataItemsByPatient", new Dictionary<string, string>
+            { { "patientRegistrationId", Id.ToString() }, {"visitId", visitId.ToString() } }).ToList();
+
+            return PartialView("_BillDetailsList", result);
         }
 
         public JsonResult SaveFinalSettelment(int HospitalVistId, double Amt, int Dis, int Id)
@@ -241,7 +290,7 @@ namespace Cura.HMS.Controllers
             {
                 return Json("Something went wrong!.");
             }
-           
+
             return Json("Final Settelment successfully Completed.");
         }
 
@@ -307,6 +356,7 @@ namespace Cura.HMS.Controllers
                             common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                             common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                             common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                            common.dtBillDate = temp.CreatedDate;
                             result.Add(common);
                         }
                     }
@@ -342,6 +392,7 @@ namespace Cura.HMS.Controllers
                             common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                             common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                             common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                            common.dtBillDate = temp.BillDate;
                             result.Add(common);
                         }
 
@@ -379,6 +430,7 @@ namespace Cura.HMS.Controllers
                                 common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                                 common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                                 common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                                common.dtBillDate = temp.BillDate;
                                 result.Add(common);
                             }
                         }
@@ -413,6 +465,7 @@ namespace Cura.HMS.Controllers
                             common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                             common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                             common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                            common.dtBillDate = temp.CreatedDate;
                             result.Add(common);
                         }
                     }
@@ -446,6 +499,7 @@ namespace Cura.HMS.Controllers
                             common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                             common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                             common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                            common.dtBillDate = temp.CreatedDate;
                             result.Add(common);
                         }
                     }
@@ -480,6 +534,7 @@ namespace Cura.HMS.Controllers
                             common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                             common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                             common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                            common.dtBillDate = temp.CreatedDate;
                             result.Add(common);
                         }
                     }
@@ -513,6 +568,7 @@ namespace Cura.HMS.Controllers
                             common.ReceivedAmount = Convert.ToDouble(temp.ReceivedAmount);
                             common.DiscountAmount = Convert.ToDouble(temp.DiscountAmount);
                             common.DueAmount = Convert.ToDouble(temp.DueAmount);
+                            common.dtBillDate = temp.CreatedDate;
                             result.Add(common);
                         }
                     }
@@ -1180,7 +1236,7 @@ namespace Cura.HMS.Controllers
             return userId;
         }
         [HttpPost]
-        public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters)
+        public async Task<IActionResult> LoadTable([FromBody] DtParameters dtParameters)
         {
             var result = new List<CommonBillModel>();
             try
@@ -1395,11 +1451,17 @@ namespace Cura.HMS.Controllers
                         result.Add(common);
                     }
                 }
-                if (!string.IsNullOrEmpty(searchBy))
+                if (!string.IsNullOrEmpty(searchBy) )
                 {
-                    result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper()))
+                    //var isNumeric = int.TryParse(searchBy, out int n);
+                    //if (isNumeric) {
+                        result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper())) || (r.DueAmount != null && (r.DueAmount.ToString()).Contains(searchBy))||(r.DiscountAmount.ToString()).Contains(searchBy) || (r.TotalAmount.ToString()).Contains(searchBy) || (r.ReceivedAmount.ToString()).Contains(searchBy)
 
-                    ).ToList();
+                   ).ToList();
+                    //}
+                    //else
+                    //result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper()))
+                    //).ToList();
                 }
 
                 var filteredResultsCount = result.Count();
@@ -1419,6 +1481,109 @@ namespace Cura.HMS.Controllers
             catch (Exception ex)
             {
                 return null;
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> LoadDataTable([FromBody] DtParameters dtParameters)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoll = GetCurrentUserRole(User);
+                var searchBy = dtParameters.Search?.Value;
+                var orderCriteria = string.Empty;
+                var orderAscendingDirection = true;
+                if (dtParameters.Order != null)
+                {
+                    orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                    orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+                }
+                else
+                {
+                    orderCriteria = "Id";
+                    orderAscendingDirection = true;
+                }
+
+                var currentPage = (dtParameters.Start / dtParameters.Length) + 1;
+                var spRepo = _uow.GetSpRepository<CommonBillModel>();
+                var output = spRepo.ExecuteProcedure("A_GetCommonBillingList", new Dictionary<string, string>
+                {
+                    {"CurrentPageNo",  currentPage.ToString()},
+                    {"PageSize", dtParameters.Length.ToString() },
+                    {"Search", searchBy },
+                    {"sortType", orderAscendingDirection ? "1" : "0" },
+                    {"SortColumn", "" },
+                    {"startDate", dtParameters.startDate != null? dtParameters.startDate.ToString():null},
+                    {"endDate", dtParameters.endDate != null? dtParameters.endDate.ToString():null},
+                    {"departId", dtParameters.Deptid != null? dtParameters.Deptid.ToString():null},
+                    {"patientType", dtParameters.patientType != null? dtParameters.patientType.ToString():null},
+                    {"categoryId", dtParameters.categoryId != null? dtParameters.categoryId.ToString():null}
+                });
+
+                var totalResultsCount = output.Count() > 0 ? output.FirstOrDefault().TotalRowCount : 0;
+                var filteredResultsCount = totalResultsCount;
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = totalResultsCount,
+                    recordsFiltered = totalResultsCount,
+                    data = output.ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ListTable([FromBody] DtParameters dtParameters)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoll = GetCurrentUserRole(User);
+                var searchBy = dtParameters.Search?.Value;
+                var orderCriteria = string.Empty;
+                var orderAscendingDirection = true;
+                if (dtParameters.Order != null)
+                {
+                    orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+                    orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+                }
+                else
+                {
+                    orderCriteria = "Id";
+                    orderAscendingDirection = true;
+                }
+
+                var currentPage = (dtParameters.Start / dtParameters.Length) + 1;
+                var spRepo = _uow.GetSpRepository<PharmacyBillModel>();
+                var output = spRepo.ExecuteProcedure("A_GetPharmacyBillingList", new Dictionary<string, string>
+                {
+                    {"CurrentPageNo",  currentPage.ToString()},
+                    {"PageSize", dtParameters.Length.ToString() },
+                    {"Search", searchBy },
+                    {"sortType", orderAscendingDirection ? "1" : "0" },
+                    {"SortColumn", "" },
+                    {"userId", (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin")) ? "" :  loginUserId.ToString() }
+                });
+
+                var totalResultsCount = output.Count() > 0 ? output.FirstOrDefault().TotalRowCount : 0;
+                var filteredResultsCount = totalResultsCount;
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = totalResultsCount,
+                    recordsFiltered = totalResultsCount,
+                    data = output.ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
             }
         }
     }

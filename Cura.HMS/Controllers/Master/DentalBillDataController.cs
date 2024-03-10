@@ -22,13 +22,13 @@ namespace Cura.HMS.Controllers.Master
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-        private readonly IComplexTypeRepository<DentalBillItems> _dentalBill;
+        private readonly IUnitOfWork _uow;
 
-        public DentalBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<DentalBillItems> dentalBill)
+        public DentalBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _dentalBill = dentalBill.GetSpRepository();
+            _uow = uow;
         }       
         public void GetPermissionsForCurrentUser()
         {
@@ -212,7 +212,7 @@ namespace Cura.HMS.Controllers.Master
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _dentalBill = _uow.GetSpRepository<DentalBillItems>();
                 await _dentalBill.GetMultiResultSetDataAsync("SP_GetDentalBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

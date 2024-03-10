@@ -14,5 +14,6 @@ namespace CuraHMS.Data.Models.ViewModels
         public string dept { get; set; }
         public string doctor { get; set; }
         public bool IsReturn { get; set; }
+        public int TotalRowCount { get; set; }
     }
 }

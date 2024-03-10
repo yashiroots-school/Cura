@@ -23,13 +23,13 @@ namespace Cura.HMS.Controllers
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-        private readonly IComplexTypeRepository<SonographyBillItem> _SonographyData;
+        private readonly IUnitOfWork _uow;
 
-        public SonographyDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<SonographyBillItem> SonographyData)
+        public SonographyDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _SonographyData = SonographyData.GetSpRepository();
+            _uow = uow;
         }
        
         public void GetPermissionsForCurrentUser()
@@ -294,7 +294,7 @@ namespace Cura.HMS.Controllers
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _SonographyData = _uow.GetSpRepository<SonographyBillItem>();
                 await _SonographyData.GetMultiResultSetDataAsync("SP_GetSonographyBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

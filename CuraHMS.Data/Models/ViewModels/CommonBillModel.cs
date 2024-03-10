@@ -17,6 +17,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public double ReceivedAmount { get; set; }
         public double DiscountAmount { get; set; }
         public double  DueAmount { get; set; }
+        public DateTime? dtBillDate { get; set; }
+        public int TotalRowCount { get; set; }
+        public string CardNo { get; set; }
         //public List<CuraHMS.Data.Models.ViewModels.CommonBillingModels.PharmacySaleDetails> PharmacySaleDetails { get; set; }
         //public List<ViewModels.CommonBillingModels.LabBills> LabBills { get; set; }
         //public List<ViewModels.CommonBillingModels.EchoBill> EchoBill { get; set; }

@@ -1,18 +1,48 @@
-﻿function CreateNew() {
+﻿var pharmacySale = {} || pharmacySale;
+pharmacySale.medicineTable = [];
+pharmacySale.isReturnMedicine = false;
+pharmacySale.isBillNumber = false;
+pharmacySale.PatientDepartmentId = 0;
+pharmacySale.ConsultedDoctor = '';
+pharmacySale.ConsultedDoctorId = 0;
+pharmacySale.patientRegistrationId = 0;
+pharmacySale.patientRegistrationNumber = 0;
+
+function CreateNew() {
     window.location.href = url_CreateNew;
 }
 
 function SaleRetrnOnclick() {
-    if ($('#chkIsSaleRetrn').is(":checked") == true)
+
+    pharmacySale.isReturnMedicine = $("#chkIsSaleRetrn").prop('checked');
+    if (pharmacySale.isReturnMedicine == true)
         $('#ddlBillNo').prop("disabled", false);
     else {
         $('#ddlBillNo').prop("disabled", true);
-
+        $('#ddlBillNo').val('').select2();
+        clearFields();
         //clearPatientDetails();
 
     }
 }
 
+function clearFields() {
+    $("#ddlstoreId").trigger('change');
+    $("#ddlDeptId").val(pharmacySale.PatientDepartmentId).select2();
+    $("#ddlDoctor").val(pharmacySale.ConsultedDoctor).attr('doctor-id', pharmacySale.ConsultedDoctorId);
+    clearCalculationFields();
+
+}
+function clearCalculationFields() {
+    $("#tblProductList tbody").html('');
+    $("#txtTotalCharge").val('0');
+    $("#txtGSTAmount").val('0');
+    $("#txtDiscountAmount").val('0');
+    $("#txtGrandTotal").val('0');
+    $("#txtAdvanceAmount1").val('0');
+    $("#txtReceivedAmount").val('0');
+    $("#txtTotalDue").val('0');
+}
 function GetDepartmentDetails() {
     var billNo = $('#ddlBillNo').val();
     var patientRegistrationId = $('#txtPatientRegistrationId').val();
@@ -31,7 +61,6 @@ function GetDepartmentDetails() {
     });
     getdoctorName();
 }
-
 
 function udate() {
 }
@@ -62,20 +91,14 @@ function LoadData() {
             { data: "billno" },
             { data: "dept" },
             { data: "doctor" },
-            //{ data: "date" },
-            //{ data: "discountAmount" },
-            //{ data: "grandTotal" },
-            //{ data: "receivedAmount" },
-            //{ data: "dueAmount" },
             {
                 data: "pharmacySaleId",
                 render: function (data, type, row) {
                     if (isAdmin == "true") {
-                        //alert(data);
                         var html = `<div class="container" style="width:150px;">`;
                         html += `<div class="row">`;
-                          html += `<span onclick="GetEditPO(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
-                        html += `<a href="#" class="print-icon" onclick="GetPrint(${data})"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp`;
+                        html += `<span onclick="GetEditPO(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
+                        html += '<a href="#" class="print-icon" onclick="GetPrint(' + row.pharmacySaleId + ',' + row.isReturn + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp';
                         return html;
                     }
                     else {
@@ -88,13 +111,10 @@ function LoadData() {
                         if (edit) {
                             html += `<span onclick="GetEditPO(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
                         }
-                          if (prit) {
-                              html += `<span class="print-icon" onclick="GetPrint(${data})"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp`;
+                        if (prit) {
+                            html += '<span class="print-icon" onclick="GetPrint(' + row.pharmacySaleId + ',' + row.isReturn + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp';
                         }
                         return html;
-                        //var html = '';
-                        //html += `<a href="/ PharmacySale/Edit/${data}"><img src="/Cura/img/edit.png" alt="print" width="20px;"></a>`;
-                        //return html;
                     }
                 }
             }
@@ -102,9 +122,8 @@ function LoadData() {
     });
 }
 
-function GetPrint(data) {
-    alert(data);
-    //window.open("/PharmacySale/PrintBillReport?pharmacySaleDetails=" + data);
+function GetPrint(data, isReturn) {
+    window.open("/PharmacySale/PrintPharmacyBillReport?pharmacySaleDetails=" + data + "|" + isReturn);
 }
 
 //document.addEventListener('keydown', function (event) {
@@ -125,7 +144,7 @@ function ReturnLoadData() {
         retrieve: true,
         searching: { regex: true },
         ajax: {
-            url: url_PharmacySaleLoadTable,
+            url: "/PharmacySale/LoadTable/",
             type: "POST",
             contentType: "application/json",
             dataType: "json",
@@ -222,7 +241,364 @@ $(document).ready(function () {
     //$('#tblDataListCharges').on('change', '.clsChargeTxtBox', function () {
     //    CalculatePayment();
     //});
+
+    attacheEvents();
+
 });
+
+
+function attacheEvents() {
+
+    $('body').off('keypress', '#CardNo');
+    $('body').on('keypress', '#CardNo', function (event) {
+        if (event.keyCode == 13) {
+            clearCalculationFields();
+            pharmacySale.medicineTable = [];
+            $.ajax({
+                url: "/PharmacySale/GetPatientDetailsByCardNo/",
+                data: { cardNo: $('#CardNo').val() },
+                type: "GET",
+                async: false,
+                success: function (response) {
+                    if (response != null && response.patientInfo != undefined && response.patientInfo != null) {
+                        var result = response.patientInfo;
+                        $('#txtPatientName').val(result.name);
+                        $('#txtAge').val(result.age);
+                        $('#txtSex').val(result.sex);
+                        $('#txtAddress').val(result.address);
+                        $('#txtCompany').val(result.company);
+                        $('#txtInsuranceProvider').val(result.insuranceProvider);
+                        $('#txtPolicyNumber').val(result.policyNumber);
+                        $('#ddlPatientCalegory').val(result.patientCategory);
+                        $('#txtAdvanceAmount').val(result.advAmount);
+                        $('#txtPatientType').val(result.patientType);
+                        $('#txtPatientType').val(result.patientType);
+                        $('#txtNoOfDays').val(result.totalDays);
+                        $('#txtPatientRegistrationId').val(result.patientRegistrationId);
+                        $('#txtlastVisit').val(result.lastVisit);
+                        pharmacySale.patientRegistrationId = result.patientRegistrationId;
+                        pharmacySale.patientRegistrationNumber = $('#CardNo').val();
+                        if (result.departmentId != undefined && result.departmentId != null) {
+                            $("#ddlDeptId").val(result.departmentId).select2();
+                            pharmacySale.PatientDepartmentId = result.departmentId;
+                        }
+
+                        if (result.doctor != undefined && result.doctor != null) {
+                            $("#ddlDoctor").val(result.doctor).attr('doctor-id', result.doctorId);
+                            pharmacySale.ConsultedDoctor = result.doctor;
+                            pharmacySale.ConsultedDoctorId = result.doctorId;
+                        }
+
+                        //$("#ddlstoreId").select2('focus');
+
+                    }
+                    else {
+                        $('#txtPatientName').val('');
+                        $('#txtAge').val('');
+                        $('#txtSex').val('');
+                        $('#txtAddress').val('');
+                        $('#txtCompany').val('');
+                        $('#txtInsuranceProvider').val('');
+                        $('#txtPolicyNumber').val('');
+                        $('#ddlPatientCalegory').val('');
+                        $('#txtAdvanceAmount').val('');
+                        $('#txtPatientType').val('');
+                        $('#txtPatientType').val('');
+                        $('#txtNoOfDays').val('');
+                        $('#txtPatientRegistrationId').val('');
+                        $('#txtlastVisit').val('');
+                        $("#ddlDeptId").val('0').select2();
+                        $("#ddlDoctor").val('').attr('doctor-id', '');
+                        pharmacySale.ConsultedDoctor = '';
+                        pharmacySale.patientRegistrationId = 0;
+                        pharmacySale.PatientDepartmentId = 0;
+                        pharmacySale.isReturnMedicine = false;
+                        pharmacySale.isBillNumber = false;
+                        pharmacySale.patientRegistrationNumber = '';
+                        alert('Patient details not found.');
+                    }
+                    if (response != null && response.billDetails != undefined && response.billDetails != null) {
+                        var bill = response.billDetails;
+
+                        $('#ddlBillNo')
+                            .find('option')
+                            .remove()
+                            .end();
+                        $('#ddlBillNo').append($("<option></option>").attr("value", "").text('---Select Bill No ---'));
+                        $.each(bill, function (i, value) {
+
+                            $('#ddlBillNo').append($("<option></option>").attr("value", value.pharmacySaleId).text(value.billNo));
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+
+        }
+    });
+
+    $('body').off('change', '#ddlstoreId');
+    $('body').on('change', '#ddlstoreId', function () {
+        if (!pharmacySale.isReturnMedicine || !pharmacySale.isBillNumber) {
+            var storeId = $(this).find(':selected').val();
+            $('#ddlProductId')
+                .find('option')
+                .remove()
+                .end();
+
+            $.ajax({
+                url: "/PharmacySale/GetProductByStore/",
+                data: { storeId: storeId },
+                type: "GET",
+                async: false,
+                success: function (result) {
+                    $('#ddlProductId').append($("<option></option>").attr("value", 0).text('---Select Product List ---'));
+                    if (result != null) {
+                        $.each(result, function (i, value) {
+                            $('#ddlProductId').append($("<option></option>").attr("value", value.productInformationId).text(value.productNameFromatted).attr('data-qty', value.transferQuantity)
+                                .attr('class', value.color));
+                        });
+                    }
+                    $('#ddlProductId').val(0).select2();
+
+                    setProductColor();
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+
+    });
+
+    $('body').off('change', '#ddlBillNo');
+    $('body').on('change', '#ddlBillNo', function () {
+        $("#txtQuantity").val('');
+        if ($(this).val() != '') {
+            pharmacySale.isBillNumber = true;
+            $("#tblProductList tbody").html('');
+            pharmacySale.medicineTable = [];
+            $.ajax({
+                url: '/PharmacySale/GetProductByBill',
+                data: { billId: $(this).find(':selected').val() },
+                type: "GET",
+                async: false,
+                success: function (result) {
+                    if (result != null) {
+                        var products = result.billDetails;
+                        var departmentDoctor = result.billDepartmentDoctor;
+                        $('#ddlProductId')
+                            .find('option')
+                            .remove()
+                            .end();
+
+                        $('#ddlProductId').append($("<option></option>").attr("value", 0).text('---Select Product List ---'));
+                        $('#ddlProductId').select2();
+                        if (products != null) {
+                            $.each(products, function (i, value) {
+                                $('#ddlProductId').append($("<option></option>").attr("value", value.productInformationId).text(value.productNameFromatted).attr('data-qty', value.transferQuantity)
+                                    .css('background-color', value.color));
+                            });
+                        }
+                        setProductColor();
+                        if (departmentDoctor != null) {
+                            $("#ddlDeptId").val(departmentDoctor.departmentId).select2();
+                            $("#ddlDoctor").val(departmentDoctor.doctorName).attr('doctor-id', departmentDoctor.doctorId);
+                        }
+                    }
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+        else {
+            pharmacySale.isBillNumber = false;
+            clearFields();
+        }
+    });
+
+
+    //$('body').off('change', '#ddlDeptId');
+    //$('body').on('change', '#ddlDeptId', function () {
+    //    $("#ddlstoreId").select2().focus();
+    //});
+
+    //$('body').off('change', '#ddlstoreId');
+    //$('body').on('change', '#ddlstoreId', function (event) {
+    //    if (event.keyCode == 13) {
+    //        $("#ddlProductId").select2('open');
+    //    }
+    //});
+    //$('body').off('change', '#ddlProductId');
+    //$('body').on('change', '#ddlProductId', function () {
+    //    $("#txtQuantity").focus();
+    //});
+
+    //$('body').off('keypress', '#txtQuantity');
+    //$('body').on('keypress', '#txtQuantity', function (event) {
+
+    //    if (event.keyCode == 13) {
+    //        $("#addProductListItem").trigger('click');
+    //    }
+    //});
+
+
+    $('body').off('click', '#addProductListItem');
+    $('body').on('click', '#addProductListItem', function () {
+
+        if (pharmacySale.isReturnMedicine && $("#ddlBillNo").val() == "") {
+            alert("Please select a bill number");
+            return;
+        }
+
+
+        var selectedProductId = $('#ddlProductId').val();
+        var availableQty = $('#ddlProductId').find(':selected').attr('data-qty') != null && $('#ddlProductId').find(':selected').attr('data-qty') != undefined ? parseInt($('#ddlProductId').find(':selected').attr('data-qty')) : 0;
+        var qty = $('#txtQuantity').val();
+
+        var productName = $('#ddlProductId option:selected').text();
+        var parts = productName.split('-').map(part => part.trim());
+        if (parts.length >= 2) {
+            var batch = parts[1];
+            //console.log("Batch:", batch);
+        }
+
+
+        var ExpiryDate = productName.split('-')[productName.split('-').length - 1]
+        productName = productName.split('-')[0]
+
+        var index = pharmacySale.medicineTable.findIndex(x => x.productId == selectedProductId);
+        if (index != -1) {
+            alert(productName + " : Already added");
+            return;
+        }
+
+        if (qty == "" || qty == "0") {
+            alert("Please enter quantity of medicine!");
+            return;
+        }
+        if ($("#ddlProductId").find(':selected').val() == "" || $("#ddlProductId").find(':selected').val() == "0") {
+            alert("Please select a medicine");
+            return;
+        }
+        if (parseInt(qty) > availableQty) {
+            alert("Medicine quantity can not exceed the available quantity.");
+            return;
+        }
+
+        var stockData = "";
+        $.ajax({
+            url: "/PharmacySale/GetProductDetails/",
+            data: { ProductId: parseInt(selectedProductId) },
+            //type: "POST",
+            dataType: "json",
+            async: false,
+            success: function (result) {
+                stockData = result;
+            },
+            error: function (errormessage) {
+                //alert(.responseText);
+            }
+        });
+
+        if (stockData == null) {
+            alert("stock not available!");
+            return;
+        }
+
+        var gst = stockData.gst == null ? 0 : stockData.gst;
+        var sgst = stockData.sgst == null ? 0 : stockData.sgst;
+        var cgst = stockData.cgst == null ? 0 : stockData.cgst;
+        var saleUnit = stockData.mrp == null ? 0 : stockData.mrp;
+        var amt = stockData.MRP == null ? 0 : stockData.MRP;
+        ExpiryDate = stockData.expiryDate;
+        var totalAmt = parseFloat(qty) * parseFloat(saleUnit);
+        var gstAmt = (totalAmt * gst / 100);
+
+        var totalAmtWithGst = totalAmt + gstAmt;
+        cnt++;
+
+        var productDetails = {
+            Id: cnt,
+            productId: selectedProductId,
+            productName: productName,
+            expiryDate: ExpiryDate,
+            batch: batch,
+            quantity: qty,
+            saleUnit: saleUnit,
+            totalAmt: totalAmt,
+            gstPercentage: gst,
+            totalAmtWithGst: totalAmtWithGst,
+            gstAmt: gstAmt
+        };
+
+        pharmacySale.medicineTable.push(productDetails);
+        if (pharmacySale.medicineTable.length == 1) {
+            $("#tblProductList tbody").html('');
+            $("#txtTotalCharge").val('0');
+            $("#txtGSTAmount").val('0');
+            $("#txtDiscountAmount").val('0');
+            $("#txtGrandTotal").val('0');
+            $("#txtReceivedAmount").val('0');
+            $("#txtTotalDue").val('0');
+        }
+        var htm = "";
+        htm += '<tr id=Row_' + selectedProductId + '>';
+        htm += '<td style="text-align:center;"></td >';
+        htm += '<td style="text-align:center;"> ' + productName + '</td >';
+        htm += '<td style="text-align:center;"> ' + ExpiryDate + '</td >';
+        htm += '<td style="text-align:center;"> ' + batch + '</td >';
+        htm += '<td style="text-align:center;"> ' + qty + '</td >';
+        htm += '<td style="text-align:center;"> ' + saleUnit + '</td >';
+        htm += '<td style="text-align:center;"> ' + totalAmt + '</td >';
+        htm += '<td style="text-align:center;"> ' + gst + '</td >';
+        htm += '<td style="text-align:center;"> <span id="spanTotalAmt_' + cnt + '" >' + totalAmtWithGst + '</span></td >';
+
+        htm += '<td  style="display:none"> <input type="textbox" readonly  id="ProductInformationId_' + cnt + '"  value=' + selectedProductId + '  /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" readonly  id="Batch_' + cnt + '"  value=' + batch + '  /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" readonly id="ProductName_' + cnt + '" value=' + productName + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" readonly id="Quantity_' + cnt + '" value=' + qty + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" readonly id="SalePrice_' + cnt + '" value=' + saleUnit + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" readonly id="Amout_' + cnt + '" value=' + totalAmt + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" readonly id="Gst_' + cnt + '" value=' + gst + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" id="SGST_' + cnt + '" value=' + sgst + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" id="CGST_' + cnt + '" value=' + cgst + '  class="form - control clsChargeTxtBox" /></td >';
+        htm += '<td  style="display:none"> <input type="textbox" id="TotalAmount_' + cnt + '" value=' + totalAmtWithGst + '  class="form - control clsChargeTxtBox" /></td >';
+
+
+        htm += '<td class="col-md-2">';
+        htm += '<span id="spnUpdate_' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="UpdateItemTable(' + selectedProductId + ');" alt="Delete" height="15px;" width="15px"></a></span>';
+
+        //htm += '<td><span id="spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "" class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick=\"DeleteDataListItem("spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "");\" alt="Delete height="15px;" width="15px" ></a ></span></td >';
+        htm += '</td>';
+
+        htm += '</tr >';
+
+        $('#tblProductList tbody').append(htm);
+        updateTableSeial();
+        calculatePayableAmount();
+        $('#ddlProductId').prop('selectedIndex', 0).change();
+        $('#txtQuantity').val('');
+        //$("#ddlProductId").select2('open');
+    });
+
+
+}
+
+function setProductColor() {
+    $("#ddlProductId").select2({
+        templateResult: function (data, container) {
+            if (data.element) {
+                $(container).addClass($(data.element).attr("class"));
+            }
+            return data.text;
+        }
+    });
+}
 
 function PrintPreview(url) {
     let regId = $('#txtPatientRegistrationId').val();
@@ -382,137 +758,48 @@ function loadProducts() {
 }
 
 
-function addProductListItem() {
-    var selectedProductId = $('#ddlProductId').val();
-    var qty = $('#txtQuantity').val();
+function calculatePayableAmount() {
+    var gstAmt = 0;
+    var totalAmount = 0;
+    var grandTotal = 0;
+    var discountAmt = parseFloat($('#txtDiscountAmount').val()) ?? 0;
+    $.each(pharmacySale.medicineTable, function (i, value) {
+        gstAmt += value.gstAmt;
+        totalAmount += value.totalAmt;
+        grandTotal += value.totalAmtWithGst;
 
-    var productName = $('#ddlProductId option:selected').text();
-    var parts = productName.split('-').map(part => part.trim());
-    if (parts.length >= 2) {
-        var batch = parts[1];
-        //console.log("Batch:", batch);
-    }
+    });
+    $('#txtGSTAmount').val(gstAmt.toFixed(2));
+    $('#txtTotalCharge').val(totalAmount.toFixed(2));
+    grandTotal = grandTotal - discountAmt;
+    $('#txtGrandTotal').val(grandTotal.toFixed(2));
+    $('#txtTotalDue').val(grandTotal.toFixed(2));
+    return grandTotal;
+}
 
-    //productName = productName.split('-')
-    //var batch = productName.split('-')[productName.split('-').length - 2]
-    var ExpiryDate = productName.split('-')[productName.split('-').length - 1]
-    productName = productName.split('-')[0]
-
-    var retValidate = productCheckValidation(productName);
-    if (retValidate == "1") {
-        alert(productName + " : Already added");
-        return;
-    }
-    else if (qty == "") {
-        alert("Please enter quentity!");
-        return;
-    }
-    var stockData = "";
-    $.ajax({
-        url: url_GetProductDetails,
-        data: { ProductId: parseInt(selectedProductId) },
-        //type: "POST",
-        dataType: "json",
-        async: false,
-        success: function (result) {
-            stockData = result;
-        },
-        error: function (errormessage) {
-            //alert(.responseText);
-        }
+function updateTableSeial() {
+    $('#tblProductList tbody tr').each(function (index) {
+        $(this).find('td:nth-child(1)').html(index + 1);
     });
 
-    if (stockData == null) {
-        alert("stock not available!");
-        return;
-    }
-
-    var gst = stockData.gst == null ? 0 : stockData.gst;
-    var sgst = stockData.sgst == null ? 0 : stockData.sgst;
-    var cgst = stockData.cgst == null ? 0 : stockData.cgst;
-    var saleUnit = stockData.saleUnit == null ? 0 : stockData.saleUnit;
-    var amt = stockData.saleUnit == null ? 0 : stockData.saleUnit;
-    ExpiryDate = stockData.expiryDate;
-    var totalAmt = parseFloat(qty) * parseFloat(saleUnit);
-    //Gst calculatio
-    totalAmt = CalculateGST(totalAmt, gst);
-    cnt++;
-    var htm = "";
-    htm += '<tr id=Row_' + cnt + '>';
-    htm += '<td style="text-align:center;">' + selectedProductId + '</td >';
-    htm += '<td style="text-align:center;"> ' + productName + '</td >';
-    htm += '<td style="text-align:center;"> ' + ExpiryDate + '</td >';
-    htm += '<td style="text-align:center;"> ' + batch + '</td >';
-    htm += '<td style="text-align:center;"> ' + qty + '</td >';
-    htm += '<td style="text-align:center;"> ' + saleUnit + '</td >';
-    htm += '<td style="text-align:center;"> ' + totalAmt + '</td >';
-    htm += '<td style="text-align:center;"> ' + gst + '</td >';
-    htm += '<td style="text-align:center;"> <span id="spanTotalAmt_' + cnt + '" >' + totalAmt + '</span></td >';
-
-    htm += '<td  style="display:none"> <input type="textbox" readonly  id="ProductInformationId_' + cnt + '"  value=' + selectedProductId + '  /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" readonly  id="Batch_' + cnt + '"  value=' + batch + '  /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" readonly id="ProductName_' + cnt + '" value=' + productName + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" readonly id="Quantity_' + cnt + '" value=' + qty + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" readonly id="SalePrice_' + cnt + '" value=' + saleUnit + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" readonly id="Amout_' + cnt + '" value=' + totalAmt + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" readonly id="Gst_' + cnt + '" value=' + gst + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" id="SGST_' + cnt + '" value=' + sgst + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" id="CGST_' + cnt + '" value=' + cgst + '  class="form - control clsChargeTxtBox" /></td >';
-    htm += '<td  style="display:none"> <input type="textbox" id="TotalAmount_' + cnt + '" value=' + totalAmt + '  class="form - control clsChargeTxtBox" /></td >';
-
-
-    htm += '<td class="col-md-2">';
-    htm += '<span id="spnUpdate_' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="UpdateItemTable(' + cnt + ');" alt="Delete" height="15px;" width="15px"></a></span>';
-
-    //htm += '<td><span id="spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "" class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick=\"DeleteDataListItem("spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "");\" alt="Delete height="15px;" width="15px" ></a ></span></td >';
-    htm += '</td>';
-
-    htm += '</tr >';
-
-    $('#tblProductList tbody').append(htm);
-
-
-    $('#ddlProductId').prop('selectedIndex', 0).change();
-    $('#txtQuantity').val('');
 }
 function UpdateItemTable(id) {
     var value = $('#Amout_' + id).val();
-    var price = $('#SalePrice_' + id).val();
-    var gst = $('#Gst_' + id).val();
-    var gstAmt = (price * gst / 100);
-
     $('#Row_' + id).closest("tr").remove();
+    updateTableSeial();
+    var index = pharmacySale.medicineTable.findIndex(x => x.productId == id);
 
+    pharmacySale.medicineTable.splice(index, 1);
     if (value == undefined || value == "" || value == null) {
         value = 0;
     }
-    var totalAmount = parseFloat($('#txtTotalCharge').val()) - parseFloat(value);
-    $('#txtTotalCharge').val(totalAmount);
 
-    var gt = parseFloat($('#txtGSTAmount').val()) - parseFloat(gstAmt);
-    $('#txtGSTAmount').val(gt);
-
-    var grndTotal = parseFloat($('#txtGrandTotal').val()) - parseFloat(value);
-    $('#txtGrandTotal').val(grndTotal);
-    var r = 0;
-    if ($('#txtReceivedAmount').val() == '' || $('#txtReceivedAmount').val() == undefined) {
-        r = 0;
-    } else {
-        r = parseFloat($('#txtReceivedAmount').val());
-    }
-    $('#txtTotalDue').val(grndTotal - r);
+    var grandTotal = calculatePayableAmount();
+    var recieved = ($('#txtReceivedAmount').val() == '' && $('#txtReceivedAmount').val() == undefined) ? parseFloat($('#txtReceivedAmount').val()) : 0;
+    recieved = recieved.toFixed(2);
+    $('#txtTotalDue').val(grandTotal - recieved);
 }
 
-function CalculateGST(amt, gst) {
-    //gst calculation
-    var gstAmt = (amt * gst / 100);
-    var tot_price = gstAmt + amt;
-    //tot_price = tot_price - parseFloat(disAMt);
-
-    //$('#Amount_' + i).val(tot_price);
-    CaluclationTotlAmount(tot_price, gstAmt);
-    return tot_price;
-}
 
 function CaluclationTotlAmount(totolAmt, gstAmt) {
 
@@ -526,30 +813,32 @@ function CaluclationTotlAmount(totolAmt, gstAmt) {
     $('#txtTotalDue').val($('#txtGrandTotal').val());
 }
 
-function DiscountCaluculation() {
-    $('#txtGrandTotal').val(parseFloat($('#txtTotalCharge').val()) - parseFloat($('#txtDiscountAmount').val()));
-}
 
 function AddAdvancePayment() {
     if ($('#chkAdvancePayment').is(":checked") == true) {
         $('#txtAdvanceAmount1').val($('#txtAdvanceAmount').val());
         $('#txtReceivedAmount,#txtTotalDue').val('0');
     }
-    else
+    else {
         $('#txtAdvanceAmount1').val('0');
+        $("#txtDiscountAmount").trigger('onblur');
+    }
 
 }
 function DueAmountCalculation() {
-
-    var advAmt = parseFloat($('#txtAdvanceAmount1').val());
-    var recAmt = parseFloat($('#txtReceivedAmount').val());
-
-    if (advAmt > recAmt) {
+    var advAmt = ($("#txtAdvanceAmount").val() != null && $("#txtAdvanceAmount").val() != "") ? $("#txtAdvanceAmount").val() : 0;
+    pharmacySale.advanceAmount = parseFloat(advAmt).toFixed(2);
+    pharmacySale.receivedAmount = ($('#txtReceivedAmount').val() != null && $('#txtReceivedAmount').val() != "") ? $('#txtReceivedAmount').val() : 0;
+    pharmacySale.receivedAmount = parseFloat(pharmacySale.receivedAmount).toFixed(2);
+    var grandTotal = ($("#txtGrandTotal").val() != null && $("#txtGrandTotal").val() != "") ? $("#txtGrandTotal").val() : 0;
+    if (pharmacySale.advanceAmount > pharmacySale.receivedAmount) {
         alert("Advance amount available!");
         $('#txtReceivedAmount').val('0');
         return;
     }
-    $('#txtTotalDue').val(parseFloat($('#txtGrandTotal').val()) - recAmt);
+    var dueAmount = grandTotal - parseFloat(pharmacySale.receivedAmount)
+    $('#txtTotalDue').val(dueAmount.toFixed(2));
+    pharmacySale.dueAmount = dueAmount;
 }
 
 function DeleteDataListItem(element) {
@@ -661,6 +950,78 @@ function SearchPharmacySalDetails(Ison) {
     $('#tbodyPhSaleReport').append(htm);
 }
 
+$('body').off('click', '#btnSaveBilling');
+$('body').on('click', '#btnSaveBilling', function (event) {
+
+    if (pharmacySale.patientRegistrationId == 0 || pharmacySale.patientRegistrationId == '')
+        alert("Please select a patient!");
+    else if (pharmacySale.isReturnMedicine == true && ($("#ddlBillNo").find(':selected').val() == 0 || $("#ddlBillNo").find(':selected').val() == '')) {
+        alert("Please select a bill number!");
+        return;
+    }
+    else if ($("#ddlDeptId").find(':selected').val() == 0 || $("#ddlDeptId").find(':selected').val() == '') {
+        alert("Please select department!");
+        return;
+    }
+    else {
+
+        var patientBill = {
+            patientRegistrationId: pharmacySale.patientRegistrationId,
+            registrationNumber: pharmacySale.patientRegistrationNumber,
+            isReturnBill: pharmacySale.isReturnMedicine,
+            billId: pharmacySale.isReturnMedicine == true ? $("#ddlBillNo").find(':selected').val() : 0,
+            storeId: $("#ddlstoreId").find(':selected').val(),
+            departmentId: $("#ddlDeptId").find(':selected').val(),
+            isAdvanceAmount: $("#chkAdvancePayment").prop('checked'),
+            advanceAmount: $("#txtAdvanceAmount").val(),
+            doctorId: $("#ddlDoctor").attr('doctor-id'),
+            receivedAmount: $("#txtReceivedAmount").val(),
+            discountAmount: $("#txtDiscountAmount").val(),
+            paymentMode: $("#ddlPaymentMode").find(':selected').val(),
+            dueAmount: $("#txtTotalDue").val()
+        };
+
+        var billPayment = {
+            patientBill: patientBill,
+            billProductItem: pharmacySale.medicineTable
+        };
+
+        if (pharmacySale.medicineTable.length > 0) {
+            $("#btnSaveBilling").attr('disabled', 'disabled');
+            $("#btnSaveBilling").text('Saving...');
+            $.ajax({
+                url: "/PharmacySale/PostBill",
+                data: { billPayment: billPayment },
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    if (data != null && data.isSuccess) {
+                        alert("Success");
+                        window.location.href = url_ManagePharmacySale;
+                    }
+                    else if (data != null && !data.isSuccess) {
+                        alert(data.message);
+                        $("#btnSaveBilling").removeAttr('disabled');
+                        $("#btnSaveBilling").text('Save');
+                    }
+                    else {
+                        $("#btnSaveBilling").removeAttr('disabled');
+                        $("#btnSaveBilling").text('Save');
+                    }
+                },
+                error: function (errormessage) {
+                    $("#btnSaveBilling").removeAttr('disabled');
+                    $("#btnSaveBilling").text('Save');
+                }
+            });
+        }
+        else {
+            alert("Please enter medicine!");
+            return;
+        }
+    }
+});
+
 function SaveBilling() {
 
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
@@ -755,7 +1116,7 @@ function SaveBilling() {
             dataType: "json",
             success: function (data) {
                 alert(data);
-                window.location.href = url_ManagePharmacySale;
+                //window.location.href = url_ManagePharmacySale;
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);
@@ -763,11 +1124,12 @@ function SaveBilling() {
         });
     }
 }
+
 // Add event listener for CTRL+S
 document.addEventListener('keydown', function (event) {
     if (event.ctrlKey && event.keyCode == 83) { // CTRL+S
         // Call SaveBilling function when CTRL+S is pressed
-        SaveBilling();
+        $("#btnSaveBilling").trigger('click');
         event.preventDefault(); // Prevent the default browser behavior (e.g., saving the page)
     }
 });
@@ -780,15 +1142,18 @@ function setPatientType() {
 
 function getdoctorName() {
 
-    var deptid = $('#ddlDeptId').val();
+    var deptid = $('#ddlDeptId').find(":selected").val();
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
     $.ajax({
-        url: url_GetDoctorNameByDept,
-        data: { deptid: deptid },
+        url: "/PharmacySale/GetDoctorbyDepartmentVisit/",
+        data: { department: deptid, patientId: patientRegistrationId },
         type: "GET",
         async: false,
         success: function (data) {
-            $('#ddlDoctor').val(data);
+
+            $('#ddlDoctor').val('').removeAttr('doctor-id');
+            if (data != null)
+                $('#ddlDoctor').val(data.doctorName).attr('doctor-id', data.doctorId);;
         },
         error: function (errormessage) {
             alert(errormessage);
@@ -1009,8 +1374,6 @@ function PayDue(id) {
 }
 
 function GetEditPO(id) {
-
-    alert(id);
 
     $('#exampleModal').modal('show');
     $.ajax({

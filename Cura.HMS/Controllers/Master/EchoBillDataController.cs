@@ -24,13 +24,12 @@ namespace Cura.HMS.Controllers.Master
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-        private readonly IComplexTypeRepository<EchoBillItems> _echoBill;
-
-        public EchoBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<EchoBillItems> echoBill)
+        private readonly IUnitOfWork _uow;
+        public EchoBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _echoBill = echoBill.GetSpRepository();
+            _uow = uow;
         }       
         public async Task<IActionResult> Index()
         {
@@ -195,7 +194,7 @@ namespace Cura.HMS.Controllers.Master
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _echoBill = _uow.GetSpRepository<EchoBillItems>();
                 await _echoBill.GetMultiResultSetDataAsync("SP_GetEchoBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

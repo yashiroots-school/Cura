@@ -18,7 +18,12 @@ namespace CuraHMS.Data.Models
         public string SortOrder => Columns != null && Order != null && Order.Length > 0 ? (Columns[Order[0].Column].Data + (Order[0].Dir == DtOrderDir.Desc ? " " + Order[0].Dir : string.Empty)) : null;
         public IEnumerable<string> AdditionalValues { get; set; }
         public string Value { get; set; }
-
+        public DateTime? startDate { get; set; }
+        public DateTime? endDate { get; set; }
+        public int? Deptid { get; set; }
+        public int? categoryId { get; set; }
+        public int? patientType { get; set; }
+        public bool? bAayushman { get; set; }
 
     }
     public class DtColumn

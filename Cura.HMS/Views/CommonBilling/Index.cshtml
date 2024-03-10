@@ -8,6 +8,7 @@
         text-align: center;
     }
 </style>
+<link rel="stylesheet" type="text/css" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 <div class="container">
     <div class="row">
         <div class="col-md-6">
@@ -21,9 +22,91 @@
 
 <div class="border">
     <div class="container" style="padding">
+        <div class="row" style="display:none;">
+            <div class="row col-md-12" style="padding-top: 30px;">
+                <div class="col-8">
+                    Aayushman
+                    <div class="btn-group btn-toggle" style="padding:20px;">
+                        <button class="btn btn-sm btn-default" id="on" onclick="ChangeOn()">ON</button>
+                        <button class="btn btn-sm btn-primary" id="off" onclick="ChangeOff()">OFF</button>
+                        <input id="aayushman" type="text" value="" style="display:none;" />
+                    </div>
+                </div>
+                <div class="col-md-4" style="text-align:right;">
+                    <div class="form-group" style="padding-top:20px;">
+                        <input type="button" id="" class="form-control btn btn-primary" onclick="SearchCommonBilling()" style="width:70px;" value="Search" />
+                        @*@if (ViewBag.IsView)
+                        {*@
+                        <input type="button" id="" class="form-control btn btn-primary" onclick="PharmacySalePDF('PSC')" style="width:70px;" value="PDF" />
+                        <input type="button" id="" class="form-control btn btn-primary" onclick="PharmacySaleExcel('PSC')" style="width:70px;" value="Excel" />
+                        @*}*@
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="row col-md-12" style="padding-top: 30px;">
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="">From Date:</label>
+                        <input type="date" class="form-control" id="FromDate_" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
+                        <input type="date" class="form-control" id="ToDate_" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select class="form-control" id="ddlDeptId_">
+                            <option value=""> --Select--</option>
+                            @foreach (var item in @Model.Department)
+                            {
+                                <option value="@item.DeptId">@item.DeptName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Patient Type</label>
+                        <select id="ddlPatientCategory" class="form-control">
+                            <option value=""> --Select--</option>
+                            @foreach (var item in @Model.DataListItem)
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>InPatient/OutPatient</label>
+                        <select id="ddlPatientType" class="form-control">
+                            <option value="0">Select</option>
+                            <option value="1">InPatient</option>
+                            <option value="2">OutPatient</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2" style="text-align:right;">
+                    <div class="form-group" style="padding-top:20px;">
+                        <input type="button" id="" class="form-control btn btn-primary" onclick="SearchCommonBilling()" style="width:70px;" value="Search" />
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
-                <!-- col-msx-12 started -->
+                @*<label>Start date:</label>
+                <input id="startdate" type="date" class="datepicker"></input>
+                <label>End date:</label>
+                <input id="enddate" type="date" class="datepicker"></input>*@
                 <table class="table table-bordered" id="tblPOReport">
                     <thead style="background-color: #3c6b9a; color: white;">
                         <tr>
@@ -90,7 +173,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Insurance Provider</label>
-                            <input type="text" readonly="readonly" id="BilltxtInsuranceProvider" class="form-control          />
+                            <input type="text" readonly="readonly" id="BilltxtInsuranceProvider" class="form-control" />
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -432,7 +515,7 @@
     <script src="@Url.Content("~/Script/Master/CommonBilling.js")"></script>
     <script src="@Url.Content("~/Script/Master/EchoBill.js")"></script>
     <script type="text/javascript">
-        var url_load = '@Url.Content("~/CommonBilling/LoadTable/")';
+        var url_load = '@Url.Content("~/CommonBilling/LoadDataTable/")';
         getPemissions();
         LoadData();
     </script>

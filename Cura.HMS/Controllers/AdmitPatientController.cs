@@ -26,17 +26,13 @@ namespace Cura.HMS.Controllers
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;       
-        private readonly IComplexTypeRepository<InPatientBillingReport> _inpatienteData;
-        private readonly IComplexTypeRepository<AdvanceAmountDTO> _advanceAmountDTO;
-        private readonly IComplexTypeRepository<PatientBedMovementTrackingDTO> _bedtransferDTO;
-        
-        public AdmitPatientController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<InPatientBillingReport> inpatienteData, IDapperUnitOfWork<AdvanceAmountDTO> advanceAmountDTO, IDapperUnitOfWork<PatientBedMovementTrackingDTO> bedtransferDTO)
+        private readonly IUnitOfWork _uow;
+
+        public AdmitPatientController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _inpatienteData = inpatienteData.GetSpRepository();
-            _advanceAmountDTO = advanceAmountDTO.GetSpRepository();
-            _bedtransferDTO = bedtransferDTO.GetSpRepository();
+            _uow = uow;
         }
         
 
@@ -930,7 +926,7 @@ namespace Cura.HMS.Controllers
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _bedtransferDTO = _uow.GetSpRepository<PatientBedMovementTrackingDTO>();
                 await _bedtransferDTO.GetMultiResultSetDataAsync("SP_GetBedTransfer", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)
@@ -981,7 +977,7 @@ namespace Cura.HMS.Controllers
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _bedtransferDTO = _uow.GetSpRepository<PatientBedMovementTrackingDTO>();
                 await _bedtransferDTO.GetMultiResultSetDataAsync("SP_GetBedTransferByPatientId", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)
@@ -1610,7 +1606,7 @@ namespace Cura.HMS.Controllers
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _inpatienteData = _uow.GetSpRepository<InPatientBillingReport>();
                 await _inpatienteData.GetMultiResultSetDataAsync("SP_GetInPatientBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)
@@ -1661,7 +1657,7 @@ namespace Cura.HMS.Controllers
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _advanceAmountDTO = _uow.GetSpRepository<AdvanceAmountDTO>();
                 await _advanceAmountDTO.GetMultiResultSetDataAsync("SP_Getadvanceamountreceive", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

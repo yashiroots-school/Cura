@@ -24,12 +24,12 @@ namespace Cura.HMS.Controllers.Master
         
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-        private readonly IComplexTypeRepository<XrayBillItems> _xrayBill;
-        public XrayBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<XrayBillItems> xrayBill)
+        private readonly IUnitOfWork _uow;
+        public XrayBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _xrayBill = xrayBill.GetSpRepository();
+            _uow = uow;
         }
         public void GetPermissionsForCurrentUser()
         {
@@ -216,8 +216,8 @@ namespace Cura.HMS.Controllers.Master
             userParam.Add("@pagesize", dtParameters.Length.ToString());
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
-            {               
-               
+            {
+                var _xrayBill = _uow.GetSpRepository<XrayBillItems>();
                 await _xrayBill.GetMultiResultSetDataAsync("SP_GetXrayBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

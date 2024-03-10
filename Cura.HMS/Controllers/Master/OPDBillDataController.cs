@@ -24,13 +24,12 @@ namespace Cura.HMS.Controllers.Master
 
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-        private readonly IComplexTypeRepository<OPDBillItems> _opdBill;
-
-        public OPDBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IDapperUnitOfWork<OPDBillItems> opdBill)
+        private readonly IUnitOfWork _uow;
+        public OPDBillDataController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-            _opdBill = opdBill.GetSpRepository();
+            _uow = uow;
         }
         public void GetPermissionsForCurrentUser()
         {
@@ -219,7 +218,7 @@ namespace Cura.HMS.Controllers.Master
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             try
             {
-
+                var _opdBill = _uow.GetSpRepository<OPDBillItems>();
                 await _opdBill.GetMultiResultSetDataAsync("SP_GetOPDBill", userParam, (multiResult) =>
                 {
                     if (multiResult is GridReader multiResultReader)

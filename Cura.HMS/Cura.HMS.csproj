@@ -41,6 +41,19 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Views\PharmacySale\Create.cshtml" />
+    <None Include="Views\PharmacySale\ExpiryMedicine.cshtml" />
+    <None Include="Views\PharmacySale\ExpiryReportPDF.cshtml" />
+    <None Include="Views\PharmacySale\Index.cshtml" />
+    <None Include="Views\PharmacySale\PharmacySaleCSPDF.cshtml" />
+    <None Include="Views\PharmacySale\PharmacySaleCSReport.cshtml" />
+    <None Include="Views\PharmacySale\PharmacySalePDF.cshtml" />
+    <None Include="Views\PharmacySale\PharmacySaleReport.cshtml" />
+    <None Include="Views\PharmacySale\PrintBillReport.cshtml" />
+    <None Include="Views\PharmacySale\ReturnIndex.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Update="Views\AdvanceBilling\Index.cshtml">
       <Pack>$(IncludeRazorContentInPack)</Pack>
     </Content>

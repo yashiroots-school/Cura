@@ -5,12 +5,14 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Threading.Tasks;
+using Attributes = CuraHMS.DAL.Attributes;
 
 namespace CuraHMS.Data.Models.Tables
 {
+    [Attributes.Table(Name= "Tb_Staff")]
     public class Tb_Staff
     {
-        [Key]
+        [Key, Attributes.Identifier]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long StaffId { get; set; }
         public string StaffName { get; set; }

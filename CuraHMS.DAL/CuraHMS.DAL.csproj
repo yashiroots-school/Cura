@@ -6,11 +6,9 @@
 
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.0.35" />
+    <PackageReference Include="Dapper.ParameterExtensions" Version="2018.2.28.1" />
     <PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\CuraHMS.Data\CuraHMS.Data.csproj" />
+    <PackageReference Include="Unity" Version="4.0.1" />
   </ItemGroup>
 
 </Project>
