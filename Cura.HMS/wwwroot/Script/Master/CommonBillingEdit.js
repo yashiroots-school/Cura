@@ -166,7 +166,7 @@ CommonBill.CheckAdavanceAddOrRemove = function () {
 }
 
 CommonBill.ReceivedAmountCheck = function () {
-    debugger;
+   
     var recieved = $("#totalRecieved").val() != null && $("#totalRecieved").val() != undefined && $("#totalRecieved").val() != '' ? parseFloat($("#totalRecieved").val()) : 0.00;
     CommonBill.receivedBalance = recieved;
 
@@ -458,7 +458,7 @@ function updateAmount(srno) {
 }
 
 function updateDiscount(srno) {
-    debugger;
+   
     var rec = $('#rec_' + srno).val() != null && $('#rec_' + srno).val() != undefined ? parseFloat($('#rec_' + srno).val()) : 0.00;
     var disc = $('#Discount_' + srno).val() != null && $('#Discount_' + srno).val() != undefined ? parseFloat($('#Discount_' + srno).val()) : 0.00;
     var total = $('#TotalAmount_' + srno).val() != null && $('#TotalAmount_' + srno).val() != undefined ? parseFloat($('#TotalAmount_' + srno).val()) : 0.00;
