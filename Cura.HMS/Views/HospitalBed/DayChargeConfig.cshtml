@@ -40,7 +40,12 @@
                 <div class="col-md-6">
                     <label>Type of Charge</label>
                     <div class="form-group">
-                        @Html.TextBoxFor(model => model.ChargeName, new { @class = "form-control" })
+                        @Html.DropDownListFor(model => model.ChargeName, new List<SelectListItem>
+{
+    new SelectListItem{ Text="Full Day", Value = "Full Day" },
+    new SelectListItem{ Text="Half Day", Value = "Half Day" }    
+ }, "Select", new { @class = "form-control" })
+                        @*@Html.TextBoxFor(model => model.ChargeName, new { @class = "form-control" })*@
                         <span class="failureStyle" id="errorChargeName" style="display:none;">Please enter a name for the type of charge.</span>
                         <span class="failureStyle" id="errorChargeNameExists" style="display:none;">Charge already exists!</span>
                     </div>
@@ -70,6 +75,14 @@
                     <label>Number of Hours</label>
                     <div class="form-group">
                         @Html.TextBoxFor(model => model.Hours, new { @class = "form-control", @readonly = true })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>Bed Type</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(model => model.RoomType, new SelectList(Model.RoomType), "Select", new { @class = "form-control" })
+                        <span class="failureStyle" id="errorRoomType" style="display:none;">Please select a bed type!</span>
+                        <span class="failureStyle" id="errorRoomTypeExists" style="display:none;">Cost already defined for this bed!</span>
                     </div>
                 </div>
             </div>

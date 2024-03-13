@@ -290,6 +290,7 @@ namespace Cura.HMS.Controllers
         {
             DayChargeConfigViewModel model = new DayChargeConfigViewModel();
             model.Data = _context.Tb_DayChargeConfiguration.ToList();
+            model.RoomType = _context.Tb_BuildingRoonDetails.Select(x => x.RoomType).Distinct().ToList();
             model.successMsg = statusMsg;
             model.errorMsg = errorMsg;
             ViewBag.Page = "HospitalSetup";
@@ -298,7 +299,7 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public ActionResult AddDayChargeConfig(string ChargeName, string RatePercentage, string FromTime, string ToTime, string Hours)
+        public ActionResult AddDayChargeConfig(string ChargeName, string RatePercentage, string FromTime, string ToTime, string Hours, string RoomType)
         {
             decimal rate = 0.00m;
             string errorMsg = string.Empty;
@@ -311,6 +312,7 @@ namespace Cura.HMS.Controllers
                 setup.FromTime = FromTime;
                 setup.ToTime = ToTime;
                 setup.Hours = Hours;
+                setup.RoomType = RoomType;
                 _context.Add(setup);
                 _context.SaveChanges();
 

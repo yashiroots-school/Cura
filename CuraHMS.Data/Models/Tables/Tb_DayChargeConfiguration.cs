@@ -13,6 +13,8 @@ namespace CuraHMS.Data.Models.Tables
         public decimal RatePercentage { get; set; }
         public string FromTime { get; set; }
         public string ToTime { get; set; }
-        public string Hours { get; set; }
+        public string Hours { get; set; }        
+        public string RoomType { get; set; }
+        
     }
 }

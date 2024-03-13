@@ -16,6 +16,7 @@ namespace Cura.HMS.Viewmodels
         public List<string> ToTimeList { get; set; }
         public string Hours { get; set; }
         public List<Tb_DayChargeConfiguration> Data { get; set; }
+        public List<string> RoomType { get; set; }
         public string successMsg { get; set; }
         public string errorMsg { get; set; }
 
@@ -24,6 +25,7 @@ namespace Cura.HMS.Viewmodels
             this.Data = new List<Tb_DayChargeConfiguration>();
             this.FromTimeList = new List<string>();
             this.ToTimeList = new List<string>();
+            this.RoomType = new List<string>();
             for (int i = 0; i < 24; i++)
             {
                 FromTimeList.Add(string.Format("{0}:{1}", i.ToString("00"), "00"));

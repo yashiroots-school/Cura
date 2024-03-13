@@ -7,7 +7,7 @@
 <div class="container">
     <div class="row">
         <div class="col-md-6">
-           
+
             <h3>Admit Patient</h3>
         </div>
         <div class="col-sm-6">
@@ -29,7 +29,7 @@
                     <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
                     @*<li><a href="/AdmitPatient/Billing">Billing</a></li>*@
                     @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
-        <li><a href="death-certificate.html">Death Certificate</a></li>*@
+                        <li><a href="death-certificate.html">Death Certificate</a></li>*@
                 </ul>
             </div>
         </div>
@@ -46,19 +46,35 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
-                    <label>Name</label>
-                    <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
-									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                        <input type="text" id="txtPatientName" class="form-control">
-                    </a>
+                    <input type="hidden" value="" id="txtNoOfDays" class="form-control">
+                    <label>Card No</label>
+                    <input type="text" id="CardNo" class="form-control">
+                    <input type="button" style="display:none;" id="btnDummy" />
+                    <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
-                    <label>Card No</label>
-                    <input type="text" id="CardNo" class="form-control">
+                    <label>Name</label>
+                    <input type="text" id="txtPatientName" class="form-control">
                 </div>
             </div>
+            @*<div class="col-md-6">
+                    <div class="form-group">
+                        <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                        <label>Name</label>
+                        <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+                                        'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                            <input type="text" id="txtPatientName" class="form-control">
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Card No</label>
+                        <input type="text" id="CardNo" class="form-control">
+                    </div>
+                </div>*@
         </div>
         <div class="row">
             <div class="col-md-6">
@@ -108,12 +124,12 @@
                         <label>Title</label><label style="color:red">*</label>
                         <input type="text" name="Title" id="Title" placeholder="" class="form-control">
                         @*<select id="Title" name="Title" class="form-control">
-            <option value="">--Select Title--</option>
-            @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
-            {
-                <option value="@item.DataListItemId">@item.DataListItem</option>
-            }
-        </select>*@
+                                <option value="">--Select Title--</option>
+                                @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                {
+                                    <option value="@item.DataListItemId">@item.DataListItem</option>
+                                }
+                            </select>*@
                     </div>
                 </div>
                 <div style="width: 78%; float: right;">
@@ -123,9 +139,9 @@
                     </div>
                 </div>
                 @*<div class="form-group">
-                    <label>C/O</label>
-                    <input type="text" name="CareOf" id="CareOf" placeholder="" class="form-control">
-                </div>*@
+                        <label>C/O</label>
+                        <input type="text" name="CareOf" id="CareOf" placeholder="" class="form-control">
+                    </div>*@
             </div>
         </div>
         <div class="row">
@@ -163,9 +179,9 @@
             </div>
             <div class="col-md-6">
                 @*<div class="form-group">
-                    <label>IDPI Number</label>
-                    <input type="text" id="IDBINumber" class="form-control">
-                </div>*@
+                        <label>IDPI Number</label>
+                        <input type="text" id="IDBINumber" class="form-control">
+                    </div>*@
                 <div class="form-group">
                     <label>Language</label>
                     <select class="form-control" id="language">
@@ -265,6 +281,69 @@
     <script src="~/Script/Master/AdmitPatient.js"></script>
     <script type="text/javascript">
         LoadCurrentDate();
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#CardNo").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: "/HospitalVisit/PatientCardNo",
+                        type: "POST",
+                        dataType: "json",
+                        data: { Prefix: request.term },
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return { label: item, value: item };
+                            }))
+
+                        }
+                    })
+
+                },
+                autoFill: true,
+                select: function (event, ui) {
+                    $.ajax({
+                        url: "/HospitalVisit/PatientDetailsNew",
+                        type: "POST",
+                        dataType: "json",
+                        data: { cardno: ui.item.value },
+                        success: function (data) {
+                            if (data.length > 0) {                                                              
+                                if (data[0].patientRegistrationId != null) {
+                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                                }
+                                if (data[0].name != null) {
+                                    $('#txtPatientName').val(data[0].name);
+                                }
+                                if (data[0].age != null) {
+                                    $('#age').val(data[0].age);
+                                }
+                                if (data[0].address != null) {
+                                    $('#Address').val(data[0].address);
+                                }
+                                if (data[0].aadhaarNumber != null) {
+                                    $('#AadhaarNum').val(data[0].aadhaarNumber)                                    
+                                }
+                                if (data[0].sex != null) {                                   
+                                    if (data[0].sex == "Male") {
+                                        $("#Male").prop("checked", true);
+                                    } else if (data[0].sex == "Female") {
+                                        $("#Female").prop("checked", true);
+                                    } else {
+                                        $("#Other").prop("checked", true);
+                                    }  
+                                }
+                                
+                                if (data[0].contactNumber != null) {
+                                    $('#ContNum').val(data[0].contactNumber);
+                                }
+                            }
+
+                        }
+                    })
+                }
+            });
+        })
     </script>
 }
 
