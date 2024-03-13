@@ -1,3 +1,11 @@
+
+IF EXISTS ( SELECT  *
+            FROM    sys.objects
+            WHERE   object_id = OBJECT_ID(N'VW_PharmacyBill')
+                    AND type IN ( N'V') ) 
+DROP View VW_PharmacyBill
+
+Go
 CREATE View VW_PharmacyBill
 AS
 SELECT PharmacySaleId as pharmacySaleId,PatientName as patientName,CardNo as uhid,BillNo as BillNo,CAST('0' as bit) bReturn, p.CreatedBy, (

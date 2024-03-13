@@ -27,10 +27,10 @@ function LoadData() {
 
             { data: "srNo" },
             { data: "name" },
-            { data: "receivedAmount" },
-            { data: "totalAmount" },
-            { data: "discountAmount" },
-            { data: "dueAmount" },
+            { data: "cardNo" },
+            { data: "patientType" },
+            { data: "contactNumber" },
+            { data: "lastBillDatestring" },
             {
                 //data: "paitentId",
                 render: function (data, type, row) {
@@ -150,7 +150,7 @@ function Edititems(id) {
 function GetPrintCommonBill(id) {
     
     $('#txtId').val(id);
-    window.open('/CommonBilling/PrintCommonBill/' + id);
+    window.open('/CommonBilling/PrintCommonBillReport?PatientId=' + id);
 }
 
 

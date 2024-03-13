@@ -141,7 +141,7 @@ BEGIN
 
     END;
 
-	SELECT 'Success' AS Message , CAST('1' AS BIT) AS IsSuccess
+	SELECT 'Success' AS Message , CAST('1' AS BIT) AS IsSuccess, @pharmacyId as billid, @isReturnBill as isRetrun
 
 	COMMIT
 

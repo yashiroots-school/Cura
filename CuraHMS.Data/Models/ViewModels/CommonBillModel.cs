@@ -28,4 +28,23 @@ namespace CuraHMS.Data.Models.ViewModels
         //public List<Tb_InPatientBilling> Tb_InPatientBilling { get; set; }
         //public List<Tb_AmbulanceBill> Tb_AmbulanceBill { get; set; }
     }
+
+    public class CommonBillListModel
+    {
+        public int SrNo { get; set; }
+        public long PaitentId { get; set; }
+        public string Name { get; set; }
+        public string CardNo { get; set; }
+        public string ContactNumber { get; set; }
+        public DateTime? lastBillDate { get; set; }
+        public int TotalRowCount { get; set; }
+        public string PatientType { get; set; }
+        public string lastBillDatestring
+        {
+            get
+            {
+                return lastBillDate.HasValue ? lastBillDate.GetValueOrDefault().ToString("dd/MM/yyyy") : "";
+            }
+        }
+    }
 }

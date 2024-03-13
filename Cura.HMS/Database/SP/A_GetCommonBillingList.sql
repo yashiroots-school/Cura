@@ -33,9 +33,11 @@ BEGIN
 	END
 	
 	SELECT t.* INTO #tbBillingData FROM(
-	select tb.PatientRegistrationId,tb.CardNo,tb.Name ,SUM(totalAmount)totalAmount ,SUM(DueAmount) as DueAmount,SUM(DiscountAmount) as DiscountAmount,SUM(ReceivedAmount) as ReceivedAmount
+	select tb.PatientRegistrationId,tb.CardNo,tb.Name,tb.ContactNumber ,SUM(totalAmount)totalAmount ,SUM(DueAmount) as DueAmount,SUM(DiscountAmount) as DiscountAmount,SUM(ReceivedAmount) as ReceivedAmount,Max(date) as lastBillDate,
+	DataListItem
     from VW_CommonBillingTableData t 
     JOIN Tb_PatientRegistration tb on t.PatientRegistrationId=tb.PatientRegistrationId
+	LEFT JOIN dbo.Tb_DataListItem ON DataListItemId = PatientType
     WHERE 
    (isnull(@categoryId,'')=''  OR PatientType=isnull(@categoryId,PatientType) )AND
     ( (isnull(@startDate,'')='' or isnull(@endDate,'')=''  or CAST(Date as date) between @startDate and @endDate) 
@@ -43,7 +45,7 @@ BEGIN
         AND(isnull(@patientType,0)=0 OR (@patientType=1 and isactive=1) OR(@patientType=2 AND isactive=0) )
  
     ) )
-   GROUP BY tb.PatientRegistrationId,tb.CardNo,tb.Name) t
+   GROUP BY tb.PatientRegistrationId,tb.CardNo,tb.Name,tb.ContactNumber, DataListItem) t
 
 
 
@@ -66,10 +68,7 @@ BEGIN
 		SET @orderByClause = CASE
 		                         WHEN @SortColumn = 'Name' THEN CASE WHEN @sortType = 1 THEN 'Name ASC' ELSE 'Name DESC' END
 								 WHEN @SortColumn = 'CardNo' THEN CASE WHEN @sortType = 1 THEN 'CardNo ASC' ELSE 'CardNo DESC' END
-								 WHEN @SortColumn = 'TotalAmount' THEN CASE WHEN @sortType = 1 THEN 'totalAmount ASC' ELSE 'totalAmount DESC' END
-								 WHEN @SortColumn = 'DueAmount' THEN CASE WHEN @sortType = 1 THEN 'DueAmount ASC' ELSE 'DueAmount DESC' END
-								 WHEN @SortColumn = 'DiscountAmount' THEN CASE WHEN @sortType = 1 THEN 'DiscountAmount ASC' ELSE 'DiscountAmount DESC' END
-								 WHEN @SortColumn = 'ReceivedAmount' THEN CASE WHEN @sortType = 1 THEN 'ReceivedAmount ASC' ELSE 'ReceivedAmount DESC' END
+								 WHEN @SortColumn = 'ContactNumber' THEN CASE WHEN @sortType = 1 THEN 'ContactNumber ASC' ELSE 'ContactNumber DESC' END
 					         ELSE
 						         CASE WHEN @sortType = 1 THEN '[PatientRegistrationId] ASC' ELSE '[PatientRegistrationId] DESC' END
 	                         END		
@@ -103,11 +102,10 @@ BEGIN
 		   tb.PatientRegistrationId as PaitentId,
 		   tb.Name,
 		   tb.CardNo,
-		   tb.TotalAmount,
-		   tb.ReceivedAmount,
-		   tb.DiscountAmount,
-		   tb.DueAmount,
-		   @TotalRowCount as TotalRowCount
+		   tb.ContactNumber,
+		   tb.lastBillDate,
+		   @TotalRowCount as TotalRowCount,
+		   DataListItem AS PatientType
     FROM   #tbBillingData tb
 		   INNER JOIN #filteredCommonBilling ON tb.PatientRegistrationId = #filteredCommonBilling.PatientRegistrationId
 

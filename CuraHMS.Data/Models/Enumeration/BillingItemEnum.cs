@@ -12,6 +12,12 @@ namespace CuraHMS.Data.Models.Enum
         XrayBill = 4,
         AmbulanceBill = 5,
         SonographyBill = 6,
-        InPatientBilling = 7
+        InPatientBilling = 7,
+        DentalBill = 8,
+        MortuaryBill = 9,
+        BloodBankBill = 10,
+        PhysiotherapyBill = 11,
+        OPDBill = 12,
+        EcgBill = 13
     }
 }

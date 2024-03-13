@@ -1,3 +1,12 @@
+
+
+IF EXISTS ( SELECT  *
+            FROM    sys.objects
+            WHERE   object_id = OBJECT_ID(N'VW_PrintPharmacyBillDetails')
+                    AND type IN ( N'V') ) 
+DROP View VW_PrintPharmacyBillDetails
+
+Go
 CREATE View VW_PrintPharmacyBillDetails
 AS
 

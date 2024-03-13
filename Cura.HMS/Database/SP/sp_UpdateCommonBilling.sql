@@ -11,6 +11,7 @@ CREATE PROCEDURE sp_UpdateCommonBilling
 @isAdvanceAmount BIT,
 @advanceAmount FLOAT,
 @userid INT,
+@paymentMode nvarchar(20),
 @udtBillingData AS udtCommonBilling  READONLY
 AS
 BEGIN
@@ -23,38 +24,69 @@ BEGIN
      BEGIN TRANSACTION
 
 
-	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,LastModifiedBy=@userid,LastModifiedDate=Getdate(),ReceivedDueDate=GETDATE()  
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,LastModifiedBy=@userid,LastModifiedDate=Getdate(),ReceivedDueDate=GETDATE(),
+	PyamentMode = @paymentMode  
 	FROM   Tb_PharmacySaleDetails t
 	JOIN @udtBillingData ub on t.PharmacySaleId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='PharmacySaleDetails'
 
-    UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount FROM   Tb_EchoBill t
+    UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount, paymentMode = @paymentMode  FROM   Tb_EchoBill t
 	JOIN @udtBillingData ub on t.EchoBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='EchoBill'
 
-	UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  FROM   Tb_LabBills t
+	UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,EditedUserId=@userid,ReceivedDueDate=GETDATE(), paymentMode = @paymentMode  FROM   Tb_LabBills t
 	JOIN @udtBillingData ub on t.LabBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='LabBills'
 
-	UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount ,EditedUserId=@userid,ReceivedDueDate=GETDATE() 
+	UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount ,EditedUserId=@userid,ReceivedDueDate=GETDATE(), paymentMode = @paymentMode 
 	FROM   Tb_XrayBill t
 	JOIN @udtBillingData ub on t.XrayBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='XrayBill'
 
-	UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  
+	UPDATE t SET ReceivedAmount=receiveAmount,  DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE() , paymentMode = @paymentMode 
 	FROM   Tb_AmbulanceBill t
 	JOIN @udtBillingData ub on t.AmbulanceBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='AmbulanceBill'
 
-	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE() , paymentMode = @paymentMode 
 	FROM   Tb_SonographyBill t
 	JOIN @udtBillingData ub on t.SonographyBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='SonographyBill'
 
-	UPDATE t SET TotalCharges=receiveAmount, TotalAmountDue=ub.dueamount  FROM   Tb_InPatientBilling t
+	UPDATE t SET TotalCharges=receiveAmount, TotalAmountDue=ub.dueamount, paymentMode = @paymentMode  FROM   Tb_InPatientBilling t
 	JOIN @udtBillingData ub on t.InvoiceNo=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
 	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='InPatientBilling'
 
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE() , paymentMode = @paymentMode 
+	FROM   Tb_DentalBill t
+	JOIN @udtBillingData ub on t.DentalBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
+	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='DentalBill'
+	
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE(), paymentMode = @paymentMode  
+	FROM   Tb_MortuaryBill t
+	JOIN @udtBillingData ub on t.MortuaryBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
+	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='MortuaryBill'
+	
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  , paymentMode = @paymentMode
+	FROM   Tb_BloodBankBill t
+	JOIN @udtBillingData ub on t.BloodBankBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
+	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='BloodBankBill'
+	
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  , paymentMode = @paymentMode
+	FROM   Tb_PhysiotherapyBill t
+	JOIN @udtBillingData ub on t.PhysiotherapyBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
+	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='PhysiotherapyBill'
+	
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  , paymentMode = @paymentMode
+	FROM   Tb_OPDBill t
+	JOIN @udtBillingData ub on t.OPDBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
+	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='OPDBill'
+	
+	UPDATE t SET ReceivedAmount=receiveAmount, DueAmount=ub.dueamount,DiscountAmount=ub.discountAmount,EditedUserId=@userid,ReceivedDueDate=GETDATE()  , paymentMode = @paymentMode
+	FROM   Tb_EcgBill t
+	JOIN @udtBillingData ub on t.EcgBillId=ub.Id AND ub.PatinetRegistrationId = PatientRegistrationId
+	WHERE PatientRegistrationId = @patientRegistrationId_DPV and billType='EcgBill'
+	
 	IF @isAdvanceAmount = 1 
 	BEGIN
 	    	UPDATE dbo.Tb_AdvanceAmount SET Amount = Amount - ISNULL(@advanceAmount,0)  WHERE PatientRegistrationId = @patientRegistrationId_DPV 

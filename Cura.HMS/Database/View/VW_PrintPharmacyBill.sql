@@ -1,4 +1,12 @@
-ALTER View VW_PrintPharmacyBill    
+
+IF EXISTS ( SELECT  *
+            FROM    sys.objects
+            WHERE   object_id = OBJECT_ID(N'VW_PrintPharmacyBill')
+                    AND type IN ( N'V') ) 
+DROP View VW_PrintPharmacyBill
+
+Go
+CREATE View VW_PrintPharmacyBill    
 AS    
 SELECT PharmacySaleId as pharmacySaleId,PatientName as patientName,p.CardNo as uhid,BillNo as BillNo,CAST('0' as bit) bReturn, (    
     SELECT top 1 Doctor    

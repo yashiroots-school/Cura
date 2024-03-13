@@ -17,6 +17,7 @@ using CuraHMS.Data.Models.Tables;
 using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models.DTO;
 using static Dapper.SqlMapper;
+using CuraHMS.Data.Models.Entities;
 
 namespace Cura.HMS.Controllers
 {
@@ -166,6 +167,7 @@ namespace Cura.HMS.Controllers
                                 {"isAdvanceAmount", postData.isAdvanceCheck?.ToString() },
                                 {"advanceAmount", postData.advanceAmount?.ToString() },
                                 {"userid", loginUserId.ToString() },
+                                {"paymentMode", postData.paymentMode == 0 ? "Cash" : "Online" },
                             },
                                 "udtCommonBilling", "@udtBillingData", postData.billItem).FirstOrDefault();
 
@@ -1505,7 +1507,7 @@ namespace Cura.HMS.Controllers
                 }
 
                 var currentPage = (dtParameters.Start / dtParameters.Length) + 1;
-                var spRepo = _uow.GetSpRepository<CommonBillModel>();
+                var spRepo = _uow.GetSpRepository<CommonBillListModel>();
                 var output = spRepo.ExecuteProcedure("A_GetCommonBillingList", new Dictionary<string, string>
                 {
                     {"CurrentPageNo",  currentPage.ToString()},
@@ -1585,6 +1587,34 @@ namespace Cura.HMS.Controllers
                 return null;
                 //throw;
             }
+        }
+
+        public IActionResult PrintCommonBillReport(long PatientId)
+        {
+            var pateintRepo = _uow.GetSpRepository<CommonBillPatientWithBill>();
+            var billRepo = _uow.GetSpRepository<CommonBillDataEdit>();
+            var result = new CommonBillPatientWithBill();
+            var patient = pateintRepo.ExecuteProcedure("SP_GetCommonBilingPatientInfo", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() } }).FirstOrDefault();
+            if(patient != null)
+            {
+                result.CardNo = patient.CardNo;
+                result.Name = patient.Name;
+                result.ContactNumber = patient.ContactNumber;
+                result.PatientType = patient.PatientType;
+                result.Address = patient.Address;
+                result.City = patient.City;
+                result.Village = patient.Village;
+                result.State = patient.State;
+                result.Country = patient.Country;
+
+                var report = billRepo.ExecuteProcedure("SP_GetCommonBilingReport", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() } }).ToList();
+                if(report.Count > 0)
+                {
+                    result.CommonBillDataEdit = report;
+                }
+                return new Rotativa.AspNetCore.ViewAsPdf("PrintCommonBill", result);
+            }
+            return new Rotativa.AspNetCore.ViewAsPdf("PrintCommonBill", new CommonBillPatientWithBill());
         }
     }
 }

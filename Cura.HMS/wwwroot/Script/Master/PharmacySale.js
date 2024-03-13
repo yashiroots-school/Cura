@@ -7,10 +7,123 @@ pharmacySale.ConsultedDoctor = '';
 pharmacySale.ConsultedDoctorId = 0;
 pharmacySale.patientRegistrationId = 0;
 pharmacySale.patientRegistrationNumber = 0;
-
+pharmacySale.billSaved = false;
 function CreateNew() {
     window.location.href = url_CreateNew;
 }
+
+window.onload = function () {
+    $("#CardNo").focus();
+}
+
+$(document).ready(function () {
+
+    $("#CardNo").autocomplete({
+        source: function (request, response) {
+            $.ajax({
+                url: "/HospitalVisit/PatientCardNo",
+                type: "POST",
+                dataType: "json",
+                data: { Prefix: request.term },
+                success: function (data) {
+                    response($.map(data, function (item) {
+                        return { label: item, value: item };
+                    }))
+
+                }
+            })
+
+        },
+        autoFill: true,
+        select: function (event, ui) {
+            clearCalculationFields();
+            pharmacySale.medicineTable = [];
+            $.ajax({
+                url: "/PharmacySale/GetPatientDetailsByCardNo/",
+                data: { cardNo: ui.item.value },
+                type: "GET",
+                async: false,
+                success: function (response) {
+                    if (response != null && response.patientInfo != undefined && response.patientInfo != null) {
+                        var result = response.patientInfo;
+                        $('#txtPatientName').val(result.name);
+                        $('#txtAge').val(result.age);
+                        $('#txtSex').val(result.sex);
+                        $('#txtAddress').val(result.address);
+                        $('#txtCompany').val(result.company);
+                        $('#txtInsuranceProvider').val(result.insuranceProvider);
+                        $('#txtPolicyNumber').val(result.policyNumber);
+                        $('#ddlPatientCalegory').val(result.patientCategory);
+                        $('#txtAdvanceAmount').val(result.advAmount);
+                        $('#txtPatientType').val(result.patientType);
+                        $('#txtPatientType').val(result.patientType);
+                        $('#txtNoOfDays').val(result.totalDays);
+                        $('#txtPatientRegistrationId').val(result.patientRegistrationId);
+                        $('#txtlastVisit').val(result.lastVisit);
+                        pharmacySale.patientRegistrationId = result.patientRegistrationId;
+                        pharmacySale.patientRegistrationNumber = $('#CardNo').val();
+                        if (result.departmentId != undefined && result.departmentId != null) {
+                            $("#ddlDeptId").val(result.departmentId).select2();
+                            pharmacySale.PatientDepartmentId = result.departmentId;
+                        }
+
+                        if (result.doctor != undefined && result.doctor != null) {
+                            $("#ddlDoctor").val(result.doctor).attr('doctor-id', result.doctorId);
+                            pharmacySale.ConsultedDoctor = result.doctor;
+                            pharmacySale.ConsultedDoctorId = result.doctorId;
+                        }
+
+                        $('#ddlDeptId').select2('focus');
+                        $('#ddlDeptId').select2('open');
+
+                    }
+                    else {
+                        $('#txtPatientName').val('');
+                        $('#txtAge').val('');
+                        $('#txtSex').val('');
+                        $('#txtAddress').val('');
+                        $('#txtCompany').val('');
+                        $('#txtInsuranceProvider').val('');
+                        $('#txtPolicyNumber').val('');
+                        $('#ddlPatientCalegory').val('');
+                        $('#txtAdvanceAmount').val('');
+                        $('#txtPatientType').val('');
+                        $('#txtPatientType').val('');
+                        $('#txtNoOfDays').val('');
+                        $('#txtPatientRegistrationId').val('');
+                        $('#txtlastVisit').val('');
+                        $("#ddlDeptId").val('0').select2();
+                        $("#ddlDoctor").val('').attr('doctor-id', '');
+                        pharmacySale.ConsultedDoctor = '';
+                        pharmacySale.patientRegistrationId = 0;
+                        pharmacySale.PatientDepartmentId = 0;
+                        pharmacySale.isReturnMedicine = false;
+                        pharmacySale.isBillNumber = false;
+                        pharmacySale.patientRegistrationNumber = '';
+                        alert('Patient details not found.');
+                    }
+                    if (response != null && response.billDetails != undefined && response.billDetails != null) {
+                        var bill = response.billDetails;
+
+                        $('#ddlBillNo')
+                            .find('option')
+                            .remove()
+                            .end();
+                        $('#ddlBillNo').append($("<option></option>").attr("value", "").text('---Select Bill No ---'));
+                        $.each(bill, function (i, value) {
+
+                            $('#ddlBillNo').append($("<option></option>").attr("value", value.pharmacySaleId).text(value.billNo));
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    alert(errormessage);
+                }
+            });
+        }
+    });
+})
 
 function SaleRetrnOnclick() {
 
@@ -125,6 +238,7 @@ function LoadData() {
 function GetPrint(data, isReturn) {
     window.open("/PharmacySale/PrintPharmacyBillReport?pharmacySaleDetails=" + data + "|" + isReturn);
 }
+
 
 //document.addEventListener('keydown', function (event) {
 //    if (event.ctrlKey && event.keyCode == 80) { // CTRL+P
@@ -249,97 +363,7 @@ $(document).ready(function () {
 
 function attacheEvents() {
 
-    $('body').off('keypress', '#CardNo');
-    $('body').on('keypress', '#CardNo', function (event) {
-        if (event.keyCode == 13) {
-            clearCalculationFields();
-            pharmacySale.medicineTable = [];
-            $.ajax({
-                url: "/PharmacySale/GetPatientDetailsByCardNo/",
-                data: { cardNo: $('#CardNo').val() },
-                type: "GET",
-                async: false,
-                success: function (response) {
-                    if (response != null && response.patientInfo != undefined && response.patientInfo != null) {
-                        var result = response.patientInfo;
-                        $('#txtPatientName').val(result.name);
-                        $('#txtAge').val(result.age);
-                        $('#txtSex').val(result.sex);
-                        $('#txtAddress').val(result.address);
-                        $('#txtCompany').val(result.company);
-                        $('#txtInsuranceProvider').val(result.insuranceProvider);
-                        $('#txtPolicyNumber').val(result.policyNumber);
-                        $('#ddlPatientCalegory').val(result.patientCategory);
-                        $('#txtAdvanceAmount').val(result.advAmount);
-                        $('#txtPatientType').val(result.patientType);
-                        $('#txtPatientType').val(result.patientType);
-                        $('#txtNoOfDays').val(result.totalDays);
-                        $('#txtPatientRegistrationId').val(result.patientRegistrationId);
-                        $('#txtlastVisit').val(result.lastVisit);
-                        pharmacySale.patientRegistrationId = result.patientRegistrationId;
-                        pharmacySale.patientRegistrationNumber = $('#CardNo').val();
-                        if (result.departmentId != undefined && result.departmentId != null) {
-                            $("#ddlDeptId").val(result.departmentId).select2();
-                            pharmacySale.PatientDepartmentId = result.departmentId;
-                        }
-
-                        if (result.doctor != undefined && result.doctor != null) {
-                            $("#ddlDoctor").val(result.doctor).attr('doctor-id', result.doctorId);
-                            pharmacySale.ConsultedDoctor = result.doctor;
-                            pharmacySale.ConsultedDoctorId = result.doctorId;
-                        }
-
-                        //$("#ddlstoreId").select2('focus');
-
-                    }
-                    else {
-                        $('#txtPatientName').val('');
-                        $('#txtAge').val('');
-                        $('#txtSex').val('');
-                        $('#txtAddress').val('');
-                        $('#txtCompany').val('');
-                        $('#txtInsuranceProvider').val('');
-                        $('#txtPolicyNumber').val('');
-                        $('#ddlPatientCalegory').val('');
-                        $('#txtAdvanceAmount').val('');
-                        $('#txtPatientType').val('');
-                        $('#txtPatientType').val('');
-                        $('#txtNoOfDays').val('');
-                        $('#txtPatientRegistrationId').val('');
-                        $('#txtlastVisit').val('');
-                        $("#ddlDeptId").val('0').select2();
-                        $("#ddlDoctor").val('').attr('doctor-id', '');
-                        pharmacySale.ConsultedDoctor = '';
-                        pharmacySale.patientRegistrationId = 0;
-                        pharmacySale.PatientDepartmentId = 0;
-                        pharmacySale.isReturnMedicine = false;
-                        pharmacySale.isBillNumber = false;
-                        pharmacySale.patientRegistrationNumber = '';
-                        alert('Patient details not found.');
-                    }
-                    if (response != null && response.billDetails != undefined && response.billDetails != null) {
-                        var bill = response.billDetails;
-
-                        $('#ddlBillNo')
-                            .find('option')
-                            .remove()
-                            .end();
-                        $('#ddlBillNo').append($("<option></option>").attr("value", "").text('---Select Bill No ---'));
-                        $.each(bill, function (i, value) {
-
-                            $('#ddlBillNo').append($("<option></option>").attr("value", value.pharmacySaleId).text(value.billNo));
-                        });
-                    }
-
-                },
-                error: function (errormessage) {
-                    alert(errormessage);
-                }
-            });
-
-        }
-    });
-
+  
     $('body').off('change', '#ddlstoreId');
     $('body').on('change', '#ddlstoreId', function () {
         if (!pharmacySale.isReturnMedicine || !pharmacySale.isBillNumber) {
@@ -365,6 +389,9 @@ function attacheEvents() {
                     $('#ddlProductId').val(0).select2();
 
                     setProductColor();
+
+                    $('#ddlProductId').select2('focus');
+                    $('#ddlProductId').select2('open');
                 },
                 error: function (errormessage) {
                     alert(errormessage);
@@ -422,29 +449,29 @@ function attacheEvents() {
     });
 
 
-    //$('body').off('change', '#ddlDeptId');
-    //$('body').on('change', '#ddlDeptId', function () {
-    //    $("#ddlstoreId").select2().focus();
-    //});
+    $('#ddlDeptId').on('select2:close', function () {
+        var optionlen = $("#ddlstoreId option").length;
+        if (optionlen > 1) {
+            $('#ddlstoreId').select2('focus');
+            $('#ddlstoreId').select2('open');
+        }
+        else {
+            $('#ddlProductId').select2('focus');
+            $('#ddlProductId').select2('open');
+        }
+    });
 
-    //$('body').off('change', '#ddlstoreId');
-    //$('body').on('change', '#ddlstoreId', function (event) {
-    //    if (event.keyCode == 13) {
-    //        $("#ddlProductId").select2('open');
-    //    }
-    //});
-    //$('body').off('change', '#ddlProductId');
-    //$('body').on('change', '#ddlProductId', function () {
-    //    $("#txtQuantity").focus();
-    //});
+    $('#ddlProductId').on('select2:close', function () {
+        $("#txtQuantity").focus();
+    });
 
-    //$('body').off('keypress', '#txtQuantity');
-    //$('body').on('keypress', '#txtQuantity', function (event) {
+    $('body').off('keypress', '#txtQuantity');
+    $('body').on('keypress', '#txtQuantity', function (event) {
 
-    //    if (event.keyCode == 13) {
-    //        $("#addProductListItem").trigger('click');
-    //    }
-    //});
+        if (event.keyCode == 13) {
+            $("#addProductListItem").trigger('click');
+        }
+    });
 
 
     $('body').off('click', '#addProductListItem');
@@ -483,6 +510,8 @@ function attacheEvents() {
         }
         if ($("#ddlProductId").find(':selected').val() == "" || $("#ddlProductId").find(':selected').val() == "0") {
             alert("Please select a medicine");
+            $('#ddlProductId').select2('focus');
+            $('#ddlProductId').select2('open');
             return;
         }
         if (parseInt(qty) > availableQty) {
@@ -573,7 +602,6 @@ function attacheEvents() {
         htm += '<td class="col-md-2">';
         htm += '<span id="spnUpdate_' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="UpdateItemTable(' + selectedProductId + ');" alt="Delete" height="15px;" width="15px"></a></span>';
 
-        //htm += '<td><span id="spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "" class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick=\"DeleteDataListItem("spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "");\" alt="Delete height="15px;" width="15px" ></a ></span></td >';
         htm += '</td>';
 
         htm += '</tr >';
@@ -583,7 +611,9 @@ function attacheEvents() {
         calculatePayableAmount();
         $('#ddlProductId').prop('selectedIndex', 0).change();
         $('#txtQuantity').val('');
-        //$("#ddlProductId").select2('open');
+       
+        $('#ddlProductId').select2('focus');
+        $('#ddlProductId').select2('open');
     });
 
 
@@ -997,6 +1027,10 @@ $('body').on('click', '#btnSaveBilling', function (event) {
                 success: function (data) {
                     if (data != null && data.isSuccess) {
                         alert("Success");
+                        pharmacySale.billid = data.billid;
+                        pharmacySale.isRetrun = data.isRetrun;
+                        pharmacySale.billSaved = true;
+                        $("#btnSaveBilling").text('Saved');
                         window.location.href = url_ManagePharmacySale;
                     }
                     else if (data != null && !data.isSuccess) {
@@ -1127,13 +1161,28 @@ function SaveBilling() {
 
 // Add event listener for CTRL+S
 document.addEventListener('keydown', function (event) {
-    if (event.ctrlKey && event.keyCode == 83) { // CTRL+S
+    if (event.ctrlKey && event.keyCode == 83 && pharmacySale.billSaved == false) { // CTRL+S
         // Call SaveBilling function when CTRL+S is pressed
         $("#btnSaveBilling").trigger('click');
         event.preventDefault(); // Prevent the default browser behavior (e.g., saving the page)
     }
+
+    if (event.ctrlKey && event.keyCode == 82) {
+        event.preventDefault();
+        $("#txtReceivedAmount").focus();
+    }
 });
 
+
+jQuery(document).bind("keyup keydown", function (e) {
+    //debugger;
+    //if (e.ctrlKey && e.keyCode == 80 && pharmacySale.billSaved == true) {
+    //    alert('print');
+    //    window.location.href = url_ManagePharmacySale;
+    //    window.open("/PharmacySale/PrintPharmacyBillReport?pharmacySaleDetails=" + pharmacySale.billid + "|" + pharmacySale.isRetrun);
+    //    e.preventDefault();
+    //}
+});
 
 
 function setPatientType() {

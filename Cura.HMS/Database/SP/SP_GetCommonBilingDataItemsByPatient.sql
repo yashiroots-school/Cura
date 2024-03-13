@@ -71,6 +71,49 @@ BEGIN
 	WHERE  ISNULL(TotalAmountDue,0) <> 0 AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId)
 	AND ISNULL(TotalAmountDue,0) > 0
 
+	--DentalBill
+	INSERT INTO @commonBillData
+	SELECT BatchNo, BillDate,pBill.DentalBillId, p.Name AS PatientName, ReceivedAmount, TotalAmount, DueAmount, DiscountAmount, GrandTotalAmount	,8, hp.Id FROM dbo.Tb_DentalBill AS pBill
+	JOIN dbo.Tb_PatientRegistration AS P ON P.PatientRegistrationId = pBill.PatientRegistrationId
+	JOIN dbo.Tb_HospitalVisit AS hp ON hp.Id = HospitalVisitId AND pBill.PatientRegistrationId = hp.PatientRegistrationId
+	WHERE  ISNULL(DueAmount,0) <> ISNULL(ReceivedAmount,0) AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId) AND ISNULL(DueAmount,0) > 0
+	
+		--MortuaryBill
+	INSERT INTO @commonBillData
+	SELECT BatchNo, BillDate,pBill.MortuaryBillId, p.Name AS PatientName, ReceivedAmount, TotalAmount, DueAmount, DiscountAmount, GrandTotalAmount	,9, hp.Id FROM dbo.Tb_MortuaryBill AS pBill
+	JOIN dbo.Tb_PatientRegistration AS P ON P.PatientRegistrationId = pBill.PatientRegistrationId
+	JOIN dbo.Tb_HospitalVisit AS hp ON hp.Id = HospitalVisitId AND pBill.PatientRegistrationId = hp.PatientRegistrationId
+	WHERE  ISNULL(DueAmount,0) <> ISNULL(ReceivedAmount,0) AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId) AND ISNULL(DueAmount,0) > 0
+
+	--BloodBankBill
+	INSERT INTO @commonBillData
+	SELECT BatchNo, BillDate,pBill.BloodBankBillId, p.Name AS PatientName, ReceivedAmount, TotalAmount, DueAmount, DiscountAmount, GrandTotalAmount	,10, hp.Id FROM dbo.Tb_BloodBankBill AS pBill
+	JOIN dbo.Tb_PatientRegistration AS P ON P.PatientRegistrationId = pBill.PatientRegistrationId
+	JOIN dbo.Tb_HospitalVisit AS hp ON hp.Id = HospitalVisitId AND pBill.PatientRegistrationId = hp.PatientRegistrationId
+	WHERE  ISNULL(DueAmount,0) <> ISNULL(ReceivedAmount,0) AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId) AND ISNULL(DueAmount,0) > 0	
+	
+	--PhysiotherapyBill
+	INSERT INTO @commonBillData
+	SELECT BatchNo, BillDate,pBill.PhysiotherapyBillId, p.Name AS PatientName, ReceivedAmount, TotalAmount, DueAmount, DiscountAmount, GrandTotalAmount	,11, hp.Id FROM dbo.Tb_PhysiotherapyBill AS pBill
+	JOIN dbo.Tb_PatientRegistration AS P ON P.PatientRegistrationId = pBill.PatientRegistrationId
+	JOIN dbo.Tb_HospitalVisit AS hp ON hp.Id = HospitalVisitId AND pBill.PatientRegistrationId = hp.PatientRegistrationId
+	WHERE  ISNULL(DueAmount,0) <> ISNULL(ReceivedAmount,0) AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId) AND ISNULL(DueAmount,0) > 0	
+
+--OPDBill
+	INSERT INTO @commonBillData
+	SELECT BatchNo, BillDate,pBill.OPDBillId, p.Name AS PatientName, ReceivedAmount, TotalAmount, DueAmount, DiscountAmount, GrandTotalAmount	,12, hp.Id FROM dbo.Tb_OPDBill AS pBill
+	JOIN dbo.Tb_PatientRegistration AS P ON P.PatientRegistrationId = pBill.PatientRegistrationId
+	JOIN dbo.Tb_HospitalVisit AS hp ON hp.Id = HospitalVisitId AND pBill.PatientRegistrationId = hp.PatientRegistrationId
+	WHERE  ISNULL(DueAmount,0) <> ISNULL(ReceivedAmount,0) AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId) AND ISNULL(DueAmount,0) > 0
+
+--EcgBill
+	INSERT INTO @commonBillData
+	SELECT BatchNo, BillDate,pBill.EcgBillId, p.Name AS PatientName, ReceivedAmount, TotalAmount, DueAmount, DiscountAmount, GrandTotalAmount	,13, hp.Id FROM dbo.Tb_EcgBill AS pBill
+	JOIN dbo.Tb_PatientRegistration AS P ON P.PatientRegistrationId = pBill.PatientRegistrationId
+	JOIN dbo.Tb_HospitalVisit AS hp ON hp.Id = HospitalVisitId AND pBill.PatientRegistrationId = hp.PatientRegistrationId
+	WHERE  ISNULL(DueAmount,0) <> ISNULL(ReceivedAmount,0) AND  pBill.PatientRegistrationId = @patientRegistrationId_DPV AND (ISNULL(@visitId,0) = 0 OR pBill.HospitalVisitId = @visitId) AND ISNULL(DueAmount,0) > 0
+
+
 	SELECT * FROM (SELECT ROW_NUMBER() OVER(ORDER BY CreatedDate DESC) AS SrNo ,* FROM @commonBillData)  AS CommonBillData ORDER BY CreatedDate DESC
 
 END

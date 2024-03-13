@@ -2,6 +2,7 @@
 CommonBill.TotalDue = 0;
 CommonBill.BillData = [];
 CommonBill.adavanceBalance = 0;
+CommonBill.receivedBalance = 0;
 
 CommonBill.GetBillDetails = function () {
     var patientRegistrationId = $("#patientRegistrationId").val();
@@ -27,6 +28,7 @@ CommonBill.GetBillDetails = function () {
                 CommonBill.BillData.push(item);
             });
             CommonBill.adavanceBalance = $("#txtAdvance").val() != null && $("#txtAdvance").val() != undefined ? parseFloat($("#txtAdvance").val()) : 0.00;
+            CommonBill.receivedBalance = $("#totalRecieved").val() != null && $("#totalRecieved").val() != undefined ? parseFloat($("#totalRecieved").val()) : 0.00;
         },
         error: function (errormessage) {
         }
@@ -34,6 +36,7 @@ CommonBill.GetBillDetails = function () {
 }
 
 CommonBill.attacheEvents = function () {
+    $("#ddlPaymentMode").select2();
     $(".check-all").click(function () {
         if ($(this).is(":checked")) {
             $('.itemSelect').prop('checked', 'checked');
@@ -162,22 +165,76 @@ CommonBill.CheckAdavanceAddOrRemove = function () {
     CommonBill.SettlementSum();
 }
 
-CommonBill.SettlementSum = function () {
+CommonBill.ReceivedAmountCheck = function () {
     debugger;
+    var recieved = $("#totalRecieved").val() != null && $("#totalRecieved").val() != undefined && $("#totalRecieved").val() != '' ? parseFloat($("#totalRecieved").val()) : 0.00;
+    CommonBill.receivedBalance = recieved;
+
+    totalChecked = $(".checked input:checkbox:checked").length;
+    if (totalChecked > 0) {                                     //apply for selected item
+        $('#tblPOEdit .itemSelect').each(function () {
+            if ($(this).prop('checked')) {
+                var id = $(this).attr('id');
+                CommonBill.SetReceivedonBill(id);
+            }
+        });
+    }
+    else {                                                      // apply for all
+        $('#tblPOEdit .itemSelect').each(function () {
+            var id = $(this).attr('id');
+            CommonBill.SetReceivedonBill(id);
+        });
+    }
+}
+
+CommonBill.SetReceivedonBill = function (id) {
+    var receiveTotal = CommonBill.receivedBalance;
+    var index = CommonBill.BillData.findIndex(x => x.id == id);
+    var billItem = CommonBill.BillData[index];
+    var due = billItem.due;
+    var recevied = billItem.rec;
+    if (due > 0) {
+        if (due <= receiveTotal) {
+            recevied = recevied + due;
+            receiveTotal = receiveTotal - due;
+            $("#rec_" + id).val(recevied.toFixed(2));
+            $("#Due_" + id).val((due - due).toFixed(2));
+        }
+        else {
+            recevied = recevied + receiveTotal;
+            $("#rec_" + id).val(recevied.toFixed(2));
+            $("#Due_" + id).val((due - receiveTotal).toFixed(2));
+            receiveTotal = receiveTotal - receiveTotal;
+        }
+    }
+    CommonBill.receivedBalance = receiveTotal;
+}
+
+CommonBill.ReceivedAmountTotal = function () {
+    var recieved = $("#totalRecieved").val() != null && $("#totalRecieved").val() != undefined && $("#totalRecieved").val() != '' ? parseFloat($("#totalRecieved").val()) : 0.00;
+
+}
+
+CommonBill.SettlementSum = function () {
+
     var rec = 0.00;
     var disc = 0.00;
     var due = 0.00;
+    var total = 0.00;
     var totalChecked = $(".checked input:checkbox:checked").length;
     $('#tblPOEdit .itemSelect').each(function () {
         var _rec = 0.00;
         var _disc = 0.00;
         var _due = 0.00;
+        var _total = 0.00;
+
         if (totalChecked > 0) {
             if ($(this).prop('checked')) {
                 var id = $(this).attr('id');
                 _rec = $("#rec_" + id).val() != null && $("#rec_" + id).val() != undefined ? parseFloat($("#rec_" + id).val()) : 0.00;
                 _disc = $("#Discount_" + id).val() != null && $("#Discount_" + id).val() != undefined ? parseFloat($("#Discount_" + id).val()) : 0.00;
                 _due = $("#Due_" + id).val() != null && $("#Due_" + id).val() != undefined ? parseFloat($("#Due_" + id).val()) : 0.00;
+                _total = $("#TotalAmount_" + id).val() != null && $("#TotalAmount_" + id).val() != undefined ? parseFloat($("#TotalAmount_" + id).val()) : 0.00;
             }
         }
         else {
@@ -185,16 +242,19 @@ CommonBill.SettlementSum = function () {
             _rec = $("#rec_" + id).val() != null && $("#rec_" + id).val() != undefined ? parseFloat($("#rec_" + id).val()) : 0.00;
             _disc = $("#Discount_" + id).val() != null && $("#Discount_" + id).val() != undefined ? parseFloat($("#Discount_" + id).val()) : 0.00;
             _due = $("#Due_" + id).val() != null && $("#Due_" + id).val() != undefined ? parseFloat($("#Due_" + id).val()) : 0.00;
+            _total = $("#TotalAmount_" + id).val() != null && $("#TotalAmount_" + id).val() != undefined ? parseFloat($("#TotalAmount_" + id).val()) : 0.00;
         }
-        
-       
+
+
         rec = rec + _rec;
         disc = disc + _disc;
         due = due + _due;
+        total = total + _total;
     });
     $("#totalRecieved").val(rec.toFixed(2));
     $("#totalDiscount").val(disc.toFixed(2));
     $("#totalDue").val(due.toFixed(2));
+    $("#totalAmount").val(total.toFixed(2));
 }
 
 CommonBill.SaveBill = function () {
@@ -246,7 +306,8 @@ CommonBill.SaveBill = function () {
             isAdvanceCheck: $("#isAdavance").prop('checked'),
             advanceAmount: $("#txtAdvance").val(),
             patientRegistrationId: $("#patientRegistrationId").val(),
-            visitId: $("#ddlVisitNumber").find(':selected').val()
+            visitId: $("#ddlVisitNumber").find(':selected').val(),
+            paymentMode: $("#ddlPaymentMode").find(':selected').val()
         }
 
         $.ajax({
@@ -257,7 +318,7 @@ CommonBill.SaveBill = function () {
             type: "POST",
             dataType: "json",
             success: function (data) {
-                if (data != null && data.isSuccess ) {
+                if (data != null && data.isSuccess) {
                     alert(data.message);
                     window.location.href = "/CommonBilling/Index/";
                 }
@@ -383,13 +444,13 @@ function btnSearch() {
     });
 }
 function updateAmount(srno) {
-    debugger;
+
     if ($('#rec_' + srno).val() == undefined || $('#rec_' + srno).val() == null || $('#rec_' + srno).val() == "") {
         $('#Due_' + srno).val($('#TotalAmount_' + srno).val());
         return;
     }
-    var rec = $('#rec_' + srno).val() != null && $('#rec_' + srno).val() != undefined ? parseFloat($('#rec_' + srno).val()): 0.00;
-    var total = $('#TotalAmount_' + srno).val() != null && $('#TotalAmount_' + srno).val() != undefined ? parseFloat($('#TotalAmount_' + srno).val()): 0.00;
+    var rec = $('#rec_' + srno).val() != null && $('#rec_' + srno).val() != undefined ? parseFloat($('#rec_' + srno).val()) : 0.00;
+    var total = $('#TotalAmount_' + srno).val() != null && $('#TotalAmount_' + srno).val() != undefined ? parseFloat($('#TotalAmount_' + srno).val()) : 0.00;
     var due = parseFloat(total) - parseFloat(rec)
     $('#Due_' + srno).val(due.toFixed(2));
 
@@ -406,7 +467,7 @@ function updateDiscount(srno) {
         $('#Due_' + srno).val((parseFloat(total) - parseFloat(rec)).toFixed(2));
         return;
     }
-    
+
     var due = parseFloat(total) - (parseFloat(rec) + parseFloat(disc))
     $('#Due_' + srno).val(due.toFixed(2));
 

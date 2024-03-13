@@ -1,4 +1,5 @@
-﻿using CuraHMS.Data.Models.Tables;
+﻿using CuraHMS.Data.Models.DTO;
+using CuraHMS.Data.Models.Tables;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -63,5 +64,50 @@ namespace CuraHMS.Data.Models.ViewModels
         public string ReturnItemTotalAmount { get; set; }
         public string NetPayable { get; set; }
         public List<PrintBillReportModel> PrintBillReportModel { get; set; }
+    }
+
+    public class CommonBillReportItem
+    {
+        public string BillNumber { get; set; }
+        public string VisitNumber { get; set; }
+        public float? TotalAmount { get; set; }
+        public float? ReceivedAmount { get; set; }
+        public float? DiscountAmount { get; set; }
+        public DateTime? billDate { get; set; }
+        public string billDateString
+        {
+            get
+            {
+                return billDate.HasValue ? billDate.GetValueOrDefault().ToString("dd/MM/yyyy") : "";
+            }
+        }
+    }
+
+    public class CommonBillPatientWithBill
+    {
+        public string Name { get; set; }
+        public float? AdvanceAmount { get; set; } = 0;
+        public string CardNo { get; set; }
+        public string PatientType { get; set; }
+        public long PatientRegistrationId { get; set; }
+        public string Address { get; set; }
+        public string Village { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Country { get; set; }
+        public string ContactNumber { get; set; }
+        public List<CommonBillDataEdit> CommonBillDataEdit { get; set; }
+        public CommonBillPatientWithBill()
+        {
+            this.CommonBillDataEdit = new List<CommonBillDataEdit>();
+        }
+
+        public string addressFull
+        {
+            get
+            {
+                return $"{Address}, {Village}, {City}, {State}, {Country}";
+            }
+        }
     }
 }

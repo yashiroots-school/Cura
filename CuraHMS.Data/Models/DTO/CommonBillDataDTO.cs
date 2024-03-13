@@ -71,6 +71,7 @@ namespace CuraHMS.Data.Models.DTO
         public bool? isAdvanceCheck { get; set; }
         public float? advanceAmount { get; set; }
         public List<PostCommonBillData> billItem { get; set; }
+        public int? paymentMode { get; set; }
         public PostCommonBillDTO()
         {
             this.billItem = new List<PostCommonBillData>();

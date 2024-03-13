@@ -15,7 +15,6 @@
     var CommonBillData = Model != null ? Model.CommonBillData : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
     var PatientVisitToken = Model != null ? Model.PatientVisitToken : new List<CuraHMS.Data.Models.DTO.PatientVisitToken>();
     var PatientDetails = Model != null ? Model.PatientDetails : new CuraHMS.Data.Models.DTO.PatientDetailsCommonBill();
-
     var Amt = 0.0;
     var receivedAmount = 0.0;
     var discountAmount = 0.0;
@@ -32,9 +31,15 @@
     }
     Amt = Math.Round(Amt, 2);
     receivedAmount = Math.Round(receivedAmount, 2);
+    var isAdavanceProcess = PatientDetails?.PatientType == "Out Patient" ? "hide" : "";
+    var advanceAmt = PatientDetails?.PatientType == "Out Patient" ? "0.00" : PatientDetails.AdvanceAmount.GetValueOrDefault().ToString("0.00");
 }
 
-
+<style>
+    .hide{
+        display: none;
+    }
+</style>
 <div class="border" style="padding:15px;">
     <p class="back-btn"><a href="/CommonBilling/Index"><img src="/Cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
     <h5 style="margin-bottom: 20px;">Indivisual Settelment</h5>
@@ -62,8 +67,8 @@
                     <div class="form-group">
                         <div class="row">
                             <div class="col-md-4">  <label>Advance Amount</label></div>
-                            <div class="col-md-6">  <input id="txtAdvance" type="text" class="form-control" readonly value="@PatientDetails.AdvanceAmount.GetValueOrDefault().ToString("0.00")"></div>
-                            <div class="col-md-2"> <input type="checkbox" class="form-check" id="isAdavance"/> </div>
+                            <div class="col-md-6">  <input id="txtAdvance" type="text" class="form-control" readonly value="@advanceAmt"></div>
+                            <div class="col-md-2 @isAdavanceProcess"> <input type="checkbox" class="form-check" id="isAdavance"/> </div>
                         </div>
                     </div>
                 </div>
@@ -95,6 +100,7 @@
                             <div class="col-md-8">  <input type="text" class="form-control" readonly value="@PatientDetails.PatientType"></div>
                         </div>
                     </div>
+                   
                 </div>
             </div>
 

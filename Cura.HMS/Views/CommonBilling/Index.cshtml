@@ -84,7 +84,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-2">
+                @*<div class="col-md-2">
                     <div class="form-group">
                         <label>InPatient/OutPatient</label>
                         <select id="ddlPatientType" class="form-control">
@@ -93,8 +93,8 @@
                             <option value="2">OutPatient</option>
                         </select>
                     </div>
-                </div>
-                <div class="col-md-2" style="text-align:right;">
+                </div>*@
+                <div class="col-md-4" style="text-align:right;">
                     <div class="form-group" style="padding-top:20px;">
                         <input type="button" id="" class="form-control btn btn-primary" onclick="SearchCommonBilling()" style="width:70px;" value="Search" />
                     </div>
@@ -110,12 +110,12 @@
                 <table class="table table-bordered" id="tblPOReport">
                     <thead style="background-color: #3c6b9a; color: white;">
                         <tr>
-                            <th>SrNo</th>
+                            <th>Sl No</th>
                             <th>Patient Name</th>
-                            <th>Received Amount</th>
-                            <th>Total Amount</th>
-                            <th>Discount Amount</th>
-                            <th>Due Amount</th>
+                            <th>UHID</th>
+                            <th>Patient Type</th>
+                            <th>Contact Number</th>
+                            <th>Last Bill Date</th>
                             <th>Action</th>
                         </tr>
                     </thead>

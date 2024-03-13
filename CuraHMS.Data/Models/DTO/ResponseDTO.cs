@@ -8,5 +8,7 @@ namespace CuraHMS.Data.Models.DTO
     {
         public bool? IsSuccess { get; set; }
         public string Message { get; set; }
+        public long billid { get; set; }
+        public bool? isRetrun { get; set; }
     }
 }
