@@ -90,8 +90,8 @@
                             <td>@item.Doctor</td>
                             <td>@item.Department</td>
                             <td>@item.Date.ToShortDateString()</td>
-                            <td>@item.GrandTotal</td>
                             <td>@item.TotalRecieved</td>
+                            <td>@item.GrandTotal</td>
                             <td>@item.ReturnAmount</td>
                             <td>@item.StaffName</td>
                             <td>@item.ReturnStaffName</td>
@@ -107,6 +107,12 @@
 @section Scripts
     {
     <script type="text/javascript">
+        $(document).ready(function () {
+            var today = new Date().toISOString().slice(0, 10);
+            $('#fromDate, #toDate').val(today);
+            GetReport();
+        });
+
         function GetReport() {
 
             $.ajax({
@@ -123,13 +129,13 @@
                             var htm = "";
                             htm+='<tr>'
                             htm += '<td>'+r+'</td>';
-                            htm += '<td>' + data[i].XrayBillNo + '</td>';
+                            htm += '<td>' + data[i].echoBillNo + '</td>';
                             htm += '<td>' + data[i].name + '</td>';
                             htm += '<td>' + data[i].doctor + '</td>';
                             htm += '<td>' + data[i].department + '</td>';
                             htm += '<td>' + data[i].date + '</td>';
-                            htm += '<td>' + data[i].grandTotal + '</td>';
                             htm += '<td>' + data[i].totalRecieved + '</td>';
+                            htm += '<td>' + data[i].grandTotal + '</td>';
                             htm += '<td>'+  data[i].returnAmount+'</td>'
                             htm += '<td>' + data[i].staffName + '</td>';
                             htm += '<td>'+  data[i].returnStaffName+'</td>';

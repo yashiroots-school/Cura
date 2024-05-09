@@ -19,5 +19,10 @@ namespace CuraHMS.Data.Models.Tables
         public long? AmbulanceDataId { get; set; }
 
         public double Amount { get; set; }
+        public double DiscountAmount { get; set; }
+        public double ReceivedAmount { get; set; }
+        public double DueAmount { get; set; }
+        public int Quantity { get; set; }
+        public DateTime CreatedDate { get; set; }
     }
 }

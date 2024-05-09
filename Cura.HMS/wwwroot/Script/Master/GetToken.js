@@ -92,8 +92,8 @@ function LoadData(fromDate, toDate) {
                     else {
                         
                         var IsPremssion = permissions.filter(x => x.SubModuleName == 'OutPatient' && x.ModuleName == 'Reception');
-                        var IsEdit = IsPremssion == undefined ? false : (IsPremssion[0].Edit ? true : false);
-                        var IsView = IsPremssion == undefined ? false : (IsPremssion[0].View ? true : false);
+                        var IsEdit = IsPremssion.length == 0 ? false : (IsPremssion[0].Edit ? true : false);
+                        var IsView = IsPremssion.length == 0 ? false : (IsPremssion[0].View ? true : false);
                         var html = '';
                         if (IsEdit) {
                             html += `<span class="edit-icon" onclick="editDoctor(${dataToSet.id},'${dataToSet.doctor}','${dataToSet.department}')"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></span>`;

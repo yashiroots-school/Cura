@@ -36,7 +36,7 @@
 }
 
 <style>
-    .hide{
+    .hide {
         display: none;
     }
 </style>
@@ -53,7 +53,7 @@
                             <div class="col-md-4">  <label>Patient Name</label></div>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" readonly value="@PatientDetails.Name">
-                                <input type="hidden" value="@PatientDetails.PatientRegistrationId" id="patientRegistrationId"/>
+                                <input type="hidden" value="@PatientDetails.PatientRegistrationId" id="patientRegistrationId" />
                             </div>
                         </div>
                     </div>
@@ -68,7 +68,7 @@
                         <div class="row">
                             <div class="col-md-4">  <label>Advance Amount</label></div>
                             <div class="col-md-6">  <input id="txtAdvance" type="text" class="form-control" readonly value="@advanceAmt"></div>
-                            <div class="col-md-2 @isAdavanceProcess"> <input type="checkbox" class="form-check" id="isAdavance"/> </div>
+                            <div class="col-md-2 @isAdavanceProcess"> <input type="checkbox" class="form-check" id="isAdavance" /> </div>
                         </div>
                     </div>
                 </div>
@@ -100,7 +100,19 @@
                             <div class="col-md-8">  <input type="text" class="form-control" readonly value="@PatientDetails.PatientType"></div>
                         </div>
                     </div>
-                   
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-4">  <label>Bill Type</label></div>
+                            <div class="col-md-8">
+                                <select class="form-control" id="ddlBillType">
+                                    <option value="0">All</option>
+                                    <option value="1">Paid</option>
+                                    <option value="2">Unpaid</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
@@ -117,14 +129,14 @@
         </div>
         <div class="col-4 text-right">
             @*<div class="row">
-                <div class="col-8">
-                    Search
-                </div>
-                <div class="col-4">
-                    <input type="text" id="txtSearch" class="form-control" onkeyup="btnSearch()" />
-                    <input type="text" id="txtId" value="@ViewBag.IsId" style="display:none;" />
-                </div>
-            </div>*@
+                    <div class="col-8">
+                        Search
+                    </div>
+                    <div class="col-4">
+                        <input type="text" id="txtSearch" class="form-control" onkeyup="btnSearch()" />
+                        <input type="text" id="txtId" value="@ViewBag.IsId" style="display:none;" />
+                    </div>
+                </div>*@
 
         </div>
     </div>
@@ -179,12 +191,13 @@
     </div>*@
 
 @section Scripts
-{
+    {
     <script src="~/Script/Master/CommonBillingEdit.js?v=1"></script>
 
     <script type="text/javascript">
         $(document).ready(function () {
             CommonBill.GetBillDetails();
+          
         });
     </script>
 }

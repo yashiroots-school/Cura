@@ -1,7 +1,7 @@
 ﻿
-function LoadData() {
-    
-  $("#tblPOReport").DataTable({
+function LoadDatacommanbilling() {
+
+    $("#tblPOReport").DataTable({
         autoWidth: true,
         processing: true,
         serverSide: true,
@@ -22,7 +22,7 @@ function LoadData() {
                 data.bAayushman = $('#aayushman').val();
                 return JSON.stringify(data);
             }
-      },
+        },
         columns: [
 
             { data: "srNo" },
@@ -40,7 +40,7 @@ function LoadData() {
                     html += `<div style="display:none"><input type="text" id="txtId" /></div>`;
                     if (isAdmin) {
                         html += `<span onclick="Edititems(${id})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
-                        html += `<span class="print-icon" onclick="GetPrintCommonBill(${id})"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp`;
+                        //html += `<span class="print-icon" onclick="GetPrintCommonBill(${id})"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp`;
                     }
                     else {
                         var IsPremssion = permissions.filter(x => x.SubModuleName == 'CommonBilling' && x.ModuleName == 'Account');
@@ -125,7 +125,7 @@ function getPemissions() {
         url: "/CommonBilling/GetPermissions",
         type: "POST",
         success: function (result) {
-            
+
             for (var i = 0; i < result.length; i++) {
                 obj = {};
                 obj.RoleId = result[i].roleId;
@@ -143,12 +143,12 @@ function getPemissions() {
     });
 }
 function Edititems(id) {
-    
+
     $('#txtId').val(id);
     window.location.href = '/CommonBilling/Edititems/' + id;
 }
 function GetPrintCommonBill(id) {
-    
+
     $('#txtId').val(id);
     window.open('/CommonBilling/PrintCommonBillReport?PatientId=' + id);
 }

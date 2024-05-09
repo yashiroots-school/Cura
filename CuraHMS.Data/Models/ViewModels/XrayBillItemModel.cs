@@ -26,6 +26,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public bool InPatient { get; set; }
         public int DepartmentId { get; set; }
         public bool IsAdvancePayment { get; set; }
+        public string PaymentMode { get; set; }
     }
     public class XrayBillItemsList
     {
@@ -33,5 +34,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public int XrayBillId { get; set; }
         public int XrayDataId { get; set; }
         public int Amount { get; set; }
+        public int ReceivedAmount { get; set; }
+        public int DiscountAmount { get; set; }
+        public int DueAmount { get; set; }
+        public int Quantity { get; set; }
     }
 }

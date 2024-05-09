@@ -30,7 +30,7 @@ function saveAdvance() {
     $.ajax({
         url: '/AdmitPatient/AddAdvance',
         data: {
-            patientRegId: regId, amount: amount
+            patientRegId: regId, amount: amount, PaymentMode: $('#ddlPaymentMode option:selected').val()
         },
         type: "POST",
         dataType: "json",

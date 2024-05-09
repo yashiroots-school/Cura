@@ -3,13 +3,14 @@
     ViewData["Title"] = "Index";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
 <div class="container">
     <div class="row">
         <div class="col-md-6">
             <h3>Admit Patient</h3>
         </div>
         <div class="col-sm-6">
-            <p class="back-btn"><a href="~/AdmitPatient/create"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            <p class="back-btn"><a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
         </div>
     </div>
 </div>
@@ -117,13 +118,14 @@
                 <table class="table table-bordered" id="tblAdmitPatient">
                     <thead style="background-color: #3c6b9a; color: white;">
                         <tr>
+                            <th>Id</th>
                             <th>IPDNo</th>
                             <th>Name</th>
                             <th>SurName</th>
                             <th>CardNo</th>
                             <th>CareOf</th>
                             @*<th>Gender</th>
-                            <th>Age</th>*@
+                                <th>Age</th>*@
                             <th>Address</th>
                             <th>Phone</th>
                             <th>Department</th>
@@ -138,6 +140,27 @@
                     </thead>
                     <tbody></tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deletePatientModal" tabindex="-1" role="dialog" aria-labelledby="deletePatientModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deletePatientModalLabel">Delete Patient</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this patient?</p>
+                    <textarea class="form-control" id="deleteReason" placeholder="Enter reason for deletion" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button id="confirmDeleteButton" type="button" class="btn btn-danger" onclick="">Delete</button>
+                </div>
             </div>
         </div>
     </div>
@@ -207,6 +230,7 @@
                 },
                 columns: [
                     { data: "id" },
+                    { data: "idbiNumber" },
                     { data: "name" },
                     { data: "surName" },
                     { data: "cardNo" },
@@ -223,7 +247,7 @@
                     //{ data: "bedNo" },
                     //{ data: "selectBed" },
                     {
-                        data: "id",width:"100px",
+                        data: "id", width: "100px",
                         render: function (data, type, row) {
                             if (isAdmin == "true") {
                                 return `<a href="/AdmitPatient/Edit/${data}" ><img src="/Cura/img/edit.png" alt="Edit" width="20px;"></a>` +
@@ -237,7 +261,7 @@
                                     `<a style="margin-left:10px;" href="/AdmitPatient/PrintLabel/${data}" target="_blank"><img src="/Cura/img/inpatient.png" alt="print" width="20px;"></a>`;
                             }
                         }
-                       
+
                     }
                 ]
             });
@@ -301,17 +325,29 @@
 
 
         function OnClickDelete(id) {
-            showModelDialogBox("Delete InPatient: " + id, "Are you Sure ?", true, true, "Delete", "Close", "deleteInPatient('" + id + "')", "", "", "");
+            $("#deletePatientModal").modal("show");
+            $("#confirmDeleteButton").attr("onclick", "deleteInPatient('" + id + "')");
+
+            // showModelDialogBox("Delete InPatient: " + id, "Are you Sure ?", true, true, "Delete", "Close", "deleteInPatient('" + id + "')", "", "", "");
         }
 
         function deleteInPatient(id) {
+            var reason = document.getElementById("deleteReason").value;
+            if (reason == "") {
+                alert("Please Enter A Valid Reason");
+                return;
+            }
             $.ajax({
                 url: "/AdmitPatient/DeleteInPatient/",
-                data: { id: id },
+                data: {
+                    id: id,
+                    reason: reason
+                },
                 type: "POST",
                 dataType: "json",
                 success: function (data) {
                     if (data) {
+                        $("#deletePatientModal").modal("hide");
                         showModelDialogBox("Success", "Record deleted successfully.", false, true, "", "Close", "", "", "", "");
                         GetDataDateWise();
                     }
@@ -323,5 +359,6 @@
                 }
             });
         }
+
     </script>
 }

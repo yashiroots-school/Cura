@@ -1,0 +1,1252 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@inject SignInManager<ApplicationUser> signInManager;
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Admin Dashboard</title>
+    <!-- Custom fonts for this template-->
+    <link href="~/Files/all.min.css" rel="stylesheet" />
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">*@
+    <link href="~/Files/fullcalendar.css" rel="stylesheet" />
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">*@
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="~/Files/font-awesome.min.css" rel="stylesheet" />
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">*@
+    <!-- Custom styles for this template-->
+    <link href="@Url.Content("~/Cura/css/sb-admin-2.min.css")" rel="stylesheet">
+
+    <link href="@Url.Content("~/Cura/css/style.css")" rel="stylesheet">
+    <script src="~/Script/jquery-3.3.1.js"></script>
+    @*<script src="@Url.Content("~/Script/jquery-3.3.1.js")"></script>*@
+    @*<link href="@Url.Content("~/Cura/css/datatable.min.css")" rel="stylesheet" />*@
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="icon" href="img/favicon.png" type="image/favicon">
+    @*<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">*@
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.2/css/select2.min.css" rel="stylesheet" />*@
+    <link href="~/Files/select2.min.css" rel="stylesheet" />
+    @*<link rel="stylesheet" href="https://cdn.datatables.net/1.10.4/css/jquery.dataTables.min.css">*@
+    <link href="~/Files/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/jquery.datetimepicker.css" rel="stylesheet" />
+    <script src="@Url.Content("~/Cura/js/bootstrap.bundle.min.js")"></script>
+    @*<script src="//code.jquery.com/ui/1.13.2/jquery-ui.js"></script>*@
+    <script src="~/Script/jquery-ui.min.js"></script>
+    <script src="~/Script/jquery.datetimepicker.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
+    <style type="text/css">
+        .dataTables tbody tr {
+            height: 15px; /* or whatever height you need to make them all consistent */
+        }
+
+        .changepasswordInput {
+            border-radius: 20px;
+            height: 35px;
+            width: 55%;
+            border: 1px solid;
+            border-color: #d2d6de;
+        }
+
+            .changepasswordInput:focus {
+                outline: none;
+            }
+            .container .row h3:first-child{
+                font-weight:bold;
+            }
+        .border .form-group {
+            font-weight: bold;
+            font-size: medium;
+        }
+
+        .border label {
+            font-weight: bold;
+            font-size: medium;
+        }
+    </style>
+</head>
+<body id="page-top">
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+            <!-- Sidebar - Brand -->
+
+            @if (User.Identity.IsAuthenticated && ((User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) || User.IsInRole("SuperAdmin")))
+            {
+                <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/Dashboard/index">
+                    <div class="sidebar-brand-icon logohead">
+                        <i class="fas fa-laugh-wink">
+                            <img src="@Url.Content("~/Cura/img/logoicon.png")" alt="logo icon">
+                        </i>
+                    </div>
+                    <div class="sidebar-brand-text mx-3">
+                        <img src="@Url.Content("~/Cura/img/logotext.png")" alt="log text">
+                    </div>
+                </a>
+            }
+            @*else if (User.Identity.IsAuthenticated && (User.IsInRole("MPMPharmacists") || User.IsInRole("MPMHospitalPharmacists")))
+                {
+                    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/Dashboard/index">
+                        <div class="sidebar-brand-icon logohead">
+                            <i class="fas fa-laugh-wink">
+                                <img src="@Url.Content("~/Cura/img/logoicon.png")" alt="logo icon">
+                            </i>
+                        </div>
+                        <div class="sidebar-brand-text mx-3">
+                            <img src="@Url.Content("~/Cura/img/logotext.png")" alt="log text">
+                        </div>
+                    </a>
+                }*@
+            else
+            {
+                <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/DashboardReception/index">
+                    <div class="sidebar-brand-icon logohead">
+                        <i class="fas fa-laugh-wink">
+                            <img src="@Url.Content("~/Cura/img/logoicon.png")" alt="logo icon">
+                        </i>
+                    </div>
+                    <div class="sidebar-brand-text mx-3">
+                        <img src="@Url.Content("~/Cura/img/logotext.png")" alt="log text">
+                    </div>
+                </a>
+            }
+            <section class="sidebar">
+                <!-- Sidebar user panel (optional) -->
+                <!-- Sidebar Menu -->
+                <ul class="sidebar-menu">
+                    @*Home*@
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                    {
+                        <li class="treeview">
+                            <a href="@Url.Content("~/Dashboard/index")">
+                                <i class="fa  fa-home"></i><span>Home</span>
+                            </a>
+                        </li>
+                    }
+                    else if (User.IsInRole("OfficeStaff"))
+                    {
+                        <li class="treeview">
+                            <a href="@Url.Content("~/Accounts/index")">
+                                <i class="fa  fa-home"></i><span>Home</span>
+                            </a>
+                        </li>
+                    }
+                    @*Dashboard*@
+                    @if (User.Identity.IsAuthenticated && (!User.IsInRole("OfficeStaff") && !User.IsInRole("Account")))
+                    {
+                        <li class="treeview">
+                            <a href="@Url.Content("~/DashboardReception/index")">
+                                <i class="fa fa-dashboard"></i><span>Dashboard</span>
+                            </a>
+                        </li>
+                    }
+
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Registration")))
+                    {
+                        //Institution
+                        <li class="treeview">
+                            <a href="@Url.Content("~/Institution/Institution")">
+                                <i class="fa fa-building"></i><span>Institution</span>
+                            </a>
+                        </li>
+                    }
+
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Registration")))
+                    {
+                        //Insurance
+                        <li class="treeview">
+                            <a href="@Url.Content("~/Insurance/Insurance")">
+                                <i class="fa fa-money"></i><span>Insurance</span>
+                            </a>
+                        </li>
+                    }
+
+                    @*Reports*@
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-file"></i><span>Reports</span>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-angle-left pull-right"></i>
+                                </span>
+                            </a>
+                            <ul class="treeview-menu" style="display: none;">
+                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Registration")))
+                                {
+                                    <li><a href="@Url.Content("~/Billing/ReportSummary")"><i class="fa fa-circle-o"></i> Consultancy</a></li>
+                                    <li><a href="@Url.Content("~/Billing/ConsultancySummary")"><i class="fa fa-circle-o"></i> Consultancy Summary</a></li>
+                                }
+
+                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Account")))
+                                {
+                                    <li><a href="@Url.Content("~/XrayConsultancy/Index")"><i class="fa fa-circle-o"></i> Xray </a></li>
+                                    <li><a href="@Url.Content("~/XrayConsultancy/ConsultancySummary")"><i class="fa fa-circle-o"></i> Xray Summary</a></li>
+                                    <li><a href="@Url.Content("~/EchoConsultancy/Index")"><i class="fa fa-circle-o"></i> Echo </a></li>
+                                    <li><a href="@Url.Content("~/EchoConsultancy/ConsultancySummary")"><i class="fa fa-circle-o"></i> Echo Summary</a></li>
+                                    <li><a href="@Url.Content("~/Billing/FreeConsultation")"><i class="fa fa-circle-o"></i> Free Consultation</a></li>
+                                    <li><a href="@Url.Content("~/Billing/InPatientBillingReport")"><i class="fa fa-circle-o"></i> In Patient Billing</a></li>
+                                    <li><a href="@Url.Content("~/Billing/InPatientBillingReportSummary")"><i class="fa fa-circle-o"></i>In Patient Billing Summary</a></li>
+                                    <li><a href="@Url.Content("~/LabInvetigationConsultancy/Index")"><i class="fa fa-circle-o"></i>Lab Investigation </a></li>
+                                    <li><a href="@Url.Content("~/Billing/ConsultancySummary")"><i class="fa fa-circle-o"></i> Lab Investigation Summary</a></li>
+                                }
+
+                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                                {
+                                    <li><a href="@Url.Content("~/HospitalVisit/DoctorStatistics")"><i class="fa fa-circle-o"></i>Doctor Statistics</a></li>
+                                    <li><a href="@Url.Content("~/AdmitPatient/DailyCollectionReport")"><i class="fa fa-circle-o"></i>Daily Collection</a></li>
+                                }
+
+                            </ul>
+                        </li>
+                    }
+
+
+                    @*Billing*@
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Account") || User.IsInRole("OfficeStaff")))
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-dollar"></i><span>Billing</span>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-angle-left pull-right"></i>
+                                </span>
+                            </a>
+                            <ul class="treeview-menu" style="display: none;">
+                                <li><a href="@Url.Content("~/XrayBillData/Index")"><i class="fa fa-circle-o"></i> Xray </a></li>
+                                <li><a href="@Url.Content("~/EcgBillData/Index")"><i class="fa fa-circle-o"></i> Ecg </a></li>
+                                <li><a href="@Url.Content("~/OPDBillData/Index")"><i class="fa fa-circle-o"></i> OPD </a></li>
+                                <li><a href="@Url.Content("~/BloodBankBillData/Index")"><i class="fa fa-circle-o"></i> Blood Bank </a></li>
+                                <li><a href="@Url.Content("~/PhysiotherapyBillData/Index")"><i class="fa fa-circle-o"></i> Physiotherapy </a></li>
+                                <li><a href="@Url.Content("~/DentalBillData/Index")"><i class="fa fa-circle-o"></i> Dental </a></li>
+                                <li><a href="@Url.Content("~/MortuaryBillData/Index")"><i class="fa fa-circle-o"></i> Mortuary </a></li>
+                                <li><a href="@Url.Content("~/EchoBillData/Index")"><i class="fa fa-circle-o"></i> Echo  </a></li>
+                                @*@if (User.IsInRole("Account"))
+                                    {
+                                        <li><a href="@Url.Content("~/DashboardReception/LabBillingList?IsLabIn=true")"><i class="fa fa-circle-o"></i> Investication </a></li>
+                                    }
+                                    else
+                                    {*@
+                                <li><a href="@Url.Content("~/DashboardReception/LabBillingList?IsLabIn=False")"><i class="fa fa-circle-o"></i> Investication </a></li>
+                                @*  }*@
+                                <li><a href="@Url.Content("~/SonographyData/Index")"><i class="fa fa-circle-o"></i> Sonography  </a></li>
+                                <li><a href="@Url.Content("~/AmbulanceData/Index")"><i class="fa fa-circle-o"></i> Ambulance  </a></li>
+                                <li><a href="@Url.Content("~/AdmitPatient/Billing")"><i class="fa fa-circle-o"></i> In-Patient</a></li>
+                                <li><a href="@Url.Content("~/AdmitPatient/Advance")"><i class="fa fa-circle-o"></i>Received Advance</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Account")))
+                    {
+                        //Account
+                        <li class="treeview">
+                            <a href="@Url.Content("~/Accounts/Index")">
+                                <i class="fa fa-user"></i><span>Account</span>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-angle-left pull-right"></i>
+                                </span>
+                            </a>
+                        </li>
+                    }
+
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Store") || User.IsInRole("MPMPharmacists") || User.IsInRole("MPMHospitalPharmacists")))
+                    {
+                        //Pharmacy ifports
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-file"></i><span>Pharmacy Reports</span>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-angle-left pull-right"></i>
+                                </span>
+                            </a>
+                            <ul class="treeview-menu" style="display: none;">
+                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Store") || User.IsInRole("SuperAdmin")))
+                                {
+                                    <li><a href="@Url.Content("~/POReceived/PharmacyPOReport")"><i class="fa fa-circle-o"></i> Purchase</a></li>
+                                    <li><a href="@Url.Content("~/POReceived/PharmacyPOCSReport")"><i class="fa fa-circle-o"></i> Purchase Consolidate </a></li>
+                                }
+
+                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("MPMHospitalPharmacists") || User.IsInRole("MPMPharmacists") || User.IsInRole("SuperAdmin")))
+                                {
+                                    <li><a href="@Url.Content("~/PharmacySale/PharmacySaleReport")"><i class="fa fa-circle-o"></i> PharmacySale</a></li>
+                                    <li><a href="@Url.Content("~/PharmacySale/PharmacySaleCSReport?Isswitch=Off")"><i class="fa fa-circle-o"></i> PharmacySale Consolidate </a></li>
+                                }
+
+                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Store") || User.IsInRole("SuperAdmin")))
+                                {
+                                    <li><a href="@Url.Content("~/PharmacySale/ExpiryMedicine")"><i class="fa fa-circle-o"></i> ExpiryMedicine </a></li>
+                                }
+
+                            </ul>
+                        </li>
+                    }
+
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                    {
+                        //Pay Remaining ifes
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-money"></i><span>Pay Remaining Dues</span>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-angle-left pull-right"></i>
+                                </span>
+                            </a>
+                            <ul class="treeview-menu" style="display: none;">
+                                <li><a href="@Url.Content("~/PayRemainingDues/PayDues")"><i class="fa fa-circle-o"></i> Pay Due (Pharmacy   )</a></li>
+                                <li><a href="@Url.Content("~/PayDueEchoBill/Index")"><i class="fa fa-circle-o"></i> Pay Due (Echo)</a></li>
+                                <li><a href="@Url.Content("~/PayRemainingDues/LabDues")"><i class="fa fa-circle-o"></i> Pay Due (Lab)</a></li>
+                            </ul>
+                        </li>
+                    }
+
+
+                    @if (ViewBag.IsTopMenu != "false")
+                    {
+                        @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                        {
+                            //Due ifport
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-file"></i> <span>Due Report</span>
+                                    <span class="pull-right-container">
+                                        <i class="fa fa-angle-left pull-right"></i>
+                                    </span>
+                                </a>
+                                <ul class="treeview-menu">
+
+
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Consultancy</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/Billing/ReportSummary")"><i class="fa fa-circle-o"></i> Consultancy </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Investigation</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/LabInvetigationConsultancy/Index")"> <i class="fa fa-circle-o"></i> Investigation </a>
+                                    </li>
+
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Sonography</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/SonographyDataList/SonographyDataList")"><i class="fa fa-circle-o"></i> Sonography </a>
+                                    </li>
+
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> X-Ray</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/LabInvetigationConsultancy/Index")"><i class="fa fa-circle-o"></i> X-Ray </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> ECG</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/EcgBillData/Index")"><i class="fa fa-circle-o"></i> Ecg </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> In-Patient</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/Billing/InPatientBillingReport")"><i class="fa fa-circle-o"></i> In-Patient </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Out Patient</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/AdmitPatient/DataListItem")"><i class="fa fa-circle-o"></i> Out Patient</a>
+                                    </li>
+
+                                    <li><a href="#"><i class="fa fa-circle-o"></i> Pharmacy In-Patient</a></li>
+                                    <li><a href="#"><i class="fa fa-circle-o"></i> Pharmacy Out Patient</a></li>
+
+
+
+
+
+                                </ul>
+                            </li>
+                        }
+
+                        @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                        {
+                            //Refund ifount
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-money"></i><span>Refund Amount</span>
+                                </a>
+                            </li>
+                            //Consolidated
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-edit"></i><span>Consolidated</span>
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.Identity.IsAuthenticated && (User.IsInRole("Account") || User.IsInRole("SuperAdmin")))
+                        {
+                            //Advance
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-dollar"></i><span>Advance</span>
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                        {
+                            //Statistics
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-chart-pie"></i><span>Statistics</span>
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+                <!-- /.sidebar-menu -->
+            </section>
+            <!-- Sidebar Toggler (Sidebar) -->
+            @*<div class="text-center d-none d-md-inline">
+                <button class=" rounded-circle border-0" id="sidebarToggle"></button>
+            </div>*@
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <!-- Sidebar Toggle (Topbar) -->
+                    <ul class="x-navigation x-navigation-horizontal x-navigation-panel">
+                        @if (ViewBag.IsTopMenu != "false")
+                        {
+                            <!-- TOGGLE NAVIGATION -->
+                            <div>
+                                <ul class="nav site-nav">
+                                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                                    {
+                                        <li id="Open_Master">
+                                            @*<a id="top_Master" href="#" onclick="ActiveTopMenu('Master')" class="top_Master active">*@
+                                            <a id="top_Master" href="@Url.Content("~/DashBoard/Index?page=Master")" onclick="ActiveTopMenu('Master')" class="top_Master active">
+                                                Master
+                                            </a>
+                                            @*<div a id="bottom_Master" class="bottom_menu active">*@
+                                            <div a id="bottom_Master" class="bottom_menu active">
+                                                <ul>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/DataListItem/DataListItem")"> <img src="~/Cura/img/data.svg" width="30px" ; /><br>Data/D-list Item</a>
+                                                    <li>
+                                                        @*<a class="icon_img" href="@Url.Content("~/InvestigationDataList/InvestigationDataList")"> <img src="~/Cura/img/investigation2.svg" class="icon_img" /><br>Investigation </a>
+                                                    </li>*@
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/SonographyDataList/SonographyDataList")"> <img src="~/Cura/img/sonography.svg" class="icon_img" /><br>Sonography </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/AmbulanceDataList/AmbulanceDataList")"> <img src="~/Cura/img/sonography.svg" class="icon_img" /><br>Ambulance </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/AdmitPatient/DataListItem")"> <img src="~/Cura/img/in-patient.svg" class="icon_img" /><br>In-Patient </a>
+                                                    </li>
+                                                    @*<li>
+                                                            <a class="icon_img" href="@Url.Content("~/AdmitPatient/DataListItem")"> <img src="~/Cura/img/out-patient.svg" class="icon_img" /><br>outpatient</a>
+                                                        </li>*@
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/ConsultancyBillDataList/ConsultancyBillDataList")"> <img src="~/Cura/img/consultancy.svg" class="icon_img" /><br>Consultancy </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/XrayBillDataList/XrayBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>X-Ray </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/EcgBillDataList/EcgBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>Ecg </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/OPDBillDataList/OPDBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>OPD </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/BloodBankBillDataList/BloodBankBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>Blood Bank </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/PhysiotherapyBillDataList/PhysiotherapyBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>Physiotherapy </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/DentalBillDataList/DentalBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>Dental </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/MortuaryBillDataList/MortuaryBillDataList")"> <img src="~/Cura/img/xray.svg" class="icon_img" /><br>Mortuary </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/EchoBillDataList/EchoBillDataList")"> <img src="~/Cura/img/ultrasound.svg" class="icon_img" /><br>ECHO </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/TaxDetails/ManageTaxDetails")"> <img src="~/Cura/img/data.svg" width="30px" ; /><br>Tax</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Investigation/TestCharges"><img src="@Url.Content("~/Cura/img/bar-chart.png")" /> <br>Add Test Charges</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </li>
+                                    }
+
+                                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("HR")))
+                                    {
+                                        <li id="Open_Staff">
+                                            <a href="@Url.Content("~/DashBoard/Index?page=Staff")" id="top_Staff" class="top_Staff" onclick="ActiveTopMenu('Staff')">Staff</a>
+                                            <div id="bottom_Staff" class="bottom_menu">
+                                                <ul class="submenu">
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Staff/Staff")">
+                                                            <img src="@Url.Content("~/Cura/img/registration.svg")" />
+                                                            <br>Registration
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Staff/ManageStaff")">
+                                                            <img src="@Url.Content("~/Cura/img/edit.svg")" />
+                                                            <br>Manage Staff
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="#">
+                                                            <img src="@Url.Content("~/Cura/img/attandence.svg")" /><br>Attendance
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="#">
+                                                            <img src="@Url.Content("~/Cura/img/payroll.svg")" />
+                                                            <br>Payroll
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Staff/DepartmentConfiguration")">
+                                                            <img src="@Url.Content("~/Cura/img/settings.svg")" />
+                                                            <br>Department Configuration
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </li>
+                                        <li id="Open_Login">
+                                            <a href="@Url.Content("~/DashBoard/Index?page=Login")" onclick="ActiveTopMenu('Login')">Login</a>
+                                            <div id="bottom_Login" class="bottom_menu">
+                                                @*<ul>
+                                                        <li>
+                                                            <a class="icon_img" href="/LogIn/logInGeneratePassword"> <img src="~/Cura/img/members1.png" /> <br>Generate Password</a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/novices.png" /><br>Manage Password</a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/novpezprof.png" /> <br>Login Permission</a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/profession.png" /> <br>Login Tracking</a>
+                                                        </li>
+                                                    </ul>*@
+                                                <ul class="">
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Account/logInGeneratePassword")"><img src="~/Cura/img/generate.svg" /> <br>Generate Password</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Administration/ManageRoles")"><img src="@Url.Content("~/Cura/img/manage-password.svg")" /><br>Manage Roles</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Administration/ManageRolesPermissions")"><img src="@Url.Content("~/Cura/img/login.svg")" /> <br>Roles Permission</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/tracking.svg")" /> <br>Login Tracking</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </li>
+                                    }
+
+                                    <li id="Open_Investigation">
+                                        <a href="/Investigation/AddList" onclick="ActiveTopMenu('Investigation')">Investigation</a>
+                                        <div id="bottom_Investigation" class="bottom_menu">
+                                            <ul class="submenu">
+                                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Laboratory")))
+                                                {
+                                                    <li>
+                                                        <a class="icon_img" href="/Investigation/AddList"><img src="@Url.Content("~/Cura/img/add-test.svg")" /> <br>Add Test</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Investigation/AddNormalValue"><img src="@Url.Content("~/Cura/img/allegation.svg")" /><br>Add Normal Value Allocation </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Investigation/AddRemark"><img src="@Url.Content("~/Cura/img/add-test.svg")" /> <br>Add Remark</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Investigation/AllocatePosition"><img src="@Url.Content("~/Cura/img/position.svg")" /> <br>Allocate Position</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Investigation/DiseaseStatistic"><img src="@Url.Content("~/Cura/img/bar-chart.png")" /> <br>Disease Statistics</a>
+                                                    </li>
+                                                }
+
+
+
+                                            </ul>
+                                        </div>
+                                    </li>
+
+                                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+                                    {
+                                        <li id="Open_HospitalSetup">
+                                            <a href="/DashBoard/Index?page=HospitalSetup" onclick="ActiveTopMenu('HospitalSetup')">Hospital Setup</a>
+                                            <div id="bottom_HospitalSetup" class="bottom_menu">
+                                                <ul>
+                                                    <li>
+                                                        <a class="icon_img" href="/BuildingType/Create"><img src="@Url.Content("~/Cura/img/building.svg")" /> <br>Building Set Up</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/BuildingRoom/Create"><img src="@Url.Content("~/Cura/img/room.svg")" /><br>Room Set Up</a>
+                                                    </li>
+                                                    @*<li>
+                                                            <a class="icon_img" href="/RoomAndBedSetup/Create"><img src="@Url.Content("~/Cura/img/room-type.svg")" /> <br>Room Type</a>
+                                                        </li>*@
+                                                    <li>
+                                                        <a class="icon_img" href="/RoomAndBedSetup/Create"><img src="@Url.Content("~/Cura/img/manage.svg")" /><br>Room Manages</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Hospitalbed/create"><img src="@Url.Content("~/Cura/img/bed.svg")" /> <br>Bed Manage</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Hospitalbed/BedPriceSetup"><img src="@Url.Content("~/Cura/img/bed_price.png")" /> <br>Bed Price Set Up</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="/Hospitalbed/DayChargeConfig"><img src="@Url.Content("~/Cura/img/DayCost.jpg")" /> <br>Day Charges Configuration</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </li>
+                                    }
+
+                                    <li id="Open_Drugs">
+                                        <a href="/DashBoard/Index?page=Drugs" onclick="ActiveTopMenu('Drugs')">Drugs</a>
+                                        <div id="bottom_Drugs" class="bottom_menu">
+                                            <ul>
+                                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Store") || User.IsInRole("SuperAdmin")))
+                                                {
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/SupplyInformation/ManageSupplyInfo")"><img src="@Url.Content("~/Cura/img/vendor.svg")" /> <br>Vender</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Manufacture/ManageManufacture")"><img src="@Url.Content("~/Cura/img/manufacture.svg")" /><br>Manufactures</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/ProductInformation/ProductInfo")"><img src="@Url.Content("~/Cura/img/medicine.svg")" /> <br>Add Medicine</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Stock/Index")"><img src="@Url.Content("~/Cura/img/stock1.svg")" /><br>Initial Stock</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/stock2.svg")" /> <br>Current Stock</a>
+                                                    </li>
+                                                }
+
+                                                @if (User.Identity.IsAuthenticated && (User.IsInRole("MPMPharmacists") || User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("MPMHospitalPharmacists")))
+                                                {
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/PharmacySale/Index")"><img src="~/Cura/img/investigation2.svg" class="icon_img" /> <br>Pharmacy Billing</a>
+                                                    </li>
+                                                }
+
+                                                @if (User.Identity.IsAuthenticated && (User.IsInRole("Store") || User.IsInRole("SuperAdmin")))
+                                                {
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/ProductPosition/Index")"><img src="~/Cura/img/investigation.svg" class="icon_img" /> <br>Product Position</a>
+                                                    </li>
+                                                }
+
+                                            </ul>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                    </ul>
+                    <!-- Topbar Navbar -->
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa fa-bell fa-fw"></i>
+                                <!-- Counter - Alerts -->
+                                <!-- <span class="badge badge-danger badge-counter">3+</span> -->
+                            </a>
+                            <!-- Dropdown - Alerts -->
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="alertsDropdown">
+                                <h6 class="dropdown-header">
+                                    Notifications
+                                </h6>
+                                <div id="notiPane">
+                                    @*<a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-primary">
+                                                    <i class="fas fa-hospital-user text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Patient Name</span>
+                                                <div class="small text-gray-500">James Charles</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-success">
+                                                    <i class="fas fa-receipt text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Receipt No.</span>
+                                                <div class="small text-gray-500">123456</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-warning">
+                                                    <i class="fas fa-users-cog text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Admin</span>
+                                                <div class="small text-gray-500">John Xyz</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-primary">
+                                                    <i class="fas fa-vials text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Lab</span>
+                                                <div class="small text-gray-500">RML pathlab</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-success">
+                                                    <i class="fas fa-warehouse text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Ward No.</span>
+                                                <div class="small text-gray-500">102</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-warning">
+                                                    <i class="fas fa-warehouse text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Ward Details</span>
+                                                <div class="small text-gray-500">First Floor</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-primary">
+                                                    <i class="fas fa-user-nurse text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Asign to</span>
+                                                <div class="small text-gray-500">Ms Jenifer</div>
+                                            </div>
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" href="#">
+                                            <div class="mr-3">
+                                                <div class="icon-circle bg-success">
+                                                    <i class="fas fa-notes-medical text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Medical</span>
+                                                <div class="small text-gray-500">4 Days</div>
+                                            </div>
+                                        </a>*@
+
+                                    <!-- <a class="dropdown-item text-center small text-gray-500" href="#">Show All Alerts</a> -->
+                                </div>
+                        </li>
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <!-- Nav Item - User Information -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                @if (signInManager.IsSignedIn(User))
+                                {
+                                    <span class="mr-2 d-none d-lg-inline text-gray-600 small">@User.Identity.Name</span>
+                                    <img class="img-profile rounded-circle" src="https://source.unsplash.com/QAB-WJcbgJk/60x60">
+                                }
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
+                                </a>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#changePasswordModal">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Change Password
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                @RenderBody()
+            </div>
+            <!-- End of Content Wrapper -->
+        </div>
+        <!-- End of Page Wrapper -->
+        <!-- Scroll to Top Button-->
+        <a class="scroll-to-top rounded" href="#page-top">
+            <i class="fas fa-angle-up"></i>
+        </a>
+        <!-- Logout Modal-->
+        <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                        <form method="post" asp-action="LogOut" asp-controller="Account">
+                            <button class="btn btn-primary" type="submit">
+                                <a>Logout</a>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--Change Password Modal-->
+        <div class="modal fade" id="changePasswordModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Change Password</h5>
+                        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="container" style="font-size:16px;">
+                            <div class="row" style="padding:10px;">
+                                <div style="width:40%;"><label>Enter Current Password</label></div>
+                                <input type="password" id="oldPass" class="changepasswordInput" placeholder="Current Password" />
+                            </div>
+                            <div class="row" style="padding:10px;">
+                                <div style="width:40%;"><label>Enter New Password</label></div>
+                                <input type="password" id="newPass" class="changepasswordInput" placeholder="New Password" />
+                            </div>
+                            <div class="row" style="padding:10px;">
+                                <div style="width:40%;"><label>Confirm New Password</label></div>
+                                <input type="password" id="confirmNewPass" class="changepasswordInput" placeholder="Confirm New Password" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" type="button" onclick="UpdatePassword('@User.Identity.Name');">Update Password</button>
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="receipt-amount" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Add Receipt</h5>
+                        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <!-- <label>Receipt</label> -->
+                                            <input type="text" class="text-line">
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-primary" type="button" data-dismiss="modal">Add</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="notificationModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <span style="float:left"><img id="proimg" style="height:50px; width:50px;border-radius:50%" /></span>
+                        <h5 class="modal-title" id="NotifyModalLabel"></h5>
+                        <span style="margin-left:45%" id="NotDate"></span>
+                        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div id="NotifySubject"></div>
+                    <div class="modal-body" id="NotifyMsgBody"></div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary">
+                            <a style="color:white" id="modalFileLink" href="#" target="_blank">Download</a>
+                        </button>
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="viewAllModal" tabindex="-1" role="dialog" aria-labelledby="viewAllModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">All Notifications</h5>
+                        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="AllNotifyMsgBody" style="height:500px; overflow:auto">
+
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Dialog Box -->
+    <partial name="_ModelDialogBox" />
+    <!-- Bootstrap core JavaScript-->
+    @*<script src="@Url.Content("~/Cura/js/jquery.min.js")"></script>*@
+
+    <!-- Core plugin JavaScript-->
+    <script src="@Url.Content("~/Cura/js/jquery.easing.min.js")"></script>
+    <!-- Custom scripts for all pages-->
+    <script src="@Url.Content("~/Cura/js/sb-admin-2.min.js")"></script>
+    <!-- Page level plugins -->
+    <script src="~/Cura/js/Chart.min.js"></script>
+    <!-- Page level custom scripts -->
+    <script src="@Url.Content("~/Cura/js/app.min.js")"></script>
+
+
+    <script language="javascript">
+        var autoBlur = false;
+        var noPrint = true;
+        var noCopy = false;
+        var noScreenshot = false;
+    </script>
+    <script src="~/js/noprint.js"></script>
+    @*<script src="~/Cura/js/bootstrap.min.js"></script>
+        <script src="~/Cura/js/demo/patienthistory.js"></script>
+        <script src="~/Cura/js/demo/billing.js"></script>*@
+    <script src="~/Files/fullcalendar.min.js"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.min.js"></script>*@
+    @*<script src="https://ajax.microsoft.com/ajax/jquery.templates/beta1/jquery.tmpl.min.js"></script>*@
+    <script src="~/Files/jquery.tmpl.min.js"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>*@
+    <script src="~/Files/Chart.bundle.min.js"></script>
+    @*<script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-labels/src/chartjs-plugin-labels.js"></script>*@
+    <script src="~/Files/chartjs-plugin-labels.js"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.2/js/select2.js"></script>*@
+    <script src="~/Files/select2.min.js"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.min.js"></script>*@
+    <script src="~/Files/moment-with-locales.min.js"></script>
+    <script src="@Url.Content("~/Cura/js/datatable.min.js")"></script>
+    <script src="@Url.Content("~/Cura/js/Cura.js")"></script>
+    <script src="~/Cura/js/demo/chart-area-demo.js"></script>
+    <script src="~/Cura/js/demo/chart-area-demo3.js"></script>
+    <script src="~/Cura/js/demo/chart-pie-demo.js"></script>
+    <script src="~/Cura/js/demo/chart-bar-demo.js"></script>
+    <script src="~/Cura/js/demo/patienthistory.js"></script>
+
+    <script>
+        $(function () {
+            $("#julian").popover();
+        });
+
+        var isAdmin = '@((User.Identity.IsAuthenticated && User.IsInRole("SuperAdmin")) ? "true" : "false")';
+        var isHRUser = '@((User.Identity.IsAuthenticated && User.IsInRole("HR")) ? "true" : "false")';
+
+        $(document).ready(function () {
+
+
+            $('#calendar').fullCalendar({})
+
+            // Tab Patient registrartin
+            $('#tab-content> div').hide();
+            $('#tab-content>div:first').show();
+
+            $('#New_patient_registration ul li').click(function () {
+                $('#New_patient_registration ul li a').removeClass("active");
+                $(this).find('a').addClass("active");
+                $('#tab-content > div').hide();
+                var indexer = $(this).index();
+                $('#tab-content>div:eq(' + indexer + ')').fadeIn();
+            });
+
+
+            if (isHRUser =="true") {
+                $("#Open_Master, #Open_Login, #Open_Investigation, #Open_HospitalSetup,#Open_Drugs").hide();
+            }
+
+        });</script>
+
+    <script>
+
+        $(document).ready(function () {
+            var page = '@ViewBag.Page';
+            var isActiveLink = '@ViewBag.isActiveLink';
+            loadNotifications();
+            setInterval(function () { loadNotifications(10); }, 3000);
+        if(page !="")
+            ActiveTopMenu(page);
+        });
+        function ActiveTopMenu(id) {
+
+            $('#bottom_Staff,#bottom_Login,#bottom_Investigation,#bottom_HospitalSetup,#bottom_Drugs').hide();
+            $('#bottom_' + id).show();
+            $("li a").removeClass("active");
+            $("#Open_" + id +" a").addClass("active");
+            $("#Open_" + id + " div").addClass("active");
+            $("#Open_" + id + " .submenu li a").removeClass("active");
+            if (id.toLowerCase() == "master" || id.toLowerCase() == "pharmacy")
+                $('#bottom_Master').show();
+            else
+                $('#bottom_Master').hide();
+        }
+
+        function downloadAlertFile(path) {
+            window.open('/Cura/NotifyMsgFiles/' + path, '_blank');
+        }
+
+        function updateAlertMsg(notifyid, name, sub, msg, path, createdDate, imgpath) {
+            if (imgpath != "null") {
+                $("#proimg").attr('src', "/Cura/Staff/" + name + "/" + imgpath);
+            }
+            $("#NotifyModalLabel").html(name);
+            $("#NotifySubject").html('<b>'+"Subject: "+'</b>'+sub);
+            $("#NotDate").html(createdDate);
+            $("#NotifyMsgBody").html(msg);
+
+            if (path != "null") {
+                $("#modalFileLink").parent().show();
+                $("#modalFileLink").attr('href', '/Cura/NotifyMsgFiles/' + path);
+            }
+            else {
+                $("#modalFileLink").parent().hide();
+            }
+            $.ajax({
+                url: "/DashboardReception/UpdateNotification/"+notifyid,
+                type: "POST",
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    loadNotifications();
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        }
+        function getPermission() {
+            $.ajax({
+                url: "/DashboardReception/GetPermissions",
+                type: "POST",
+                success: function (result) {
+
+                    permissions = result;
+
+                },
+                error: function (errormessage) {
+                }
+            });
+        }
+        function ViewAllNoti() {
+
+            $allnotiPane = $("#AllNotifyMsgBody");
+            var cnt = 0;
+            $.ajax({
+                url: "/DashboardReception/GetNotification/" + cnt,
+                type: "POST",
+                //data: { takecnt: JSON.stringify(0) },
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    $allnotiPane.html('');
+                    for (var i = 0; i < result.length; i++) {
+                        var alldata, button = '';
+                        if (result[i].image != null) {
+                            alldata = '<div class="form-group" style="display:grid;">' +
+                                '<div class="text-line"><span style="float:left"><img style="height:50px; width:50px; border-radius:50%" src="/Cura/Staff/' + result[i].fromUser + '/' + result[i].image + '")></span><span style="font-weight:900;">' + result[i].fromUser + '</span><span style="float:right">' + result[i].createdDate + '</span></div>' +
+                                '<div class="text-line"><b>Subject: </b>' + result[i].subject + '</div>' +
+                                '<div class="text-line"><b>Message: </b>' + result[i].message + '</div>';
+                        }
+                        else {
+                            alldata = '<div class="form-group" style="display:grid;">' +
+                                '<div class="text-line"><span style="float:left"></span><span style="font-weight:900;">' + result[i].fromUser + '</span><span style="float:right">' + result[i].createdDate + '</span></div>' +
+                                '<div class="text-line"><b>Subject: </b>' + result[i].subject + '</div>' +
+                                '<div class="text-line"><b>Message: </b>' + result[i].message + '</div>';
+                        }
+
+                        if (result[i].uploadedFile != null) {
+                            button = '<span style="margin-left:35%"><button class="btn-small btn-primary">' +
+                                '<a style="color:white" href="/Cura/NotifyMsgFiles/' + result[i].uploadedFile +'" target="_blank">Download</a></button></span>';
+                        }
+                        alldata = alldata + button + '</div><br/>';
+                        $allnotiPane.append(alldata);
+                    }
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        };
+
+        function loadNotifications() {
+            $notiPane = $("#notiPane");
+            notifyNo = 0;
+            var cnt = 10;
+            $.ajax({
+                url: "/DashboardReception/GetNotification/"+cnt,
+                type: "POST",
+                //data: { takecnt: JSON.stringify(10) },
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    $notiPane.html('');
+                    var notifyNo = 0;
+                    for (var i = 0; i < result.length; i++) {
+                        var notdata, paperclip;
+                        if (result[i].isRead == false) {
+                            notifyNo = notifyNo + 1;
+                            if (result[i].image != null) {
+                                notdata = '<a style="background:lightyellow" class="dropdown-item d-flex align-items-center" onclick="updateAlertMsg(\'' + result[i].id + '\',\'' + result[i].fromUser + '\',\'' + result[i].subject + '\',\'' + result[i].message + '\',\'' + result[i].uploadedFile + '\',\'' + result[i].createdDate + '\',\'' + result[i].image + '\')" href="#" data-toggle="modal" data-target="#notificationModal">' +
+                                    '<div class="mr-3"><div class="icon-circle bg-primary"><i class="fas fa-hospital-user text-white"><img style="height:50px; width:50px; border-radius:50%" src="/Cura/Staff/' + result[i].fromUser + '/' + result[i].image + '")></i></div></div><div>' +
+                                    '<span class="font-weight-bold">' + result[i].fromUser + '</span><span style="margin-left:40px;" class="small text-gray-500">' + result[i].createdDate + '</span><div class="small text-gray-500"><span>' + result[i].subject + '</span>';
+                            }
+                            else {
+                                notdata = '<a style="background:lightyellow" class="dropdown-item d-flex align-items-center" onclick="updateAlertMsg(\'' + result[i].id + '\',\'' + result[i].fromUser + '\',\'' + result[i].subject + '\',\'' + result[i].message + '\',\'' + result[i].uploadedFile + '\',\'' + result[i].createdDate + '\',\'' + result[i].image + '\')" href="#" data-toggle="modal" data-target="#notificationModal">' +
+                                    '<div class="mr-3"><div class="icon-circle bg-primary"><i class="fas fa-hospital-user text-white"></i></div></div><div>' +
+                                    '<span class="font-weight-bold">' + result[i].fromUser + '</span><span style="margin-left:40px;" class="small text-gray-500">' + result[i].createdDate + '</span><div class="small text-gray-500"><span>' + result[i].subject + '</span>';
+                            }
+                            if (result[i].uploadedFile != null) {
+                                paperclip='<i style="margin-left:10px;" class="fa fa-paperclip" aria-hidden="true"></i>';
+                            }
+                            notdata = notdata+paperclip+'</div></div></a>';
+                        }
+                        else {
+                            if (result[i].image != null) {
+                                notdata = '<a class="dropdown-item d-flex align-items-center" onclick="updateAlertMsg(\'' + result[i].id + '\',\'' + result[i].fromUser + '\',\'' + result[i].subject + '\',\'' + result[i].message + '\',\'' + result[i].uploadedFile + '\',\'' + result[i].createdDate + '\',\'' + result[i].image + '\')" href="#" data-toggle="modal" data-target="#notificationModal">' +
+                                    '<div class="mr-3"><div class="icon-circle bg-primary"><i class="fas fa-hospital-user text-white"><img style="height:50px; width:50px; border-radius:50%" src="/Cura/Staff/' + result[i].fromUser + '/' + result[i].image + '")></i></div></div><div>' +
+                                    '<span class="font-weight-bold">' + result[i].fromUser + '</span><span style="margin-left:40px;" class="small text-gray-500">' + result[i].createdDate + '</span><div class="small text-gray-500"><span>' + result[i].subject + '</span>';
+                            }
+                            else {
+                                notdata = '<a class="dropdown-item d-flex align-items-center" onclick="updateAlertMsg(\'' + result[i].id + '\',\'' + result[i].fromUser + '\',\'' + result[i].subject + '\',\'' + result[i].message + '\',\'' + result[i].uploadedFile + '\',\'' + result[i].createdDate + '\',\'' + result[i].image + '\')" href="#" data-toggle="modal" data-target="#notificationModal">' +
+                                    '<div class="mr-3"><div class="icon-circle bg-primary"><i class="fas fa-hospital-user text-white"></i></div></div><div>' +
+                                    '<span class="font-weight-bold">' + result[i].fromUser + '</span><span style="margin-left:40px;" class="small text-gray-500">' + result[i].createdDate + '</span><div class="small text-gray-500"><span>' + result[i].subject + '</span>';
+                            }
+                            if (result[i].uploadedFile != null) {
+                                paperclip = '<i style="margin-left:10px;" class="fa fa-paperclip" aria-hidden="true"></i>';
+                            }
+                            notdata = notdata + paperclip + '</div></div></a>';
+                        }
+                        $notiPane.append(notdata);
+                    }
+                    notdata ='<a href="#" onclick="ViewAllNoti();" data-toggle="modal" data-target="#viewAllModal" class="d-flex align-items-center" style="margin-left:40%;font-weight:800;" id="ViewAllNoti">View all</a>'
+                    $notiPane.append(notdata);
+                    if (notifyNo > 0) {
+                        $('.fa-bell').css('color', 'red');
+                    }
+                    else {
+                        $('.fa-bell').css('color', 'white');
+                    }
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        }
+
+        $(".changepasswordInput").focus(function () {
+            $('#oldPass').parent().parent().find('span').remove();
+        });
+
+        function UpdatePassword(staffName) {
+            $('#oldPass').parent().parent().find('span').remove();
+
+            var oldPass = $("#oldPass").val();
+            var newPass = $("#newPass").val();
+            var confirmNewPass = $("#confirmNewPass").val();
+
+            if (oldPass.length == 0 || newPass.length == 0 || confirmNewPass.length == 0) {
+                $('#oldPass').parent().parent().append('<span class="model-error">Please fill the mandatory fields.</span>');
+                return false;
+            }
+            if (newPass != confirmNewPass) {
+                $('#oldPass').parent().parent().append('<span class="model-error">Passwords are not match</span>');
+                return false;
+            }
+            if (oldPass.length != 0 || newPass.length != 0 || confirmNewPass.length != 0) {
+                $.ajax({
+                    url: "/Account/ChangePassword",
+                    data: { oldPassword: oldPass, newPassword: newPass, userName: staffName},
+                    type: "POST",
+                    dataType: "json",
+                    success: function (result) {
+
+                        $("#oldPass").val('');
+                        $("#newPass").val('');
+                        $("#confirmNewPass").val('');
+                        if (result.indexOf("Successfully")>=0) {
+                            $('#oldPass').parent().parent().append('<span class="model-success">' + result + '</span>');
+                        }
+                        else {
+                            $('#oldPass').parent().parent().append('<span class="model-error">' + result + '</span>');
+                        }
+                    },
+                    error: function (errormessage) {
+
+                    }
+                });
+            }
+        }
+
+
+    </script>
+</body>
+@RenderSection("Scripts", required: false)
+</html>
+

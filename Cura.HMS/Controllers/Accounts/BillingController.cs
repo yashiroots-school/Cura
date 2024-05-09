@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Cura.HMS.Models;
+//using Cura.HMS.Models.Common;
 using Cura.HMS.Models.Context;
 using Cura.HMS.Viewmodels;
 using CuraHMS.Data.Models;
+using CuraHMS.Data.Models.Common;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
 using Microsoft.AspNetCore.Http;
@@ -55,6 +57,8 @@ namespace Cura.HMS.Controllers.Accounts
             {
                 HttpContext.Session.SetString("IsTopMenu", "false");
                 ViewBag.IsTopMenu = "false";
+                string loginUserRoll = GetCurrentUserRole(User);
+                ViewBag.loginUserRoll = loginUserRoll;
                 return View();
             }
             catch (Exception ex)
@@ -92,12 +96,12 @@ namespace Cura.HMS.Controllers.Accounts
                 var startDate = Convert.ToDateTime(fromdate);
                 var endDate = Convert.ToDateTime(todate).AddHours(23).AddMinutes(59).AddSeconds(59);
 
-                var result = await _context.Tb_ConsultancyBill.Include(x=>x.Tb_PatientRegistration)
+                var result = await _context.Tb_ConsultancyBill.Include(x => x.Tb_PatientRegistration)
                     .Where(x => x.BillDate.Date >= startDate && x.BillDate <= endDate).ToListAsync();
 
                 if (!string.IsNullOrEmpty(searchBy))
                 {
-                    result = result.Where(r => r.Tb_PatientRegistration.Name != null && r.Tb_PatientRegistration.Name.ToUpper().Contains(searchBy.ToUpper()) 
+                    result = result.Where(r => r.Tb_PatientRegistration.Name != null && r.Tb_PatientRegistration.Name.ToUpper().Contains(searchBy.ToUpper())
                     || r.ConsultancyBillId.ToString().ToUpper().Contains(searchBy.ToUpper()))
                         .ToList();
                 }
@@ -109,7 +113,7 @@ namespace Cura.HMS.Controllers.Accounts
                     .Where(x => x.BillDate.Date >= startDate && x.BillDate <= endDate).CountAsync();
 
                 List<ConsultancyBillDTO> finalResult = new List<ConsultancyBillDTO>();
-                foreach(Tb_ConsultancyBill bill in result)
+                foreach (Tb_ConsultancyBill bill in result)
                 {
                     ConsultancyBillDTO dto = new ConsultancyBillDTO();
                     dto.Tb_PatientRegistration = bill.Tb_PatientRegistration;
@@ -124,7 +128,7 @@ namespace Cura.HMS.Controllers.Accounts
                     dto.EditedBy = editedByUser != null ? editedByUser.UserName : string.Empty;
                     finalResult.Add(dto);
                 }
-                
+
 
                 var resultSet = finalResult.Select(x => x)
                        .Skip(dtParameters.Start)
@@ -150,7 +154,7 @@ namespace Cura.HMS.Controllers.Accounts
             {
                 var loginUserId = GetCurrentUserId(_userManager);
                 var loginUserRoll = GetCurrentUserRole(User);
-                
+
                 var fromDate = Convert.ToDateTime(fromdate);
                 var toDate = Convert.ToDateTime(todate).AddHours(23).AddMinutes(59).AddSeconds(59);
                 //var consultancyBill = await _context.Tb_ConsultancyBill.ToListAsync();
@@ -169,7 +173,7 @@ namespace Cura.HMS.Controllers.Accounts
                 //var consultancyBillDetail1 = consultancyBillDetail.Select(x => x.Tb_ConsultancyBillDeatil).ToList();
                 //var patientDetails = _context.Tb_PatientRegistration.ToList();
 
-                var consultancySummary = (from m in _context.Tb_ConsultancyBill.Include(x=>x.Tb_HospitalVisit)
+                var consultancySummary = (from m in _context.Tb_ConsultancyBill.Include(x => x.Tb_HospitalVisit)
                                           join n in _context.Tb_PatientRegistration on m.PatientRegistrationId equals n.PatientRegistrationId
                                           join user in _context.Users on m.UserId equals user.Id
                                           where m.BillDate >= fromDate
@@ -177,7 +181,7 @@ namespace Cura.HMS.Controllers.Accounts
                                           && (m.UserId == loginUserId || loginUserRoll.ToLower() == "admin")
                                           select new ConsultancySummary
                                           {
-                                              TotalAmount = m.TotalAmount,                                            
+                                              TotalAmount = m.TotalAmount,
                                               Date = m.BillDate,
                                               TotalRecieved = m.ReceivedAmount,
                                               Name = n.Name,
@@ -187,10 +191,10 @@ namespace Cura.HMS.Controllers.Accounts
                                               ReturnUserId = m.ReturnUserId,
                                               Doctor = m.Tb_HospitalVisit.Doctor,
                                               Department = m.Tb_HospitalVisit.Department,
-                                              ReturnStaffName = m.ReturnUserId == null ? "" : _context.Users.Where(x=>x.Id == m.ReturnUserId).Select(x=>x.UserName).FirstOrDefault() 
+                                              ReturnStaffName = m.ReturnUserId == null ? "" : _context.Users.Where(x => x.Id == m.ReturnUserId).Select(x => x.UserName).FirstOrDefault()
                                           }).ToList();
 
-                
+
 
 
                 var summaryAll = new ConsultancySummary();
@@ -215,7 +219,7 @@ namespace Cura.HMS.Controllers.Accounts
         {
             var loginUserId = GetCurrentUserId(_userManager);
             var loginUserRoll = GetCurrentUserRole(User);
-            
+
             var fromDate = Convert.ToDateTime(fromdate);
             var toDate = Convert.ToDateTime(todate).AddHours(23).AddMinutes(59).AddSeconds(59);
             var consultancyBillDetail = new List<Tb_ConsultancyBill>();
@@ -255,27 +259,27 @@ namespace Cura.HMS.Controllers.Accounts
                 var fromDate = Convert.ToDateTime(fromdate);
                 var toDate = Convert.ToDateTime(todate).AddHours(23).AddMinutes(59).AddSeconds(59);
                 var consultancyBillDetail = new List<Tb_ConsultancyBill>();
-                
+
 
                 var billingSummary = (from m in _context.Tb_InPatientBilling
-                                          join n in _context.Tb_PatientRegistration on m.PatientRegistrationId equals n.PatientRegistrationId
-                                          join user in _context.Users on m.CreatedById equals user.Id
-                                          where m.BillDate >= fromDate
-                                          && m.BillDate <= toDate
-                                          && (m.CreatedById == loginUserId || loginUserRoll.ToLower() == "admin")
-                                          select new InPatientBillingReport
-                                          {
-                                              InvoiceNo = m.InvoiceNo,
-                                              BillDate = m.BillDate.HasValue ? m.BillDate.Value.ToString("dd-MM-yyyy") : DateTime.Now.ToString("dd-MM-yyyy"),
-                                              CardNo = n.CardNo,
-                                              CreatedBy = m.CreatedBy,
-                                              PatientName = n.Name,
-                                              TotalAdvanceAdjusted = (m.TotalCharges > m.TotalAdvancePaid) ? m.TotalAdvancePaid.Value : m.TotalCharges.Value,
-                                              TotalAdvanceReceived = m.TotalAdvancePaid.Value,
-                                              TotalCharges = m.TotalCharges.Value,
-                                              TotalAmountPaid = m.TotalAmountDue > 0 ? m.TotalAmountDue.Value: 0,
-                                              TotalAmountReturned = m.TotalAmountDue < 0 ? m.TotalAmountDue.Value : 0
-                                          }).ToList();
+                                      join n in _context.Tb_PatientRegistration on m.PatientRegistrationId equals n.PatientRegistrationId
+                                      join user in _context.Users on m.CreatedById equals user.Id
+                                      where m.BillDate >= fromDate
+                                      && m.BillDate <= toDate
+                                      && (m.CreatedById == loginUserId || loginUserRoll.ToLower() == "admin")
+                                      select new InPatientBillingReport
+                                      {
+                                          InvoiceNo = m.InvoiceNo,
+                                          BillDate = m.BillDate.HasValue ? m.BillDate.Value.ToString("dd-MM-yyyy") : DateTime.Now.ToString("dd-MM-yyyy"),
+                                          CardNo = n.CardNo,
+                                          CreatedBy = m.CreatedBy,
+                                          PatientName = n.Name,
+                                          TotalAdvanceAdjusted = (m.TotalCharges > m.TotalAdvancePaid) ? m.TotalAdvancePaid.Value : m.TotalCharges.Value,
+                                          TotalAdvanceReceived = m.TotalAdvancePaid.Value,
+                                          TotalCharges = m.TotalCharges.Value,
+                                          TotalAmountPaid = m.TotalReceiveAmount,
+                                          TotalAmountReturned =m.ReturnAmount ?? 0
+                                      }).ToList();
 
 
                 var summaryAll = new InPatientBillingReport();
@@ -319,8 +323,8 @@ namespace Cura.HMS.Controllers.Accounts
             billingSummary.TotalAdvanceAdjusted = billing.Sum(x => (x.TotalCharges > x.TotalAdvancePaid) ? x.TotalAdvancePaid.Value : x.TotalCharges.Value);
             billingSummary.TotalAdvanceReceived = billing.Sum(x => x.TotalAdvancePaid.Value);
             billingSummary.TotalCharges = billing.Sum(x => x.TotalCharges.Value);
-            billingSummary.TotalAmountPaid = billing.Sum(x => x.TotalAmountDue > 0 ? x.TotalAmountDue.Value : 0);
-            billingSummary.TotalAmountReturned = billing.Sum(x => x.TotalAmountDue < 0 ? x.TotalAmountDue.Value : 0);
+            billingSummary.TotalAmountPaid = billing.Sum(x => x.TotalReceiveAmount);
+            billingSummary.TotalAmountReturned = billing.Sum(x => x.ReturnAmount ?? 0);
             billingSummary.GrandTotal = billingSummary.TotalAmountPaid - billingSummary.TotalAmountReturned;
 
             return Json(billingSummary);
@@ -406,15 +410,15 @@ namespace Cura.HMS.Controllers.Accounts
                 //var consultancyBill = await _context.Tb_ConsultancyBill.ToListAsync();
 
                 var consultancyBillDetail = await _context.Tb_ConsultancyBill
-                    .Include(x=>x.Tb_ConsultancyBillData)
-                    .Include(x=>x.Tb_PatientRegistration).                                     
+                    .Include(x => x.Tb_ConsultancyBillData)
+                    .Include(x => x.Tb_PatientRegistration).
                                            Where(x => x.BillDate >= fromDate && x.BillDate <= toDate && x.UserId == loginUserId).ToListAsync();
 
                 //var consultancyBillDetail1 = consultancyBillDetail.Select(x => x.Tb_ConsultancyBillDeatil).ToList();
                 //var patientDetails = await _context.Tb_PatientRegistration.ToListAsync();
                 var result = (from m in consultancyBillDetail
-                              join dataitem in _context.Tb_ConsultancyBillDataList 
-                              on m.Tb_ConsultancyBillData.ConsultancyDataId equals dataitem.ConsultancyDataId                         
+                              join dataitem in _context.Tb_ConsultancyBillDataList
+                              on m.Tb_ConsultancyBillData.ConsultancyDataId equals dataitem.ConsultancyDataId
                               select new
                               {
                                   Type = m.Tb_ConsultancyBillData.ConsultancyDataName,
@@ -768,10 +772,10 @@ namespace Cura.HMS.Controllers.Accounts
             if (fromdate == null && todate == null)
             {
                 fromdate = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
-                todate = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");                
+                todate = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
             }
 
-           
+
             var consultancyBillDetail = new List<Tb_ConsultancyBill>();
 
 
@@ -901,7 +905,7 @@ namespace Cura.HMS.Controllers.Accounts
             return new Rotativa.AspNetCore.ViewAsPdf("PrintFreeConsultancyReport", billing);
         }
 
-        public IActionResult PrintReport(long id)
+        public IActionResult PrintReport(long id, string createdBy)
         {
             try
             {
@@ -913,11 +917,28 @@ namespace Cura.HMS.Controllers.Accounts
                     return RedirectToAction("LogIn", "Account");
                 }
 
-                var consultancyBill = _context.Tb_ConsultancyBill.Include(x => x.Tb_ConsultancyBillData)
-                    .Include(x => x.Tb_HospitalVisit)
-                    .Include(x => x.Tb_PatientRegistration).Where(x => x.ConsultancyBillId == id && (x.UserId == loginUserId || loginUserRoll.ToLower() == "admin")).FirstOrDefault();
-                
-                return new Rotativa.AspNetCore.ViewAsPdf("PrintReport", consultancyBill);
+                ConsultancyBillModel consultancyBill = new ConsultancyBillModel();
+                consultancyBill = _context.Tb_ConsultancyBill.Include(x => x.Tb_ConsultancyBillData)
+                .Include(x => x.Tb_HospitalVisit)
+                .Include(x => x.Tb_PatientRegistration).Where(x => x.ConsultancyBillId == id && (x.UserId == loginUserId || loginUserRoll.ToLower() == "admin")).Select(b =>
+                new ConsultancyBillModel
+                {
+                    ConsultancyBillId = b.ConsultancyBillId,
+                    BillDate = b.BillDate,
+                    Name = b.Tb_PatientRegistration.Name,
+                    ContactNumber = b.Tb_PatientRegistration.ContactNumber,
+                    CardNo = b.Tb_PatientRegistration.CardNo,
+                    Doctor = b.Tb_HospitalVisit.Doctor,
+                    Department = b.Tb_HospitalVisit.Department,
+                    ConsultancyDataName = b.Tb_ConsultancyBillData.ConsultancyDataName,
+                    TotalAmount = b.TotalAmount,
+                    ReceivedAmount = b.ReceivedAmount,
+                    ReturnAmount = b.ReturnAmount,
+                    AmountInWords = CommonFunction.AmountInWords(b.ReceivedAmount),
+                    CreatedBy = createdBy
+                }).FirstOrDefault();
+
+                return new Rotativa.AspNetCore.ViewAsPdf("PrintReportNew", consultancyBill);
             }
             catch (Exception ex)
             {
@@ -932,7 +953,7 @@ namespace Cura.HMS.Controllers.Accounts
             {
                 var loginUserId = GetCurrentUserId(_userManager);
                 var loginUserRoll = GetCurrentUserRole(User);
-                
+
                 var consultancyCharge = JsonConvert.DeserializeObject<List<ConsultancyBill>>(billData);
                 var consultancyDetails = JsonConvert.DeserializeObject<List<BillDetails>>(billDetails);
                 var consultancyBill = new Tb_ConsultancyBill();
@@ -1018,6 +1039,311 @@ namespace Cura.HMS.Controllers.Accounts
 
         }
 
+        // Convert Amount in words
+        // Start Code
+        public static string MoneyConvFn(string MVal)
+        {
+            string TxtMon = MVal;
+            string iout = "";
+
+            if (TxtMon.Trim().Length > 18)
+            {
+                iout = "Maximum 18 digits only Allowed";
+            }
+            else
+            {
+                iout = NToW(TxtMon.Trim());
+            }
+
+            return iout;
+        }
+
+
+        public static string NToW(string ParaNum)
+        {
+
+            if (ParaNum.Length > 18)
+            {
+                return "Maximum 18 digits only Allowed";
+            }
+            decimal a1 = Convert.ToDecimal(ParaNum);
+            Int64 a2 = (Int64)decimal.Floor(a1);
+            decimal a3 = a1 - a2;
+            if (a2.ToString().Length > 18)
+            {
+                return "Maximum 18 digits only Allowed";
+            }
+
+            Int64 Part1 = default(Int64);
+            Int64 Part2 = default(Int64);
+            Int64 Part3 = default(Int64);
+            Int64 TempV1 = default(Int64);
+            Int64 TempV2 = default(Int64);
+            TempV1 = TempV2 = Part1 = Part2 = Part3 = 0;
+            Int64 Fr = (Int64)(a3 * 100);
+            TempV1 = a2;
+
+            TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+            Part1 = TempV1 - TempV2 * 10000000;
+            TempV1 = TempV2;
+
+            if (TempV1 >= 10000000)
+            {
+                TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+                Part2 = TempV1 - TempV2 * 10000000;
+                TempV1 = TempV2;
+            }
+            else
+            {
+                Part2 = TempV1;
+                TempV1 = 0;
+            }
+
+            if (TempV1 >= 10000000)
+            {
+                TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+                Part3 = TempV1 - TempV2 * 10000000;
+                TempV1 = TempV2;
+            }
+            else
+            {
+                Part3 = TempV1;
+                TempV1 = 0;
+            }
+            if (TempV1 >= 10000000)
+            {
+                return "Rupees Conversion Error: Number exceeds the Length 21 digits";
+            }
+
+            string NName = "";
+            int ln = NName.Trim().Length;
+
+            if (Part3 > 0)
+            {
+                NName = NName.Trim() + NToWConv(Part3.ToString()) + " Crore Crore ";
+            }
+            if (Part2 > 0)
+            {
+                if (Part2 == 1)
+                {
+                    NName = NName.Trim() + "" + NToWConv(Part2.ToString()) + " Crore ";
+                }
+                else
+                {
+                    NName = NName.Trim() + "" + NToWConv(Part2.ToString()) + " Crores ";
+                }
+            }
+            if (Part1 > 0)
+            {
+                NName = NName.Trim() + "" + NToWConv(Part1.ToString());
+            }
+            if (NName.Trim().Length > 0)
+            {
+                NName = " " + NName;
+                //NName = "Rupees " + NName;
+            }
+            if (Fr > 0)
+            {
+                if (NName.Trim().Length > 0)
+                {
+                    NName = NName.Trim() + " And " + NToWConv(Fr.ToString()) + " Paise";
+                }
+                else
+                {
+                    NName = NToWConv(Fr.ToString()) + " Paise";
+                }
+            }
+            if (NName.Trim().Length > 0)
+            {
+                NName = NName + " Rupees Only";
+            }
+            return NName;
+        }
+
+        private static string NToWConv(String aaa)
+        {
+            Int64[] no = new Int64[10];
+            int k = 0;
+            string a = "";
+            k = aaa.Length;
+            for (int j = 0; j <= 6; j++)
+            {
+                if (k > 0)
+                {
+                    no[j] = Convert.ToInt64(aaa.Substring(k - 1, 1));
+                }
+                else
+                {
+                    no[j] = 0;
+                }
+                k = k - 1;
+            }
+
+            a = a + sxsn(no[6], no[5]);
+            a = a + frfv(no[4], no[3]);
+            a = a + three(no[2]);
+
+            if (a.Trim().Length > 0)
+            {
+                if (no[1] != 0 || no[0] != 0)
+                {
+                    a = a + " And ";
+                }
+            }
+
+            a = a + two(no[1], no[0]);
+            if (no[1] != 1)
+            {
+                a = a + One(no[0]);
+            }
+            return a;
+        }
+
+        private static string sxsn(Int64 x, Int64 y)
+        {
+            if (x == 0 && y == 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (x != 0)
+                {
+                    if (x != 1)
+                    {
+                        return two(x, y) + One(y) + " Lakhs ";
+                    }
+                    else
+                    {
+                        return two(x, y) + " Lakhs ";
+                    }
+                }
+                else
+                {
+                    return One(y) + " Lakh ";
+                }
+            }
+        }
+        private static string frfv(Int64 x, Int64 y)
+        {
+            if (x == 0 && y == 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (x != 0)
+                {
+                    if (x != 1)
+                    {
+                        return two(x, y) + One(y) + " Thousand ";
+                    }
+                    else
+                    {
+                        return two(x, y) + " Thousand ";
+                    }
+                }
+                else
+                {
+                    return One(y) + " Thousand ";
+                }
+            }
+        }
+
+        private static string three(Int64 x)
+        {
+            if (x != 0)
+            {
+                //to avoid empty hundred for 1000
+                string xx = One(x) + " Hundred ";
+                return xx;
+            }
+            else
+            {
+                return "";
+            }
+        }
+
+        private static string two(Int64 x, Int64 y)
+        {
+            switch (x)
+            {
+                case 1:
+                    switch (y)
+                    {
+                        case 0:
+                            return "Ten";
+                        case 1:
+                            return "Eleven";
+                        case 2:
+                            return "Twelve";
+                        case 3:
+                            return "Thirteen";
+                        case 4:
+                            return "Fourteen";
+                        case 5:
+                            return "Fifteen";
+                        case 6:
+                            return "Sixteen";
+                        case 7:
+                            return "Seventeen";
+                        case 8:
+                            return "Eighteen";
+                        case 9:
+                            return "Nineteen";
+                        default:
+                            return "";
+                    }
+                    break;
+                case 2:
+                    return "Twenty ";
+                case 3:
+                    return "Thirty ";
+                case 4:
+                    return "Forty ";
+                case 5:
+                    return "Fifty ";
+                case 6:
+                    return "Sixty ";
+                case 7:
+                    return "Seventy ";
+                case 8:
+                    return "Eighty ";
+                case 9:
+                    return "Ninety ";
+                default:
+                    return "";
+            }
+        }
+
+        private static string One(Int64 x)
+        {
+            switch (x)
+            {
+                case 1:
+                    return "One";
+                case 2:
+                    return "Two";
+                case 3:
+                    return "Three";
+                case 4:
+                    return "Four";
+                case 5:
+                    return "Five";
+                case 6:
+                    return "Six";
+                case 7:
+                    return "Seven";
+                case 8:
+                    return "Eight";
+                case 9:
+                    return "Nine";
+                default:
+
+                    return "";
+            }
+        }
+
         public IActionResult PrintLastBillReport()
         {
             try
@@ -1029,14 +1355,19 @@ namespace Cura.HMS.Controllers.Accounts
                 {
                     return RedirectToAction("LogIn", "Account");
                 }
+                var summaryAll = new PrintBillReportModel();
 
                 var consultancyBill = _context.Tb_ConsultancyBill.Include(x => x.Tb_ConsultancyBillData).
                                 Include(x => x.Tb_PatientRegistration).
                                 Include(x => x.Tb_HospitalVisit).
-                                Where(x=>x.UserId == loginUserId).
+                                Where(x => x.UserId == loginUserId).
                                 OrderByDescending(x => x.ConsultancyBillId).FirstOrDefault();
 
-                return new Rotativa.AspNetCore.ViewAsPdf("PrintReport", consultancyBill);
+                summaryAll.consultancyBills = consultancyBill;
+                summaryAll.AmountInWords = MoneyConvFn(consultancyBill.TotalAmount.ToString());
+
+
+                return new Rotativa.AspNetCore.ViewAsPdf("PrintReportNew", summaryAll);
             }
             catch (Exception ex)
             {
@@ -1046,10 +1377,40 @@ namespace Cura.HMS.Controllers.Accounts
 
         }
 
-        public IActionResult PrintAdvanceReport(int id)
+        public IActionResult PrintAdvanceReport(int id, string createdBy)
         {
             try
             {
+                //var loginUserId = GetCurrentUserId(_userManager);
+                //var summaryAll = new PrintBillReportModel();
+                //var patientDetails = _context.Tb_AdvanceAmount.Where(x => x.AdvanceAmountID== id).SingleOrDefault();
+
+                //var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
+                //    .Where(x => x.UserId == loginUserId || x.UserId == null).Select(x => new HospitalVisitModel
+                //    {
+                //        TokenNo = Convert.ToInt32(x.TokenNo),
+                //        Department = x.Department,
+                //        Id = x.Id,
+                //        Doctor = x.Doctor,
+                //        PatientName = x.Tb_PatientRegistration.Name,
+                //        PatientRegistrationId = x.Tb_PatientRegistration.PatientRegistrationId,
+                //        Date = x.Date,
+                //        CardNo = x.Tb_PatientRegistration.CardNo
+                //    }).OrderByDescending(x => x.Id).FirstOrDefault();
+
+                //var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
+                //if (hospitalVisit != null)
+                //{
+                //    summaryAll.CardNo = hospitalVisit.CardNo;
+                //    summaryAll.BillNo = "";// patientDetails.BillNo;
+                //    summaryAll.PatientName = patientRegDetails.Name;
+                //    summaryAll.ContactNumber = patientRegDetails.ContactNumber;
+                //    summaryAll.DoctorName = hospitalVisit.Doctor;
+                //    summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
+                //    //summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+                //};
+                //summaryAll.EchoBIllItemModel = new List<EchoBIllItemModel>();
+
                 PrintAdvanceViewModel viewModel = _context.Tb_AdvanceAmount.Where(x => x.AdvanceAmountID == id).Select(x => new PrintAdvanceViewModel()
                 {
                     Amount = x.Amount,
@@ -1058,8 +1419,10 @@ namespace Cura.HMS.Controllers.Accounts
                     PaidOn = x.PaidOn,
                     patientName = x.Registration.Name,
                     TotalBalance = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m,
-                    CompanyName = x.Registration.CompanyName
-                }).First();
+                    ContactNumber = x.Registration.ContactNumber,
+                    CreatedBy = x.Registration.RegisteredBy,
+                    AmountInWords = CommonFunction.AmountInWords((double)x.Amount)
+                }).FirstOrDefault();
                 //viewModel.Amount = amount.Amount;
                 //viewModel.CardNo = amount.Registration.CardNo;
                 //viewModel.InvoiceNum = string.Format("10000{0}", amount.AdvanceAmountID);
@@ -1086,7 +1449,8 @@ namespace Cura.HMS.Controllers.Accounts
                                 Where(x => x.ConsultancyBillId == billNo).
                                 OrderByDescending(x => x.ConsultancyBillId).FirstOrDefault();
 
-                return Json(new {
+                return Json(new
+                {
                     billNo,
                     totalAmount = consultancyBill.TotalAmount
                 });
@@ -1103,7 +1467,7 @@ namespace Cura.HMS.Controllers.Accounts
             try
             {
                 var loginUserId = GetCurrentUserId(_userManager);
-                
+
                 var consultancyBill = _context.Tb_ConsultancyBill.
                                 Where(x => x.ConsultancyBillId == billNo).
                                 OrderByDescending(x => x.ConsultancyBillId).FirstOrDefault();
@@ -1131,7 +1495,7 @@ namespace Cura.HMS.Controllers.Accounts
                 _context.SaveChanges();
 
                 return Json("Amount returned Successfully");
-                
+
             }
             catch (Exception ex)
             {
@@ -1161,7 +1525,7 @@ namespace Cura.HMS.Controllers.Accounts
         public string returnAmount { get; set; }
         public string totalPayable { get; set; }
     }
-    public class ConsultancyBillReport
+    public class ConsultancyBillReport//not in use
     {
         public long InvoiceNo { get; set; }
 

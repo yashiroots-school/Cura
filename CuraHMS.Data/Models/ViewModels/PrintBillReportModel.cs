@@ -18,10 +18,13 @@ namespace CuraHMS.Data.Models.ViewModels
         public DateTime PatientRegDate { get; set; }
         public string TotalAmount { get; set; }
         public string ReceivedAmount { get; set; }
+        public string DiscountAmount { get; set; }
         public string DueAmount { get; set; }
         public string ReturnItemTotalAmount { get; set; }
         public string NetPayable { get; set; }
         public string ReturnAmount { get; set; }
+        public string AmountInWords { get; set; }
+        public string CreatedBy { get; set; }
         public List<ProductBillModel> ProductBill { get; set; }
         public List<ProductReturnBillModel> ProductReturnBill { get; set; }
         public List<EchoBIllItemModel> EchoBIllItemModel { get; set; }
@@ -29,6 +32,8 @@ namespace CuraHMS.Data.Models.ViewModels
         public List<XrayBillItems> XrayBillItems { get; set; }
         public List<EcgBillItems> EcgBillItems { get; set; }
         public List<Tb_DataListItem> DataListItem { get; set; }
+        public Tb_ConsultancyBill consultancyBills { get; set; }
+
     }
     public class ProductBillModel
     {

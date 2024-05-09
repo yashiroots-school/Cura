@@ -1,9 +1,16 @@
 ﻿@model CuraHMS.Data.Models.Tables.Tb_EchoBillData
-
 @{
     ViewData["Title"] = "Create";
+    Layout = "_Layout-billing";
+
 }
 <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
+    <div class="Customcontainer">
+        <div class="row" style="justify-content: space-between;">
+            <h3>Echo Bill</h3>
+            <p class="back-btn"><a href="/EchoBillData/index"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
     <div class="container-fluid" style="padding-top: 5px;">
         <div class="row">
             <div class="col-md-4">
@@ -120,28 +127,24 @@
                     <input type="text" value="" readonly="readonly" id="txtPatientType" class="form-control" />
                 </div>
             </div>
-            <div class="col-md-2">
-                <label>Department</label>
-                <select id="ddlDeptId" class="form-control" onchange="getdoctorName();">
-                    <option value="0">Select Dpartment</option>
-                    @foreach (CuraHMS.Data.Models.ViewModels.Departments
-               listItem in ViewBag.Department)
-                    {
-                        <option value="@listItem.DeptId">@listItem.DeptName</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label>Doctor Name</label>
-                <input type="text" readonly class="form-control" id="txtDoctor" />
-            </div>
-        </div>
-        <hr />
-        <div class="row" padding-top: 10px;">
-            <div class="col-md-4">
-                <div class="form-group">
-                    Add Medicines
+            @*<div class="col-md-2">
+                    <label>Department</label>
+                    <select id="ddlDeptId" class="form-control" onchange="getdoctorName();">
+                        <option value="0">Select Dpartment</option>
+                        @foreach (CuraHMS.Data.Models.ViewModels.Departments
+                   listItem in ViewBag.Department)
+                        {
+                            <option value="@listItem.DeptId">@listItem.DeptName</option>
+                        }
+                    </select>
                 </div>
+                <div class="col-md-2">
+                    <label>Doctor Name</label>
+                    <input type="text" readonly class="form-control" id="txtDoctor" />
+                </div>*@
+
+            <div class="col-md-2">
+                <label>Add Item</label>
                 <div class="form-group">
                     <select id="ddlEchoDataId" class="form-control">
                         <option value="">---Select  List ---</option>
@@ -154,15 +157,45 @@
             </div>
             <div class="col-md-1">
                 <div class="form-group">
-                    .
-                </div>
-                <div class="form-group">
-                    <button class="btn btn-save form-control" onclick="addEchoBillItems()" type="button"
-                            id="btnAdd">
-                        Add
-                    </button>
+                    <label>Quantity</label>
+                    <input type="text" maxlength="3" id="txtQuantity" value="" class="form-control" />
                 </div>
             </div>
+
+            <div class="col-md-1">
+                <label>@*Doctor Name*@</label>
+                <button class="btn btn-save form-control" onclick="addEchoBillItems()" type="button" id="btnAdd">
+                    Add Item
+                </button>
+            </div>
+        </div>
+        <hr />
+        <div class="row" padding-top: 10px;">
+            @*<div class="col-md-4">
+                    <div class="form-group">
+                        Add Medicines
+                    </div>
+                    <div class="form-group">
+                        <select id="ddlEchoDataId" class="form-control">
+                            <option value="">---Select  List ---</option>
+                            @foreach (var item in ViewBag.EchoList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_EchoBillData>)
+                            {
+                                <option value="@item.EchoDataId">@item.EchoDataName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        .
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-save form-control" onclick="addEchoBillItems()" type="button"
+                                id="btnAdd">
+                            Add
+                        </button>
+                    </div>
+                </div>*@
         </div>
         <div class="row" style="padding-top: 10px;">
             <table class="table table-bordered" id="tblEcholist" style="border: 1px solid white;">
@@ -171,9 +204,12 @@
                         <th style="text-align:center; margin:1px">Id</th>
                         <th style="text-align:center; margin:1px">Data List Item</th>
                         <th style="text-align:center; margin:1px">Value</th>
+                        <th style="text-align:center; margin:1px">Quantity</th>
+                        <th style="text-align:center; margin:1px">Discount</th>
                         <th style="text-align:center; margin:1px">Total Amount</th>
+                        <th style="text-align:center; margin:1px">Recived Amount</th>
+                        <th style="text-align:center; margin:1px">Due Amount</th>
                         <th style="text-align:center; margin:1px">Action</th>
-
                     </tr>
                 </thead>
                 <tbody id="tblEchoBill"></tbody>
@@ -189,7 +225,7 @@
             <div class="col-md-2">
                 <div class="form-group">
                     <label style="padding-right: 15px;">Discount Amount: </label>
-                    <input type="text" readonly="readonly" value="0" id="txtDiscountAmount" onblur="DiscountCaluculation();" class="form-control" />
+                    <input type="text" value="0" id="txtDiscountAmount" onblur="calculateDiscountAndReceivedAmounts();" class="form-control" />
                 </div>
             </div>
             <div class="col-md-2">
@@ -208,7 +244,16 @@
             <div class="col-sm-2">
                 <div class="form-group">
                     <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
-                    <input type="text" value="0" min="0" onkeyup="DueAmountCalculation()" id="txtReceivedAmount" class="form-control" />
+                    <input type="text" value="0" min="0" onblur="calculateDiscountAndReceivedAmounts()" id="txtReceivedAmount" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select class="form-control" id="ddlPaymentMode">
+                        <option selected value="Cash">Cash</option>
+                        <option value="Online">Online</option>
+                    </select>
                 </div>
             </div>
             <div class="col-md-2">
@@ -296,7 +341,7 @@
                                 $('#ddlPatientCalegory').val(data[0].patientCategory);
                             }
                             if (data[0].patientType != null) {
-                                $('#txtPatientType').val(data[0].aadhaarNumber);
+                                $('#txtPatientType').val(data[0].patientType);
                             }
                             //if (data[0].patientType != null) {
                             //    $('#txtPatientType').val(data[0].aadhaarNumber);
@@ -313,7 +358,8 @@
                             if (data[0].sex != null) {
                                 $('#Sex').val(data[0].sex);
                             }
-                            document.getElementById("ddlDeptId").focus();
+                            $('#ddlEchoDataId').select2('focus');
+                            $('#ddlEchoDataId').select2('open');
                         }
 
                     }
@@ -322,7 +368,7 @@
         });
     })
 </script>
- 
+
 
 <script>
     window.onload = function () {
@@ -330,15 +376,16 @@
     }
 </script>
 <script>
-    $("#ddlDeptId").change(function () {
-        $('#ddlEchoDataId').select2('focus');
-        $('#ddlEchoDataId').select2('open');
-    });
+    //$("#ddlDeptId").change(function () {
+    //    $('#ddlEchoDataId').select2('focus');
+    //    $('#ddlEchoDataId').select2('open');
+    //});
     $('#ddlEchoDataId').on("focusout", function (e) {
         $('.select2-container-active').removeClass('select2-container-active');
         document.getElementById("btnAdd").focus();
     });
     $('#ddlEchoDataId').on('select2:select', function () {
+        document.getElementById("txtQuantity").value = 1;
         //use select or use select#yourid where you need to focus
         $(this).nextAll('select:first').select2('open');
         document.getElementById("btnAdd").focus();

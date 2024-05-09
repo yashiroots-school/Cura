@@ -103,15 +103,7 @@
                 </div>
             </div>
         </div>
-        <div class="row col-md-12" style="padding-top: 10px;">
-            <div class="col-md-12">
-                <div class="form-group">
-                </div>
-                <div class="form-group">
-                    <button class="btn btn-new" id="CreateBtn" onclick="CreateNewBedTransferBill();" type="button">Add Billing</button>
-                </div>
-            </div>
-        </div>
+      
         <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 20px;">
 
         </div>
@@ -129,7 +121,9 @@
                             <th>Bed</th>
                             <th>Admitted On</th>
                             <th>Discharged On</th>
+                            <th>Transfer On</th>
                             <th>Cost</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -154,7 +148,7 @@
         function GetReport() {           
             var dataclear = document.getElementById('tblBedTransfers_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblBedTransfers_div').append('<table class="table table-bordered" style="width: 100% !important;" id="tblBedTransfers"><thead style="background-color: #3c6b9a; color: white;"><tr><th>Patient Name</th><th>Card Number</th><th>Building</th><th>Room</th><th>Bed</th><th>Admitted On</th><th>Discharged On</th><th>Cost</th></tr></thead><tbody></tbody></table>');
+            $('#tblBedTransfers_div').append('<table class="table table-bordered" style="width: 100% !important;" id="tblBedTransfers"><thead style="background-color: #3c6b9a; color: white;"><tr><th>Patient Name</th><th>Card Number</th><th>Building</th><th>Room</th><th>Bed</th><th>Admitted On</th><th>Discharged On</th><th>Transfer On</th><th>Cost</th><th>Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblBedTransfers');
             var oTable = $("#tblBedTransfers").DataTable({
                 preDrawCallback: function () {
@@ -209,17 +203,36 @@
                             }  
                         }
                     },
-                    { data: "cost" }
-
+                    {
+                        data: "transferOn",
+                        render: function (data) {
+                            if (data != null) {
+                                return moment(data).format('DD-MM-YYYY HH:MM:SS');
+                            } else {
+                                return "";
+                            }
+                        }
+                    },
+                    { data: "cost" },
+                   {
+                       data: "cardNo",
+                        render: function (data, type, row) {
+                            var htm = "";
+                            htm += '<a onclick=CreateNewBedTransferBill("' + encodeURIComponent(row.cardNo) + '",' + row.id + ',' + row.bedID + ')><span class="print-icon fa fa-exchange" style="font-size: 21px;color: #04a8e5!important;"></a>';
+                            return htm;
+                        }
+                    }
                 ]
             });
         }
     </script>
         
-    <script>
-        var url_CreateNew = '@Url.Content("~/AdmitPatient/AddBedTransfer/")';
-        function CreateNewBedTransferBill() {
+    <script>       
+        function CreateNewBedTransferBill(cardNo, id, bedID) {          
+            cardNo = decodeURIComponent(cardNo)
+            var url_CreateNew = '@Url.Content("~/AdmitPatient/AddBedTransfer?cardNo=")' + cardNo + "&id=" + id + "&bedID=" + bedID;
             window.location.href = url_CreateNew;
         }
     </script>
+
 }

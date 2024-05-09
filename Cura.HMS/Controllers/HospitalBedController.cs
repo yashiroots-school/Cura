@@ -132,10 +132,10 @@ namespace Cura.HMS.Controllers
             viewModel.Beds = _context.Tb_HospitalBed.ToList();
             foreach(Tb_HospitalBed bed in viewModel.Beds)
             {
-                if (bed.Active == true)
-                    viewModel.AvailableBedCount++;
+                if (!bed.Active)
+                    viewModel.OccupiedBedCount++;               
                 else
-                    viewModel.OccupiedBedCount++;
+                    viewModel.AvailableBedCount++;
             }
 
             viewModel.RoomTypes = _context.Tb_BuildingRoonDetails.Select(x => x.RoomType).Distinct().ToList();

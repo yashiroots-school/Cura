@@ -19,5 +19,6 @@ namespace CuraHMS.Data.Models.Tables
         public decimal Amount { get; set; }
 
         public Tb_PatientRegistration Registration { get; set; }
+        public string PaymentMode { get; set; }
     }
 }

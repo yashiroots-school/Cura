@@ -49,7 +49,7 @@ function addRowHandlers() {
     }
 }
 function saveHistoryVisit() {
-    
+
     var BatchNo = $("#BatchNo option:selected").text();
     var cardNo = $("#CardNo").val();
     var PatientName = $("#txtPatientName").val();
@@ -69,7 +69,7 @@ function saveHistoryVisit() {
     var ConsultancyDataId = $("#ConsultancyDataId").val();
     var PatientType = $("#PatientType").val();
 
-    
+
     if (PatientName.length > 0 && Department.length > 0 && DoctorId.length > 0) {
         $.ajax({
             url: url_SaveHospitalVisit,
@@ -77,26 +77,30 @@ function saveHistoryVisit() {
                 PatientName: PatientName, Department: Department, Category: Category,
                 Doctor: Doctor, PurposeOfVisit: PurposeOfVisit, Remarks: Remarks,
                 Date: Date, GenerateTokenDoctor: DoctorId, BatchNo: BatchNo, PatientType: PatientType,
-                CardNo: cardNo, InPatient: InPatient, DoctorId: DoctorId, DepartmentId: DepartmentId, Amount: Amount, ReceivedAmount: ReceivedAmount, DueAmt: DueAmount, ConsultancyDataId: ConsultancyDataId
+                CardNo: cardNo, InPatient: InPatient, DoctorId: DoctorId, DepartmentId: DepartmentId, Amount: Amount,
+                ReceivedAmount: ReceivedAmount, DueAmt: DueAmount, ConsultancyDataId: ConsultancyDataId,
+                PaymentMode: $('#ddlPaymentMode option:selected').val()
             },
             type: "POST",
             dataType: "json",
             success: function (result) {
+                console.log("Success", result.id);
                 alert(result);
+                window.open("/Billing/PrintLastBillReport", '_blank');
                 //showModelDialogBox("Alert", result, false, true, "", "Close", "", "", "", "/PatientRegistration/PatientRegistration");
                 //location.reload()  // reload the current page
                 window.location = "/PatientRegistration/PatientRegistration";
                 //location.reload()  // reload the current page
             },
             error: function (errormessage) {
-                //alert(errormessage.responseText);
+                alert(errormessage.responseText);
             }
         });
     }
     else {
         alert("Please fill the mandatory fields");
     }
-    
+
 }
 //$(".test1").click(function (e) {
 //    var $row = $(this).closest("tr");        // Finds the closest row <tr> 
@@ -167,32 +171,75 @@ function DueAmountCalculation() {
 }
 
 function GetConsultancyBill() {
+
     var doctorId = $("#ddlDoctor").val();
     var departmentId = $("#ddlDepartment").val();
+
     var PatientType = $("#PatientType").val();
-    
-    if (departmentId != "" && PatientType != "") {
+    if (departmentId != "" && PatientType != "" && doctorId != "") {
         $.ajax({
-            url: "/HospitalVisit/GetConsultancyBill",
+            url: "/HospitalVisit/GetConsultancyAmount",
             data: { departmentId: departmentId, doctorId: doctorId, patientType: PatientType },
             type: "POST",
             dataType: "json",
             success: function (result) {
-                $("#txtAmount").val(result.split('$')[0]);
-                $("#ConsultancyDataId").val(result.split('$')[1]);
-                if ($('#DueAmount').val() == 'Nan') {
-                    $('#DueAmount').attr('value', 0);
+                if (result.success) {
+                    $("#txtAmount").val(result.data.split('$')[0]);
+                    $("#txtReceivedAmount").val(result.data.split('$')[0]);
+                    DueAmountCalculation();
+                    $("#ConsultancyDataId").val(result.data.split('$')[1]);
+                    if ($('#DueAmount').val() == 'Nan') {
+                        $('#DueAmount').attr('value', 0);
+                    }
+                } else {
+                    alert(result.message);
                 }
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);
             }
         });
+
+
+
     }
+
+    //$('#ddlDoctor').select2('focus');
+    //$('#ddlDoctor').select2('open');
+}
+
+function onDepartmentChange() {
+    var department = $("#ddlDepartment").select2('data');
+    $.ajax({
+        url: "/PatientRegistration/GetDoctorsByDepartment",
+        data: { DepartmentName: department[0].text },
+        type: "POST",
+        dataType: "json",
+        success: function (result) {
+            $('#ddlDoctor').empty();
+            if (result.success) {
+                var data = [];
+                data.push({ id: 0, text: 'Select Doctor' });
+                $.each(result.data, function (idx, item) {
+                    data.push({ id: item.staffId, text: item.name })
+                });
+                $('#ddlDoctor').select2({
+                    data: data
+                });
+                $('#ddlDoctor').select2('focus');
+                $('#ddlDoctor').select2('open');
+            } else {
+                alert(result.message);
+            }
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
 }
 
 function LoadPatientCount() {
-    
+
     //var doctorID = $("#ddlDoctor option:selected").val();
     var Name = $("#ddlDoctor option:selected").text();
     $.ajax({

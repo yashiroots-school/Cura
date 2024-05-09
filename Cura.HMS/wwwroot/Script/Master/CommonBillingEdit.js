@@ -3,14 +3,17 @@ CommonBill.TotalDue = 0;
 CommonBill.BillData = [];
 CommonBill.adavanceBalance = 0;
 CommonBill.receivedBalance = 0;
+CommonBill.discountBalance = 0;
 
 CommonBill.GetBillDetails = function () {
+
     var patientRegistrationId = $("#patientRegistrationId").val();
     var visitId = $("#ddlVisitNumber").find(':selected').val();
+    var ddlBillType = $("#ddlBillType").find(':selected').val();
 
     $.ajax({
         url: "/CommonBilling/GetCommonBillingItems",
-        data: { Id: patientRegistrationId, visitId: visitId },
+        data: { Id: patientRegistrationId, visitId: visitId, billType: ddlBillType },
         type: "POST",
         success: function (result) {
             $('#commonBillDetailsList').html(result);
@@ -80,6 +83,10 @@ CommonBill.attacheEvents = function () {
 
     $('body').off('change', '#ddlVisitNumber');
     $('body').on('change', '#ddlVisitNumber', function () {
+        CommonBill.GetBillDetails();
+    });
+    $('body').off('change', '#ddlBillType');
+    $('body').on('change', '#ddlBillType', function () {
         CommonBill.GetBillDetails();
     });
 
@@ -166,7 +173,7 @@ CommonBill.CheckAdavanceAddOrRemove = function () {
 }
 
 CommonBill.ReceivedAmountCheck = function () {
-   
+
     var recieved = $("#totalRecieved").val() != null && $("#totalRecieved").val() != undefined && $("#totalRecieved").val() != '' ? parseFloat($("#totalRecieved").val()) : 0.00;
     CommonBill.receivedBalance = recieved;
 
@@ -186,28 +193,88 @@ CommonBill.ReceivedAmountCheck = function () {
         });
     }
 }
+CommonBill.DiscountAmountCheck = function () {
+
+    var recieved = $("#totalDiscount").val() != null && $("#totalDiscount").val() != undefined && $("#totalDiscount").val() != '' ? parseFloat($("#totalDiscount").val()) : 0.00;
+    CommonBill.discountBalance = recieved;
+    totalChecked = $(".checked input:checkbox:checked").length;
+    if (totalChecked > 0) {                                     //apply for selected item
+        $('#tblPOEdit .itemSelect').each(function () {
+            if ($(this).prop('checked')) {
+                var id = $(this).attr('id');
+                CommonBill.SetDiscountOnBill(id);
+            }
+        });
+    }
+    else {                                                      // apply for all
+        $('#tblPOEdit .itemSelect').each(function () {
+            var id = $(this).attr('id');
+            CommonBill.SetDiscountOnBill(id);
+        });
+    }
+
+}
 
 CommonBill.SetReceivedonBill = function (id) {
+
     var receiveTotal = CommonBill.receivedBalance;
     var index = CommonBill.BillData.findIndex(x => x.id == id);
     var billItem = CommonBill.BillData[index];
-    var due = billItem.due;
+    var due = billItem.due; //- parseFloat($("#Discount_" + id).val());
     var recevied = billItem.rec;
+    var ttl = billItem.total;
+    var dis = parseFloat($("#Discount_" + id).val());
     if (due > 0) {
         if (due <= receiveTotal) {
             recevied = recevied + due;
             receiveTotal = receiveTotal - due;
             $("#rec_" + id).val(recevied.toFixed(2));
-            $("#Due_" + id).val((due - due).toFixed(2));
+            $("#Due_" + id).val((ttl - (recevied + dis)).toFixed(2));
         }
         else {
+
             recevied = recevied + receiveTotal;
             $("#rec_" + id).val(recevied.toFixed(2));
-            $("#Due_" + id).val((due - receiveTotal).toFixed(2));
+            $("#Due_" + id).val((ttl - (recevied + dis)).toFixed(2));
             receiveTotal = receiveTotal - receiveTotal;
         }
     }
     CommonBill.receivedBalance = receiveTotal;
+    calculateTotalDue();
+}
+CommonBill.SetDiscountOnBill = function (id) {
+
+    var discountTotal = CommonBill.discountBalance;
+    var index = CommonBill.BillData.findIndex(x => x.id == id);
+    var billItem = CommonBill.BillData[index];
+    var due = billItem.due;//- parseFloat($("#rec_" + id).val());
+    var rcv = parseFloat($("#rec_" + id).val());
+    var ttl = billItem.total;
+    var discount = billItem.disc;
+    if (due > 0) {
+        if (due <= discountTotal) {
+            discount = discount + due;
+            discountTotal = discountTotal - discount;
+
+            $("#Discount_" + id).val(discount.toFixed(2));
+            $("#Due_" + id).val((ttl - (rcv + discount)).toFixed(2));
+        }
+        else {
+            discount = discount + discountTotal;
+            $("#Discount_" + id).val(discount.toFixed(2));
+            $("#Due_" + id).val((ttl - (rcv + discount)).toFixed(2));
+            discountTotal = discountTotal - discountTotal;
+        }
+    }
+    CommonBill.discountBalance = discountTotal;
+    calculateTotalDue();
+}
+function calculateTotalDue() {
+    var totalDueForAll = 0;
+    $('.due-input').each(function () {
+        totalDueForAll += parseFloat($(this).val());
+    });
+    $("#totalDue").val(totalDueForAll.toFixed(2)); // Update the total due in the UI
 }
 
 CommonBill.ReceivedAmountTotal = function () {
@@ -329,7 +396,11 @@ CommonBill.SaveBill = function () {
 
     }
 }
-
+$(document).ready(function () {
+    function PrintBill(billNo) {
+        alert(billNo);
+    }
+});
 getPemissions();
 
 var permissions = [];
@@ -458,7 +529,7 @@ function updateAmount(srno) {
 }
 
 function updateDiscount(srno) {
-   
+
     var rec = $('#rec_' + srno).val() != null && $('#rec_' + srno).val() != undefined ? parseFloat($('#rec_' + srno).val()) : 0.00;
     var disc = $('#Discount_' + srno).val() != null && $('#Discount_' + srno).val() != undefined ? parseFloat($('#Discount_' + srno).val()) : 0.00;
     var total = $('#TotalAmount_' + srno).val() != null && $('#TotalAmount_' + srno).val() != undefined ? parseFloat($('#TotalAmount_' + srno).val()) : 0.00;

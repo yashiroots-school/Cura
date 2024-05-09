@@ -26,7 +26,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public bool InPatient { get; set; }
         public int DepartmentId { get; set; }
         public bool IsAdvancePayment { get; set; }
-
+        public string PaymentMode { get; set; }
     }
     public class DentalBillItemsList
     {
@@ -34,5 +34,10 @@ namespace CuraHMS.Data.Models.ViewModels
         public int DentalBillId { get; set; }
         public int DentalDataId { get; set; }
         public int Amount { get; set; }
+        public int Quantity { get; set; }
+        public double DiscountAmount { get; set; }
+        public double ReceivedAmount { get; set; }
+        public double DueAmount { get; set; }
+
     }
 }

@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
 
 namespace CuraHMS.Data.Models.Tables
 {
@@ -11,16 +8,17 @@ namespace CuraHMS.Data.Models.Tables
         [Key]
         public long Id { get; set; }
 
-        [ForeignKey("Tb_HospitalBed")]
+        //[ForeignKey("Tb_HospitalBed")]
         public long BedID { get; set; }
 
-        [ForeignKey("Tb_PatientRegistration")]
+        //[ForeignKey("Tb_PatientRegistration")]
         public long PatientRegistrationId { get; set; }
 
         public DateTime? AdmittedOn { get; set; }
 
         public DateTime? DischargedOn { get; set; }
-
+        public DateTime? TransferOn { get; set; }
+        
         public decimal? Cost { get; set; }
 
         public Tb_HospitalBed Bed { get; set; }

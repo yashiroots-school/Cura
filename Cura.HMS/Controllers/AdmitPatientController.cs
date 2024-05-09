@@ -1,23 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using ClosedXML.Excel;
+﻿using ClosedXML.Excel;
 using Cura.HMS.Models;
 using Cura.HMS.Models.Context;
 using Cura.HMS.Viewmodels;
+using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models;
 using CuraHMS.Data.Models.Tables;
+using CuraHMS.Data.Models.ViewModels;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using CuraHMS.Data.Models.ViewModels;
-using CuraHMS.DAL.Interface;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using static Dapper.SqlMapper;
 
 namespace Cura.HMS.Controllers
@@ -25,17 +26,42 @@ namespace Cura.HMS.Controllers
     public class AdmitPatientController : BaseHMSController
     {
         private readonly CuraDbContext _context;
-        public readonly UserManager<ApplicationUser> _userManager;       
+        public readonly UserManager<ApplicationUser> _userManager;
         private readonly IUnitOfWork _uow;
+        private readonly IConfiguration _configuration;
 
-        public AdmitPatientController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow)
+        public AdmitPatientController(CuraDbContext context, UserManager<ApplicationUser> userManager, IUnitOfWork uow, IConfiguration configuration)
         {
             _context = context;
             _userManager = userManager;
             _uow = uow;
+            _configuration = configuration;
         }
-        
 
+        private void SetLoginUserDashboard()
+        {
+            var loginUserId = GetCurrentUserId(_userManager);
+            var loginUserRoles = (from u in _context.Users
+                                  join ur in _context.UserRoles on u.Id equals ur.UserId
+                                  join r in _context.Roles on ur.RoleId equals r.Id
+                                  where u.Id == loginUserId
+                                  select new { ur.RoleId, role = r.Name, isactive = u.IsActive }).FirstOrDefault();
+
+            string DashboardPage = "";
+            if (loginUserRoles.role.Equals("SuperAdmin") || loginUserRoles.role.Equals("Admin"))
+            {
+                DashboardPage = "~/Dashboard/index";
+            }
+            else if (loginUserRoles.role.Equals("Account") || loginUserRoles.role.Equals("officestaff"))
+            {
+                DashboardPage = "~/Accounts/index";
+            }
+            else
+            {
+                DashboardPage = "~/DashboardReception/index";
+            }
+            ViewBag.DashboardPage = DashboardPage;
+        }
         public IActionResult Index()
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
@@ -120,8 +146,9 @@ namespace Cura.HMS.Controllers
             return Json("Data Updated Successfully");
         }
 
-        public JsonResult DeleteInPatient(int id)
+        public JsonResult DeleteInPatient(int id, string reason)
         {
+
             try
             {
                 var admitPatient = _context.Tb_AdmitPatient.Where(x => x.Id == id).Select(x => x).FirstOrDefault();
@@ -129,7 +156,15 @@ namespace Cura.HMS.Controllers
                 if (admitPatient != null)
                 {
                     admitPatient.isActive = false;
+                    admitPatient.DeleteReason = reason;
                     _context.Entry(admitPatient).State = EntityState.Modified;
+                }
+                var bed = _context.Tb_HospitalBed.Where(x => x.BedNo == admitPatient.BedNo && x.RoomNo == admitPatient.RoomNo).FirstOrDefault();
+                if (bed != null)
+                {
+                    bed.Active = true;
+                    _context.Entry(bed).Property("Active").IsModified = true;
+
                 }
                 _context.SaveChanges();
 
@@ -141,9 +176,38 @@ namespace Cura.HMS.Controllers
             }
             return Json("Data Updated Successfully");
         }
+        [HttpPost]
+        public JsonResult PatientCardNo(string Prefix)
+        {
+            //var cardnos = (from r in _context.Tb_PatientRegistration.Where(x => x.CardNo.StartsWith(Prefix))
+            //               select r.CardNo).ToList();
+
+            var cardnos = (from r in _context.Tb_PatientRegistration
+                           join hv in _context.Tb_HospitalVisit on r.PatientRegistrationId equals hv.PatientRegistrationId
+                           where r.CardNo.StartsWith(Prefix) && hv.IsActive &&
+                                !_context.Tb_AdmitPatient.Select(e => e.PatientRegistrationId).Contains(r.PatientRegistrationId)
+                           select r.CardNo).ToList();
+
+            return Json(cardnos);
+        }
+
+        [HttpPost]
+        public JsonResult PatientCardNoIP(string Prefix)
+        {
+            //var cardnos = (from r in _context.Tb_PatientRegistration.Where(x => x.CardNo.StartsWith(Prefix))
+            //               select r.CardNo).ToList();
+
+            var cardnos = (from r in _context.Tb_PatientRegistration
+                           join hv in _context.Tb_HospitalVisit on r.PatientRegistrationId equals hv.PatientRegistrationId
+                           where r.CardNo.StartsWith(Prefix)
+                           select r.CardNo).ToList();
+
+            return Json(cardnos);
+        }
+
         public IActionResult CreateInPatient()
         {
-
+            ViewBag.role = User.FindFirst(ClaimTypes.Role).Value; ;
             HttpContext.Session.SetString("IsTopMenu", "false");
             ViewBag.IsTopMenu = "false";
             InPatientBillingViewModel viewModel = new InPatientBillingViewModel();
@@ -158,6 +222,9 @@ namespace Cura.HMS.Controllers
             }).ToList();
 
             viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
+            var _userDepartmentsRepo = _uow.GetSpRepository<Departments>();
+            viewModel.Department = _userDepartmentsRepo.ExecuteProcedure("SP_GetDepartmentByUser", new Dictionary<string, string> { }).ToList();
+
             return View(viewModel);
         }
         public IActionResult Create()
@@ -179,10 +246,31 @@ namespace Cura.HMS.Controllers
         }
 
         public IActionResult AddAdmitPatient(string Name, string CardNo, string Age, int DepartmentId,
-            long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed, 
-            string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
-            string ContactNum, string Title, string CareOf, string Aadhaar,string Address, string institution, string insurance, string policyNumber)
+              long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed,
+              string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
+              string ContactNum, string Title, string CareOf, string Aadhaar, string Address, string institution, string insurance, string policyNumber)
         {
+
+            var lastSavedCardNo = _context.Tb_AdmitPatient.OrderByDescending(x => x.Id).Select(x => x.IDBINumber).FirstOrDefault();
+
+            long cardId = 0;
+            if (lastSavedCardNo != null && lastSavedCardNo != "")
+            {
+
+                string[] cardNos = lastSavedCardNo.Trim().Split('/');
+                long number;
+
+                bool isParsable = Int64.TryParse(cardNos[1], out number);
+
+                if (isParsable)
+                    cardId = number;
+                else
+                    throw new Exception();
+            }
+
+            cardId = cardId + 1;
+            IDBINumber = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), "IP", (DateTime.Now.Year % 100).ToString("D2"), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId));
+
             var model = new Tb_AdmitPatient();
             model.DepartmentId = DepartmentId;
             model.Date = DateTime.Now;
@@ -197,13 +285,13 @@ namespace Cura.HMS.Controllers
             model.isActive = true;
             _context.Tb_AdmitPatient.Add(model);
             _context.SaveChanges();
-            
+
             Tb_DataListItem item = null;
-            if(!string.IsNullOrWhiteSpace(Title))
+            if (!string.IsNullOrWhiteSpace(Title))
                 item = _context.Tb_DataListItem.Where(x => x.DataListId == 15 && x.DataListItem.Equals(Title, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
             var bed = _context.Tb_HospitalBed.Where(x => x.BedCode == SelectBed && x.RoomNo == RoomNo).FirstOrDefault();
-            if(bed != null)
+            if (bed != null)
             {
                 var model2 = new Tb_PatientBedMovementTracking();
                 model2.BedID = bed.Id;
@@ -215,13 +303,13 @@ namespace Cura.HMS.Controllers
                 _context.SaveChanges();
                 bed.Active = false;
                 _context.Entry(bed).Property("Active").IsModified = true;
-               
+
             }
 
             var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == PatientRegistrationId).Select(x => x).FirstOrDefault();
 
             if (patientReg != null)
-            {                
+            {
                 patientReg.ContactNumber = ContactNum;
                 patientReg.Sex = Gender;
                 patientReg.CareOf = CareOf;
@@ -237,9 +325,8 @@ namespace Cura.HMS.Controllers
 
             _context.SaveChanges();
 
-            return Json("Data Saved Successfully");
+            return Json("Data Saved Successfully, PatientNo - " + IDBINumber);
         }
-
         [HttpPost]
         public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters, string fromdate, string todate, long doctorId, int departmentId)
         {
@@ -267,13 +354,13 @@ namespace Cura.HMS.Controllers
                     .Include(x => x.Tb_PatientRegistration)
                     .Include(x => x.Tb_DataListItem)
                     .Include(x => x.Tb_Staff)
-                    .Where(x => x.Date >= fromDate && x.Date <= toDate                    
+                    .Where(x => x.Date >= fromDate && x.Date <= toDate
                      && (doctorId == 0 || x.DoctorId == doctorId)
                      && (departmentId == 0 || x.DepartmentId == departmentId)
                      ).ToListAsync();
 
                 var result = (from m in admitPatient
-                              where m.isActive==true
+                              where m.isActive == true
                               select new
                               {
                                   Id = m.Id,
@@ -287,8 +374,8 @@ namespace Cura.HMS.Controllers
                                   Doctor = m.Tb_Staff != null ? m.Tb_Staff.StaffName : "",
                                   Date = m.Date.ToString(),
                                   Address = m.Tb_PatientRegistration.Address,
-                                  ContactNumber = m.Tb_PatientRegistration.ContactNumber
-                                  //IDBINumber = m.IDBINumber,
+                                  ContactNumber = m.Tb_PatientRegistration.ContactNumber,
+                                  IDBINumber = m.IDBINumber,
                                   //BedNo = m.BedNo,
                                   //SelectBed = m.SelectBed,
                                   //RoomType = m.RoomType
@@ -325,8 +412,8 @@ namespace Cura.HMS.Controllers
                                   SurName = m.SurName,
                                   Address = m.Address,
                                   ContactNumber = m.ContactNumber,
-                                  CareOf = m.CareOf
-                                  //IDBINumber = m.IDBINumber,
+                                  CareOf = m.CareOf,
+                                  IDBINumber = m.IDBINumber,
                                   //BedNo = m.BedNo,
                                   //SelectBed = m.SelectBed,
                                   //RoomType = m.RoomType
@@ -349,6 +436,7 @@ namespace Cura.HMS.Controllers
                 return null;
             }
         }
+
 
         public IActionResult SurgeryUpdates()
         {
@@ -771,6 +859,7 @@ namespace Cura.HMS.Controllers
         public ActionResult Advance()
         {
             GetPermissionsForCurrentUser();
+            SetLoginUserDashboard();
             HttpContext.Session.SetString("IsTopMenu", "false");
             AdvanceAmountViewModel viewModel = new AdvanceAmountViewModel();
 
@@ -782,24 +871,25 @@ namespace Cura.HMS.Controllers
                 PaitentCardNo = x.Registration.CardNo,
                 PatientRegistrationId = x.PatientRegistrationId,
                 PatientName = x.Registration.Name,
-                Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m
+                Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m,
+                createdBy = x.Registration.RegisteredBy
             }).ToList();
             ViewBag.IsTopMenu = "false";
             return View(viewModel);
         }
 
-        public ActionResult AddAdvance(string patientRegId, string amount)
+        public ActionResult AddAdvance(string patientRegId, string amount, string PaymentMode)
         {
             Tb_AdvanceAmount advance = new Tb_AdvanceAmount();
             advance.PatientRegistrationId = Convert.ToInt64(patientRegId);
             advance.Amount = Convert.ToDecimal(amount);
             advance.PaidOn = DateTime.Now;
-
+            advance.PaymentMode = PaymentMode;
             Tb_PatientRegistration reg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == advance.PatientRegistrationId).First();
-            if(reg != null)
+            if (reg != null)
             {
                 reg.AdvanceAmountBalance = reg.AdvanceAmountBalance.HasValue ? reg.AdvanceAmountBalance.Value + advance.Amount : advance.Amount;
-            } 
+            }
             else
             {
 
@@ -904,7 +994,7 @@ namespace Cura.HMS.Controllers
         #endregion
         public async Task<JsonResult> BedTransferNew([FromBody]DtParameters dtParameters)
         {
-          
+
             var searchBy = dtParameters.Search?.Value;
             var orderCriteria = string.Empty;
             var orderAscendingDirection = true;
@@ -917,10 +1007,10 @@ namespace Cura.HMS.Controllers
             {
                 orderCriteria = "Id";
                 orderAscendingDirection = true;
-            }          
+            }
             List<PatientBedMovementTrackingDTO> result = new List<PatientBedMovementTrackingDTO>();
             var count = 0;
-            var userParam = new Dictionary<string, string>();            
+            var userParam = new Dictionary<string, string>();
             userParam.Add("@pageindex", dtParameters.Start.ToString());
             userParam.Add("@pagesize", dtParameters.Length.ToString());
             userParam.Add("@search", dtParameters.Search.Value.ToString());
@@ -950,31 +1040,23 @@ namespace Cura.HMS.Controllers
 
                 throw;
             }
-           
+
         }
-        public async Task<JsonResult> BedTransferByPatientID([FromBody]DtParameters dtParameters,int PatientRegistrationId)
+        public async Task<JsonResult> BedTransferByPatientID(int PatientRegistrationId)
         {
 
-            var searchBy = dtParameters.Search?.Value;
+            var searchBy = string.Empty;
             var orderCriteria = string.Empty;
             var orderAscendingDirection = true;
-            if (dtParameters.Order != null)
-            {
-                orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
-                orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
-            }
-            else
-            {
-                orderCriteria = "Id";
-                orderAscendingDirection = true;
-            }
+            orderAscendingDirection = true;
+
             List<PatientBedMovementTrackingDTO> result = new List<PatientBedMovementTrackingDTO>();
             var count = 0;
-            var userParam = new Dictionary<string, string>();            
+            var userParam = new Dictionary<string, string>();
             userParam.Add("@PatientRegistrationId", PatientRegistrationId.ToString());
-            userParam.Add("@pageindex", dtParameters.Start.ToString());
-            userParam.Add("@pagesize", dtParameters.Length.ToString());
-            userParam.Add("@search", dtParameters.Search.Value.ToString());
+            userParam.Add("@pageindex", "0");
+            userParam.Add("@pagesize", "100");
+            userParam.Add("@search", "");
             try
             {
                 var _bedtransferDTO = _uow.GetSpRepository<PatientBedMovementTrackingDTO>();
@@ -990,7 +1072,6 @@ namespace Cura.HMS.Controllers
                 var totalResultsCount = result.Count();
                 return Json(new
                 {
-                    draw = dtParameters.Draw,
                     recordsTotal = count,
                     recordsFiltered = count,
                     data = result
@@ -1030,10 +1111,13 @@ namespace Cura.HMS.Controllers
             //    viewModel.BedTransfers = new List<PatientBedMovementTrackingDTO>();
             return View();
         }
-        public ActionResult AddBedTransfer()
+        public ActionResult AddBedTransfer(string cardNo, int id, int bedId)
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
-            ViewBag.IsTopMenu = "false";            
+            ViewBag.IsTopMenu = "false";
+            ViewBag.cardNo = cardNo;
+            ViewBag.id = id;
+            ViewBag.bedId = bedId;
             return View();
         }
         [HttpPost]
@@ -1041,11 +1125,11 @@ namespace Cura.HMS.Controllers
         {
             CurrentBedDTO dto = new CurrentBedDTO();
             Tb_PatientBedMovementTracking pbmt = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId) && !x.DischargedOn.HasValue).FirstOrDefault();
-            if(pbmt == null || pbmt.PatientRegistrationId == 0)
+            if (pbmt == null || pbmt.PatientRegistrationId == 0)
             {
                 Tb_AdmitPatient ap = _context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId)).FirstOrDefault();
 
-                if(ap == null || ap.PatientRegistrationId == 0 || string.IsNullOrWhiteSpace(ap.BedNo))
+                if (ap == null || ap.PatientRegistrationId == 0 || string.IsNullOrWhiteSpace(ap.BedNo))
                 {
                     dto.isInvalidPatient = true;
                 }
@@ -1080,39 +1164,94 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public JsonResult AddBedTransfer(long PatientRegId, long PatientTrackingId, long AdmitPatientId, string AdmittedOn, int InsertNewBed, long NewBedId)
+        public JsonResult AddBedTransfer(long PatientRegId, long PatientTrackingId, long AdmitPatientId, string TransferDate, int InsertNewBed, long NewBedId)
         {
-            if(InsertNewBed == 1)
+            if (InsertNewBed == 1)
             {
-                Tb_PatientBedMovementTracking oldTracking = new Tb_PatientBedMovementTracking();
-                oldTracking.BedID = AdmitPatientId;
-                oldTracking.PatientRegistrationId = PatientRegId;
-                oldTracking.AdmittedOn = Convert.ToDateTime(AdmittedOn);
-                oldTracking.DischargedOn = DateTime.Now;
-                oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.DischargedOn.Value);
-
-                _context.Add(oldTracking);
-                _context.SaveChanges();
-            }
-            else
-            {
-                Tb_PatientBedMovementTracking oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.Id == PatientTrackingId).First();
-                oldTracking.DischargedOn = DateTime.Now;
-                oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.DischargedOn.Value);
+                Tb_PatientBedMovementTracking oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.Id == PatientTrackingId && x.TransferOn == null).FirstOrDefault();
+                oldTracking.TransferOn = Convert.ToDateTime(TransferDate);
+                oldTracking.DischargedOn = null;
+                oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.TransferOn.Value);
                 _context.SaveChanges();
 
+
+                Tb_PatientBedMovementTracking oldTracking2 = new Tb_PatientBedMovementTracking();
+                oldTracking2.BedID = NewBedId;
+                oldTracking2.PatientRegistrationId = PatientRegId;
+                oldTracking2.AdmittedOn = Convert.ToDateTime(TransferDate);
+                oldTracking2.DischargedOn = null;
+
+                _context.Add(oldTracking2);
+                _context.SaveChanges();
+
+                var oldbed = _context.Tb_HospitalBed.FirstOrDefault(e => e.Id == oldTracking.BedID);
+                oldbed.Active = true;
+                _context.SaveChanges();
+
+
+                var Newbed = _context.Tb_HospitalBed.FirstOrDefault(e => e.Id == NewBedId);
+                Newbed.Active = false;
+                _context.SaveChanges();
+
             }
 
-            Tb_PatientBedMovementTracking newTracking = new Tb_PatientBedMovementTracking();
-            newTracking.BedID = NewBedId;
-            newTracking.PatientRegistrationId = PatientRegId;
-            newTracking.AdmittedOn = DateTime.Now;
+            //Tb_PatientBedMovementTracking newTracking = new Tb_PatientBedMovementTracking();
+            //newTracking.BedID = NewBedId;
+            //newTracking.PatientRegistrationId = PatientRegId;
+            //newTracking.AdmittedOn = DateTime.Now;
 
-            _context.Add(newTracking);
-            _context.SaveChanges();
+            //_context.Add(newTracking);
+            //_context.SaveChanges();
 
             return Json("Data saved successfully!");
         }
+        [HttpPost]
+        public ActionResult CalculateBedCostFE(long bedId, DateTime fromDate, DateTime toDate)
+        {
+            int cost = 0; // Change the type to integer
+            Tb_HospitalBed bed = _context.Tb_HospitalBed.FirstOrDefault(x => x.Id == bedId);
+
+            if (bed != null)
+            {
+                List<Tb_BuildingRoomDetails> configList = _context.Tb_BuildingRoonDetails.Where(e => e.RoomType == bed.RoomType).ToList();
+
+                TimeSpan difference = toDate.Subtract(fromDate);
+
+                // Ensure difference is positive
+                if (difference.Ticks < 0)
+                {
+                    difference = TimeSpan.Zero;
+                }
+
+                // Get the total hours difference
+                int totalHoursDifference = (int)Math.Round(difference.TotalHours); // Round off to integer
+
+                // Calculate the number of days and remaining hours
+                int days = totalHoursDifference / 24;
+                int remainingHours = totalHoursDifference % 24; // No need for double
+
+                if (days > 1)
+                {
+                    cost += days * Convert.ToInt32(configList[0].RoomCharges);
+                }
+                if (remainingHours > 12)
+                {
+                    cost += Convert.ToInt32(configList[0].RoomCharges);
+                }
+                else
+                {
+                    cost += Convert.ToInt32(configList[0].RoomCharges) / 2;
+                }
+                // Return the result
+                return Json(new { cost = cost, totalHours = totalHoursDifference, totalDays = days });
+            }
+            else
+            {
+                // Handle case where bed is not found
+                return Json(new { error = "Bed not found" });
+            }
+        }
+
 
         private decimal CalculateBedCost(long bedId, DateTime fromDate, DateTime toDate)
         {
@@ -1120,79 +1259,37 @@ namespace Cura.HMS.Controllers
             try
             {
                 Tb_HospitalBed bed = _context.Tb_HospitalBed.Where(x => x.Id == bedId).First();
-                Tb_BedPriceSetup priceSetup = _context.Tb_BedPriceSetup.Where(x => x.RoomType.Equals(bed.RoomType, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
-                List<Tb_DayChargeConfiguration> configList = _context.Tb_DayChargeConfiguration.ToList();
+                List<Tb_BuildingRoomDetails> configList = _context.Tb_BuildingRoonDetails.Where(e => e.RoomType == bed.RoomType).ToList();
 
-                string[] fromDateArr = configList[0].FromTime.Split(":");
 
-                int fromDateHours = fromDate.Hour;
-                int startHour = Convert.ToInt32(fromDateArr[0]);
-                int noOfDays = (toDate - fromDate).Days;
-                //int startHourDiff = 0;
-                //if(startHour < fromDateHours)
-                //{
-                //    if(noOfDays <= 1)
-                //    startHourDiff = Math.Min((24 - (fromDateHours - startHour)), toDateHours)
-                //}
-                int toDateHours = Convert.ToInt32(Math.Round((toDate - fromDate).TotalHours));// (noOfDays * 24) + toDate.Hour;
-                
 
-                List<int> splitHours = new List<int>();
-                while(toDateHours > 0)
+                TimeSpan difference = toDate.Subtract(fromDate);
+
+                // Get the total hours difference
+                double totalHoursDifference = difference.TotalHours;
+
+                // Calculate the number of days and remaining hours
+                int days = (int)(totalHoursDifference / 24);
+                double remainingHours = totalHoursDifference % 24;
+
+                if (days > 1)
                 {
-                    int hoursToReduce = 0;
-                    if (startHour < fromDateHours)
-                    {
-                        hoursToReduce = Math.Min((24 - (fromDateHours - startHour)), toDateHours);
-                        splitHours.Add(hoursToReduce);
-                        toDateHours -= hoursToReduce;
-                        fromDateHours = startHour;
-                    }
-                    else if(fromDateHours < startHour)
-                    {
-                        hoursToReduce = Math.Min((startHour - fromDateHours), toDateHours);
-                        splitHours.Add(hoursToReduce);
-                        toDateHours -= hoursToReduce;
-                        fromDateHours = startHour;
-                    }
-                    else
-                    {
-                        hoursToReduce = Math.Min(24, toDateHours);
-                        splitHours.Add(hoursToReduce);
-                        toDateHours -= 24;
-                    }
+                    cost += days * Convert.ToDecimal(configList[0].RoomCharges);
+                }
+                if (remainingHours > 12)
+                {
+                    cost += 1 * Convert.ToDecimal(configList[0].RoomCharges);
+                }
+                else
+                {
+                    cost += 1 * Convert.ToDecimal(configList[0].RoomCharges) / 2;
+
                 }
 
-                SortedDictionary<int, decimal> hourlyCharges = new SortedDictionary<int, decimal>();
-                foreach (Tb_DayChargeConfiguration config in configList)
-                {
-                    int hourComponent = Convert.ToInt32(config.Hours.Split(":")[0]);
-                    if (!hourlyCharges.ContainsKey(hourComponent))
-                        hourlyCharges.Add(hourComponent, config.RatePercentage);
-                }
 
-                decimal roomPrice = priceSetup.Cost;
-                for(int i = 0; i < splitHours.Count; i++)
-                {
-                    if (hourlyCharges.ContainsKey(splitHours[i]))
-                    {
-                        cost += ((hourlyCharges[splitHours[i]] / 100) * roomPrice);
-                    }
-                    else
-                    {
-                        foreach(KeyValuePair<int, decimal> keyValue in hourlyCharges)
-                        {
-                            if(keyValue.Key >= splitHours[i])
-                            {
-                                cost += ((keyValue.Value / 100) * roomPrice);
-                                break;
-                            }
-                        }
-                    }
-                }
             }
-            catch(Exception e)
+            catch (Exception e)
             {
 
             }
@@ -1254,6 +1351,8 @@ namespace Cura.HMS.Controllers
                 ViewBag.IsDelete = IsDelete == null ? false : IsDelete; ;
                 ViewBag.IsEdit = IsEdit == null ? false : IsEdit; ;
                 ViewBag.IsView = IsView == null ? false : IsView;
+                SetLoginUserDashboard();
+
             }
             catch (Exception ex)
             {
@@ -1305,17 +1404,17 @@ namespace Cura.HMS.Controllers
             InPatientBillingViewModel viewModel = new InPatientBillingViewModel();
             viewModel.PatientBed = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == Convert.ToInt64(patientRegistrationId))
                 .Select(x => new PatientBedMovementTrackingDTO()
-            {
-                Id = x.Id,
-                AdmittedOn = x.AdmittedOn.HasValue ? x.AdmittedOn.Value : DateTime.Now,
-                BedID = x.BedID,
-                BedCode = x.Bed.BedCode,
-                Building = x.Bed.BuildingBlockName,
-                RoomCode = x.Bed.RoomCode,
-                PatientRegistrationId = x.PatientRegistrationId,
-                DischargedOn = x.DischargedOn.HasValue ? x.DischargedOn.Value : DateTime.Now,
-                Cost = x.Cost.HasValue ? x.Cost.Value : 0.00m
-            }).ToList();
+                {
+                    Id = x.Id,
+                    AdmittedOn = x.AdmittedOn.HasValue ? x.AdmittedOn.Value : DateTime.Now,
+                    BedID = x.BedID,
+                    BedCode = x.Bed.BedCode,
+                    Building = x.Bed.BuildingBlockName,
+                    RoomCode = x.Bed.RoomCode,
+                    PatientRegistrationId = x.PatientRegistrationId,
+                    DischargedOn = x.DischargedOn.HasValue ? x.DischargedOn.Value : DateTime.Now,
+                    Cost = x.Cost.HasValue ? x.Cost.Value : 0.00m
+                }).ToList();
 
             if (viewModel.PatientBed == null)
                 viewModel.PatientBed = new List<PatientBedMovementTrackingDTO>();
@@ -1341,7 +1440,7 @@ namespace Cura.HMS.Controllers
                 Institution = x.Institution,
                 CompanyName = x.CompanyName,
                 PolicyNumber = x.PolicyNumber,
-                NoOfDays =  Convert.ToInt32(Math.Round((DateTime.Now - x.AdmissionDate).TotalDays))
+                NoOfDays = Convert.ToInt32(Math.Round((DateTime.Now - x.AdmissionDate).TotalDays))
             }).FirstOrDefault();
 
             if (reg != null)
@@ -1355,11 +1454,21 @@ namespace Cura.HMS.Controllers
 
             return Json(reg);
         }
+        public JsonResult GetDoctorNameByDept(string deptid)
+        {
+            var doctors = _context.Tb_DepartmentConfigure
+                                .Where(d => d.IdNumber == Convert.ToInt64(deptid))
+                                .Select(d => new { Id = d.StaffId, Name = d.Name })
+                                .SingleOrDefault();
+
+            return Json(doctors);
+        }
 
         [HttpPost]
         public JsonResult SaveBilling(long PatientRegistrationId, string PatientName, string CardNo, string Age, string Sex,
             string Address, string Company, string Insurance, string PolicyNumber, string DischargedOn, string BedInfo,
-            string AdvanceInfo, string DataList, decimal TotalCharges, decimal TotalAdvancePaid, decimal TotalAmountDue, string PatientType, decimal ReceiveAmount)
+            string AdvanceInfo, string DataList, decimal TotalCharges, decimal TotalAdvancePaid, decimal TotalAmountDue, string PatientType, decimal ReceiveAmount, string PaymentMode, decimal ReturnAmount, decimal DiscountAmount,
+            bool IsAdvancedAmountAdjust, bool IsDischargedOn, int DepartmentId, int DoctorId)
         {
             dynamic result = new System.Dynamic.ExpandoObject();
             Tb_InPatientBilling billing = new Tb_InPatientBilling();
@@ -1376,7 +1485,15 @@ namespace Cura.HMS.Controllers
                 billing.Company = Company;
                 billing.Insurance = Insurance;
                 billing.PolicyNumber = PolicyNumber;
-                billing.DischargedOn = Convert.ToDateTime(DischargedOn);
+                if (DischargedOn != "" && DischargedOn != null && IsDischargedOn)
+                {
+                    billing.DischargedOn = Convert.ToDateTime(DischargedOn);
+                }
+                else
+                {
+                    billing.DischargedOn = null;
+                }
+                billing.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == PatientRegistrationId).Select(x => x.Id).First();
                 billing.BedInfo = BedInfo;
                 billing.AdvanceInfo = AdvanceInfo;
                 billing.DataList = DataList;
@@ -1388,11 +1505,40 @@ namespace Cura.HMS.Controllers
                 billing.BillDate = DateTime.Now;
                 billing.PatientType = PatientType;
                 billing.TotalReceiveAmount = ReceiveAmount;
-                
+                billing.paymentMode = PaymentMode;
+                billing.ReturnAmount = ReturnAmount;
+                billing.DiscountAmount = DiscountAmount;
+                billing.IsAdvancedAmountAdjust = IsAdvancedAmountAdjust;
+                billing.IsDischargedOn = IsDischargedOn;
+                billing.IsCanceled = false;
+                billing.DepartmentId = DepartmentId;
+                billing.DoctorId = DoctorId;
                 _context.Tb_InPatientBilling.Add(billing);
                 _context.SaveChanges();
+                var oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == PatientRegistrationId && x.TransferOn == null).FirstOrDefault();
+                if (oldTracking != null)
+                {
+                    oldTracking.DischargedOn = IsDischargedOn ? Convert.ToDateTime(DischargedOn) : (DateTime?)null;
+                    oldTracking.TransferOn = IsDischargedOn ? Convert.ToDateTime(DischargedOn) : (DateTime?)null;
+                    if (IsDischargedOn)
+                    {
+                        oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.TransferOn.Value);
+                    }
+                    _context.Entry(oldTracking).State = EntityState.Modified;
+                    _context.SaveChanges();
+
+                    var Oldbed = _context.Tb_HospitalBed.FirstOrDefault(e => e.Id == oldTracking.BedID);
+                    Oldbed.Active = IsDischargedOn;
+                    _context.Entry(Oldbed).State = EntityState.Modified;
+                    _context.SaveChanges();
+                }
+                var visit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == billing.HospitalVisitId);
+                visit.IsActive = !IsDischargedOn;
+                _context.Entry(visit).State = EntityState.Modified;
+                _context.SaveChanges();
+
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 result.success = "false";
                 result.reason = e.Message;
@@ -1403,6 +1549,59 @@ namespace Cura.HMS.Controllers
             result.invoice = billing.InvoiceNo.ToString();
             return Json(result);
         }
+        [HttpPost]
+        public JsonResult CancelBilling(int invoiceNo)
+        {
+            dynamic result = new System.Dynamic.ExpandoObject();
+
+            try
+            {
+                Tb_InPatientBilling billing = _context.Tb_InPatientBilling.FirstOrDefault(x => x.InvoiceNo == invoiceNo);
+
+                if (billing != null)
+                {
+                    billing.IsCanceled = true;
+                    billing.CanceledBy = User.Identities.Select(x => x.Name).FirstOrDefault();
+                    billing.CanceledDate = DateTime.Now;
+                    _context.Entry(billing).State = EntityState.Modified;
+                    _context.SaveChanges();
+
+                    Tb_PatientBedMovementTracking tracking = _context.Tb_PatientBedMovementTracking.FirstOrDefault(x => x.PatientRegistrationId == billing.PatientRegistrationId && x.DischargedOn != null);
+                    if (tracking != null)
+                    {
+                        tracking.DischargedOn = null;
+                        tracking.TransferOn = null;
+                        tracking.Cost = 0;
+                        _context.Entry(tracking).State = EntityState.Modified;
+                        _context.SaveChanges();
+                        var Oldbed = _context.Tb_HospitalBed.FirstOrDefault(e => e.Id == tracking.BedID);
+                        Oldbed.Active = false;
+                        _context.Entry(Oldbed).State = EntityState.Modified;
+                        _context.SaveChanges();
+                    }
+
+                    var visit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == billing.HospitalVisitId);
+                    visit.IsActive = true;
+                    _context.Entry(visit).State = EntityState.Modified;
+                    _context.SaveChanges();
+                    result.success = "true";
+                    result.message = "Billing canceled successfully.";
+                }
+                else
+                {
+                    result.success = "false";
+                    result.message = "Billing record not found for the provided invoice number.";
+                }
+            }
+            catch (Exception e)
+            {
+                result.success = "false";
+                result.message = e.Message;
+            }
+
+            return Json(result);
+        }
+
 
         public IActionResult PrintPatientBilling(int id)
         {
@@ -1510,16 +1709,17 @@ namespace Cura.HMS.Controllers
                 JArray bedArr = JsonConvert.DeserializeObject<JArray>(strBedCharges);
                 if (bedArr != null)
                 {
-                    for(int i = 0; i < bedArr.Count; i++)
+                    for (int i = 0; i < bedArr.Count; i++)
                     {
                         PatientBedMovementTrackingDTO bedItem = new PatientBedMovementTrackingDTO();
                         JToken token = bedArr[i];
                         bedItem.Building = Convert.ToString(token["building"]);
                         bedItem.RoomCode = Convert.ToString(token["room"]);
-                        bedItem.BedCode = Convert.ToString(token["bed"]);                       
-                        if(token["admittedOn"].ToString() != "")
+                        bedItem.BedCode = Convert.ToString(token["bed"]);
+                        if (token["admittedOn"].ToString() != "")
                         {
-                            bedItem.AdmittedOn = Convert.ToDateTime(token["admittedOn"]);
+                            bedItem.AdmittedOn = Convert.ToDateTime(((Newtonsoft.Json.Linq.JValue)token["admittedOn"]).Value);
+
                         }
                         else
                         {
@@ -1527,14 +1727,15 @@ namespace Cura.HMS.Controllers
                         }
                         if (token["dischargedOn"].ToString() != "")
                         {
-                            bedItem.DischargedOn = Convert.ToDateTime(token["dischargedOn"]);
+                            bedItem.DischargedOn = Convert.ToDateTime(((Newtonsoft.Json.Linq.JValue)token["dischargedOn"]).Value);
+                            //bedItem.DischargedOn = Convert.ToDateTime(token["dischargedOn"]);                            
                         }
                         else
                         {
                             bedItem.DischargedOn = null;
                         }
                         //bedItem.DischargedOn = Convert.ToDateTime(token["dischargedOn"]);
-                        if(token["cost"].ToString() != "")
+                        if (token["cost"].ToString() != "")
                         {
                             bedItem.Cost = Convert.ToDecimal(token["cost"]);
                         }
@@ -1542,7 +1743,7 @@ namespace Cura.HMS.Controllers
                         {
                             bedItem.Cost = Convert.ToDecimal("0.00");
                         }
-                        
+
                         viewModel.TotalBedCharges += bedItem.Cost;
                         viewModel.PatientBed.Add(bedItem);
                     }
@@ -1572,9 +1773,118 @@ namespace Cura.HMS.Controllers
             }
 
         }
+        public IActionResult BillPrint()
+        {
+            return View();
+        }
+        public IActionResult BillPrintItems()
+        {
+            return View();
+        }
+        public async Task<IActionResult> DailyCollectionReport()
+        {
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            ViewBag.IsTopMenu = "false";
+            PharmacySaleReportModel pharmacySaleReportModel = new PharmacySaleReportModel();
+
+            var dept = (from m in _context.Tb_DepartmentConfigure
+                        select new Departments
+                        {
+                            DeptId = m.IdNumber,
+                            DeptName = m.Department
+                        }).ToList();
+
+            List<AspNetUser> result = new List<AspNetUser>();
+
+            var _inpatienteData = _uow.GetSpRepository<AspNetUser>();
+            await _inpatienteData.GetMultiResultSetDataAsync("GetActiveUsers", new Dictionary<string, string>(), (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<AspNetUser>().ToList();
+
+                    }
+                });
+
+
+            pharmacySaleReportModel.Department = dept;
+            pharmacySaleReportModel.DataUserList = result;
+            return View(pharmacySaleReportModel);
+        }
+        public async Task<JsonResult> DailyCollectionReportData(int? userId, int? departmentId, DateTime? fromDate, DateTime? toDate)
+        {
+            List<dynamic> result = new List<dynamic>();
+
+            var userParams = new Dictionary<string, string>();
+            if (userId != null)
+                userParams.Add("@UserID", userId.ToString());
+            if (departmentId != null)
+                userParams.Add("@DepartmentID", departmentId.ToString());
+            userParams.Add("@FromDate", fromDate?.ToString("yyyyMMdd"));
+            userParams.Add("@ToDate", toDate?.ToString("yyyyMMdd"));
+
+            try
+            {
+                var repository = _uow.GetSpRepository<dynamic>();
+
+                await repository.GetMultiResultSetDataAsync("GetPatientBillingSummaryByUserId", userParams, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        // Read the result dynamically
+                        while (!multiResultReader.IsConsumed)
+                        {
+                            result.Add(multiResultReader.Read().ToList());
+                        }
+                    }
+                });
+
+                return Json(new
+                {
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                // Handle the exception
+                throw;
+            }
+        }
+
+        public async Task<JsonResult> GetPatientBillingSummaryPrint(int id)
+        {
+
+            List<dynamic> result = new List<dynamic>();
+            var userParam = new Dictionary<string, string>();
+            userParam.Add("@InvoiceNo", id.ToString());
+            try
+            {
+                var _bedtransferDTO = _uow.GetSpRepository<Tb_InPatientBilling>();
+                await _bedtransferDTO.GetMultiResultSetDataAsync("GetPatientBillingSummaryPrint", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        // Read the result dynamically
+                        while (!multiResultReader.IsConsumed)
+                        {
+                            result.Add(multiResultReader.Read().ToList());
+                        }
+                    }
+                });
+                return Json(new
+                {
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
         public async Task<JsonResult> CommonDataNew([FromBody]DtParameters dtParameters, string fromDates, string todates)
         {
-           
+
             if (fromDates == null && todates == null)
             {
                 fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
@@ -1598,7 +1908,7 @@ namespace Cura.HMS.Controllers
             toDate = toDate.AddDays(1);
             List<InPatientBillingReport> result = new List<InPatientBillingReport>();
             var count = 0;
-            var userParam = new Dictionary<string, string>();           
+            var userParam = new Dictionary<string, string>();
             userParam.Add("@fromDates", frmDate.ToString("MM/dd/yyyy"));
             userParam.Add("@toDates", toDate.ToString("MM/dd/yyyy"));
             userParam.Add("@pageindex", dtParameters.Start.ToString());
@@ -1632,9 +1942,10 @@ namespace Cura.HMS.Controllers
             }
 
         }
+
         public async Task<JsonResult> BindAdvanceAmount([FromBody]DtParameters dtParameters)
         {
-           
+
             var searchBy = dtParameters.Search?.Value;
             var orderCriteria = string.Empty;
             var orderAscendingDirection = true;
@@ -1648,10 +1959,10 @@ namespace Cura.HMS.Controllers
                 orderCriteria = "Id";
                 orderAscendingDirection = true;
             }
-           
+
             List<AdvanceAmountDTO> result = new List<AdvanceAmountDTO>();
             var count = 0;
-            var userParam = new Dictionary<string, string>();           
+            var userParam = new Dictionary<string, string>();
             userParam.Add("@pageindex", dtParameters.Start.ToString());
             userParam.Add("@pagesize", dtParameters.Length.ToString());
             userParam.Add("@search", dtParameters.Search.Value.ToString());

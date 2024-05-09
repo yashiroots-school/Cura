@@ -10,65 +10,233 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
-    <title>Cura Sof - Print Report</title>
-    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <title>Cura Sof - Print Report Summary</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" />
     <link href="~/Cura/css/style.css" rel="stylesheet">
     <style>
-        td {
-            border: 2px solid black;
-            font-size: 22px;
-            font-weight: bold;
-            padding: 10px;
+        th, td {
+            height: 30px;
+            text-align: center;
+        }
+
+            td:first-child {
+                padding-left: 10px;
+            }
+
+            tr, td:first-child {
+                text-align: start;
+            }
+
+        body {
+            padding: 20px;
+        }
+
+        #PrintBox {
+            padding: 20px;
+            page-break-after: always; /* Add page break after each print */
         }
     </style>
+    <title>PrintBillReport</title>
 </head>
-
 <body>
-    <center style="height:1300px;border-color:black;border-style:double;">
-        <center>
-            <h1 style="padding:30px;page-break-inside:avoid !important;font-family:'Times New Roman';">Bill Reports</h1>
-        </center>
-        <div class="container">
-            <div class="row" style="padding-top: 20px;">
-                <center>
-                    <table class="table" style="padding:20px;">
-                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                            <td style="border:1px solid;">Invoice No : </td>
-                            <td style="border:1px solid;">@Model.InvoiceNum</td>
-                        </tr>
-                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                            <td style="border:1px solid;">Patient Name: </td>
-                            <td style="border:1px solid;">@Model.patientName</td>
-                        </tr>
-                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                            <td style="border:1px solid;">Card Number : </td>
-                            <td style="border:1px solid;">@Model.CardNo</td>
-                        </tr>
-                        @if (!string.IsNullOrWhiteSpace(Model.CompanyName))
-                        {
-                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                                <td style="border:1px solid;">Company Name : </td>
-                                <td style="border:1px solid;">@Model.CompanyName</td>
-                            </tr>
-                        }
+    <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="invoice-logo" style="text-align:center;padding:10px;">
+                    <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
+                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
+                    <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
 
-                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                            <td style="border:1px solid;">Paid On : </td>
-                            <td style="border:1px solid;">@Model.PaidOn.ToString("dd-MM-yyyy")</td>
-                        </tr>
-                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                            <td style="border:1px solid;">Amount Paid : </td>
-                            <td style="border:1px solid;">@Model.Amount</td>
-                        </tr>
-                        <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
-                            <td style="border:1px solid;">Total Advance Remaining : </td>
-                            <td style="border:1px solid;">@Model.TotalBalance</td>
-                        </tr>
-
-                    </table>
-                </center>
+                </div>
             </div>
         </div>
-    </center>
+
+        <h4 style="text-align:center;"><b>Advance Payment Receipt</b></h4>
+        <hr style="height:4px;border-color:gray;margin:0px" />
+
+        <div class="row">
+            <div class="col-sm-6" style="float: left; width: 50%;">
+                <div class="Receipt no." style="padding:3px 0px 3px 10px;">
+                    Reg No :- @Model.CardNo
+                </div>
+            </div>
+            <div class="col-sm-6" style="float: right; width: 50%;">
+                <span class="date" style="text-align: right; padding: 3px 0px;">
+                    Date :- @DateTime.Now
+                </span>
+            </div>
+            @*<div class="col-sm-6" style="float: right; width: 50%;">
+            <span class="date" style="text-align: right; padding:3px 0px;">
+                Doctor Name :- @Model.DoctorName
+            </span>
+        </div>*@
+        </div>
+        @*<div class="row">
+            <div class="col-sm-6" style="float: left; width: 50%;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 10px;">
+                        Bill No :-@Model.BillNo
+                    </div>
+                </div>
+         
+        </div>*@
+        <div class="row">
+            <div class="col-sm-6" style="float: left; width: 50%;">
+                <div class="Receipt no." style="padding:3px 0px 3px 10px;">
+                    Patient Name :- @Model.patientName
+                </div>
+            </div>
+            <div class="col-sm-6" style="float: right; width: 50%;">
+                <span class="date" style="text-align: right; padding:3px 0px;">
+                    Phone No :- @Model.ContactNumber
+                </span>
+            </div>
+        </div>
+
+        <hr style="height:4px;border-color:gray;margin:0px" />
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table style="font-size: 15px;">
+                    <thead>
+                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                            <th>#</th>
+                            <th>Invoice No</th>
+                            <th>Paid Date</th>
+                            <th>Amount Paid</th>
+                            <th>Total Advance Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            @*<td>@sno</td>*@
+                            <td>1</td>
+                            <td>@Model.InvoiceNum </td>
+                            <td>@Model.PaidOn</td>
+                            <td>@Model.Amount Rs.</td>
+                            <td>@Model.TotalBalance Rs.</td>
+                        </tr>
+                        @{
+                            @*int sno = 0;
+                    double returnamount = 0;
+                    foreach (var data in Model.EchoBIllItemModel)
+                    {
+                        returnamount = returnamount + Convert.ToDouble(data.ReturnAmount);
+                        sno++;
+                        <tr>
+                            <td>@sno</td>
+                            <td>@data.Item</td>
+                            <td>@data.Quantity</td>
+                            <td>@data.Amount</td>
+                            <td>@data.DueAmount</td>
+                            <td>@data.ReceivedAmount</td>
+                        </tr>
+                    }*@
+
+                        }
+                    </tbody>
+
+                </table>
+                <hr style="height:4px;border-color:gray;margin:0px" />
+
+                <table style="font-size: 15px;">
+                    <tbody>
+                            <tr>
+                                <td style="width:100px;text-align:left;"><b>Total Advance Remaining : @Model.TotalBalance</b></td>
+                                <td style="width:100px;text-align:left;"><b>Received Amount : @Model.Amount </b></td>
+                            </tr>
+                            <tr>
+                                <td style="width:100px;text-align:left;"><b>Settled By : @Model.CreatedBy</b></td>
+                                <td style="width:100px;text-align:left;"><b>"<label id="lblAmtInWords">@Model.AmountInWords</label>"</b></td>
+                            </tr>
+                    </tbody>
+                </table>
+
+                @*<table style="font-size: 15px;">
+            <tbody>
+
+                    <tr>
+                        <td style="width:700px;text-align:right;"><b>Received Amount :</b></td>
+                        <td style="width:100px;text-align:center;">@Model.Amount Rs.</td>
+                    </tr>
+                    <tr>
+                        <td style="width:700px;text-align:right;"><b>Total Advance Remaining :</b></td>
+                        <td style="width:100px;text-align:center;">@Model.TotalBalance Rs.</td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>*@
+            </div>
+        </div>
+    </div>
 </body>
+
+
+
+@*<head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="">
+        <meta name="author" content="">
+        <title>Cura Sof - Print Report</title>
+        <link rel="stylesheet" href="/css/bootstrap.min.css">
+        <link href="~/Cura/css/style.css" rel="stylesheet">
+        <style>
+            td {
+                border: 2px solid black;
+                font-size: 22px;
+                font-weight: bold;
+                padding: 10px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <center style="height:1300px;border-color:black;border-style:double;">
+            <center>
+                <h1 style="padding:30px;page-break-inside:avoid !important;font-family:'Times New Roman';">Bill Reports</h1>
+            </center>
+            <div class="container">
+                <div class="row" style="padding-top: 20px;">
+                    <center>
+                        <table class="table" style="padding:20px;">
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Invoice No : </td>
+                                <td style="border:1px solid;">@Model.InvoiceNum</td>
+                            </tr>
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Patient Name: </td>
+                                <td style="border:1px solid;">@Model.patientName</td>
+                            </tr>
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Card Number : </td>
+                                <td style="border:1px solid;">@Model.CardNo</td>
+                            </tr>
+                            @if (!string.IsNullOrWhiteSpace(Model.CompanyName))
+                            {
+                                <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                    <td style="border:1px solid;">Company Name : </td>
+                                    <td style="border:1px solid;">@Model.CompanyName</td>
+                                </tr>
+                            }
+
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Paid On : </td>
+                                <td style="border:1px solid;">@Model.PaidOn.ToString("dd-MM-yyyy")</td>
+                            </tr>
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Amount Paid : </td>
+                                <td style="border:1px solid;">@Model.Amount</td>
+                            </tr>
+                            <tr style="border:1px solid;page-break-inside:avoid !important;font-family:'Times New Roman';">
+                                <td style="border:1px solid;">Total Advance Remaining : </td>
+                                <td style="border:1px solid;">@Model.TotalBalance</td>
+                            </tr>
+
+                        </table>
+                    </center>
+                </div>
+            </div>
+        </center>
+    </body>>*@
 </html>

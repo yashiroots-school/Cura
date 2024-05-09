@@ -23,7 +23,8 @@
     <link href="@Url.Content("~/Cura/css/sb-admin-2.min.css")" rel="stylesheet">
 
     <link href="@Url.Content("~/Cura/css/style.css")" rel="stylesheet">
-
+    <script src="~/Script/jquery-3.3.1.js"></script>
+    @*<script src="@Url.Content("~/Script/jquery-3.3.1.js")"></script>*@
     @*<link href="@Url.Content("~/Cura/css/datatable.min.css")" rel="stylesheet" />*@
     <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
     <link rel="icon" href="img/favicon.png" type="image/favicon">
@@ -32,9 +33,12 @@
     <link href="~/Files/select2.min.css" rel="stylesheet" />
     @*<link rel="stylesheet" href="https://cdn.datatables.net/1.10.4/css/jquery.dataTables.min.css">*@
     <link href="~/Files/jquery.dataTables.min.css" rel="stylesheet" />
-    <script src="@Url.Content("~/Script/jquery-3.3.1.js")"></script>
+    <link href="~/css/jquery.datetimepicker.css" rel="stylesheet" />
     <script src="@Url.Content("~/Cura/js/bootstrap.bundle.min.js")"></script>
-    <script src="//code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    @*<script src="//code.jquery.com/ui/1.13.2/jquery-ui.js"></script>*@
+    <script src="~/Script/jquery-ui.min.js"></script>
+    <script src="~/Script/jquery.datetimepicker.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
     <style type="text/css">
         .dataTables tbody tr {
             height: 15px; /* or whatever height you need to make them all consistent */
@@ -51,6 +55,21 @@
             .changepasswordInput:focus {
                 outline: none;
             }
+            .container .row h3:first-child{
+                font-weight:bold;
+            }
+        .border .form-group {
+            font-weight: bold;
+            font-size: medium;
+        }
+
+        .border label {
+            font-weight: bold;
+            font-size: medium;
+        }
+        .modal{
+            height:100vh;
+        }
     </style>
 </head>
 <body id="page-top">
@@ -112,14 +131,23 @@
                             </a>
                         </li>
                     }
-
+                    else if (User.IsInRole("OfficeStaff"))
+                    {
+                        <li class="treeview">
+                            <a href="@Url.Content("~/Accounts/index")">
+                                <i class="fa  fa-home"></i><span>Home</span>
+                            </a>
+                        </li>
+                    }
                     @*Dashboard*@
-                    <li class="treeview">
-                        <a href="@Url.Content("~/DashboardReception/index")">
-                            <i class="fa fa-dashboard"></i><span>Dashboard</span>
-                        </a>
-                    </li>
-
+                    @if (User.Identity.IsAuthenticated && (!User.IsInRole("OfficeStaff") && !User.IsInRole("Account")))
+                    {
+                        <li class="treeview">
+                            <a href="@Url.Content("~/DashboardReception/index")">
+                                <i class="fa fa-dashboard"></i><span>Dashboard</span>
+                            </a>
+                        </li>
+                    }
 
                     @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Registration")))
                     {
@@ -142,7 +170,7 @@
                     }
 
                     @*Reports*@
-                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Registration") || User.IsInRole("Account")))
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
                     {
                         <li class="treeview">
                             <a href="#">
@@ -174,14 +202,16 @@
                                 @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
                                 {
                                     <li><a href="@Url.Content("~/HospitalVisit/DoctorStatistics")"><i class="fa fa-circle-o"></i>Doctor Statistics</a></li>
+                                    <li><a href="@Url.Content("~/AdmitPatient/DailyCollectionReport")"><i class="fa fa-circle-o"></i>Daily Collection</a></li>
                                 }
+
                             </ul>
                         </li>
                     }
 
 
                     @*Billing*@
-                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Account")))
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Account") || User.IsInRole("OfficeStaff")))
                     {
                         <li class="treeview">
                             <a href="#">
@@ -199,7 +229,14 @@
                                 <li><a href="@Url.Content("~/DentalBillData/Index")"><i class="fa fa-circle-o"></i> Dental </a></li>
                                 <li><a href="@Url.Content("~/MortuaryBillData/Index")"><i class="fa fa-circle-o"></i> Mortuary </a></li>
                                 <li><a href="@Url.Content("~/EchoBillData/Index")"><i class="fa fa-circle-o"></i> Echo  </a></li>
+                                @*@if (User.IsInRole("Account"))
+                                    {
+                                        <li><a href="@Url.Content("~/DashboardReception/LabBillingList?IsLabIn=true")"><i class="fa fa-circle-o"></i> Investication </a></li>
+                                    }
+                                    else
+                                    {*@
                                 <li><a href="@Url.Content("~/DashboardReception/LabBillingList?IsLabIn=False")"><i class="fa fa-circle-o"></i> Investication </a></li>
+                                @*  }*@
                                 <li><a href="@Url.Content("~/SonographyData/Index")"><i class="fa fa-circle-o"></i> Sonography  </a></li>
                                 <li><a href="@Url.Content("~/AmbulanceData/Index")"><i class="fa fa-circle-o"></i> Ambulance  </a></li>
                                 <li><a href="@Url.Content("~/AdmitPatient/Billing")"><i class="fa fa-circle-o"></i> In-Patient</a></li>
@@ -285,15 +322,53 @@
                                     </span>
                                 </a>
                                 <ul class="treeview-menu">
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> Consultancy</a></li>
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> Investigation</a></li>
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> Sonography</a></li>
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> X-Ray</a></li>
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> ECG</a></li>
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> In-Patient</a></li>
-                                    <li><a href="#"><i class="fa fa-circle-o"></i> Out Patient</a></li>
+
+
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Consultancy</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/Billing/ReportSummary")"><i class="fa fa-circle-o"></i> Consultancy </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Investigation</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/LabInvetigationConsultancy/Index")"> <i class="fa fa-circle-o"></i> Investigation </a>
+                                    </li>
+
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Sonography</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/SonographyDataList/SonographyDataList")"><i class="fa fa-circle-o"></i> Sonography </a>
+                                    </li>
+
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> X-Ray</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/LabInvetigationConsultancy/Index")"><i class="fa fa-circle-o"></i> X-Ray </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> ECG</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/EcgBillData/Index")"><i class="fa fa-circle-o"></i> Ecg </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> In-Patient</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/Billing/InPatientBillingReport")"><i class="fa fa-circle-o"></i> In-Patient </a>
+                                    </li>
+
+                                    @*<li><a href="#"><i class="fa fa-circle-o"></i> Out Patient</a></li>*@
+                                    <li>
+                                        <a  href="@Url.Content("~/AdmitPatient/DataListItem")"><i class="fa fa-circle-o"></i> Out Patient</a>
+                                    </li>
+
                                     <li><a href="#"><i class="fa fa-circle-o"></i> Pharmacy In-Patient</a></li>
                                     <li><a href="#"><i class="fa fa-circle-o"></i> Pharmacy Out Patient</a></li>
+
+
+
+
+
                                 </ul>
                             </li>
                         }
@@ -338,9 +413,9 @@
                 <!-- /.sidebar-menu -->
             </section>
             <!-- Sidebar Toggler (Sidebar) -->
-            <div class="text-center d-none d-md-inline">
+            @*<div class="text-center d-none d-md-inline">
                 <button class=" rounded-circle border-0" id="sidebarToggle"></button>
-            </div>
+            </div>*@
         </ul>
         <!-- End of Sidebar -->
         <!-- Content Wrapper -->
@@ -370,8 +445,8 @@
                                                     <li>
                                                         <a class="icon_img" href="@Url.Content("~/DataListItem/DataListItem")"> <img src="~/Cura/img/data.svg" width="30px" ; /><br>Data/D-list Item</a>
                                                     <li>
-                                                        <a class="icon_img" href="@Url.Content("~/InvestigationDataList/InvestigationDataList")"> <img src="~/Cura/img/investigation2.svg" class="icon_img" /><br>Investigation </a>
-                                                    </li>
+                                                        @*<a class="icon_img" href="@Url.Content("~/InvestigationDataList/InvestigationDataList")"> <img src="~/Cura/img/investigation2.svg" class="icon_img" /><br>Investigation </a>
+                                                    </li>*@
                                                     <li>
                                                         <a class="icon_img" href="@Url.Content("~/SonographyDataList/SonographyDataList")"> <img src="~/Cura/img/sonography.svg" class="icon_img" /><br>Sonography </a>
                                                     </li>
@@ -879,7 +954,7 @@
     <partial name="_ModelDialogBox" />
     <!-- Bootstrap core JavaScript-->
     @*<script src="@Url.Content("~/Cura/js/jquery.min.js")"></script>*@
-   
+
     <!-- Core plugin JavaScript-->
     <script src="@Url.Content("~/Cura/js/jquery.easing.min.js")"></script>
     <!-- Custom scripts for all pages-->
@@ -919,6 +994,7 @@
     <script src="~/Cura/js/demo/chart-pie-demo.js"></script>
     <script src="~/Cura/js/demo/chart-bar-demo.js"></script>
     <script src="~/Cura/js/demo/patienthistory.js"></script>
+
     <script>
         $(function () {
             $("#julian").popover();

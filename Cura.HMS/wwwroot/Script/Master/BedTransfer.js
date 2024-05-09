@@ -7,7 +7,7 @@
 });
 
 
-function GetCurrentBed(patientRegistrationId) {
+function GetCurrentBed(patientRegistrationId) {    
     $.ajax({
         url: "/AdmitPatient/GetCurrentBedByPatientRegistrationId",
         data: { patientRegistrationId: patientRegistrationId },
@@ -54,12 +54,16 @@ function ShowOrHideHiddenRows(show) {
     }
 }
 
-function saveTransfer() {
+function saveTransfer() { 
     let insertNewBed = 0;
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
     let patientTrackingId = $('#hdnPatientTrackingId').val();
     let admitPatientId = $('#hdnAdmitPatientId').val();
-    let oldBedAdmittedOn = $('#txtAdmittedOn').val();
+    let TransferDate = $('#txtTransferDate').val();
+    if (TransferDate == null || TransferDate == '') {
+        alert("Transfer Date is required!");
+        return;
+    }
     let newBedId = $('#hdnBedId').val();
     if (admitPatientId != null && admitPatientId != '' && admitPatientId != '0') {
         insertNewBed = 1;
@@ -69,7 +73,7 @@ function saveTransfer() {
         url: '/AdmitPatient/AddBedTransfer',
         data: {
             PatientRegId: patientRegistrationId, PatientTrackingId: patientTrackingId, AdmitPatientId: admitPatientId,
-            AdmittedOn: oldBedAdmittedOn, InsertNewBed: insertNewBed, NewBedId: newBedId
+            TransferDate: TransferDate, InsertNewBed: insertNewBed, NewBedId: newBedId
         },
         type: "POST",
         dataType: "json",

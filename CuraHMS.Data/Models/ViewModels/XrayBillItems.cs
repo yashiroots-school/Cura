@@ -26,9 +26,12 @@ namespace CuraHMS.Data.Models.ViewModels
         public double? ReturnAmount { get; set; }
         public decimal? AdvanceAmount { get; set; }
         public double? DueAmount { get; set; }
+        public bool IsCanceled { get; set; }
+        public int? CancelledBy { get; set; }
+        public string CreatedBy { get; set; }
 
     }
-   
+
     public class ItemTotalRecord
     {
         public int TotalRecord { get; set; }

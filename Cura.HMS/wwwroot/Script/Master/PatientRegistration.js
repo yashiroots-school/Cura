@@ -2,6 +2,8 @@
 //    $('#company').hide();
 //    $('#policy').hide();
 //});
+
+
 function SaveData() {
     var patientName = $('#Name').val();
     var careOf = $('#CareOf').val();

@@ -1,9 +1,8 @@
 ﻿
 @{
     ViewData["Title"] = "InvestigationDataList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
-
 <div class="container-fluid" style="padding-top: 6rem;">
     <div class="row">
         <div class="col-md-12">
@@ -12,14 +11,14 @@
     </div>
     <div class="submenu-border">
         <div class="container-fluid">
-             <div class="row" style="padding-top: 15px;">
+            <div class="row" style="padding-top: 15px;">
                 <div class="col-md-1">
                     <label>Item Name:</label>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         <div class="registrartinnotext">
-                            <input type="text" id="InvestigationDataName"  class="institutiontextbox form-control">
+                            <input type="text" id="InvestigationDataName" class="institutiontextbox form-control">
                             <input type="hidden" id="InvestigationDataId" class="institutiontextbox form-control">
                             <i style="padding-left: 10px;" class="fas fa-plus pointer" onclick="ClickInvestigationDataName();">
                             </i>
@@ -43,10 +42,10 @@
                     <div class="form-group">
                         <label>Item Name List:</label>
                         @*<select class="form-control">
-            <option value="">Country</option>
-            <option value="">State</option>
-            <option value="">District</option>
-        </select>*@
+                                <option value="">Country</option>
+                                <option value="">State</option>
+                                <option value="">District</option>
+                            </select>*@
                         <select id="InvestigationListId1" class="form-control">
                             <option value="">---Select  List ---</option>
                             @foreach (var item in ViewBag.InvestigationList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
@@ -64,7 +63,7 @@
                     </div>
                 </div>
                 <div class="col-md-1" style="padding-top: 20px;">
-                    <a href="#"><button class="btn btn-new" id="ItemSaveBtnId"  onclick="SaveInvestigationListItem();" type="button">Save</button></a>
+                    <a href="#"><button class="btn btn-new" id="ItemSaveBtnId" onclick="SaveInvestigationListItem();" type="button">Save</button></a>
                 </div>
             </div>
             <div class="row" style="padding-bottom: 5px;">
@@ -78,27 +77,28 @@
 
                 </div>
                 @*<div class="col-md-4">
-                    <div id="custom-search-input" style="padding-bottom: 10px;">
-                        <div class="search-container button">
-                            <form>
-                                <input type="text" placeholder="Search.." class="form-control" name="search">
-                                <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
-                            </form>
+                        <div id="custom-search-input" style="padding-bottom: 10px;">
+                            <div class="search-container button">
+                                <form>
+                                    <input type="text" placeholder="Search.." class="form-control" name="search">
+                                    <button type="submit" style="color: white;"><i class="fa fa-search"></i></button>
+                                </form>
+                            </div>
                         </div>
-                    </div>
-                </div>*@
+                    </div>*@
             </div>
+
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered">
+                    <table class="table table-bordered" id="tblInvestigationDataReport">
                         <thead style="background-color: #3c6b9a; color: white;">
                             <tr>
                                 @*<th>
-                    <div class="sexbox">
-                        <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
-                    </div>
-                </th>*@
+                                        <div class="sexbox">
+                                            <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                                        </div>
+                                    </th>*@
                                 <th>S.No</th>
                                 <th>D-List Item</th>
                                 <th>Name</th>

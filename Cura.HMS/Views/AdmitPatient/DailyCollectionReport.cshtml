@@ -1,0 +1,227 @@
+﻿@model CuraHMS.Data.Models.ViewModels.PharmacySaleReportModel
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="border">
+    <div class="container">
+
+        <div class="row">
+            <div class="row col-md-12" style="padding-top: 30px;">
+
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="">From Date:</label>
+                        <input type="date" class="form-control" id="FromDate_" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
+                        <input type="date" class="form-control" id="ToDate_" />
+                    </div>
+                </div>
+                @*<div class="col-md-2">
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select class="form-control" id="ddlDeptId_">
+                                <option value=""> --Select--</option>
+                                @foreach (var item in @Model.Department)
+                                {
+                                    <option value="@item.DeptId">@item.DeptName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>*@
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>User Name :</label>
+                        <select class="form-control" id="ddlUserId_">
+                            <option value=""> --Select--</option>
+                            @foreach (var item in @Model.DataUserList)
+                            {
+                                <option value="@item.Id">@item.UserName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>InPatient/OutPatient</label>
+                        <select id="ddlPatientType" class="form-control">
+                            <option value="0">Select</option>
+                            <option value="1">InPatient</option>
+                            <option value="2">OutPatient</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <br />
+                    <input type="button" id="" class="form-control btn btn-primary" onclick="SearchReportDetails()" style="width:70px;" value="Search" />
+                </div>
+                <div class="col-md-2" style="text-align:left;">
+                    <div class="form-group" style="padding-top:20px;">
+                        <input type="button" id="" class="form-control btn btn-primary" onclick="printTable()" style="width:70px;" value="Print" />
+                        <input type="button" id="" class="form-control btn btn-primary" onclick="PharmacySaleExcel('PSC')" style="width:70px;" value="Excel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" style="padding-bottom:30px;">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPhSaleReport" style="width:100%">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th style="text-align:center;">S.No</th>
+                            <th style="text-align:center;">Department</th>
+                            <th style="text-align:center;">Total Amount</th>
+                            <th style="text-align:center;">Cons.</th>
+                            <th style="text-align:center;">Received Amount</th>
+                            <th style="text-align:center;">Due Amount</th>
+                            <th style="text-align:center;">Received Due Amount</th>
+                            <th style="text-align:center;">Return Amount</th>
+                            <th style="text-align:center;">Advanced col</th>
+                            <th style="text-align:center;">Advanced Adj</th>
+                            <th style="text-align:center;">Cash</th>
+                            <th style="text-align:center;">Online</th>
+                            <th style="text-align:center;">Net Amt</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPhSaleCSReport"></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Set current date for From Date and To Date inputs
+        var currentDate = new Date().toISOString().slice(0, 10);
+        $('#FromDate_').val(currentDate);
+        $('#ToDate_').val(currentDate);
+    });
+
+    function SearchReportDetails() {
+        var fromDate = $('#FromDate_').val() || null;
+        var toDate = $('#ToDate_').val() || null;
+        var deptId = $('#ddlDeptId_').val() || null;
+        var userid = $('#ddlUserId_').val() || null;
+
+        getPatientBillingSummary(userid, deptId, fromDate, toDate);
+    }
+
+    function getPatientBillingSummary(userId, departmentId, fromDate, toDate) {
+        $.ajax({
+            url: '/AdmitPatient/DailyCollectionReportData',
+            type: 'GET',
+            dataType: 'json',
+            data: {
+                userId: userId,
+                departmentId: departmentId,
+                fromDate: fromDate,
+                toDate: toDate
+            },
+            success: function (response) {
+                // Clear previous data
+                $('#tbodyPhSaleCSReport').empty();
+
+                $.each(response.data[0], function (index, item) {
+                    var row = '<tr>' +
+                        '<td>' + (index + 1) + '</td>' +
+                        '<td>' + (item.Department || '') + '</td>' +
+                        '<td>' + (item.TotalAmount || 0) + '</td>' +
+                        '<td>' + (item.DiscountAmountSum || 0) + '</td>' +
+                        '<td>' + (item.ReceivedAmountSum || 0) + '</td>' +
+                        '<td>' + (item.DueAmountSum || 0) + '</td>' +
+                        '<td>' + (item.ReceivedDueAmountSum || 0) + '</td>' +
+                        '<td>' + (item.ReturnAmountSum || 0) + '</td>' +
+                        '<td>' + (item.AdvancedAmountRecived || 0) + '</td>' +
+                        '<td>' + (item.AdvancedPaid || 0) + '</td>' +
+                        '<td>' + (item.CashNet || 0) + '</td>' +
+                        '<td>' + (item.OnlineNet || 0) + '</td>' +
+                        '<td>' + (item.ReceivedAmountSum || 0) + '</td>' +
+                        '</tr>';
+
+                    $('#tbodyPhSaleCSReport').append(row);
+                });
+                calculateAndAddFooter(response);
+            },
+
+            error: function (xhr, status, error) {
+                // Handle errors
+                console.error(error);
+            }
+        });
+    }
+    SearchReportDetails();
+
+
+    function calculateAndAddFooter(response) {
+        var totalAmount = 0;
+        var discountAmountSum = 0;
+        var receivedAmountSum = 0;
+        var dueAmountSum = 0;
+        var receivedDueAmountSum = 0;
+        var returnAmountSum = 0;
+        var advancedAmountRecived = 0;
+        var advancedPaid = 0;
+        var cashNet = 0;
+        var onlineNet = 0;
+        var net = 0;
+
+        // Calculate totals
+        $.each(response.data[0], function (index, item) {
+            totalAmount += parseFloat(item.TotalAmount || 0);
+            discountAmountSum += parseFloat(item.DiscountAmountSum || 0);
+            receivedAmountSum += parseFloat(item.ReceivedAmountSum || 0);
+            dueAmountSum += parseFloat(item.DueAmountSum || 0);
+            receivedDueAmountSum += parseFloat(item.ReceivedDueAmountSum || 0);
+            returnAmountSum += parseFloat(item.ReturnAmountSum || 0);
+            advancedAmountRecived += parseFloat(item.AdvancedAmountRecived || 0);
+            advancedPaid += parseFloat(item.AdvancedPaid || 0);
+            cashNet += parseFloat(item.CashNet || 0);
+            onlineNet += parseFloat(item.OnlineNet || 0);
+            net += parseFloat(item.ReceivedAmountSum || 0);
+        });
+
+        // Append footer row with totals
+        var footerRow = '<tr>' +
+            '<td colspan="2"><b>Total</b></td>' +
+            '<td><b>' + totalAmount.toFixed(2) + '</b></td>' +
+            '<td><b>' + discountAmountSum.toFixed(2) + '</b></td>' +
+            '<td><b>' + receivedAmountSum.toFixed(2) + '</b></td>' +
+            '<td><b>' + dueAmountSum.toFixed(2) + '</b></td>' +
+            '<td><b>' + receivedDueAmountSum.toFixed(2) + '</b></td>' +
+            '<td><b>' + returnAmountSum.toFixed(2) + '</b></td>' +
+            '<td><b>' + advancedAmountRecived.toFixed(2) + '</b></td>' +
+            '<td><b>' + advancedPaid.toFixed(2) + '</b></td>' +
+            '<td><b>' + cashNet.toFixed(2) + '</b></td>' +
+            '<td><b>' + onlineNet.toFixed(2) + '</b></td>' +
+            '<td><b>' + net.toFixed(2) + '</b></td>' +
+            '</tr>';
+
+        $('#tblPhSaleReport').append(footerRow);
+    }
+    function printTable() {
+        var table = document.getElementById("tblPhSaleReport").outerHTML;
+        var newWindow = window.open('', '_blank');
+        newWindow.document.write('<html><head><title>Daily Sale Report</title></head><body>');
+        newWindow.document.write('<table style="width:100%;border-collapse:collapse;">' + table + '</table>');
+        newWindow.document.write('</body></html>');
+        newWindow.document.close(); // Close the document opened with document.write
+        newWindow.print(); // Print the new window
+    }
+
+</script>
+

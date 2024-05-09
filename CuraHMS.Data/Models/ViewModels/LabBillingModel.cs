@@ -16,6 +16,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public long? HospitalVisitId { get; set; }
         public double TotalAmount { get; set; }
         public double ReceivedAmount { get; set; }
+        public double DiscountAmount { get; set; }
         public double? DueAmount { get; set; }
         public long? EditedUserId { get; set; }
         public int? DepartmentId { get; set; }
@@ -24,6 +25,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public string ReportStatus { get; set; }
         public bool IsAdvancePayment { get; set; }
         public double GrandTotal { get; set; }
+        public string PaymentMode { get; set; }
 
         public List<LabBillingItemModel> LabBillItems { get; set; }
         public Tb_HospitalVisit Tb_HospitalVisit { get; set; }
@@ -36,5 +38,10 @@ namespace CuraHMS.Data.Models.ViewModels
         public int LabBillId { get; set; }
         public int TestId { get; set; }
         public int TestAmount { get; set; }
+        public Nullable<int> Quantity { get; set; }
+        public double DiscountAmount { get; set; }
+        public double ReceivedAmount { get; set; }
+        public double DueAmount { get; set; }
+        public DateTime CreatedDate { get; set; }
     }
 }

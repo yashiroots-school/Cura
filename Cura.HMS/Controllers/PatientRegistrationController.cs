@@ -274,7 +274,23 @@ namespace Cura.HMS.Controllers
                 //var data = _context.Tb_PatientRegistration.Where(x => x.AdmissionDate.Date == DateTime.Today);
                 // Load Department
                 int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
-                ViewBag.Department = _context.Tb_DataListItem.Where(x => x.DataListId == departmentID).OrderBy(x => x.DataListItem).ToList();
+
+                // Retrieve department items from the database based on the departmentID
+                var departmentItems = (from dl in _context.Tb_DataListItem
+                                       join cbd in _context.Tb_ConsultancyBillDataList
+                                       on dl.DataListItemId equals cbd.DepartmentId
+                                       where dl.DataListId == departmentID
+                                       orderby dl.DataListItem
+                                       select new Tb_DataListItem
+                                       {
+                                           DataListItemId = dl.DataListItemId,
+                                           DataListItem = dl.DataListItem,
+
+                                       }).Distinct().ToList();
+
+
+                // Store the department items in the ViewBag.Department property
+                ViewBag.Department = departmentItems;
 
                 //Load category
                 int categoryID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "category".ToLower()).Select(x => x.DataListId).FirstOrDefault();
@@ -302,6 +318,22 @@ namespace Cura.HMS.Controllers
             }
 
         }
+
+        public JsonResult GetDoctorsByDepartment(string DepartmentName)
+        {
+            try
+            {
+                var Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower() && x.Department.ToLower() == DepartmentName.ToLower()).OrderBy(x => x.Name).ToList();
+                return Json(new { Success = true,Message="Success", Data = Employee });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { Success = false, Message =ex.Message , Data = "" });
+            }
+
+
+        }
+
         public JsonResult SaveData(Tb_PatientRegistration tb_PatientRegistration)
         {
             try
@@ -410,7 +442,7 @@ namespace Cura.HMS.Controllers
                             string[] cardNos = lastSavedCardNo.Trim().Split('/');
                             long number;
 
-                            bool isParsable = Int64.TryParse(cardNos[2], out number);
+                            bool isParsable = Int64.TryParse(cardNos[1], out number);
 
                             if (isParsable)
                                 cardId = number;
@@ -424,7 +456,8 @@ namespace Cura.HMS.Controllers
                     }
 
                     cardId = cardId + 1;
-                    obj1.CardNo =string.Concat(_configuration.GetValue<string>("Prefix-CardNo"),obj1.BatchNo,"/",Convert.ToString(cardId));
+                    /*  obj1.CardNo = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), obj1.BatchNo.Substring(data.BatchNo.Length - 2), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId)); */
+                    obj1.CardNo = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), obj1.BatchNo.Split("-")[0].Substring(data.BatchNo.Split("-")[0].Length - 2), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId));
                     obj1.AdmissionDate = DateTime.Now;
                     obj1.Name = string.IsNullOrEmpty(data.PatientName) ? data.PatientName : data.PatientName.ToUpper();
                     //obj1.AdmissionDate = data.Date;
@@ -448,6 +481,8 @@ namespace Cura.HMS.Controllers
                     obj.PatientRegistrationId = obj1.PatientRegistrationId;
                     obj.Date = DateTime.Now;
                     obj.IsActive = true;
+                    obj.PatientType = data.PatientType;
+                    obj.PaymentMode = data.PaymentMode;
 
                     var generateToken = new List<int>();
                     if (data.PatientName != null && data.PatientName != string.Empty)
@@ -465,7 +500,7 @@ namespace Cura.HMS.Controllers
 
 
                     obj.GenerateTokenDoctor = obj1.InPatient ? null : availableToken.Min().ToString();
-                    
+
                     _context.Tb_HospitalVisit.Add(obj);
                     _context.SaveChanges();
                     dbContextTransaction.Commit();
@@ -482,10 +517,13 @@ namespace Cura.HMS.Controllers
                         consultancyBill.PatientRegistrationId = obj.PatientRegistrationId.Value;
                     //consultancyBill.ReturnDatetime = DateTime.Now;
                     //consultancyBill.ReturnAmount = 0;
-                    consultancyBill.TotalAmount = data.Amount.Value;
-                    consultancyBill.ReceivedAmount = data.ReceivedAmount.Value;
-                    consultancyBill.DueAmount = data.DueAmt.Value;
-                    consultancyBill.ConsultancyBillDataId = data.ConsultancyDataId.Value;
+                    var totalAmount = data.Amount != null ? data.Amount.Value : 0;
+                    consultancyBill.TotalAmount = totalAmount;
+                    var receivedAmountValue = data.ReceivedAmount != null ? data.ReceivedAmount.Value : 0;
+                    consultancyBill.ReceivedAmount = receivedAmountValue;
+                    var dueAmount = data.DueAmt != null ? data.DueAmt.Value : 0;
+                    consultancyBill.DueAmount = dueAmount;
+                    consultancyBill.ConsultancyBillDataId = data?.ConsultancyDataId.Value ?? 0;
                     //getLastHospitalVisit.IsActive = false;
                     _context.Tb_ConsultancyBill.Add(consultancyBill);
                     _context.SaveChanges();
@@ -501,7 +539,7 @@ namespace Cura.HMS.Controllers
 
                     return Json("Data Saved Successfully" + Environment.NewLine + "Patient UHID: " + obj1.CardNo);
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     dbContextTransaction.Rollback();
                     dbContextTransaction = null;
@@ -673,6 +711,7 @@ namespace Cura.HMS.Controllers
             public double? ReceivedAmount { get; set; }
             public double? DueAmt { get; set; }
             public int? ConsultancyDataId { get; set; }
+            public string PaymentMode { get; set; }
         }
     }
 

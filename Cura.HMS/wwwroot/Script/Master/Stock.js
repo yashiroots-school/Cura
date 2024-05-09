@@ -1,6 +1,7 @@
 ﻿var cnt = 0;
+var gblEditID = 0;
 function AddStockTable() {
-  
+
     cnt++;
     var htm = "";
     htm += '<tr id="ItemRow_' + cnt + '">';
@@ -10,25 +11,26 @@ function AddStockTable() {
     htm += '<td style="display:none"  ><input type="text" id="ProductInformationId_' + cnt + '"  value=' + $('#ProductInformationId').val() + ' /></td>';
     htm += '<td style="padding:2px;width:20%;"><input  class="form-control" type="text" id="ProductName_' + cnt + '"  value=' + $('#ProductName').val() + ' /></td>';
     htm += '<td style="padding:2px;width:10%;" ><input  class="form-control" type="text" id="BatchDes_' + cnt + '"  value="' + $('#BachNo').val() + '" /></td>';
-    htm += '<td style="padding:2px;width:10%;" ><select id="Position_' + cnt + '" class="form-control"></select></td>';
+    //htm += '<td style="padding:2px;width:10%;" ><select id="Position_' + cnt + '" class="form-control"></select></td>';
     htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="Quantity_' + cnt + '"  value=' + $('#Quantity').val() + ' onchange="CalculateUnitAmountByQuantity(' + cnt + ')" /></td>';
     htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="date" id="ExpiryDate_' + cnt + '"   value=' + b + ' /></td>';
     htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="MRP_' + cnt + '"  value=' + $('#MRP').val() + ' /></td>';
+    htm += '<td><input class="form-control" type="number" id="Vendor_' + cnt + '"  value=' + $('#VendorPrice').val() + ' /></td>';
     htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="GST_' + cnt + '"  value=' + $('#GST').val() + ' /></td>';
     htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="SGST_' + cnt + '"  value=' + $('#SGST').val() + ' /></td>';
     htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="CGST_' + cnt + '"  value=' + $('#CGST').val() + ' /></td>';
-    htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="SaleUnit_' + cnt + '"  value="' + ($('#MRP').val() / $('#Quantity').val()) + '" /></td>';
+    htm += '<td style="padding:2px;width:7%;" ><input  class="form-control" type="number" id="SaleUnit_' + cnt + '"  value="' + ($('#MRP').val() / $('#Quantity').val()).toFixed(2) + '" /></td>';
     htm += '<td style="display:none"><input type="number" id="PurchasePrice_' + cnt + '"  value=' + $('#UnitPrice').val() + ' /></td>';
     htm += '<td style="display:none"><input type="number" id="PurchaseUnit_' + cnt + '"  value=' + $('#Quantity').val() + ' /></td>';
     //htm += '<span id="spnEdit_' + cnt + '" class="edit-icon"><a href="#"><img src="/Cura/img/edit.png" onclick="ItemTableEdit(' + cnt + ');" alt="Edit" height="15px;" width="15px"></a></span>';
     //htm += '<span id="spnDelete_' + cnt + '" class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick="ItemTableDelete(' + cnt + ');" alt="Delete" height="15px;" width="15px"></a></span>';
     //htm += '<span id="spnUpdate_' + cnt + '" class="delete-icon" style="display:none;><a href="#"><img src="/Cura/img/tick.png" onclick="UpdateItemTable(' + cnt + ');" alt="Delete" height="15px;" width="15px"></a></span>';
     //htm += '<span id="spnCancel_' + cnt + '" class="delete-icon" style="display:none;><a href="#"><img src="/Cura/img/cancel.png" onclick="CancelItemTable(' + cnt + ');" alt="Delete" height="15px;" width="15px"></a></span>';
-        htm += '</td>';
+    htm += '</td>';
     htm += '</tr>';
     $('#tbodyPOItem').append(htm);
     var b = $('#Expiry').val();
-    if (b != undefined && b !="") {
+    if (b != undefined && b != "") {
         var day = b.split('T')[0]
         $('#ExpiryDate_' + cnt).val(day);
     }
@@ -135,7 +137,7 @@ function getPemissions() {
         url: "/DashboardReception/GetPermissions",
         type: "POST",
         success: function (result) {
-            
+
             for (var i = 0; i < result.length; i++) {
                 obj = {};
                 obj.RoleId = result[i].roleId;
@@ -157,7 +159,7 @@ function getPemissions() {
 function LoadData() {
 
 
-    $("#tblPOReport").DataTable({
+    var table = $("#tblPOReport").DataTable({
         autoWidth: true,
         processing: true,
         serverSide: true,
@@ -172,33 +174,37 @@ function LoadData() {
             dataType: "json",
             data: function (data) {
                 return JSON.stringify(data);
-
-
             }
         },
         columns: [
-
-            
+            {
+                data: "stockId",
+                render: function (data, type, row, meta) {
+                    // Return the HTML for the checkbox
+                    return `<input id="Chk_"${data} type="checkbox" class="select-checkbox datagrid-chkbox" />`;
+                }
+            },
             { data: "stockId" },
             { data: "productName" },
             { data: "batchDes" },
             //{ data: "batchStock" },
             { data: "expiryDate" },
             { data: "currentStock" },
-            { data: "stockPosition" },
+            //{ data: "stockPosition" },
             { data: "mPM_PHARMACY_Store" },
-            { data: "mPM_PHARMACY_Position" },
+            //{ data: "mPM_PHARMACY_Position" },
             { data: "mPM_HOSPITAL_PHARMACY_Store" },
-            { data: "mPM_HOSPITAL_PHARMACY_Position" },
+            //{ data: "mPM_HOSPITAL_PHARMACY_Position" },
             {
                 data: "stockId",
                 render: function (data, type, row) {
                     if (isAdmin == "true") {
                         var html = '';
                         html += `<span onclick="GetEditStock(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
-                        html += `<span onclick="DeletePODetsils(${data})"><img src="/Cura/img/delete.png" alt="print" width="20px;"></span>&nbsp`;
                         html += `<span onclick="showDepartmentStore(${data})"><img src="/Cura/img/stock1.svg" alt="print" width="20px;"></span>`;
+                        //html += `<span onclick="DeletePODetsils(${data})"><img src="/Cura/img/delete.png" alt="print" width="20px;"></span>&nbsp`;
                         return html;
+
                     }
                     else {
 
@@ -211,20 +217,57 @@ function LoadData() {
                         if (IsEdit) {
                             html += `<span onclick="GetEditStock(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
                         }
-                        if (IsDelete) {
-                            html += `<span onclick="DeletePODetsils(${data})"><img src="/Cura/img/delete.png" alt="print" width="20px;"></span>&nbsp`;
-                        }
+
                         if (IsView) {
                             html += `<span onclick="showDepartmentStore(${data})"><img src="/Cura/img/stock1.svg" alt="print" width="20px;"></span>`;
+                        }
+                        if (IsDelete) {
+                            html += `<span onclick="DeletePODetsils(${data})"><img src="/Cura/img/delete.png" alt="print" width="20px;"></span>&nbsp`;
                         }
                         //html += `<span onclick="GetEdit(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>`;
                         return html;
                     }
                 }
             }
-        ]
+        ],
+        rowCallback: function (row, data) {
+            var expiryDate = new Date(data.expiryDate);
+            var currentDate = new Date();
+            var threeMonthsLater = new Date(currentDate);
+            threeMonthsLater.setMonth(currentDate.getMonth() + 3);
+
+            if (expiryDate < threeMonthsLater) {
+                $(row).find('td:eq(3)').css('background-color', 'red'); // Apply red background for expired dates
+            } else {
+                $(row).find('td:eq(3)').css('background-color', 'green').css('color', '#fff'); // Apply green background for non-expired dates
+            }
+        }
+    });
+    $('#TransferBulkStock').hide();
+    $('#tblPOReport').on('change', '.select-checkbox', function () {
+
+        var anyChecked = $('#tblPOReport .select-checkbox:checked').length > 0;
+
+
+        if (anyChecked) {
+            $('#TransferBulkStock').show();
+        } else {
+            $('#TransferBulkStock').hide();
+        }
     });
 }
+function getSelectedStockIds() {
+    var selectedIds = [];
+    $('#tblPOReport .select-checkbox:checked').each(function () {
+        var stockId = $(this).closest('tr').find('td:eq(1)').text(); // Assuming stockId is in the second column
+        selectedIds.push(stockId);
+    });
+    return selectedIds.join(',');
+}
+$('#TransferBulkStock').on('click', function () {
+    var selectedStockIds = getSelectedStockIds();
+    showDepartmentStore(selectedStockIds);
+});
 
 
 function CreateNew() {
@@ -232,11 +275,12 @@ function CreateNew() {
 }
 
 function SaveData() {
-    
+
     var obj = {};
     var stockItem = [];
     for (var i = 1; i <= cnt; i++) {
         if ($('#ProductInformationId_' + i).val() != undefined) {
+
             obj = {};
             obj.StockId = $('#StockId_' + i).val();
             obj.PurchaseOrderItemId = $('#PurchaseOrderItemId_' + i).val();
@@ -255,21 +299,63 @@ function SaveData() {
             obj.PurchasePrice = $('#PurchasePrice_' + i).val();
             obj.PurchaseUnit = $('#PurchaseUnit_' + i).val();
             obj.StockPositionId = $('#Position_' + i).val();
-            if ($('#Position_' + i).val() == 0) {
-                alert("Please select position.")
-                return;
-            }
+            //if ($('#Position_' + i).val() == 0) {
+            //    alert("Please select position.")
+            //    return;
+            //}
             stockItem.push(obj);
-        }      
+        }
     }
 
     var model = {
         "StockModel": stockItem
     }
-
+    debugger
     $.ajax({
         url: "/Stock/SaveData",
         data: { model: stockItem },
+        type: "POST",
+        dataType: "json",
+        success: function (result) {
+            alert(result);
+            window.location.reload();
+
+        },
+        error: function (errormessage) {
+
+        }
+    });
+}
+
+function UpdateData() {
+    var StockId = $('#StockId_1').val();
+    var batchStock = $('#BatchStock_1').val();
+    var WastageQty = $('#WastageQty_1').val();
+    var ReasonWastage = $('#ReasonWastage').val();
+    var DepartmentStoreId = $('#DepartmentStore1').val();
+    var poItemId = $('#PurchaseOrderItemId_1').val();
+    batchStock = parseInt(batchStock);
+    WastageQty = parseInt(WastageQty);
+    if (batchStock < WastageQty) {
+        alert("Batch stock is less than wastage quantity. Cannot proceed.");
+        return;
+    }
+    if (ReasonWastage == undefined || ReasonWastage == '') {
+        alert("Reason of wastage is required. Cannot proceed.");
+        return;
+    }
+
+    var requestData = {
+        StockId: StockId,
+        batchStock: batchStock,
+        WastageQty: WastageQty,
+        ReasonWastage: ReasonWastage,
+        DepartmentStoreId: DepartmentStoreId,
+        poItemId: poItemId
+    };
+    $.ajax({
+        url: "/Stock/UpdateData",
+        data: requestData,
         type: "POST",
         dataType: "json",
         success: function (result) {
@@ -287,6 +373,10 @@ function SaveDepartmentStoreData() {
     var storeItem = [];
     //var departmentId = $('#DepartmentStoreId').val()
     var departmentStoreId = $('#DepartmentStore').val()
+    if (departmentStoreId == "" || departmentStoreId == undefined || departmentStoreId == '0') {
+        alert("Please Select Store");
+        return;
+    }
     for (var i = 1; i <= cnt; i++) {
         if ($('#Stock_ProductInformationId_' + i).val() != undefined) {
             obj = {};
@@ -349,7 +439,7 @@ function GetPORecOrderItem() {
             cnt = 0;
             //  for (var j = 0; j < 20; j++) {
 
-            
+
             for (var i = 0; i < data.purchaseOrderItem.length; i++) {
                 $('#PurchaseOrderItemId').val(data.purchaseOrderItem[i].purchaseOrderItemId);
                 $('#ProductInformationId').val(data.purchaseOrderItem[i].productInformationId);
@@ -363,11 +453,12 @@ function GetPORecOrderItem() {
                 $('#CGST').val(data.purchaseOrderItem[i].cgst);
                 $('#Expiry').val(data.purchaseOrderItem[i].expiryDate);
                 $('#BachNo').val(data.purchaseOrderItem[i].batchNo);
+                $('#VendorPrice').val(data.purchaseOrderItem[i].vendorPrice);
                 AddStockTable();
-               
+
                 var html = '<option value="0">Select</option>';
                 for (var j = 0; j < data.tb_ProductBillDataList.length; j++) {
-                    html += '<option value=' + data.tb_ProductBillDataList[j].productListId + '>' + data.tb_ProductBillDataList[j].productListName+'</option>'
+                    html += '<option value=' + data.tb_ProductBillDataList[j].productListId + '>' + data.tb_ProductBillDataList[j].productListName + '</option>'
                 }
                 $('#Position_' + (i + 1)).html(html);
                 $('#Position_' + (i + 1)).se
@@ -399,7 +490,7 @@ function showDepartmentStore(id) {
             $('#tblPOReportById').append("");
             $('#tblPOReportById').html("");
             cnt = 0;
-            
+
             for (var i = 0; i < data.purchaseOrderItem.length; i++) {
                 $('#PurchaseOrderItemId').val(data.purchaseOrderItem[i].purchaseOrderItemId);
                 $('#ProductInformationId').val(data.purchaseOrderItem[i].productInformationId);
@@ -426,14 +517,15 @@ function showDepartmentStore(id) {
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="text" readonly id="Stock_BatchDes_' + cnt + '"/></td>';
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="number" min="0" readonly id="Stock_Quantity_' + cnt + '"  value=' + data.purchaseOrderItem[i].quantity + ' /></td>';
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="date" readonly id="Stock_ExpiryDate_' + cnt + '"  /></td>';
-                htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_MRP_' + cnt + '"  value=' + data.purchaseOrderItem[i].amount + ' /></td>';
+                htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_UnitPrice_' + cnt + '"  value=' + data.purchaseOrderItem[i].unitPrice + ' /></td>';
+                htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_MRP_' + cnt + '"  value=' + data.purchaseOrderItem[i].mrp + ' /></td>';
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_GST_' + cnt + '"  value=' + $('#GST').val() + ' /></td>';
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_SGST_' + cnt + '"  value=' + $('#SGST').val() + ' /></td>';
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_CGST_' + cnt + '"  value=' + $('#CGST').val() + ' /></td>';
                 htm += '<td style="padding:2px;"><input  class="form-control"  type="number" readonly id="Stock_SaleUnit_' + cnt + '"  value=' + data.purchaseOrderItem[i].saleUnit + ' /></td>';
                 htm += '<td ><input class="form-control" style="padding:2px;" type="number" min="0" max="' + data.purchaseOrderItem[i].quantity + '" id="Stock_TransferQuantity_' + cnt + '"  value="0" onchange="updateQuntity(' + cnt + ')" /></td>';
 
-                htm += '<td ><select class="form-control" style="padding:2px;" id="StorePosition_' + cnt + '"></select></td>';
+                htm += '<td  style="display:none" ><select class="form-control" style="padding:2px;" id="StorePosition_' + cnt + '"></select></td>';
 
                 htm += '<td style="display:none"><input  style="width:85%" type="number" id="Stock_PurchasePrice_' + cnt + '"  value=' + data.purchaseOrderItem[i].unitPrice + ' /></td>';
                 htm += '<td style="display:none"><input  style="width:85%" type="number" id="Stock_PurchaseUnit_' + cnt + '"  value=' + $('#Stock_Quantity').val() + ' /></td>';
@@ -442,17 +534,17 @@ function showDepartmentStore(id) {
                 htm += '</tr>';
                 $('#tblPOReportById').append(htm);
 
-                $('#Stock_BatchDes_'+cnt).val(data.purchaseOrderItem[i].batchDes).change();
+                $('#Stock_BatchDes_' + cnt).val(data.purchaseOrderItem[i].batchDes).change();
 
                 var d = data.purchaseOrderItem[i].expiryDate;
                 var datetemp = d.split('T')[0];
                 $('#Stock_ExpiryDate_' + cnt).val(datetemp);
 
                 var htm = ''
-                
+
                 for (var j = 0; j < data.tb_ProductBillDataList.length; j++) {
-                    
-                    htm += '<option value=' + data.tb_ProductBillDataList[j].productListId + '>' + data.tb_ProductBillDataList[j].productListName+'</option>'
+
+                    htm += '<option value=' + data.tb_ProductBillDataList[j].productListId + '>' + data.tb_ProductBillDataList[j].productListName + '</option>'
                 }
                 $('#StorePosition_' + cnt).append(htm);
             }
@@ -464,7 +556,7 @@ function showDepartmentStore(id) {
 
 }
 function updateQuntity(cnt) {
-    
+
     var qty = $('#Stock_Quantity_' + cnt).val();
     if (parseFloat($('#Stock_TransferQuantity_' + cnt).val()) > parseFloat($('#Stock_Quantity_' + cnt).val())) {
         alert("Transfer quantity should be less then or equal to Quantity.");
@@ -479,17 +571,22 @@ function updateQuntity(cnt) {
         $('#Stock_Quantity_' + cnt).val($('#Stock_ActualQuantityId_' + cnt).val());
     }
 }
+$("#DepartmentStore1").on("select2:select", function (e) {
+    GetEditStock(gblEditID);
+});
+
 
 function GetEditStock(id) {
+    gblEditID = id;
     //$('#exampleModal').show();
     //$('#exampleModal').dialog('open');
     $('#exampleModal').modal('show');
 
-
-
+    //$('#DepartmentStore1').val('0').trigger('change');
+    var storeId = $('#DepartmentStore1').val();
     $.ajax({
         url: "/Stock/GetEditStock",
-        data: { id: id },
+        data: { id: id, storeId: storeId },
         type: "POST",
         dataType: "json",
         success: function (data) {
@@ -518,26 +615,23 @@ function GetEditStock(id) {
                 htm += '<td style="display:none"  ><input type="text" id="StockId_' + cnt + '"  value=' + data[i].stockId + ' /></td>';
                 htm += '<td style="display:none"  ><input type="text" id="PurchaseOrderItemId_' + cnt + '"  value=' + $('#PurchaseOrderItemId').val() + ' /></td>';
                 htm += '<td style="display:none"  ><input type="text" id="ProductInformationId_' + cnt + '"  value=' + $('#ProductInformationId').val() + ' /></td>';
-                htm += '<td ><input style="width:85%" type="text" id="ProductName_' + cnt + '"  value=' + $('#ProductName').val() + ' /></td>';
-                htm += '<td ><input  style="width:85%" type="text" id="BatchDes_' + cnt + '"  value=' + data[i].batchDes + ' /></td>';
+                htm += '<td ><input class="form-control" readonly disabled style="width:85%" type="text" id="ProductName_' + cnt + '"  value=' + $('#ProductName').val() + ' /></td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" type="text" id="BatchDes_' + cnt + '"  value=' + data[i].batchDes + ' /></td>';
                 //htm += '<td ><input  style="width:85%" type="checkbox" id="IsMultiBatch_' + cnt + '"  value="" /></td>';
                 //htm += '<td ><input  style="width:85%" type="number" id="Quantity_' + cnt + '"  value=' + $('#Quantity').val() + ' /></td>';
-                htm += '<td ><input  style="width:85%" type="number" id="BatchStock_' + cnt + '"  value=' + data[i].batchStock + ' /></td>';
-                htm += '<td ><input  style="width:85%" type="date" id="ExpiryDate_' + cnt + '" /></td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" type="number" id="BatchStock_' + cnt + '"  value=' + data[i].quantity + ' /></td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" type="date" id="ExpiryDate_' + cnt + '" /></td>';
                 //htm += '<td ><input  style="width:85%" type="number" id="SalesPrice_' + cnt + '"  value="" /></td>';
-                htm += '<td ><input  style="width:85%" type="number" id="MRP_' + cnt + '"  value=' + data[i].mrp + ' /></td>';
-                htm += '<td ><input  style="width:85%" onchange="updatevalue(' + cnt + ')" type="number" id="GST_' + cnt + '"  value=' + $('#GST').val() + ' /></td>';
-                htm += '<td ><input  style="width:85%" onchange="updatevalue(' + cnt + ')" type="number" id="SGST_' + cnt + '"  value=' + $('#SGST').val() + ' /></td>';
-                htm += '<td ><input  style="width:85%" onchange="updatevalue(' + cnt + ')" type="number" id="CGST_' + cnt + '"  value=' + $('#CGST').val() + ' /></td>';
-                htm += '<td ><input  style="width:85%" type="number" id="SaleUnit_' + cnt + '"  value=' + data[i].saleUnit + ' /></td>';
-                htm += '<td style="display:none"><input  style="width:85%" type="number" id="PurchasePrice_' + cnt + '"  value=' + $('#UnitPrice').val() + ' /></td>';
-                htm += '<td ><input  style="width:85%;display:none" type="number" id="SaleUnit1_' + cnt + '"  value=' + data[i].saleUnit + ' /></td>';
-                htm += '<td style="display:none"><input  style="width:85%" type="number" id="PurchaseUnit_' + cnt + '"  value=' + $('#Quantity').val() + ' /></td>';
-                htm += '<td class="col-md-2">';
-
-                htm += '</td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" type="number" id="MRP_' + cnt + '"  value=' + data[i].mrp + ' /></td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" onchange="updatevalue(' + cnt + ')" type="number" id="GST_' + cnt + '"  value=' + $('#GST').val() + ' /></td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" onchange="updatevalue(' + cnt + ')" type="number" id="SGST_' + cnt + '"  value=' + $('#SGST').val() + ' /></td>';
+                htm += '<td ><input class="form-control"  readonly disabled style="width:85%" onchange="updatevalue(' + cnt + ')" type="number" id="CGST_' + cnt + '"  value=' + $('#CGST').val() + ' /></td>';
+                htm += '<td ><input class="form-control" readonly disabled  style="width:85%" type="number" id="SaleUnit_' + cnt + '"  value=' + data[i].saleUnit + ' /></td>';
+                htm += '<td ><input class="form-control" style="width:85%" type="number" id="WastageQty_' + cnt + '"  value=' + data[i].wastageQty + ' /></td>';
                 htm += '</tr>';
                 $('#tbodyPOItem').append(htm);
+
+                $('#ReasonWastage').val(data[i].reasonOfWastage);
 
                 var b = data[i].expiryDate;
                 if (b != undefined && b != "") {
@@ -553,10 +647,10 @@ function GetEditStock(id) {
     });
 }
 function updatevalue(r) {
-    
-    var gst = $('#GST_'+r).val() != null ? $('#GST_'+r).val() : 0;
-    var cgst = $('#CGST_'+r).val() != null ? $('#CGST_'+r).val() : 0;
-    var sgst = $('#SGST_'+r).val() != null ? $('#SGST_'+r).val() : 0;
+
+    var gst = $('#GST_' + r).val() != null ? $('#GST_' + r).val() : 0;
+    var cgst = $('#CGST_' + r).val() != null ? $('#CGST_' + r).val() : 0;
+    var sgst = $('#SGST_' + r).val() != null ? $('#SGST_' + r).val() : 0;
 
     var sp = $('#MRP_' + r).val();
 
@@ -725,35 +819,13 @@ var name = document.getElementById('name');
 var yes = document.getElementById('ok');
 var no = document.getElementById('cancel');
 
-(function () {
-
-    // code here
-
-})();
-
-show.addEventListener('click', function () {
-    if (!dialog.open) {
-        dialog.show();
-    }
-    else {
-        message.innerHTML = 'Dialog is already open!';
-    }
-});
-
-showModal.addEventListener('click', function () {
-    if (!dialog.open) {
-        dialog.showModal();
-    }
-    else {
-        message.innerHTML = 'Dialog is already open!';
-    }
-});
 function clear() {
-    
+
     $("#DepartmentStore").val(0).change();
     $("#DepartmentStoreId").val(0).change();
     loaddepartmentstore();
 }
+loaddepartmentstore();
 function loaddepartmentstore() {
     var departmentid = $("#departmentstoreid option:selected").val();
     $.ajax({
@@ -764,15 +836,18 @@ function loaddepartmentstore() {
         type: "get",
         datatype: "json",
         success: function (data) {
-            
+
             $("#DepartmentStore").html('');
+            $("#DepartmentStore1").html('');
             var htm = '<option value="0">-- select -- </option>';
             $.each(data, function (index, elem) {
                 htm += '<option value="' + elem.storeId + '">' + elem.storeDataName + '</option>';
                 //$("#departmentstore").append($("<option></option>").val(elem.storeid).text(elem.storedataname));
             });
             $("#DepartmentStore").append(htm);
+            $("#DepartmentStore1").append('<option value="0">Store</option>' + htm.replace('<option value="0">-- select -- </option>', ''));
             $("#DepartmentStore").select2();
+            $("#DepartmentStore1").select2();
         },
         error: function (errormessage) {
 

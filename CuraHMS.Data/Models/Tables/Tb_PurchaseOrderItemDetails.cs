@@ -15,6 +15,7 @@ namespace CuraHMS.Data.Models.Tables
 
         //[ForeignKey("PurchaseOrderId")]
         public long? PurchaseOrderId { get; set; }
+        public long ParentPurchaseOrderId { get; set; }
         public Tb_PurchaseOrderDetails Tb_PurchaseOrderDetails { get; set; }
 
         [ForeignKey("ProductInformationId")]
@@ -24,6 +25,7 @@ namespace CuraHMS.Data.Models.Tables
         public string ItemCode { get; set; }
         public int? FreeQuantity { get; set; }
         public int? Quantity { get; set; }
+        public int? POQty { get; set; }
         public decimal? UnitPrice { get; set; }
         public decimal? DiscountAmount { get; set; }
         public decimal? Amount { get; set; }

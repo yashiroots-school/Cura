@@ -1,8 +1,6 @@
-﻿using CuraHMS.Data.Models.Tables;
+﻿using CuraHMS.Data.Models.ViewModels;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Cura.HMS.Viewmodels
 {
@@ -15,6 +13,7 @@ namespace Cura.HMS.Viewmodels
         public List<InPatient_DataListDTO> DataList { get; set; }
         public List<PatientBedMovementTrackingDTO> PatientBed { get; set; }
         public int NoOfDays { get; set; }
+        public List<Departments> Department { get; set; }
     }
 
     public class InPatient_DataListDTO
@@ -37,11 +36,16 @@ namespace Cura.HMS.Viewmodels
         public long PatientRegistrationId { get; set; }
         public DateTime? AdmittedOn { get; set; }
         public DateTime? DischargedOn { get; set; }
+        public DateTime? TransferOn { get; set; }
         public decimal Cost { get; set; }
+        public decimal TotalAmount { get; set; }
         public string RoomCode{ get; set; }
         public string Building { get; set; }
         public string BedCode { get; set; }
         public string PatientName { get; set; }
         public string CardNo { get; set; }
+        public string TotalDays { get; set; }
+        public string TotalHours { get; set; }
+        
     }
 }

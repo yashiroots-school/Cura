@@ -18,9 +18,18 @@
     <link href="~/Cura/css/style.css" rel="stylesheet">
     <style>
         th, td {
-            height: 50px;
-            text-align: center;
+            height: 30px;
+            text-align: left;
+            padding: 0px 5px 0px 5px;
         }
+
+            td:first-child {
+                padding-right: 10px;
+            }
+
+            tr, td:first-child {
+                text-align: start;
+            }
 
         body {
             padding: 20px;
@@ -34,70 +43,72 @@
     <title>PrintBillReport</title>
 </head>
 <body>
-    <div class="container" style="border: 2px solid black;height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+    <div class="container" style="height: 796px;width:556.8px; margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
         <div class="row">
             <div class="col-sm-12">
-                <div class="invoice-logo" style="text-align:center;padding:5px;">
-                    <p style="font-size:larger;margin:0px;"><b>MPM HOSPITAL PHARMACY</b></p>
-                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR - 49400, </b></p>
-                    <p style="margin:1px;"><b>Phone No :- 07782229030</b></p>
+                <div class="invoice-logo" style="text-align:center;padding:10px;">
+                    <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
+                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
+                    <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
 
                 </div>
             </div>
         </div>
 
-        <h4 style="text-align:center">Ambulance Issue Receipt</h4>
-        <hr style="height:4px;border-color:gray;" />
+        <h4 style="text-align:center;"><b>Ambulance Issue Receipt</b></h4>
+        <hr style="height:4px;border-color:gray;margin:0px" />
 
         <div class="row">
             <div class="col-sm-6" style="float: left; width: 50%;">
-                <div class="Receipt no." style="padding: 5px;">
+                <div class="Receipt no." style="padding:3px 0px 3px 10px;">
                     Reg No :- @Model.CardNo
                 </div>
             </div>
             <div class="col-sm-6" style="float: right; width: 50%;">
-                <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
-                    Docotr Name :- @Model.DoctorName
+                <span class="date" style="text-align: right; padding:3px 0px;">
+                    Doctor Name :- @Model.DoctorName
                 </span>
             </div>
         </div>
         <div class="row">
             <div class="col-sm-6" style="float: left; width: 50%;">
-                <div class="Receipt no." style="padding: 5px;">
+                <div class="Receipt no." style="padding:3px 0px 3px 10px;">
                     Bill No :-@Model.BillNo
                 </div>
             </div>
             <div class="col-sm-6" style="float: right; width: 50%;">
-                <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
+                <span class="date" style="text-align: right; padding: 3px 0px;">
                     Date :- @DateTime.Now
                 </span>
             </div>
         </div>
         <div class="row">
             <div class="col-sm-6" style="float: left; width: 50%;">
-                <div class="Receipt no." style="padding: 5px;">
+                <div class="Receipt no." style="padding:3px 0px 3px 10px;">
                     Patient Name :- @Model.PatientName
                 </div>
             </div>
             <div class="col-sm-6" style="float: right; width: 50%;">
-                <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
+                <span class="date" style="text-align: right; padding:3px 0px;">
                     Phone No :- @Model.ContactNumber
                 </span>
             </div>
         </div>
 
-        <hr style="height:4px;border-color:gray;" />
+        <hr style="height:4px;border-color:gray;margin:0px" />
         <div class="row">
             <div class="col-md-12 col-sm-12 col-xs-12">
                 <table style="font-size: 15px;">
                     <thead>
                         <tr style="border-bottom:1.5px solid;border-color:gray;">
-                            <th>#</th>
+                            <th style="text-align:left">#</th>
                             <th>Item Name</th>
-                            <th>MRP</th>
-                            <th>Payable Amount</th>
-                            <th>Due Amount</th>
-                            <th>Recived Amount</th>
+                            <th>Qty</th>
+                            <th>Total Amt</th>
+                            <th>Discount Amt</th>
+                            <th>Payable Amt</th>
+                            <th>Paid Amt</th>
+                            <th>Due Amt</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -109,12 +120,14 @@
                                 returnamount = returnamount + Convert.ToDouble(data.ReturnAmount);
                                 sno++;
                                 <tr>
-                                    <td>@sno</td>
+                                    <td style="text-align:left">@sno</td>
                                     <td>@data.Item</td>
+                                    <td>@data.Quantity</td>
                                     <td>@data.Amount</td>
-                                    <td>@data.Amount</td>
-                                    <td>@data.DueAmount</td>
+                                    <td>@data.DiscountAmount</td>
+                                    <td>@((double.Parse(data.Amount) - double.Parse(data.DiscountAmount)).ToString("N"))</td>
                                     <td>@data.ReceivedAmount</td>
+                                    <td>@data.DueAmount</td>
                                 </tr>
                             }
 
@@ -122,27 +135,27 @@
                     </tbody>
 
                 </table>
-                <hr style="height:4px;border-color:gray;" />
+                <hr style="height:4px;border-color:gray;margin:0px" />
 
                 <table style="font-size: 15px;">
                     <tbody>
                         @{
-                            if (Model.EchoBIllItemModel.Count() > 0)
-                            {
-                                <tr>
-                                    <td style="width:700px;text-align:right;"><b>Net Return :</b></td>
-                                    <td style="width:100px;text-align:center;">@returnamount</td>
-                                </tr>
-                            }
                             <tr>
-                                <td style="width:700px;text-align:right;"><b>Net Payable :</b></td>
-                                <td style="width:100px;text-align:center;">@Model.TotalAmount</td>
+                                <td style="text-align:left;"><b>Net Amt : @Model.TotalAmount </b></td>
+                                <td style="text-align:left;"><b>Net Payable : @Model.NetPayable </b></td>
+                                <td style="text-align:left;"><b>Discount Amt : @Model.DiscountAmount</b></td>
                             </tr>
                             <tr>
-                                <td style="width:700px;text-align:right;"><b>Received Amount :</b></td>
-                                <td style="width:100px;text-align:center;">@Model.ReceivedAmount</td>
+                                <td style="text-align:left;"><b>Paid Amt : @Model.ReceivedAmount</b></td>
+                                <td style="text-align:left;"><b>Net Return : @returnamount.ToString("N")</b></td>
+                                <td style="text-align:left;"><b>Due Amt : @Model.EchoBIllItemModel.Sum(item => double.Parse(item.DueAmount)).ToString("N")</b></td>
                             </tr>
-
+                            <tr>
+                                <td style="text-align:left;" colspan="3"><b>Amount in words : <label id="lblAmtInWords">@Model.AmountInWords</label></b></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:right;" colspan="3"><b>Settled By : @Model.CreatedBy</b></td>
+                            </tr>
                         }
                     </tbody>
 

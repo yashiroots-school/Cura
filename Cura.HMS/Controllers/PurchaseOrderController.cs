@@ -114,69 +114,72 @@ namespace Cura.HMS.Controllers
                 var result = new List<POOrdersModel>();
                 if (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin"))
                 {
-                     result = (from m in _context.Tb_PurchaseOrderDetails 
-                                join s in _context.Tb_SupplyInformation                                
-                                on m.SupplyInformationId equals s.SupplyInformationId
-                                join p in _context.Tb_PurchaseOrderItemDetails
-                                on m.PurchaseOrderId equals p.PurchaseOrderId 
-                                    where
-                                  //where (m.BillNo == "" || m.BillNo == null) 
-                                  //&& 
-                                  (p.BatchNo == "" || p.BatchNo == null)
-                                  select new POOrdersModel
+                    result = (from m in _context.Tb_PurchaseOrderDetails
+                              join s in _context.Tb_SupplyInformation
+                              on m.SupplyInformationId equals s.SupplyInformationId
+                              join p in _context.Tb_PurchaseOrderItemDetails
+                              on m.PurchaseOrderId equals p.PurchaseOrderId
+                              where
+                            //where (m.BillNo == "" || m.BillNo == null) 
+                            //&& 
+                            (p.BatchNo == "" || p.BatchNo == null)
+                              select new POOrdersModel
+                              {
+                                  purchaseOrderId = m.PurchaseOrderId,
+                                  poNo = m.PONo,
+                                  poDate = m.PODate,
+                                  supplierName = s.SupplierName
+                                  // deliveryDate = m.DeliveryDate
+                              }).ToList().GroupBy(x => new
+                              {
+                                  purchaseOrderId = x.purchaseOrderId,
+                                  poNo = x.poNo,
+                                  poDate = x.poDate,
+                                  supplierName = x.supplierName
+                              })
+                                   .Select(x => new POOrdersModel
+                                   {
+                                       purchaseOrderId = x.Key.purchaseOrderId,
+                                       poNo = x.Key.poNo,
+                                       poDate = x.Key.poDate,
+                                       supplierName = x.Key.supplierName
+                                   }).ToList(); ;
+                }
+                else
+                {
+                    result = (from m in _context.Tb_PurchaseOrderDetails
+                              join s in _context.Tb_SupplyInformation
+                              on m.SupplyInformationId equals s.SupplyInformationId
+                              join p in _context.Tb_PurchaseOrderItemDetails
+                              on m.PurchaseOrderId equals p.PurchaseOrderId
+                              where //(m.BillNo == "" || m.BillNo == null)
+                                    //&& 
+                              (p.BatchNo == "" || p.BatchNo == null)
+                              where (m.BillNo == "" || m.BillNo == null) && m.CreatedBy == loginUserId.ToString()
+                              select new POOrdersModel
+                              {
+                                  purchaseOrderId = m.PurchaseOrderId,
+                                  poNo = m.PONo,
+                                  poDate = m.PODate,
+                                  supplierName = s.SupplierName
+                                  //deliveryDate = m.DeliveryDate
+                              }).ToList()
+                                  .GroupBy(x => new
                                   {
-                                      purchaseOrderId = m.PurchaseOrderId,
-                                      poNo = m.PONo,
-                                      poDate = m.PODate,
-                                      supplierName = s.SupplierName
-                                     // deliveryDate = m.DeliveryDate
-                                  }).ToList().GroupBy(x => new {
                                       purchaseOrderId = x.purchaseOrderId,
                                       poNo = x.poNo,
                                       poDate = x.poDate,
                                       supplierName = x.supplierName
                                   })
-                                    .Select(x => new POOrdersModel
-                                    {
-                                        purchaseOrderId = x.Key.purchaseOrderId,
-                                        poNo = x.Key.poNo,
-                                        poDate = x.Key.poDate,
-                                        supplierName = x.Key.supplierName
-                                    }).ToList(); ;
+                                   .Select(x => new POOrdersModel
+                                   {
+                                       purchaseOrderId = x.Key.purchaseOrderId,
+                                       poNo = x.Key.poNo,
+                                       poDate = x.Key.poDate,
+                                       supplierName = x.Key.supplierName
+                                   }).ToList();
                 }
-                else
-                {
-                     result = (from m in _context.Tb_PurchaseOrderDetails
-                               join s in _context.Tb_SupplyInformation
-                               on m.SupplyInformationId equals s.SupplyInformationId
-                               join p in _context.Tb_PurchaseOrderItemDetails
-                               on m.PurchaseOrderId equals p.PurchaseOrderId
-                               where //(m.BillNo == "" || m.BillNo == null)
-                               //&& 
-                               (p.BatchNo == "" || p.BatchNo == null)
-                               where (m.BillNo == "" || m.BillNo == null) && m.CreatedBy == loginUserId.ToString()
-                                  select new POOrdersModel
-                                  {
-                                      purchaseOrderId = m.PurchaseOrderId,
-                                      poNo = m.PONo,
-                                      poDate = m.PODate,
-                                      supplierName = s.SupplierName
-                                      //deliveryDate = m.DeliveryDate
-                                  }).ToList()
-                                   .GroupBy(x => new { purchaseOrderId = x.purchaseOrderId,
-                                       poNo = x.poNo,
-                                       poDate = x.poDate,
-                                       supplierName = x.supplierName
-                                   })
-                                    .Select(x => new POOrdersModel
-                                    {
-                                            purchaseOrderId = x.Key.purchaseOrderId,
-                                            poNo = x.Key.poNo,
-                                            poDate = x.Key.poDate,
-                                            supplierName = x.Key.supplierName
-                                        }).ToList(); 
-                }
-                
+
 
                 if (!string.IsNullOrEmpty(searchBy))
                 {
@@ -184,11 +187,11 @@ namespace Cura.HMS.Controllers
                     ).ToList();
                 }
 
-                if(fromDate != "undefined" && fromDate != null && fromDate.Length > 0)
+                if (fromDate != "undefined" && fromDate != null && fromDate.Length > 0)
                 {
                     DateTime fd = DateTime.Parse(fromDate);
                     result = result.Where(r => r.poDate >= fd).ToList();
-                 }
+                }
 
                 if (toDate != "undefined" && toDate != null && toDate.Length > 0)
                 {
@@ -285,7 +288,7 @@ namespace Cura.HMS.Controllers
                                                ProductName = m.Tb_ProductInformation.ProductName,
                                                ProductCode = m.Tb_ProductInformation.ProductCode,
                                                ItemCode = m.Tb_ProductInformation.ProductCode,
-                                               Quantity = m.Quantity,
+                                               Quantity = m.POQty,
                                                UnitPrice = 0,
                                                Amount = 0,
                                                DiscountAmount = 0,
@@ -331,7 +334,7 @@ namespace Cura.HMS.Controllers
                                  ProductName = m.Tb_ProductInformation.ProductName,
                                  ProductCode = m.Tb_ProductInformation.ProductCode,
                                  ItemCode = m.Tb_ProductInformation.ProductCode,
-                                 Quantity = m.Quantity,
+                                 Quantity = m.POQty,
                                  UnitPrice = 0,
                                  Amount = 0,
                                  DiscountAmount = 0,
@@ -366,7 +369,7 @@ namespace Cura.HMS.Controllers
             return dateTime;
         }
         public JsonResult SaveData(PurchaseOrderModel model)
-         {
+        {
             var loginUserId = GetCurrentUserId(_userManager);
             try
             {
@@ -401,12 +404,13 @@ namespace Cura.HMS.Controllers
                                 {
                                     ProductInformationId = m.ProductInformationId,
                                     ItemCode = m.ProductCode,
-                                    Quantity = m.Quantity,
+                                    POQty = m.Quantity,
+                                    Quantity = 0,
                                     UnitPrice = 0,
                                     Amount = 0,
                                     DiscountAmount = 0,
-                                    ManufactureId=m.ManufactureId,
-                                    ProductTypeId=m.ProductTypeId,
+                                    ManufactureId = m.ManufactureId,
+                                    ProductTypeId = m.ProductTypeId,
                                     ProductQtyId = m.ProductQtyId
                                 }).ToList();
 
@@ -430,53 +434,51 @@ namespace Cura.HMS.Controllers
 
                 else
                 {
+                    var obj = _context.Tb_PurchaseOrderDetails.FirstOrDefault(x => x.PONo == model.PONo);
 
-                    var obj = _context.Tb_PurchaseOrderDetails.FirstOrDefault(x => x.PurchaseOrderId == model.PurchaseOrderId);
+                    if (obj != null)
+                    {
+                        // Update the fields
+                        obj.SupplyInformationId = model.SupplyInformationId;
+                        obj.PODate = model.PODate;
+                        obj.DeliveryDate = ConvertToDateTimeFormat(model.DeliveryDate.ToShortDateString());
+                        obj.Description = model.Description;
+                        obj.GrandTotal = 0; // Consider whether these values need to be updated
+                        obj.TotalAmount = 0;
+                        obj.CreatedBy = loginUserId.ToString();
+                        obj.CreatedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
+                        obj.LastModifiedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
 
-                    obj.PONo = model.PONo;
-                    obj.SupplyInformationId = model.SupplyInformationId;
-                    obj.PODate = model.PODate;
-                    //obj.PODate = ConvertToDateTimeFormat(model.PODate.ToShortDateString());
-                    obj.DeliveryDate = ConvertToDateTimeFormat(model.DeliveryDate.ToShortDateString());
-                    obj.Description = model.Description;
-                    obj.GrandTotal = 0;
-                    obj.GrandTotal = 0;
-                    obj.TotalAmount = 0;
-                    obj.CreatedBy = loginUserId.ToString();
-                    obj.CreatedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
-                    obj.LastModifiedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
+                        // Remove existing items
+                        var objItems = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderId == obj.PurchaseOrderId);
+                        _context.Tb_PurchaseOrderItemDetails.RemoveRange(objItems);
 
-                    var objitem = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderId == model.PurchaseOrderId);
-                    _context.Tb_PurchaseOrderItemDetails.RemoveRange(objitem);
+                        // Add new items
+                      var items = model.PurchaseOrderItem.Select(m => new Tb_PurchaseOrderItemDetails
+                        {
+                            ProductInformationId = m.ProductInformationId,
+                            ItemCode = m.ProductCode,
+                            POQty = m.Quantity,
+                            UnitPrice = 0,
+                            Amount = 0,
+                            DiscountAmount = 0,
+                            ManufactureId = m.ManufactureId,
+                            ProductTypeId = m.ProductTypeId,
+                            ProductQtyId = m.ProductQtyId
+                        }).ToList();
+                        obj.Tb_PurchaseOrderItemDetails.AddRange(items);
+                        _context.Update(obj); // Update the entity
+                        _context.SaveChanges(); // Save changes
 
-                    obj.Tb_PurchaseOrderItemDetails = new List<Tb_PurchaseOrderItemDetails>();
-                    var item = (from m in model.PurchaseOrderItem
-                                select new Tb_PurchaseOrderItemDetails
-                                {
-                                    ProductInformationId = m.ProductInformationId,
-                                    ItemCode = m.ProductCode,
-                                    Quantity = m.Quantity,
-                                    UnitPrice = 0,
-                                    Amount = 0,
-                                    DiscountAmount = 0,
-                                    ManufactureId = m.ManufactureId,
-                                    ProductTypeId = m.ProductTypeId,
-                                    ProductQtyId = m.ProductQtyId
-                                }).ToList();
-
-                    obj.Tb_PurchaseOrderItemDetails.AddRange(item);
-                    //_context.Tb_PurchaseOrderDetails.Add(obj);
-                    _context.SaveChanges();
-
-
-                    return Json("Purchase Order Updated Successfully!");
+                        return Json("Purchase Order Updated Successfully!");
+                    }
                 }
-
             }
             catch (Exception ex)
             {
                 return Json(ex.InnerException.Message);
             }
+            return Json("Not Updated");
         }
 
 
@@ -526,7 +528,7 @@ namespace Cura.HMS.Controllers
             {
                 return Json("Something went wrong.");
             }
-           
+
         }
         public JsonResult GetQuantityCount(int id)
         {
@@ -722,7 +724,7 @@ namespace Cura.HMS.Controllers
                                                ProductName = m.Tb_ProductInformation.ProductName,
                                                ProductCode = m.Tb_ProductInformation.ProductCode,
                                                ItemCode = m.Tb_ProductInformation.ProductCode,
-                                               Quantity = m.Quantity,
+                                               Quantity = m.POQty,
                                                UnitPrice = 0,
                                                Amount = 0,
                                                DiscountAmount = 0,

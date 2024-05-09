@@ -57,8 +57,8 @@ namespace Cura.HMS.Controllers.Master
                     var rec = _context.Tb_DentalBillDataList.Find(id);
                     _context.Tb_DentalBillDataList.Remove(rec);
 
-                    var data = _context.Tb_DentalBillDataList.Find(rec.DentalDataId);
-                    _context.Tb_DentalBillDataList.Remove(data);
+                    //var data = _context.Tb_DentalBillDataList.Find(rec.DentalDataId);
+                    //_context.Tb_DentalBillDataList.Remove(data);
 
                     _context.SaveChanges();
 

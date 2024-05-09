@@ -39,9 +39,15 @@ namespace CuraHMS.Data.Models.ViewModels
         public List<Departments> Department { get; set; }
         public List<ProductInformationModel> Products { get; set; }
         public List<Tb_DataListItem> DataListItem { get; set; }
+        public List<AspNetUser> DataUserList { get; set; }
         public string FromDate { get; set; }
         public string ToDate { get; set; }
         public string ReportType { get; set; }
 
+    }
+    public class AspNetUser
+    {
+        public int Id { get; set; }
+        public string UserName { get; set; }
     }
 }

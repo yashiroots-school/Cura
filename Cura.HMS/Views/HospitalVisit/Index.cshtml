@@ -11,7 +11,7 @@
             <h3>Hospital Visit</h3>
         </div>
         <div class="col-sm-6">
-            <p class="back-btn"><a href="#"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            <p class="back-btn"><a href="@Html.ActionLink("Account", "Index", "Accounts")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
         </div>
     </div>
 </div>
@@ -41,18 +41,35 @@
         </div>
         <div class="row" style="padding-top:15px;">
             <input type="hidden" id="txtPatientCardNo" class="form-control">
-            <div class="col-md-6">
+            @*<input type="text" id="txtPatientName" data-toggle="modal" data-target=".bd-example-modal-xl" class="form-control">*@
+
+            @*<div class="col-md-6">
+                    <div class="form-group">
+                        <label>Name</label><label style="color:red">*</label>
+                        <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                        <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+                                        'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                            <input type="text" id="txtPatientName" class="form-control txtPatientName">
+                        </a>
+                    </div>
+                </div>*@
+            <div class="col-md-4">
                 <div class="form-group">
-                    <label>Name</label><label style="color:red">*</label>
                     <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
-                    @*<input type="text" id="txtPatientName" data-toggle="modal" data-target=".bd-example-modal-xl" class="form-control">*@
-                    <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
-									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                        <input type="text" id="txtPatientName" class="form-control txtPatientName">
-                    </a>
+                    @*<input type="hidden" value="" id="txtNoOfDays" class="form-control">*@
+                    <label>Card No</label>
+                    <input type="text" id="CardNo" class="form-control">
+                    <input type="button" style="display:none;" id="btnDummy" />
+                    <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" readonly id="txtPatientName" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-4">
                 <div class="form-group">
                     <label>Date</label>
                     <input type="date" id="Datecurrent" class="form-control">
@@ -63,19 +80,13 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Department</label><label style="color:red">*</label>
-                    <select class="form-control" id="ddlDepartment" onchange="GetConsultancyBill()">
-                        <option disabled selected value="">Select Department</option>
+                    <select class="form-control" id="ddlDepartment" onchange="onDepartmentChange()">
+                        <option disabled value="">Select Department</option>
                         @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                         {
                             <option value="@item.DataListItemId">@item.DataListItem</option>
                         }
-                    </select>
-                    @*<select class="form-control">
-                            <option value="">Select</option>
-                            <option value="">ENT</option>
-                            <option value="">General</option>
-                            <option value="">Physio</option>
-                        </select>*@
+                    </select> 
                 </div>
             </div>
             <div class="col-md-6">
@@ -96,7 +107,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Patient Type</label><label style="color:red">*</label>
-                    <select id="PatientType" class="form-control" onchange="LoadPatientCount()">
+                    <select id="PatientType" class="form-control" onchange="onPatientTypeChange()">
                         <option value="@ViewBag.PatientTypeId">@ViewBag.PatientTypeName</option>
                         @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                         {
@@ -116,16 +127,25 @@
 
 
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label>Due Amount</label>
                     <input type="text" id="DueAmount" class="form-control" readonly />
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label>Received Amount</label>
-                    <input type="text" id="ReceivedAmount" class="form-control" onkeyup="updateDueamount();" />
+                    <input type="text" id="ReceivedAmount" autocomplete="off" class="form-control" onkeyup="updateDueamount();" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select class="form-control" id="ddlPaymentMode">
+                        <option selected value="Cash">Cash</option>
+                        <option value="Online">Online</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -223,7 +243,7 @@
             @*<button class="btn btn-new" type="button" onclick="loadtblPatientVisits()">Load History</button>*@
 
             @*<a href="/PatientRegistration/PatientRegistration"><button class="btn btn-new" type="button" data-dismiss="modal">Registration</button></a>
-        <a href="/Billing/Index"><button class="btn btn-new" type="button" data-dismiss="modal">Billing</button></a>*@
+                <a href="/Billing/Index"><button class="btn btn-new" type="button" data-dismiss="modal">Billing</button></a>*@
         </div>
     </div>
 
@@ -330,7 +350,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-primary">Save changes</button>
-                
+
             </div>
         </div>
     </div>
@@ -356,9 +376,91 @@
     //    window.onload = addRowHandlers();  // get Name in table row click
 
         // clien Enter Button to load data using keycode 13
-        $('html').keyup(function (e) {
-            if (e.keyCode == 13)
-                saveHistoryVisit();
-        });
+        //$('html').keyup(function (e) {
+        //    if (e.keyCode == 13)
+        //        saveHistoryVisit();
+        //});
     </script>
+    <script>
+        var searchDoctorId = 0;
+        var searchPatientTypeId = 0;
+        window.onload = function () {
+            document.getElementById("CardNo").focus();
+        }
+
+        $(document).on("keydown", function (e) {
+
+            if (e.ctrlKey && e.which === 83) {
+                if (!$('#chkFreeConsultation').is(":checked")) {
+                    saveHistoryVisit();
+                }
+                e.preventDefault();
+                return false;
+            }
+            if (e.ctrlKey && e.which === 68) {
+                btnTokenPrint();
+                e.preventDefault();
+                return false;
+            }
+        });
+
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#CardNo").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: "/HospitalVisit/PatientCardNo",
+                        type: "POST",
+                        dataType: "json",
+                        data: { Prefix: request.term },
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return { label: item, value: item };
+                            }))
+
+                        }
+                    })
+
+                },
+                autoFill: true,
+                select: function (event, ui) {
+
+                    //$('#btnSaveHistoryVisit').css('display', '');
+                    //$('#chkFreeConsultation').attr('checked', false);
+                    //$('#chkFreeConsultation').attr('disabled', false);
+                    $.ajax({
+                        url: "/HospitalVisit/PatientDetailsNew",
+                        type: "POST",
+                        dataType: "json",
+                        data: { cardno: ui.item.value },
+                        success: function (data) {
+                            if (data.length > 0) {
+
+                                if (data[0].patientRegistrationId != null) {
+                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                                }
+                                if (data[0].name != null) {
+                                    $('#txtPatientName').val(data[0].name);
+                                }
+                                 searchDoctorId = data[0].doctorId;
+                                $('#ddlDepartment').val(data[0].departmentId).trigger('change');
+                                //$('#ddlDoctor').val(data[0].doctorId).trigger('change');
+                                if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
+                                    searchPatientTypeId = data[0].patientTypeId;
+                                    //$('#PatientType').val(data[0].patientTypeId).trigger('change');
+
+                                GettblPatientVisits(ui.item.value)
+                            }
+
+                        }
+                    })
+                }
+            });
+        })
+
+    </script>
+
+
+
 }

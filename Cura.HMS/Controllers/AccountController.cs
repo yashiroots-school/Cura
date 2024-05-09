@@ -91,11 +91,14 @@ namespace Cura.HMS.Controllers
                                              join ur in _context.UserRoles on u.Id equals ur.UserId
                                              join r in _context.Roles on ur.RoleId equals r.Id
                                              where u.UserName == registerViewModel.Username
-                                             select new { role=r.Name,isactive=u.IsActive }).FirstOrDefault();
+                                             select new { role = r.Name, isactive = u.IsActive }).FirstOrDefault();
 
                         if (loginUserRoll != null && (loginUserRoll.role.ToLower() == "admin" || loginUserRoll.role.ToLower() == "superadmin"))
                         {
                             return RedirectToAction("Index", "Dashboard");
+                        } else if (loginUserRoll.role.ToLower() == "officestaff" || loginUserRoll.role.ToLower() == "account")
+                        {
+                            return RedirectToAction("Index", "Accounts");
                         }
                         //if (loginUserRoll != null && (loginUserRoll.role.Trim().ToLower() == "MPM Pharmacists".Trim().ToLower() || loginUserRoll.role.ToLower() == "MPM Hospital Pharmacists".Trim().ToLower()))
                         //{

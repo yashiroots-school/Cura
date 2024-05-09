@@ -1,6 +1,7 @@
-﻿$(document).ready(function () {
-    LoadAdvanceTransactions(0);
-    GetBedCharges(0);
+﻿var IsAdmin = false;
+$(document).ready(function () {
+    //LoadAdvanceTransactions(0);
+    //GetBedCharges(0);
 
     $('#btnDummy').on('click', function () {
         LoadPatientDetails($('#txtPatientRegistrationId').val());
@@ -40,6 +41,7 @@ function PrintPreview(url) {
 }
 
 function LoadAdvanceTransactions(patientRegistrationId) {
+    
     $.ajax({
         url: "/AdmitPatient/GetAdvanceByPatientRegistrationId",
         data: { patientRegistrationId: patientRegistrationId },
@@ -82,7 +84,7 @@ function LoadPatientDetails(patientRegistrationId) {
                 let dd = today.getDate();
 
                 if (dd < 10) dd = '0' + dd;
-                if (mm < 10) mm = '0' + mm;                
+                if (mm < 10) mm = '0' + mm;
 
                 let formattedToday = mm + '/' + dd + '/' + yyyy + ' ' + today.getHours().toString().padStart(2, '0') + ":" +
                     today.getMinutes().toString().padStart(2, '0') + ":" + today.getSeconds().toString().padStart(2, '0');
@@ -112,28 +114,36 @@ function addDataListItem() {
 
     let selectedDataListVal = $('#ddlDataListItem').val().split("__");
     let dayBased = selectedDataListVal[2];
-    let noOfDays = $('#txtNoOfDays').val();
+    let noOfDays = parseFloat(selectedDataListVal[2]);
     if (selectedDataListVal[2] == "0") {
         noOfDays = 1;
     }
-
     let amount = noOfDays * parseFloat(selectedDataListVal[1]);
-    
-    $('#tblDataListCharges tbody').append("<tr><td>" + selectedDataListVal[0] + "</td><td><input type='number' class='form-control clsChargeTxtBox' value='" + amount + "' /></td>" +
+    amount = amount * parseInt($("#txtquantity").val());
+    var readonly = IsAdmin ? "" : "readonly='readonly'";
+    $('#tblDataListCharges tbody').append("<tr><td>" + selectedDataListVal[0] + "</td><td><input oninput='CalculatePayment()' type='text' " + readonly + " class='form-control clsChargeTxtBox' value='" + amount + "' /></td><td><input type='text' readonly='readonly' class='form-control ' value='" + $("#txtquantity").val() + "' /></td>" +
         "<td><span id='spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "' class='delete-icon'><a href='#'><img src='/Cura/img/delete.png' onclick=\"DeleteDataListItem('spnDelete_" + selectedDataListVal[0].replace(/\s/g, '') + "');\" alt='Delete'" +
         "height='15px;' width='15px' ></a ></span>" + "</td></tr>");
     $("#ddlDataListItem").val('0').trigger('change');
-
+    $("#txtquantity").val(1);
     CalculatePayment();
 }
 
+
 function DeleteDataListItem(element) {
     $('#' + element).closest('tr').remove();
+    CalculatePayment();
 }
 
 function CalculatePayment() {
     let amountDue = 0;
-    let advancePaid = parseFloat($('#hdnTotalAdvance').val());
+    let advancePaid = 0;
+    
+    if ($('#hdnTotalAdvance').val() == undefined || !$("#chkAdvancedBilling").is(":checked")) {
+        advancePaid = 0;
+    } else {
+        advancePaid = parseFloat($('#hdnTotalAdvance').val());
+    }
     $('.clsCharge').each(function () {
         amountDue = amountDue + parseFloat($(this).text());
     });
@@ -141,9 +151,9 @@ function CalculatePayment() {
     $('.clsChargeTxtBox').each(function () {
         amountDue = amountDue + parseFloat($(this).val());
     });
-
+    amountDue = amountDue + parseFloat($('#footerTotalCharge input').val());
     $('#txtTotalCharge').val(amountDue);
-    $('#txtTotalAdvance').val(advancePaid);   
+    $('#txtTotalAdvance').val(advancePaid);
     if (advancePaid > amountDue) {
         $('#txtTotalDue').val(advancePaid - amountDue);
         $('#lblAmountDue').text('Total Refund Due: ');
@@ -164,15 +174,17 @@ function SaveBilling() {
         let advanceInfo = [];
         let dataList = [];
 
-        $('#tblBedCharges tr').each(function () {
+        $('#tblBedTransfers tr').each(function () {
             if ($(this).find('td').length > 0) {
                 item = {};
-                item["building"] = $(this).find("td:nth-child(1)").text();
-                item["room"] = $(this).find("td:nth-child(2)").text();
-                item["bed"] = $(this).find("td:nth-child(3)").text();
-                item["admittedOn"] = $(this).find("td:nth-child(4)").text();
-                item["dischargedOn"] = $(this).find("td:nth-child(5)").text();
-                item["cost"] = $(this).find("td:nth-child(6)").text();
+                item["room"] = $(this).find("td:nth-child(1)").text();
+                item["bed"] = $(this).find("td:nth-child(2)").text();
+                item["admittedOn"] = $(this).find("td:nth-child(3)").text();
+                item["dischargedOn"] = $(this).find("td:nth-child(4)").text();
+                item["transferOn"] = $(this).find("td:nth-child(5)").text();
+                item["totalHours"] = $(this).find("td:nth-child(6)").text();
+                item["totalDays"] = $(this).find("td:nth-child(7)").text();
+                item["cost"] = $(this).find("td:nth-child(8)").text();
                 bedInfo.push(item);
             }
         });
@@ -186,15 +198,20 @@ function SaveBilling() {
             }
         });
 
+
         $('#tblDataListCharges tr').each(function () {
             if ($(this).find('td').length > 0) {
                 item = {};
                 item["item"] = $(this).find("td:nth-child(1)").text();
                 item["amount"] = $(this).find("td:nth-child(2)").find('input').val();
+                item["qty"] = $(this).find("td:nth-child(3)").find('input').val();
+                // Calculate baseAmt as amount divided by Qty
+                var amount = parseFloat(item["amount"]);
+                var Qty = parseFloat(item["qty"]);
+                item["baseAmt"] = (isNaN(amount) || isNaN(Qty)) ? "" : (amount / Qty).toFixed(2);
                 dataList.push(item);
             }
         });
-
         $.ajax({
             url: "/AdmitPatient/SaveBilling",
             data: {
@@ -207,22 +224,45 @@ function SaveBilling() {
                 TotalCharges: $('#txtTotalCharge').val(), TotalAdvancePaid: $('#txtTotalAdvance').val(),
                 TotalAmountDue: $('#txtTotalDue').val(),
                 PatientType: $('#txtPatientType').val(),
-                ReceiveAmount: $('#txtReceivedAmount').val()
+                ReceiveAmount: $('#txtReceivedAmount').val(),
+                PaymentMode: $('#txtpaymentmode').val(),
+                ReturnAmount: $('#txtReturnAmount').val(),
+                DiscountAmount: $('#txtDiscount').val(),
+                IsAdvancedAmountAdjust: $("#chkAdvancedBilling").is(":checked"),
+                IsDischargedOn: $("#chkdischarge").is(":checked"),
+                DepartmentId: $('#ddlDeptId').val(),
+                DoctorId: $('#ddlDoctorid').val()
             },
             type: "POST",
-            success: function (data) {               
+            success: function (data) {
                 if (data.success == "true") {
-                    window.location.href = "/AdmitPatient/PrintPatientBillingSummary?id=" + data.invoice;
-                   
+                    window.location.href = "/AdmitPatient/BillPrint?id=" + data.invoice;
+
                 }
                 else {
                     alert("Unable to save billing as the following error occurred: " + data.reason);
                 }
-                
+
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);
             }
         });
     }
+}
+function getdoctorName() {
+    var deptid = $('#ddlDeptId').val();
+    $.ajax({
+        url: "/AdmitPatient/GetDoctorNameByDept",
+        data: { "deptid": deptid },
+        type: "GET",
+        async: false,
+        success: function (data) {
+            $('#ddlDoctor').val(data.name);
+            $('#ddlDoctorid').val(data.id);
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
 }

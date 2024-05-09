@@ -45,8 +45,10 @@
 <!-- Begin Page Content -->
 <div class="border" id="divBedTransferContainer">
     <div class="container-fluid" style="padding-top: 2rem;">
-        <input type="hidden" id="hdnPatientTrackingId" />
-        <input type="hidden" id="hdnAdmitPatientId" />
+
+        <input type="hidden" id="hdnbindpatientid" value="@ViewBag.cardNo" />
+        <input type="hidden" id="hdnPatientTrackingId" value="@ViewBag.id" />
+        <input type="hidden" id="hdnAdmitPatientId" value="@ViewBag.bedId" />
         <div class="row">
             <div class="col-md-4">
                 <div class="form-group">
@@ -86,7 +88,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Transfer On</label>
-                    <input type="date" id="txtTransferDate" class="form-control">
+                    <input type="text" id="txtTransferDate" class="form-control">
                     @*<input type="text" readonly="readonly" id="txtAdmittedOn" class="form-control">*@
                 </div>
             </div>
@@ -178,7 +180,7 @@
             </div>
         </div>
         <div class="row col-md-12" style="padding-top: 20px;">
-            <button class="btn btn-new" id="SaveBtn" onclick="GotoBedTransfer()" type="button">Save</button>
+            <button class="btn btn-new" id="SaveBtn" onclick="saveTransfer()" type="button">Save</button>
         </div>
 
         <div class="row col-md-12" style="padding-top: 50px;"></div>
@@ -190,10 +192,32 @@
 @section Scripts{
     <script src="~/Script/Master/BedTransfer.js"></script>
     <script>
+        $(document).ready(function () {        
+            $.datetimepicker.setDateFormatter({
+                parseDate: function (date, format) {
+                    var d = moment(date, format);
+                    return d.isValid() ? d.toDate() : false;
+                },
+                formatDate: function (date, format) {
+                    return moment(date).format(format);
+                },
+            });
+            $("#txtTransferDate").datetimepicker({
+                format: 'YYYY-MM-DD HH:mm:ss',               
+                //dateFormat: 'YYYY-MM-DD', timeFormat: 'HH:mm:ss',
+                onClose: function (selectedDate) {
+                    $("#txtTransferDate").datetimepicker("option", "minDate", selectedDate);
+                }
+            });
+        });
+
+    </script>
+
+    <script>
         var url_CreateNew = '@Url.Content("~/AdmitPatient/BedTransfer/")';
         function GotoBedTransfer() {
             window.location.href = url_CreateNew;
-        }
+        }       
     </script>
 
     <script>
@@ -222,7 +246,7 @@
             }
 
             outputDate = date.getFullYear() + "-" + currentMonth + "-" + currentDate;
-            document.getElementById("txtTransferDate").value = outputDate;
+            //document.getElementById("txtTransferDate").value = outputDate;
         }
     </script>
     <script type="text/javascript">
@@ -269,6 +293,32 @@
                     })
                 }
             });
+        })
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#CardNo").autocomplete().val($("#hdnbindpatientid").val())
+            //$("#CardNo").trigger("input").trigger("select");
+            $.ajax({
+                url: "/HospitalVisit/PatientDetailsNew",
+                type: "POST",
+                dataType: "json",
+                data: { cardno: $("#hdnbindpatientid").val() },
+                success: function (data) {
+                    if (data.length > 0) {
+                        if (data[0].patientRegistrationId != null) {
+                            $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                        }
+                        if (data[0].name != null) {
+                            $('#txtPatientName').val(data[0].name);
+                        }
+                        if (data[0].cardno != null) {
+                            $('#CardNo').val(data[0].cardno);
+                        }
+                    }
+
+                }
+            })
         })
     </script>
 }

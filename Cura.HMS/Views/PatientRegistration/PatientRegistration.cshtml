@@ -10,7 +10,7 @@
             <h3>Patient Registration</h3>
         </div>
         <div class="col-md-6 col-sm-6">
-            <p class="back-btn"><a href="#"><img src="~/Cura/img/back-btn.svg" title="back" alt="back-btn" width="25px;"></a></p>
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
         </div>
     </div>
 </div>
@@ -91,7 +91,7 @@
                             <div class="col-md-6 col-sm-6">
                                 <div class="form-group">
                                     <label>Name</label><label style="color:red">*</label>
-                                    <input type="text" name="Name" id="Name" placeholder="" value="@Model.Name" class="form-control">
+                                    <input type="text" tabindex="-1" name="Name" id="Name" placeholder="" value="@Model.Name" class="form-control">
                                 </div>
                                 <div class="form-group">
                                     <label>DOB</label>
@@ -104,7 +104,7 @@
                                     <div class="row">
                                         <div class="col-md-3">
                                             <label>Age</label><label style="color:red">*</label>
-                                            <label> - Years</label><input type="number" value="0" id="ageYear" max="150" class="form-control" oninput="CalculateDOB()">
+                                            <label> - Years</label><input autofocus="true" tabindex="0" type="number" value="0" id="ageYear" max="150" class="form-control" oninput="CalculateDOB()">
                                         </div>
                                         <div class="col-md-3">
                                             <label>Months</label><input type="number" value="0" id="ageMonths" max="12" class="form-control" oninput="CalculateDOB()">
@@ -144,7 +144,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Contact Person Name</label>
-                                    <input type="text" name="Name" id="txtContactPerson" placeholder="" class="form-control">
+                                    <input type="text" name="Name" id="txtContactPerson" tabindex="-1" placeholder="" class="form-control">
                                 </div>
                                 <div class="form-group">
                                     <label>Contact Number</label><label style="color:red">*</label>
@@ -156,7 +156,7 @@
                                 <div class="form-group">
                                     <label>Religion</label>
                                     @*<input type="text" name="Religion" id="Religion" placeholder="" value="" class="form-control">*@
-                                    <select class="form-control" name="Religion" id="Religion">
+                                    <select class="form-control" tabindex="-1" name="Religion" id="Religion">
                                         <option value="">Select</option>
                                         <option value="Hindu">Hindu</option>
                                         <option value="Christian">Christian</option>
@@ -186,7 +186,7 @@
                                 <div class="form-group">
                                     <label>Blood Group </label>
                                     <div class="form-group registrartinnotext">
-                                        <select class="form-control" id="Bloodgroup">
+                                        <select class="form-control" id="Bloodgroup" tabindex="-1">
                                             <option value="">Select</option>
                                             <option value="A+">A+</option>
                                             <option value="A-">A-</option>
@@ -201,7 +201,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Profession</label>
-                                    <input type="text" name="date" id="txtProfession" placeholder="" class="form-control">
+                                    <input type="text" name="date" id="txtProfession" tabindex="-1" placeholder="" class="form-control">
                                 </div>
                                 @*<div class="row">
                                         <div class="col-md-4 col-sm-4">
@@ -232,12 +232,12 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Alternative Number</label>
-                                    <input type="number" class="form-control" id="Numb">
+                                    <input type="number" class="form-control" tabindex="-1" id="Numb">
                                 </div>
 
                                 <div class="form-group">
                                     <label>Email Id</label>
-                                    <input type="text" name="" id="txtEmail" placeholder="" class="form-control">
+                                    <input type="text" name="" id="txtEmail" tabindex="-1" placeholder="" class="form-control">
                                 </div>
 
                             </div>
@@ -251,7 +251,7 @@
                                     <label>District</label>
                                     <div class="registrartinnotext">
                                         @*  <input type="text" class="institutiontextbox form-control">*@
-                                        <select id="District" class="villagebox form-control">
+                                        <select tabindex="-1" id="District" class="villagebox form-control">
                                             <option value="">--Select District--</option>
                                             @foreach (var item in ViewBag.District as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                             {
@@ -266,7 +266,7 @@
                                     <label>City</label>
                                     <div class="registrartinnotext">
                                         @*<input type="text" id="City" class="institutiontextbox form-control">*@
-                                        <select class="villagebox form-control" id="City">
+                                        <select tabindex="-1" class="villagebox form-control" id="City">
                                             <option value="">--Select City--</option>
                                             @foreach (var item in ViewBag.City as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                             {
@@ -281,7 +281,7 @@
                                     <label>Village</label>
                                     <div class="registrartinnotext">
                                         @*<input type="text" id="vill" class="institutiontextbox form-control">*@
-                                        <select class="villagebox form-control" id="Village">
+                                        <select tabindex="-1" class="villagebox form-control" id="Village">
                                             <option value="">--Select Village--</option>
                                             @foreach (var item in ViewBag.Village as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                             {
@@ -304,7 +304,7 @@
                                     <label>State</label>
                                     <div class="registrartinnotext">
                                         @*<input type="text" id="State1" class="institutiontextbox form-control">*@
-                                        <select class="villagebox form-control" id="State">
+                                        <select tabindex="-1" class="villagebox form-control" id="State">
                                             <option value="">--Select State--</option>
                                             @foreach (var item in ViewBag.State as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                             {
@@ -320,7 +320,7 @@
                                     <label>Tehsil</label>
                                     <div class="registrartinnotext">
                                         @*<input type="text" id="Tehsil" class="institutiontextbox form-control">*@
-                                        <select class="villagebox form-control" id="Tehsil">
+                                        <select tabindex="-1" class="villagebox form-control" id="Tehsil">
                                             <option value="">--Select Tehsil--</option>
                                             @foreach (var item in ViewBag.Tehsil as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                             {
@@ -334,7 +334,7 @@
                                 <div class="form-group">
                                     <label>Country</label>
                                     <div class="registrartinnotext">
-                                        <select class="villagebox form-control" id="Country">
+                                        <select tabindex="-1" class="villagebox form-control" id="Country">
                                             <option value="">--Select Country--</option>
                                             @foreach (var item in ViewBag.Country as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                             {
@@ -365,19 +365,19 @@
                             <div class="col-md-6 col-sm-6">
                                 <div class="form-group">
                                     <label>Aadhaar Number</label>
-                                    <input type="text" name="" id="AadhaarNum" placeholder="" class="form-control">
+                                    <input tabindex="-1" type="text" name="" id="AadhaarNum" placeholder="" class="form-control">
                                 </div>
                                 <div class="form-group">
                                     <label>Pancard Number</label>
-                                    <input type="text" name="" id="PancardNo" placeholder="" class="form-control">
+                                    <input tabindex="-1" type="text" name="" id="PancardNo" placeholder="" class="form-control">
                                 </div>
                                 <div class="form-group">
                                     <label>Select</label>
                                     <div class="sexbox">
-                                        <input type="radio" class="form-control" id="institution" onclick="ShowInstitution()" name="Select" checked>
+                                        <input tabindex="-1" type="radio" class="form-control" id="institution" onclick="ShowInstitution()" name="Select" checked>
                                         <label for="institution">Institution</label>
 
-                                        <input type="radio" id="insurance" class="form-control" onclick="ShowInsurance()" name="Select">
+                                        <input tabindex="-1" type="radio" id="insurance" class="form-control" onclick="ShowInsurance()" name="Select">
                                         <label for="insurance">Insurance</label>
                                     </div>
                                 </div>
@@ -385,7 +385,7 @@
                                     <label>Institution</label>
                                     <div class="registrartinnotext">
                                         @*<input type="text" class="institutiontextbox form-control">*@
-                                        <select id="Institution" class="villagebox  form-control">
+                                        <select tabindex="-1" id="Institution" class="villagebox  form-control">
                                             <option value="">--Select Institution--</option>
                                             @foreach (var institute in ViewBag.Institution as IEnumerable<CuraHMS.Data.Models.Tables.Tb_Institution>)
                                             {
@@ -399,7 +399,7 @@
                                 <div class="form-group" id="company" style='display: none'>
                                     <label>Company Name</label>
                                     <div class="registrartinnotext">
-                                        <select id="Insurance" class="villagebox  form-control">
+                                        <select tabindex="-1" id="Insurance" class="villagebox  form-control">
                                             <option value="">--Select Insurance--</option>
                                             @foreach (var institute in ViewBag.Insurance as IEnumerable<CuraHMS.Data.Models.Tables.Tb_Insurance>)
                                             {
@@ -413,11 +413,11 @@
                                 </div>
                                 <div class="form-group" id="policy" style='display: none'>
                                     <label>Policy Number</label>
-                                    <input type="text" name="" id="policynumber" placeholder="" class="form-control">
+                                    <input tabindex="-1" type="text" name="" id="policynumber" placeholder="" class="form-control">
                                 </div>
                                 <div class="form-group" id="Remarks">
                                     <label>Remarks</label>
-                                    <input type="text" name="" id="txtRemarks" placeholder="" class="form-control" />
+                                    <input tabindex="-1" type="text" name="" id="txtRemarks" placeholder="" class="form-control" />
                                 </div>
 
                             </div>
@@ -426,21 +426,21 @@
                                 <div class="form-group">
                                     <label>Aadhaar Document Upload</label>
 
-                                    <input type="file" name="std_pic" class="form-control" />
+                                    <input tabindex="-1" type="file" name="std_pic" class="form-control" />
                                 </div>
                                 <div class="form-group">
                                     <label>Pancard Document Upload</label>
-                                    <input type="file" name="std_pic" class="form-control" />
+                                    <input tabindex="-1" type="file" name="std_pic" class="form-control" />
                                 </div>
                                 <div class="form-group">
                                     <label>Barcode Generater</label>
-                                    <div class="barcode form-control">
+                                    <div tabindex="-1" class="barcode form-control">
                                         <img src="~/Cura/img/barcode.png" height="60px" />
                                     </div>
                                 </div>
                                 <div class="form-group">
                                     <label>Thumb Impression</label>
-                                    <input type="text" name="" id="txtThumb" placeholder="" class="form-control">
+                                    <input tabindex="-1" type="text" name="" id="txtThumb" placeholder="" class="form-control">
                                     <i class="material-icons" style="font-size:36px"></i>
                                 </div>
                             </div>
@@ -453,14 +453,9 @@
 
     <div class="modal-footer2">
         <button class="btn btn-new" id="SaveBtnId" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
-        @*<a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a>*@
-
-        @*<button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>
-            <button class="btn btn-new" type="button" id="btnTokenPrint1"> <a href="/Billing/PrintLastBillReport" target="_blank"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a></button>*@
-
-
-
-
+        <a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a>
+        <button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>
+        <button class="btn btn-new" type="button" id="btnTokenPrint1"> <a href="/Billing/PrintLastBillReport" target="_blank"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a></button>
     </div>
 
     @*Model sectoin started*@
@@ -975,6 +970,13 @@
         if (e.keyCode == 13)
             SaveData();
     });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.ctrlKey && event.key === 's') {
+                event.preventDefault(); // Prevent the default browser save action
+                document.getElementById('SaveBtnId').click(); // Simulate button click
+            }
+        });
     </script>
 
 

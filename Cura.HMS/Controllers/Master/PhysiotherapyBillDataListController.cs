@@ -55,10 +55,12 @@ namespace Cura.HMS.Controllers.Master
                 try
                 {
                     var rec = _context.Tb_PhysiotherapyBillDataList.Find(id);
-                    _context.Tb_PhysiotherapyBillDataList.Remove(rec);
+                    if (rec != null)
+                        _context.Tb_PhysiotherapyBillDataList.Remove(rec);
 
-                    var data = _context.Tb_PhysiotherapyBillDataList.Find(rec.PhysiotherapyDataId);
-                    _context.Tb_PhysiotherapyBillDataList.Remove(data);
+                    //var data = _context.Tb_PhysiotherapyBillDataList.Find(rec.PhysiotherapyDataId);
+                    //if (data != null)
+                    //    _context.Tb_PhysiotherapyBillDataList.Remove(data);
 
                     _context.SaveChanges();
 

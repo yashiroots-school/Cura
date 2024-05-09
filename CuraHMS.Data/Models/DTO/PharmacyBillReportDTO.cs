@@ -49,6 +49,8 @@ namespace CuraHMS.Data.Models.DTO
         public string PatientType { get; set; }
         public string UserName { get; set; }
         public string dept { get; set; }
+        public string AmountInWords { get; set; }
+        //public string CreatedBy { get; set; }
         public string TotalAmountString
         {
             get

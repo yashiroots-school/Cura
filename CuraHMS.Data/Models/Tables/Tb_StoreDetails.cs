@@ -78,6 +78,8 @@ namespace CuraHMS.Data.Models.Tables
         public int DepartmentId { get; set; }
         public int DepartmentStoreId { get; set; }
         public int? StorePositionId { get; set; }
+        public int? WastageQty { get; set; }
+        public string ReasonOfWastage { get; set; }
 
     }
 }

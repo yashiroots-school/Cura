@@ -60,8 +60,8 @@ namespace Cura.HMS.Controllers.Master
                     var rec = _context.Tb_EchoBillDataList.Find(id);
                     _context.Tb_EchoBillDataList.Remove(rec);
 
-                    var data = _context.Tb_EchoBillData.Find(rec.EchoDataId);
-                    _context.Tb_EchoBillData.Remove(data);
+                    //var data = _context.Tb_EchoBillData.Find(rec.EchoDataId);
+                    //_context.Tb_EchoBillData.Remove(data);
 
                     _context.SaveChanges();
 

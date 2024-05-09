@@ -11,27 +11,11 @@
         ViewData["Title"] = "Index";
         Layout = "~/Views/Shared/_Layout.cshtml";
     }*@
-<style>
-    .al {
-        text-align: center;
-    }
 
-    .table.al {
-        padding-top: 50px;
-    }
-</style>
 
 <div class="border" style="padding-bottom:20px; padding-top:50px;">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
 
-            </div>
-            <div class="col-sm-6">
-                <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
-            </div>
-        </div>
-    </div>
+    
 
     <div class="container">
         <div class="container">
@@ -94,7 +78,22 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblPOReport_div">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visi tNo</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>
+                    <table class="table table-bordered" id="tblPOReport">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th class="al" style="width: 5%">Id</th>
+                                <th class="al" style="width: 20%">Patient Name</th>
+                                <th class="al" style="width: 10%">UHID</th>
+                                <th class="al" style="width: 10%">Hospital Visit No</th>
+                                <th class="al" style="width: 8%">Bill NO</th>
+                                <th class="al" style="width: 12%">Department</th>
+                                <th class="al" style="width: 15%">Doctor</th>
+                                <th class="al" style="width: 10%">Created By</th>
+                                <th class="al" style="width: 10%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div><!-- col-msx-12  closed -->
             </div>
 
@@ -107,14 +106,14 @@
                     <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
                         <div class="container-fluid" style="padding-top: 5px;">
                             <div class="row">
-                               
+
                                 <div class="col-md-4">
-            <div class="form-group">
-                <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
-                <label>Name</label>
-                <input type="text" id="EchoName" class="form-control" readonly="readonly" />
-            </div>
-        </div>
+                                    <div class="form-group">
+                                        <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                                        <label>Name</label>
+                                        <input type="text" id="EchoName" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>Card No</label>
@@ -354,6 +353,28 @@
         function GetPrintMain() {
             window.open("/XrayBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
         }
+        function CancelBill(id, task) {
+            if (confirm("Are you sure you want to cancel this bill?")) {
+                var data = {
+                    billid: id,
+                    name: task
+                };
+
+                $.ajax({
+                    url: '/CommonBilling/CancelBill',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: data,
+                    success: function (response) {
+                        alert(response);
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Error canceling bill:', error);
+                    }
+                });
+            }
+        }
 
     </script>
 
@@ -365,8 +386,8 @@
         var url_EchoBillSaleLoadTable  = '@Url.Content("~/XrayBillData/LoadTable/")';
         var url_ManageEchoBill = '@Url.Content("~/XrayBillData/Index/")';
         var url_EditEchoBill = '@Url.Content("~/XrayBillData/BindEditData/")';
-        var url_getvaluesformName = '@Url.Content("~/XrayBillData/GetValues/")';       
-       
+        var url_getvaluesformName = '@Url.Content("~/XrayBillData/GetValues/")';
+
     </script>
     <script>
         $(document).ready(function () {
@@ -383,10 +404,10 @@
         });
     </script>
     <script>
-        function GetReport() {          
+        function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visit No</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
+            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblPOReport');
             var oTable = $("#tblPOReport").DataTable({
                 preDrawCallback: function () {
@@ -404,51 +425,62 @@
                 retrieve: true,
                 searching: { regex: true },
                 ajax: {
-                    url: "/XrayBillData/commonDataNew?id=" + $('#ids').val() + "&fromDates=" + $('#fromDate').val() + "&todates=" + $('#toDate').val()+"",
-                    type: "POST",                    
+                    url: "/XrayBillData/commonDataNew?id=" + $('#ids').val() + "&fromDates=" + $('#fromDate').val() + "&todates=" + $('#toDate').val() + "",
+                    type: "POST",
                     contentType: "application/json",
                     dataType: "json",
-                    data: function (data) {                           
+                    data: function (data) {
+                        console.log('data', JSON.stringify(data))
                         return JSON.stringify(data);
                     },
                     error: function (error) {
                         alert(error.error);
                     }
                 },
-                columns: [
+                aoColumns: [
                     {
                         data: "id"
-                    },                       
+                    },
                     { data: "patientName" },
                     { data: "cardNo" },
-                    { data: "hospitalVisitNo" },                    
+                    { data: "hospitalVisitNo" },
                     { data: "billNo" },
                     { data: "dept" },
                     { data: "doctor" },
+                    { data: "createdBy" },
                     {
                         data: "xrayBillId",
-                        render: function (data, type, row) {   
+                        render: function (data, type, row) {
+                            console.log('row', row);
                             var htm = "";
-                            if ($('#IsView').val() == 'value') {                               
-                                htm += '<span class="print-icon" onclick="GetPrint(' + row.xrayBillId + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';                               
+                            if ($('#IsView').val() == 'value') {
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.xrayBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.amount != 0 && row.returnAmount == 0) {
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.xrayBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
-                                  
+
                                 }
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.xrayBillId + ', \'Tb_XrayBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
                             }
-                             return htm
+                            return htm
                         }
                     }
-                ]
+                ],
+                createdRow: function (row, data, dataIndex) {
+                    if (data.isCanceled) {
+                        $(row).css('background-color', '#e77171');
+                    }
+                }
             });
         }
     </script>
-   <script>
-       window.onload = function () {
-           document.getElementById("CreateBtn").focus();
-       }
+    <script>
+        window.onload = function () {
+            document.getElementById("CreateBtn").focus();
+        }
+
+
     </script>
 }
 

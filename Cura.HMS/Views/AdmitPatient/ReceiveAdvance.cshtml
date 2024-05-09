@@ -1,18 +1,14 @@
 ﻿@model Cura.HMS.Viewmodels.AdvanceAmountViewModel
 @{
     ViewData["Title"] = "ReceiveAdvance";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "_Layout-billing";
 }
 
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-6">
-            <h3>Advance Amount</h3>
-        </div>
-        <div class="col-sm-6">
-            <p class="back-btn"><a href="@Url.Action("Advance", "AdmitPatient")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
-        </div>
+<div class="Customcontainer">
+    <div class="row" style="justify-content: space-between;">
+        <h3>Advance Amount</h3>
+        <p class="back-btn"><a href="/XrayBillData/index"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
     </div>
 </div>
 
@@ -41,27 +37,36 @@
                 </div>
             </div>
             @*<div class="col-md-4">
-            <div class="form-group">
-                <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
-                <label>Name</label>
-                <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
-                                'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                    <input type="text" id="txtPatientName" class="form-control">
-                </a>
-                <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="form-group">
-                <label>Card No</label>
-                <input type="text" id="CardNo" class="form-control">
-            </div>
-        </div>*@
+                    <div class="form-group">
+                        <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                        <label>Name</label>
+                        <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+                                        'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                            <input type="text" id="txtPatientName" class="form-control">
+                        </a>
+                        <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Card No</label>
+                        <input type="text" id="CardNo" class="form-control">
+                    </div>
+                </div>*@
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Amount</label>
                     <input type="number" id="txtAmount" class="form-control">
                     <label style="color:red; display:none;" id="lblErrorAmount">Invalid Amount!</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select class="form-control" id="ddlPaymentMode">
+                        <option selected value="Cash">Cash</option>
+                        <option value="Online">Online</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -123,13 +128,13 @@
                         dataType: "json",
                         data: { cardno: ui.item.value },
                         success: function (data) {
-                            if (data.length > 0) {                                
+                            if (data.length > 0) {
                                 if (data[0].patientRegistrationId != null) {
                                     $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
                                 }
                                 if (data[0].name != null) {
                                     $('#txtPatientName').val(data[0].name);
-                                }                                
+                                }
                                 document.getElementById("ddlDataListItem").focus();
                             }
 

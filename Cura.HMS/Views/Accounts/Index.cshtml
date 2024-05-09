@@ -2,27 +2,167 @@
 @{
     ViewData["Title"] = "Index";
 }
-<div class="border">
-    <div class="row" style="padding:10px;">
-        <div class="col-1">
-            <center> <a class="icon_img" href="/DashboardReception/LabBillingList?IsLabIn=False"><img src="@Url.Content("~/Cura/img/investigation.svg")" height="30px" /><br>Investigation</a></center>
-        </div>
-        <div class="col-1">
-            <center> <a class="icon_img" href="/EchoBillData/Index"><img src="@Url.Content("~/Cura/img/echo.svg")" height="30px" /><br>Echo</a></center>
-        </div>
-        <div class="col-1">
-            <center> <a class="icon_img" href="/XrayBillData/Index"><img src="@Url.Content("~/Cura/img/xray.svg")" height="30px" /> <br>Xray</a></center>
-        </div>
-        <div class="col-1">
-            <center> <a class="icon_img" href="/AdmitPatient/Billing"><img src="@Url.Content("~/Cura/img/inpatient.svg")" height="30px" /><br>InPatient</a></center>
-        </div>
-        <div class="col-1">
-            <center> <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/sonography.svg")" height="30px" /><br>Sonography</a></center>
-        </div>
-        <div class="col-1">
-            <center> <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/add-test.svg")" height="30px" /> <br>Ambulance</a></center>
-        </div>
+
+<style>
+    .bottom_menu ul li a {
+        border-bottom: none;
+        transition: all .1s ease-in-out;
+        box-shadow: 0 0 2px transparent;
+        border: 1px solid transparent;
+        padding: 7px 10px;
+        margin-bottom: 8px;
+        margin-right: 10px;
+        color: #000;
+        border-radius: 10px;
+    }
+
+    .bottom_menu ul {
+        width: 100%;
+        padding: 0px;
+        margin: 0px;
+        float: left;
+        list-style: none;
+        display: flex;
+        z-index: 3;
+    }
+
+        .bottom_menu ul li {
+            display: flex;
+            align-items: center;
+            min-height: 30px;
+            position: static;
+        }
+
+            .bottom_menu ul li a {
+                border-bottom: none;
+                transition: all .1s ease-in-out;
+                box-shadow: 0 0 2px transparent;
+                border: 1px solid transparent;
+                padding: 7px 10px;
+                margin-bottom: 8px;
+                margin-right: 10px;
+                color: #000;
+                border-radius: 10px;
+            }
+
+                .bottom_menu ul li a img {
+                    width: 30px;
+                    margin-bottom: 5px;
+                    margin-right: 0px !important;
+                }
+</style>
+<div class="border" style="display:ruby-text;">
+
+    <div class="bottom_menu ">
+        <ul>
+
+            <li>
+                <a class="icon_img" href="/DashboardReception/LabBillingList?IsLabIn=@ViewBag.IsLabIn"> <img src="@Url.Content("~/Cura/img/investigation.svg")" class="icon_img"><br>Investigation </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/SonographyData/Index"> <img src="@Url.Content("~/Cura/img/sonography.svg")" class="icon_img"><br>Sonography </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/AmbulanceData/Index"> <img src="@Url.Content("~/Cura/img/add-test.svg")" class="icon_img"><br>Ambulance </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/AdmitPatient/Billing"><img src="@Url.Content("~/Cura/img/inpatient.svg")" class="icon_img"><br>In-Patient </a>
+            </li>
+            @*<li>
+                    <a class="icon_img" href="/ConsultancyBillDataList/ConsultancyBillDataList"> <img src="@Url.Content("~/Cura/img/consultancy.svg")" class="icon_img"><br>Consultancy </a>
+                </li>*@
+            <li>
+                <a class="icon_img" href="/XrayBillData/Index"><img src="@Url.Content("~/Cura/img/xray.svg")" class="icon_img"><br>X-Ray </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/EcgBillData/index"> <img src="@Url.Content("~/Cura/img/ecg2.svg")" class="icon_img"><br>Ecg </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/OPDBillData/Index"> <img src="@Url.Content("~/Cura/img/opd.png")" class="icon_img"><br>OPD </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/BloodBankBillData/Index"> <img src="@Url.Content("~/Cura/img/xray.svg")" class="icon_img"><br>Blood Bank </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/PhysiotherapyBillData/index"> <img src="@Url.Content("~/Cura/img/xray.svg")" class="icon_img"><br>Physiotherapy </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/DentalBillData/Index"> <img src="@Url.Content("~/Cura/img/xray.svg")" class="icon_img"><br>Dental </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/MortuaryBillData/Index"> <img src="@Url.Content("~/Cura/img/xray.svg")" class="icon_img"><br>Mortuary </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/EchoBillData/Index"><img src="@Url.Content("~/Cura/img/echo.svg")" class="icon_img"><br>ECHO </a>
+            </li>
+            <li>
+                <a class="icon_img" href="/AdmitPatient/Advance"><img src="@Url.Content("~/Cura/img/xray.svg")" class="icon_img"><br>Received Advance</a>
+            </li>
+
+        </ul>
     </div>
+
+    @*<div class="row " style="padding:10px;">
+            <div class="col-1">
+                <center> <a class="icon_img" href="/DashboardReception/LabBillingList?IsLabIn=False"><img src="@Url.Content("~/Cura/img/investigation.svg")" height="30px" /><br>Investigation</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="/EchoBillData/Index"><img src="@Url.Content("~/Cura/img/echo.svg")" height="30px" /><br>Echo</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="/XrayBillData/Index"><img src="@Url.Content("~/Cura/img/xray.svg")" height="30px" /> <br>Xray</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="/AdmitPatient/Billing"><img src="@Url.Content("~/Cura/img/inpatient.svg")" height="30px" /><br>InPatient</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/sonography.svg")" height="30px" /><br>Sonography</a></center>
+            </div>
+            <div class="col-1">
+                <center> <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/add-test.svg")" height="30px" /> <br>Ambulance</a></center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />Ecg</a>
+                </center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />OPD</a>
+                </center>
+            </div>  <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />Blood Bank</a>
+                </center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />Physiotherapy</a>
+                </center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />Dental</a>
+                </center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />Mortuary</a>
+                </center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />In-Patient</a>
+                </center>
+            </div>
+            <div class="col-1">
+                <center>
+                    <a class="icon_img" href=""><img src="@Url.Content("~/Cura/img/xray.svg")" height="30" /><br />Received Advance</a>
+                </center>
+            </div>
+
+
+        </div>*@
 </div>
 <div class="container-fluid" style="margin:10px;">
     <!-- Content Row -->
@@ -31,14 +171,29 @@
             <div class="row">
                 <div class="col-md-4">
                     <div class="card shadow mb-4">
-                        <a href="@Url.Content("~/CommonBilling/Index")">
-                            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
-                                    data-target="#New_patient_registration">
-                                    Common Billing
-                                </h6>
-                            </div>
-                        </a>
+                        @if (ViewBag.IsViewCoommonBilling)
+                        {
+                            <a href="@Url.Content("~/CommonBilling/Index")">
+                                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
+                                        data-target="#New_patient_registration">
+                                        Common Billing
+                                    </h6>
+                                </div>
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="#">
+                                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
+                                        data-target="#New_patient_registration">
+                                        Common Billing
+                                    </h6>
+                                </div>
+                            </a>
+                        }
+
                         <div class="card-body">
                             <div class="chart-area">
                                 <canvas id="myAreaChart3"></canvas>
@@ -83,101 +238,100 @@
             </div>
         </div>
         <div class="col-xl-12 col-lg-12">
-                <div class="row">
-                    <div class="col-md-8">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="card">
-                                    <a href="/AdmitPatient/Create">
-                                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                            <h6 class="m-0 font-weight-bold text-primary">In-Patient</h6>
-                                        </div>
-                                    </a>
-                                    <div class="card-body">
-                                        <div class="chart-area">
-                                            <canvas id="patienthistory"></canvas>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <a href="/AdmitPatient/Create">
                                     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                        <h6 class="m-0 font-weight-bold text-primary">Statistic</h6>
+                                        <h6 class="m-0 font-weight-bold text-primary">In-Patient</h6>
                                     </div>
-                                    <div class="card-body">
-                                        <div class="chart-area">
-                                            <canvas id="myPieChart"></canvas>
-                                        </div>
+                                </a>
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="patienthistory"></canvas>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="row" style="padding-top: 15px;">
-                            <div class="col-md-12">
-                                <div class="card shadow">
-                                    <!-- Card Header - Dropdown -->
-                                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                        <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary">Statistic</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-area">
+                                        <canvas id="myPieChart"></canvas>
                                     </div>
-                                    <div class="card-body">
-                                        <div class="border-menu2">
-                                            <div class="row">
-                                                <div class="col-md-11">
-                                                    <div class="form-group" style="display:grid">
-                                                        <select id="deptDropDown_recep" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
-                                                            @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
-                                                            {
-                                                                <option value="@item.DataListItemId">@item.DataListItem</option>
-                                                            }
-                                                        </select>
-                                                        <select id="deptUsers_recep" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
-                                                        <input type="text" class="text-line" id="subject_recep" placeholder="Subject">
-                                                        <textarea placeholder="Type your Message" class="text-line" id="messageBody_recep"></textarea>
-                                                    </div>
-                                                    <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
-                                                        <label style="float: left;"></label>
-                                                        <input style="float:left;" type="file" id="notiFile_recep" />
-                                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="padding-top: 15px;">
+                        <div class="col-md-12">
+                            <div class="card shadow">
+                                <!-- Card Header - Dropdown -->
+                                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary">Messenger</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="border-menu2">
+                                        <div class="row">
+                                            <div class="col-md-11">
+                                                <div class="form-group" style="display:grid">
+                                                    <select id="deptDropDown_recep" class="text-line" style="height: 100px;" multiple="multiple" name="departments[]">
+                                                        @foreach (var item in ViewBag.DepartmentList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                        {
+                                                            <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                        }
+                                                    </select>
+                                                    <select id="deptUsers_recep" class="text-line" multiple="multiple" name="onlineUsers[]"></select>
+                                                    <input type="text" class="text-line" id="subject_recep" placeholder="Subject">
+                                                    <textarea placeholder="Type your Message" class="text-line" id="messageBody_recep"></textarea>
                                                 </div>
+                                                <div class="" style="float:left;border:1px solid; margin-bottom: 0px !important; width:100.6%">
+                                                    <label style="float: left;"></label>
+                                                    <input style="float:left;" type="file" id="notiFile_recep" />
+                                                </div>
+                                            </div>
 
-                                                <div class="col-md-1">
-                                                    <div class="border-menu">
-                                                        <div class="bottom-menu">
-                                                            <div class="row">
-                                                                <div class="add">
-                                                                    <a href="#">
-                                                                        <img src="~/Cura/img/edit.svg" width="20px" alt="add">
-                                                                    </a>
-                                                                </div>
+                                            <div class="col-md-1">
+                                                <div class="border-menu">
+                                                    <div class="bottom-menu">
+                                                        <div class="row">
+                                                            <div class="add">
+                                                                <a href="#">
+                                                                    <img src="~/Cura/img/edit.svg" width="20px" alt="add">
+                                                                </a>
                                                             </div>
-                                                            <div class="row">
-                                                                <div class="add">
-                                                                    <a href="#">
-                                                                        <img src="~/Cura/img/more.svg" width="20px" alt="add">
-                                                                    </a>
-                                                                </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="add">
+                                                                <a href="#">
+                                                                    <img src="~/Cura/img/more.svg" width="20px" alt="add">
+                                                                </a>
                                                             </div>
-                                                            <div class="row">
-                                                                <div class="add">
-                                                                    <a href="#">
-                                                                        <img src="~/Cura/img/delete.svg" width="20px" alt="add">
-                                                                    </a>
-                                                                </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="add">
+                                                                <a href="#">
+                                                                    <img src="~/Cura/img/delete.svg" width="20px" alt="add">
+                                                                </a>
                                                             </div>
-                                                            <div class="row">
-                                                                <div class="add">
-                                                                    <a href="#" id="clearMsg_recep">
-                                                                        <img src="~/Cura/img/close.svg" width="20px" alt="add">
-                                                                    </a>
-                                                                </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="add">
+                                                                <a href="#" id="clearMsg_recep">
+                                                                    <img src="~/Cura/img/close.svg" width="20px" alt="add">
+                                                                </a>
                                                             </div>
-                                                            <div class="row">
-                                                                <div class="add">
-                                                                    <a href="#" id="sendMessage_recep">
-                                                                        <img src="~/Cura/img/sent.svg" width="20px" alt="add">
-                                                                    </a>
-                                                                </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="add">
+                                                                <a href="#" id="sendMessage_recep">
+                                                                    <img src="~/Cura/img/sent.svg" width="20px" alt="add">
+                                                                </a>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -189,14 +343,15 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="card shadow mb-4">
-                            <div class="card-body">
-                                <div id='calendar'></div>
-                            </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-body">
+                            <div id='calendar'></div>
                         </div>
                     </div>
                 </div>
+            </div>
         </div>
     </div>
 </div>

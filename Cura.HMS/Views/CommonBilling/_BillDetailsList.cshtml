@@ -30,6 +30,7 @@
     }
     Amt = Math.Round(Amt, 2);
     receivedAmount = Math.Round(receivedAmount, 2);
+    var IsDiscountReadonly = ViewBag.Role?.ToString().ToLower() == "admin" || ViewBag.Role?.ToString().ToLower() == "superadmin" ? string.Empty : "readonly";
 }
 
 
@@ -48,6 +49,7 @@
                         <th style="text-align:center;">Received Amount</th>
                         <th style="text-align:center;">Discount Amount</th>
                         <th style="text-align:center;">Due Amount</th>
+                        <th style="text-align:center;">Print</th>
                     </tr>
                 </thead>
                 <tbody id="tblBiils">
@@ -71,16 +73,132 @@
                                     <td style="padding:5px;"><input class="form-control text-right" readonly id="TotalAmount_@item.SrNo" value="@item.TotalAmount.GetValueOrDefault().ToString("0.00")" /></td>
                                     <td style="padding:5px;"><input class="form-control text-right" min="0" id="rec_@item.SrNo" onkeyup="updateAmount(@item.SrNo)" style="padding:5px;" value="@item.ReceivedAmount.GetValueOrDefault().ToString("0.00")" readonly /></td>
                                     <td style="padding:5px;"><input class="form-control text-right" id="Discount_@item.SrNo" value="@item.DiscountAmount.GetValueOrDefault().ToString("0.00")" onkeyup="updateDiscount(@item.SrNo)" /></td>
-                                    <td style="padding:5px;"><input class="form-control text-right" readonly id="Due_@item.SrNo" value="@item.DueAmount.GetValueOrDefault().ToString("0.00")" /></td>
+                                    <td style="padding:5px;"><input class="form-control text-right due-input" readonly id="Due_@item.SrNo" value="@item.DueAmount.GetValueOrDefault().ToString("0.00")" /></td>
                                     <td style="padding:5px;display:none;"><input type="text" id="BillNO_@item.SrNo" value="@item.BillNo"></td>
+                                    @if (item.BillNo.Contains("XR"))
+                                    {
+                                        <td style="padding:5px;">
+                                            <a href="/XrayBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+                                    }
+                                    else if (item.BillNo.Contains("Ecg"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/EcgBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("OPD"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/OPDBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("BloodBank"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/BloodBankBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("Physiotherapy"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/PhysiotherapyBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("Dental"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/DentalBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("Mortuary"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/MortuaryBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("ECO"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/EchoBillData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("Lab"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/DashboardReception/PrintBillReportPDF?BillNo=@item.BillNo" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("SN"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/SonographyData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("AMB"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/AmbulanceData/PrintBillReport?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else if (item.BillNo.Contains("PH"))
+                                    {
+
+                                        <td style="padding:5px;">
+                                            <a href="/PharmacySale/PrintPharmacyBillReport?pharmacySaleDetails=@item.Id|false" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+
+                                    }
+                                    else
+                                    {
+                                        <td style="padding:5px;">
+                                            <a href="/admitPatient/BillPrint?id=@item.Id" class=""
+                                               target="_blank"><i class="fa fa-print"></i></a>
+                                        </td>
+                                    }
 
                                 </tr>
                             }
+
+
                             <tr>
                                 <th colspan="5" style="text-align:center"> Settlement </th>
+
                                 <td style="padding:5px;"><input id="totalAmount" class="form-control text-right" min="0" style="padding:5px;" value="@totalAmount.ToString("0.00")" readonly /></td>
                                 <td style="padding:5px;"><input id="totalRecieved" class="form-control text-right" min="0" style="padding:5px;" value="@receivedAmount.ToString("0.00")" onkeyup="CommonBill.ReceivedAmountCheck()" /></td>
-                                <td style="padding:5px;"><input id="totalDiscount" class="form-control text-right" min="0" style="padding:5px;" value="@discountAmount.ToString("0.00")" readonly /></td>
+                                <td style="padding:5px;"><input id="totalDiscount" class="form-control text-right" min="0" style="padding:5px;" value="@discountAmount.ToString("0.00")" @IsDiscountReadonly onkeyup="CommonBill.DiscountAmountCheck()" /></td>
                                 <td style="padding:5px;"><input id="totalDue" class="form-control text-right" type="number" min="0" style="padding:5px;" value="@dueAmount.ToString("0.00")" readonly /></td>
                             </tr>
                             <tr>
@@ -122,4 +240,5 @@
 @section Scripts
     {
     <script src="~/Script/Master/CommonBillingEdit.js?v=1"></script>
+
 }

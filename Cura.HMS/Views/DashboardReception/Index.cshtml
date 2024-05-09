@@ -31,7 +31,7 @@
                 <center> <a class="icon_img" href="/Investigation/AllocatePosition"><img src="@Url.Content("~/Cura/img/position.svg")" height="30px" /> <br>Allocate Position</a></center>
             </div>
             <div class="col-1.5">
-                <center> <a class="icon_img" c><img src="@Url.Content("~/Cura/img/bar-chart.png")" height="30px" /> <br>Disease Statistics</a></center>
+                <center> <a class="icon_img" href="@Url.Content("~/Investigation/DiseaseStatistic")"><img src="@Url.Content("~/Cura/img/bar-chart.png")" height="30px" /> <br>Disease Statistics</a></center>
             </div>
         </div>
     </div>
@@ -416,19 +416,22 @@ else if (((User.Identity.IsAuthenticated && (User.IsInRole("MPMPharmacists") || 
                 </div>
             </div>
         }
-        else if ((User.Identity.IsAuthenticated && (User.IsInRole("Pharmacy") || User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("MPMPharmacists") || User.IsInRole("MPMHospitalPharmacists"))) && ViewBag.Page == "Pharmacy")
+        else if ((User.Identity.IsAuthenticated && (User.IsInRole("Pharmacy") || User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("MPMPharmacists") || User.IsInRole("Store") || User.IsInRole("MPMHospitalPharmacists"))) && ViewBag.Page == "Pharmacy")
         {
             <div class="col-xl-12 col-lg-12">
 
                 <div class="row">
                     @*Billing*@
-                    @if (@Model.Exists(x => x.ItemName.Equals("Billing")) || User.IsInRole("SuperAdmin"))
+                    @if (@Model.Exists(x => x.ItemName.Equals("Billing")) || User.IsInRole("Store") || User.IsInRole("SuperAdmin"))
                     {
+
+                        string url = User.IsInRole("Store") ? "#" : "/PharmacySale/Index";
+
                         <div class="col-md-4">
                             <div class="card shadow mb-4">
                                 <!-- Card Header - Dropdown -->
                                 @*<a href="/Investigation/LabInvestigation">*@
-                                <a href="/PharmacySale/Index">
+                                <a href="@url">
                                     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                                         <h6 class="m-0 font-weight-bold text-primary pointer" data-toggle="modal"
                                             data-target="#New_patient_registration">
@@ -492,7 +495,7 @@ else if (((User.Identity.IsAuthenticated && (User.IsInRole("MPMPharmacists") || 
                     <div class="col-md-8">
                         <div class="row">
                             @*Pharmacy Master*@
-                            @if (@Model.Exists(x => x.ItemName.Equals("PharmacyMaster")) || User.IsInRole("SuperAdmin"))
+                            @if (@Model.Exists(x => x.ItemName.Equals("PharmacyMaster")) || User.IsInRole("Store") || User.IsInRole("SuperAdmin"))
                             {
                                 <div class="col-md-6">
                                     <div class="card">
@@ -667,9 +670,9 @@ else if (((User.Identity.IsAuthenticated && (User.IsInRole("MPMPharmacists") || 
                         <div class="col-md-4">
                             <div class="card shadow mb-4">
                                 <!-- Card Header - Dropdown -->
-                                <a href="#">
+                                <a href="/Billing/report">
                                     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                        <h6 class="m-0 font-weight-bold text-primary">Hospital Billing</h6>
+                                        <h6 class="m-0 font-weight-bold text-primary">Registration Billing</h6>
                                     </div>
                                 </a>
                                 <!-- Card Body -->

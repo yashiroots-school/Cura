@@ -13,5 +13,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public long LabBillId { get; set; }
         public string BillNo { get; set; }
         public Double TestAmount { get; set; }
+        public Nullable<int> Quantity { get; set; }
+        public double DiscountAmount { get; set; }
+        public double ReceivedAmount { get; set; }
+        public double DueAmount { get; set; }
     }
 }

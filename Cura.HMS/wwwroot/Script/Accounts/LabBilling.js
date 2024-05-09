@@ -1,8 +1,8 @@
 ﻿function LoadData() {
-    
+
     $("#tblLabConsutancy").DataTable({
         autoWidth: true,
-        processing: true,
+        processing: false,
         serverSide: true,
         paging: true,
         retrieve: true,
@@ -167,7 +167,7 @@ function saveBilling() {
         }
         var rc = parseFloat($('#EdittxtTAmount').val());
         var ad = parseFloat($('#EdittxtAdvanceAmount1').val());
-        if (rc<ad) {
+        if (rc < ad) {
             alert("Total Amount should not be less to Advance Amount.");
         }
         //if (inPatient == 0) {
@@ -180,7 +180,11 @@ function saveBilling() {
             if ($('#Row_' + i).val() != undefined) {
                 obj = {};
                 obj.TestId = $('#Id_' + i).val();
-                obj.TestAmount = $('#Value_' + i).val();
+                obj.TestAmount = ($('#Value_' + i).val() * $("#txtQuantity").val());
+                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+                obj.DueAmount = parseFloat($('#Due_' + i).val());
+                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+                obj.Quantity = $("#txtQuantity").val();
                 BillItem.push(obj);
             }
         }
@@ -192,29 +196,100 @@ function saveBilling() {
             "TotalAmount": $("#txtTAmount").val(),
             "ReceivedAmount": $("#txtReceivedAmount").val(),
             "DueAmount": $("#txtTotalDue").val(),
+            "DiscountAmount": $("#txtDiscountAmount").val(),
             "DepartmentId": $("#ddlDeptId").val(),
             "DoctorId": $("#txtDoctor").val(),
             "LabBillItems": BillItem,
-            "GrandTotal": $("#txtGrandTotal").val()
+            "GrandTotal": $("#txtGrandTotal").val(),
+            PaymentMode: $('#ddlPaymentMode option:selected').val()
         }
 
         //var data = JSON.stringify(Lab);
-        
+
         $.ajax({
             url: '/DashboardReception/AddLabBill',
             type: 'POST',
             data: Lab,
-            success: function (response) {
-                //PrintBill(response);
-                alert(response)
-                window.location.href = url_LabBillingList;
+            success: function (data) {
+                alert(data.message);
+                window.location.href = "/DashboardReception/PrintBillReportPDF?BillNo=" + data.id;
             }
         });
     }
 }
+
+function sumTableColumn(selector, index) {
+    var sum = 0;
+    $(selector).each(function () {
+        var value = parseFloat($(this).find('td').eq(index).text());
+        sum += isNaN(value) ? 0 : value;
+    });
+    return sum;
+}
+function calculateDiscountAndReceivedAmounts() {
+    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
+        alert("Recived amount should not be greater then Due amount");
+        $("#txtReceivedAmount").val(0);
+
+        return;
+    }
+    var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
+    var totalSettledAmount = 0;
+
+    var receivedTotalAmount = parseNumericValue($('#txtReceivedAmount').val());
+    var remainingReceivedAmount = receivedTotalAmount;
+
+    var totalAmount = sumTableColumn('#tblEchoBill tr', 4);
+
+    // Initialize remaining discount for each iteration
+    var remainingDiscount = totalDiscount;
+
+    $('#tblEchoBill tr').each(function () {
+        var $row = $(this);
+        var itemAmount = parseNumericValue($row.find('td:eq(4)').text());
+        var discountAmount = Math.min(remainingDiscount, itemAmount); // Apply discount to current item
+
+        // Update discount input field
+        $row.find('td:eq(5) input').val(discountAmount.toFixed(2));
+
+        // Calculate the discounted amount for the current item
+        var discountedAmount = itemAmount - discountAmount;
+
+        // Calculate due amount for the current item
+        var calculatedDueAmount = Math.max(0, discountedAmount);
+
+        // Settle received amount against the due amount
+        var settledAmount = Math.min(remainingReceivedAmount, calculatedDueAmount);
+        $row.find('td:eq(6) input').val(settledAmount.toFixed(2));
+        $row.find('td:eq(7) input').val((calculatedDueAmount - settledAmount).toFixed(2));
+
+        // Update remaining received amount and total settled amount
+        remainingReceivedAmount -= settledAmount;
+        totalSettledAmount += settledAmount;
+
+        // Update remaining discount for next iteration
+        remainingDiscount -= discountAmount;
+    });
+
+    // Update UI fields
+    $('#txtTAmount').val(totalAmount.toFixed(2));
+    $('#txtTotalReceivedAmount').val(totalSettledAmount.toFixed(2));
+
+    var grandTotal = totalAmount - (totalDiscount + totalSettledAmount + parseNumericValue($('#txtAdvanceAmount1').val()));
+    $('#txtGrandTotal').val(Math.max(0, grandTotal).toFixed(2));
+    $('#txtTotalDue').val(Math.max(0, grandTotal).toFixed(2));
+}
+function parseNumericValue(text) {
+    if (text.trim() !== '') {
+        return parseFloat(text.trim()) || 0;
+    } else {
+        return 0;
+    }
+}
+
 function SaveReturnAmount() {
-    var totalamt = $('#EchTotalAmt').val();
-    var Returnamt = $('#EchReturnAmt').val();
+    var totalamt = parseFloat($('#EchTotalAmt').val());
+    var Returnamt = parseFloat($('#EchReturnAmt').val());
     var id = $('#EchoBillID_').val();
     if (id == 0 && totalamt == 0 && Returnamt == 0) {
         alert('Something went wrong...');
@@ -391,7 +466,7 @@ $("#ConsultancyType1_1").keyup(function () {
 
 });
 function pages(id) {
-    
+
     $(".pagination").find("li.active").removeClass("active");
     $("#" + id).addClass("active");
 
@@ -419,14 +494,14 @@ function pages(id) {
                     htm += '<tr>';
                     htm += '<td style="padding-left:15px;width:50px;">' + result[i].id + '</td>';
                     htm += '<td style="padding-left:15px;width:140px;">' + result[i].name + '</td>';
-                    htm += '<td style="padding-left:15px;">' + result[i].surname + '</td>';
+                    htm += '<td style="padding-left:15px;">' + (result[i].surname || '') + '</td>';
                     htm += '<td style="padding-left:15px;">' + result[i].cardNo + '</td>';
                     htm += '<td style="padding-left:15px;width:140px;">' + result[i].billNumber + '</td>';
                     htm += '<td style="padding-left:15px;width:140px;">' + result[i].billDate + '</td>';
                     htm += '<td style="padding-left:15px;width:140px;">' + result[i].returnDatetime + '</td>';
                     htm += '<td style="padding-left:15px;width:140px;">' + result[i].totalAmount + '</td>';
                     htm += '<td style="padding-left:15px;width:140px;">' + result[i].returnAmount + '</td>';
-                    htm += '<td style="padding-left:15px;display:none;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].labBillId + '" /></td>';
+                    htm += '<td style="padding-left:15px;display:none;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].totalAmount + '" /></td>';
                     htm += '<td style="padding-left:15px;width:200px;">' + result[i].testNames + '</td>';
                     htm += '<td style="padding-left:15px;width:300px;">';
                     if (isIn == 'false') {
@@ -460,7 +535,7 @@ function pages(id) {
                     }
 
                     htm += '</td > ';
-                    $('#tbLabBill_').append(htm);                                      
+                    $('#tbLabBill_').append(htm);
                 }
             }
         },
@@ -524,14 +599,14 @@ function SearchBillData() {
                     htm += '<tr>';
                     htm += '<td style="padding-left:15px;"  >' + p + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].name + '</td>';
-                    htm += '<td style="padding-left:15px;"  >' + result[i].surname + '</td>';
+                    htm += '<td style="padding-left:15px;"  >' + (result[i].surname || '') + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].cardNo + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].billNumber + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].billDate + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].returnDatetime + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].totalAmount + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].returnAmount + '</td>';
-                    htm += '<td style="display:none;padding-left:15px;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].labBillId + '" /></td>';
+                    htm += '<td style="display:none;padding-left:15px;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].totalAmount + '" /></td>';
                     htm += '<td>' + result[i].testNames + '</td>';
                     htm += '<td style="padding-left:15px;width:300px;">';
                     if (!data1.isInve) {
@@ -539,7 +614,7 @@ function SearchBillData() {
                     } else {
                         htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + result[i].billNumber + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
                     }
-                    
+
                     if (IsIn == "false") {
                         htm += '<span class="print-icon" onclick="GetPrintBill(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
 
@@ -651,7 +726,7 @@ function SearchLabBills() {
     });
 }
 function Showdata() {
-    
+
     $('#exampleModal').modal('show');
     $.ajax({
         url: urlGetdata,
@@ -748,7 +823,7 @@ function SeletedRow(id) {
                 let today = new Date().toLocaleDateString();
                 $('#txtDischargedOn').val(today);
                 $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
-                
+
                 var temp = data[0].inPatient == 1 ? "InPatient" : "OutPatient";
                 $('#txtPatientType').val(temp);
             }
@@ -783,6 +858,12 @@ function DeleteechRecords(id) {
 }
 function addEchoBillItems() {
     var id = $('#ddlEchoDataId').val();
+    var quantity = parseInt($('#txtQuantity').val());
+    if (parseInt($('#txtQuantity').val()) <= 0) {
+        alert("Please enter Qty");
+        return;
+    }
+    var amount = ($('#testvalue').val() * quantity);
     //$.ajax({
     //    url: urlbillecho,
     //    data: { id: id },
@@ -797,8 +878,11 @@ function addEchoBillItems() {
     htm += '<td style="display:none"><input type="textbox" readonly  id="removeid" value="' + r + '"/></td >';
     htm += '<td style="width:50px;text-align:center;">' + r + '</td >';
     htm += '<td style="width:200px;text-align:center;">' + $('#ddlEchoDataId option:selected').text() + '</td >';
-    htm += '<td style="width:200px;text-align:center;">' + $('#testvalue').val() + '</td >';
-    htm += '<td style="width:200px;text-align:center;">' + $('#testvalue').val() + '</td >';
+    htm += '<td style="width:200px;text-align:center;">' + amount + '</td >';
+    htm += '<td style="width:200px;text-align:center;">' + amount + '</td >';
+    htm += '<td  style="width:100px;text-align:center;" ><input type="textbox" class="form-control" readonly  id="Discount_' + r + '"  value=0  /></td >';
+    htm += '<td   style="width:200px;text-align:center;"> <input class="form-control" type="textbox" readonly id="TotalRecived_' + r + '" value=0 /></td >';
+    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly  id="Due_' + r + '"  value=' + amount + '  /></td >';
     htm += '<td style="width:200px;text-align:center;"> <span id="del" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + r + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td >';
     htm += '<td  style="display:none"> <input type="textbox" readonly  id="Name_' + r + '"  value=' + $('#ddlEchoDataId').text() + '  /></td >';
     htm += '<td  style="display:none"> <input type="textbox" readonly  id="Value_' + r + '"  value=' + $('#testvalue').val() + '  /></td >';
@@ -808,12 +892,12 @@ function addEchoBillItems() {
 
     $('#tblEchoBill').append(htm);
 
-    var totalAmount = (parseFloat($('#txtTAmount').val()) + parseFloat($('#testvalue').val()));
+    var totalAmount = (parseFloat($('#txtTAmount').val()) + parseFloat(amount));
     $('#txtTAmount').val(totalAmount);
 
     var grndTotal = (totalAmount + parseFloat($('#txtDiscountAmount').val()) + parseFloat($('#txtAdvanceAmount1').val()));
     $('#txtGrandTotal').val(grndTotal);
-    
+
     $('#txtReceivedAmount').val(0);
     $('#txtTotalDue').val(grndTotal);
     //  }

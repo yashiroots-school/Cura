@@ -3,9 +3,9 @@ var isItemRowEdit = false;
 var EditItemRowNo = 0;
 var ddlDataProductQty
 function AddTable() {
-
     //var ddlDataProductQty = ProductQty();
     if (isItemRowEdit == false) {
+        debugger
         $('#ProductNameError,#QuantityError').text('');
         if ($('#ProductName').val() == "") { $('#ProductNameError').text("Please enter the product name!"); return; }
         else if ($('#Quantity').val() == "" || $('#Quantity').val() == 0) { $('#QuantityError').text("Please enter the quantity!"); return; }

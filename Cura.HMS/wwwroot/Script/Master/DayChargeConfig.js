@@ -28,11 +28,11 @@ $(document).ready(function () {
             event.preventDefault();
         }
 
-        let ratePercentage = $('#RatePercentage').val();
-        if (ratePercentage == '' || ratePercentage == '0') {
-            $('#errorRate').show();
-            event.preventDefault();
-        }
+      // let ratePercentage = $('#RatePercentage').val();
+        //if (ratePercentage == '' || ratePercentage == '0') {
+        //    $('#errorRate').show();
+        //    event.preventDefault();
+        //}
 
         let fromTime = $('#FromTime').val();
         if (ValidateDropdownSelection(fromTime, $('#errorFromTime')) == false)

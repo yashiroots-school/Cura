@@ -2,8 +2,9 @@
     $('#SonographyDataName').attr("readonly", false);
 }
 var r = 0;
+var itemList = [];
 function addSonoBillItems() {
-    
+
     var id = $('#ddlEchoDataId').val();
     $.ajax({
         url: urlbillecho,
@@ -13,6 +14,8 @@ function addSonoBillItems() {
         async: false,
         success: function (result) {
             if (result != null) {
+                const qty = parseInt($('#txtQuantity').val());
+                itemList.push({ Quantity: qty });
                 r++;
                 var htm = "";
                 htm += '<tr id=Row_' + r + '>';
@@ -20,17 +23,21 @@ function addSonoBillItems() {
                 htm += '<td style="width:50px;text-align:center;">' + r + '</td >';
                 htm += '<td style="width:200px;text-align:center;">' + result.name + '</td >';
                 htm += '<td style="width:200px;text-align:center;">' + result.value + '</td >';
-                htm += '<td style="width:200px;text-align:center;"> ' + result.value + '</td >';
+                htm += '<td style="width:200px;text-align:center;">' + qty + '</td >';
+                htm += '<td  style="width:100px;text-align:center;" ><input type="textbox" class="form-control" readonly  id="Discount_' + r + '"  value=0  /></td >';
+                htm += '<td style="width:200px;text-align:center;"> ' + (qty * result.value) + '</td >';
+                htm += '<td   style="width:200px;text-align:center;"> <input class="form-control" type="textbox" readonly id="TotalRecived_' + r + '" value=0 /></td >';
+                htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly  id="Due_' + r + '"  value=' + qty * result.value + '  /></td >';
                 htm += '<td style="width:200px;text-align:center;"> <span id="del" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + r + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td >';
                 htm += '<td  style="display:none"> <input type="textbox" readonly  id="Name_' + r + '"  value=' + result.name + '  /></td >';
-                htm += '<td  style="display:none"> <input type="textbox" readonly  id="Value_' + r + '"  value=' + result.value + '  /></td >';
+                htm += '<td  style="display:none"> <input type="textbox" readonly  id="Value_' + r + '"  value=' + (qty * result.value) + '  /></td >';
                 htm += '<td  style="display:none"> <input type="textbox" readonly id="TotalValue_' + r + '" value=' + result.value + ' /></td >';
                 htm += '<td  style="display:none"> <input type="textbox" readonly id="Id_' + r + '" value=' + result.id + ' /></td >';
                 htm += '</tr>';
-                
+
                 $('#tblEchoBill').append(htm);
 
-                var totalAmount = (parseFloat($('#txtTAmount').val()) + parseFloat(result.value));
+                var totalAmount = parseFloat($('#txtTAmount').val()) + (parseFloat(result.value) * qty);
                 $('#txtTAmount').val(totalAmount);
 
                 var grndTotal = parseFloat(totalAmount + parseFloat($('#txtDiscountAmount').val())) - parseFloat($('#txtAdvanceAmount1').val());
@@ -38,6 +45,7 @@ function addSonoBillItems() {
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
             }
+            calculateDiscountAndReceivedAmounts();
 
         },
         error: function (errormessage) {
@@ -46,7 +54,7 @@ function addSonoBillItems() {
     });
 }
 function UpdateValues() {
-    
+
     var istrue = $('#chkAdvancePayment').is(':checked');
     if (istrue) {
         if ($('#txtAdvanceAmount').val() != "") {
@@ -76,16 +84,73 @@ function UpdateValues() {
         }
     }
 }
-function DueAmountCalculation() {
+function sumTableColumn(selector, index) {
+    var sum = 0;
+    $(selector).each(function () {
+        var value = parseFloat($(this).find('td').eq(index).text());
+        sum += isNaN(value) ? 0 : value;
+    });
+    return sum;
+}
+function calculateDiscountAndReceivedAmounts() {
+    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
+        alert("Recived amount should not be greater then Due amount");
+        $("#txtReceivedAmount").val(0);
 
-    var grnd = $('#txtGrandTotal').val();
-    var updateDueAmount = $('#txtReceivedAmount').val();
-    if (updateDueAmount == "") {
-        $('#txtTotalDue').val(grnd);
         return;
     }
-    var due = parseFloat(grnd) - parseFloat(updateDueAmount)
-    $('#txtTotalDue').val(due);
+    var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
+    var totalSettledAmount = 0;
+
+    var receivedTotalAmount = parseNumericValue($('#txtReceivedAmount').val());
+    var remainingReceivedAmount = receivedTotalAmount;
+
+    var totalAmount = sumTableColumn('#tblEchoBill tr', 6);
+
+    // Initialize remaining discount for each iteration
+    var remainingDiscount = totalDiscount;
+
+    $('#tblEchoBill tr').each(function () {
+        var $row = $(this);
+        var itemAmount = parseNumericValue($row.find('td:eq(6)').text());
+        var discountAmount = Math.min(remainingDiscount, itemAmount); // Apply discount to current item
+
+        // Update discount input field
+        $row.find('td:eq(5) input').val(discountAmount.toFixed(2));
+
+        // Calculate the discounted amount for the current item
+        var discountedAmount = itemAmount - discountAmount;
+
+        // Calculate due amount for the current item
+        var calculatedDueAmount = Math.max(0, discountedAmount);
+
+        // Settle received amount against the due amount
+        var settledAmount = Math.min(remainingReceivedAmount, calculatedDueAmount);
+        $row.find('td:eq(7) input').val(settledAmount.toFixed(2));
+        $row.find('td:eq(8) input').val((calculatedDueAmount - settledAmount).toFixed(2));
+
+        // Update remaining received amount and total settled amount
+        remainingReceivedAmount -= settledAmount;
+        totalSettledAmount += settledAmount;
+
+        // Update remaining discount for next iteration
+        remainingDiscount -= discountAmount;
+    });
+
+    // Update UI fields
+    $('#txtTAmount').val(totalAmount.toFixed(2));
+    $('#txtTotalReceivedAmount').val(totalSettledAmount.toFixed(2));
+
+    var grandTotal = totalAmount - (totalDiscount + totalSettledAmount + parseNumericValue($('#txtAdvanceAmount1').val()));
+    $('#txtGrandTotal').val(Math.max(0, grandTotal).toFixed(2));
+    $('#txtTotalDue').val(Math.max(0, grandTotal).toFixed(2));
+}
+function parseNumericValue(text) {
+    if (text.trim() !== '') {
+        return parseFloat(text.trim()) || 0;
+    } else {
+        return 0;
+    }
 }
 function DeleteechRecords(id) {
     var value = $('#Value_' + id).val();
@@ -109,7 +174,7 @@ function DeleteechRecords(id) {
 
 }
 function getdoctorName() {
-    
+
     var deptid = $('#ddlDeptId').val();
     $.ajax({
         url: url_GetDoctorNameByDept,
@@ -124,14 +189,15 @@ function getdoctorName() {
         }
     });
 }
-function SaveSonographyList() {
+
+function UpdateSonographyList() {
     if ($('#SonographyDataName').val() == "") {
         alert("Please enter the ListName");
         return;
     }
     $.ajax({
-        url: "/SonographyDataList/SaveSonographyList",
-        data: { SonographyDataId: $('#SonographyDataId').val(), SonographyDataName: $('#SonographyDataName').val() },
+        url: url_UpdateProductDetails,
+        data: { EchoListId: $('#EchoListId_').val(), SonographyDataId: $('#SonographyDataId').val(), SonographyDataName: $('#SonographyDataName').val() },
         type: "POST",
         dataType: "json",
         success: function (result) {
@@ -177,8 +243,60 @@ function SaveSonographyListItem() {
     });
 }
 
+function SaveSonographyList() {
+    if ($('#SonographyDataName').val() == "") {
+        alert("Please enter the ListName");
+        return;
+    }
+
+    $.ajax({
+        url: "/SonographyDataList/SaveSonographyList",
+        data: { SonographyDataId: $('#SonographyDataId').val(), SonographyDataName: $('#SonographyDataName').val() },
+        type: "POST",
+        dataType: "json",
+        success: function (result) {
+            alert(result);
+            ClearDataListItem();
+
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
+}
+
+function UpdateSonographyData(dataq) {
+    var data = JSON.parse(dataq);
+    $("#SonographyListId").val(data.SonographyListId);
+    $("#SonographyListName").val(data.SonographyListName);
+    $("#SonographyListId1").val(data.SonographyDataId).trigger('change');
+}
+function DeleteRecords(SonographyListId) {
+
+    var confirmation = confirm("Are you sure you want to delete this record?");
+
+
+    if (confirmation) {
+
+        $.ajax({
+            url: "/SonographyDataList/DeleteRecordsListItem",
+            data: { id: SonographyListId },
+            type: "POST",
+            dataType: "json",
+            success: function (result) {
+                alert(result);
+                ClearDataListItem();
+
+            },
+            error: function (errormessage) {
+                //alert(errormessage.responseText);
+            }
+        });
+    }
+}
+
 function CreateSonographyEchoBill() {
-    
+
     window.location.href = url_CreateNew;
 }
 function ClearDataListItem() {
@@ -196,11 +314,11 @@ function SaveBilling() {
     }
     else {
         var inPatient = $('#txtPatientType').val();
-        var dept = $('#ddlDeptId').val();
-        if (dept == 0) {
-            alert("Please select department!!");
-            return;
-        }
+        //var dept = $('#ddlDeptId').val();
+        //if (dept == 0) {
+        //    alert("Please select department!!");
+        //    return;
+        //}
         //if (inPatient == 0) {
         //    alert("Please select patient type!");
         //    return;
@@ -212,6 +330,10 @@ function SaveBilling() {
             if ($('#Row_' + i).val() != undefined) {
                 obj.XrayDataId = $('#Id_' + i).val();
                 obj.Amount = $('#Value_' + i).val();
+                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+                obj.DueAmount = parseFloat($('#Due_' + i).val());
+                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+                obj.Quantity = itemList[i - 1].Quantity;
                 EchoBillItems.push(obj);
             }
         }
@@ -239,9 +361,10 @@ function SaveBilling() {
             "XrayBillItems": EchoBillItems,
             "AdvanceSummary": AdvanceSummary,
             "PharmacySaleId": $('#PharmacySaleId').val(),
-            "InPatient": $('#txtPatientType').val() == 1 ? true : false,
-            "DepartmentId": dept,
-            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked')
+            "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+            //"DepartmentId": dept,
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            PaymentMode: $('#ddlPaymentMode option:selected').val()
         }
 
         $.ajax({
@@ -250,8 +373,8 @@ function SaveBilling() {
             type: "POST",
             dataType: "json",
             success: function (data) {
-                alert(data);
-                window.location.href = url_ManageEcho;
+                alert(data.message);
+                window.location.href = "/SonographyData/PrintBillReport?id=" + data.id;
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);
@@ -260,7 +383,7 @@ function SaveBilling() {
     }
 }
 function SaveEditXrayBilling() {
-    
+
     if ($('#_txtReceivedAmount').val() == "" || $('#_txtReceivedAmount').val() == 0 || $('#_txtReceivedAmount').val() == undefined) {
         $('#Error').css('display', 'block');
 
@@ -309,8 +432,9 @@ function SaveEditXrayBilling() {
     });
 }
 function SaveReturnAmount() {
-    var totalamt = $('#EchTotalAmt').val();
-    var Returnamt = $('#EchReturnAmt').val();
+    var totalamt = parseFloat($('#EchTotalAmt').val());
+    var Returnamt = parseFloat($('#EchReturnAmt').val());
+
     var id = $('#EchoBillID_').val();
     if (id == 0 && totalamt == 0 && Returnamt == 0) {
         alert('Something went wrong...');
@@ -341,20 +465,20 @@ function SaveReturnAmount() {
         });
     }
 }
-function GetPrint(id) {
+function GetPrint(id, createdBy) {
     if (id != 0) {
         //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
-        window.open("/SonographyData/PrintBillReport?id=" + id);
+        window.open("/SonographyData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
     }
 }
-function PayReturn(id,amount) {
+function PayReturn(id, amount) {
     $('#exampleModal1').modal('show');
     //var amt = $('#TotalAmt_' + id).val();
     $('#EchTotalAmt').val(amount);
     $('#EchoBillID_').val(id);
 }
 function DueAmountCalculation_() {
-    
+
     var grnd = $('#_txtGrandTotal').val();
     var updateDueAmount = $('#_txtReceivedAmount').val();
     if (updateDueAmount == "") {
@@ -365,7 +489,7 @@ function DueAmountCalculation_() {
     $('#_txtTotalDue').val(due);
 }
 function UpdateFeids(r) {
-    
+
     var xrayDataIt = $("#ddlEcho_" + r).val()
     var XrayBillId = $("#XrayBillId_").val();
     $.ajax({
@@ -374,7 +498,7 @@ function UpdateFeids(r) {
         type: "POST",
         dataType: "json",
         success: function (data) {
-            
+
             if (data != null) {
                 var temp = data.split(',');
 
@@ -417,7 +541,7 @@ function GetEditEchhoBill(id) {
         type: "POST",
         dataType: "json",
         success: function (data) {
-            
+
             if (data != null) {
                 if (data.patientRegistration != null || data.patientRegistration != undefined) {
                     $("#EchoName").val(data.patientRegistration.name);
@@ -458,7 +582,7 @@ function GetEditEchhoBill(id) {
                     if (isAdv) {
                         $("#chkAdvancePayment").prop("checked", true)
                         $('#_txtAdvanceAmount1').val(data.patientRegistration.advanceAmount);
-                    } 
+                    }
                 }
                 if (data.xrayBIllItem != null || data.xrayBIllItem != undefined) {
                     r = 0;

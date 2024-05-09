@@ -57,8 +57,8 @@ namespace Cura.HMS.Controllers.Master
                     var rec = _context.Tb_MortuaryBillDataList.Find(id);
                     _context.Tb_MortuaryBillDataList.Remove(rec);
 
-                    var data = _context.Tb_MortuaryBillDataList.Find(rec.MortuaryDataId);
-                    _context.Tb_MortuaryBillDataList.Remove(data);
+                    //var data = _context.Tb_MortuaryBillDataList.Find(rec.MortuaryDataId);
+                    //_context.Tb_MortuaryBillDataList.Remove(data);
 
                     _context.SaveChanges();
 

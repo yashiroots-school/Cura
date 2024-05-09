@@ -82,6 +82,9 @@
 </div>
 @section Scripts
     {
+        <script>
+            var loginUserRoll = '@ViewBag.loginUserRoll.ToString()'
+        </script>
     <script src="@Url.Content("~/Script/Accounts/BillingReport.js")"></script>
     <script type="text/javascript">
         var url_getBillReport = "@Url.Content("~/Billing/GetBillingDetails")";

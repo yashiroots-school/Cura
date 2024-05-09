@@ -237,7 +237,7 @@ namespace Cura.HMS.Controllers
                             Doctor = c.Name,
                             Date = a.BillDate,
                             TotalRecieved = a.ReceivedAmount,
-                            GrandTotal = a.GrandTotalAmount,
+                            GrandTotal = a.TotalAmount,
                             ReturnAmount = a.ReturnAmount,
                             StaffName = d.UserName,
                             ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
@@ -256,7 +256,7 @@ namespace Cura.HMS.Controllers
                         Doctor = c.Name,
                         Date = a.BillDate,
                         TotalRecieved = a.ReceivedAmount,
-                        GrandTotal = a.GrandTotalAmount,
+                        GrandTotal = a.TotalAmount,
                         ReturnAmount = a.ReturnAmount,
                         StaffName = d.UserName,
                         ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()

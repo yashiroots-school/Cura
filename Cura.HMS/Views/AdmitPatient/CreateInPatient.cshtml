@@ -3,19 +3,16 @@
 
 @{
     ViewData["Title"] = "CreateInPatient";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
+    Layout = "_Layout-billing";
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-6">
-            <h3>In-Patient Billing</h3>
-        </div>
-        <div class="col-sm-6">
-            <p class="back-btn"><a href="@Url.Action("Billing", "AdmitPatient")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
-        </div>
+}
+<div class="Customcontainer">
+    <div class="row" style="justify-content: space-between;">
+        <h3>InPatient Billing</h3>
+        <p class="back-btn"><a href="/AdmitPatient/Billing"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
     </div>
 </div>
+
 
 <div class="container">
     <div class="row">
@@ -127,13 +124,37 @@
                     <input type="text" readonly="readonly" id="txtPolicyNumber" class="form-control">
                 </div>
             </div>
+
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Discharged On</label>
-                    <input type="text" readonly="readonly" id="txtDischargedOn" class="form-control">
+                </div>
+                <div class="form-group form-inline">
+                    <input type="checkbox" id="chkdischarge" style="height:20px" class="form-control col-md-1">
+                    <input type="text" readonly="readonly" id="txtDischargedOn" class="form-control col-md-11">
                 </div>
             </div>
 
+        </div>
+        <div class="row" style="border-top: 1px solid #CFC8C8; padding-bottom: 10px;">
+            <div class="col-md-2">
+                <label class="form-group">Department</label>
+                <select id="ddlDeptId" class="form-control" onchange="getdoctorName();">
+                    <option value="0">Select Dpartment</option>
+                    @{
+                        @foreach (CuraHMS.Data.Models.ViewModels.Departments listItem in Model.Department)
+                        {
+                            <option value="@listItem.DeptId">@listItem.DeptName</option>
+                        }
+                    }
+
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-group">Doctor Name</label>
+                <input type="text" readonly class="form-control" id="ddlDoctor" />
+                <input type="hidden" readonly class="form-control" id="ddlDoctorid" />
+            </div>
         </div>
         <br />
         <div class="row" style="border-top: 1px solid #CFC8C8; padding-top: 10px;">
@@ -142,13 +163,13 @@
                 <table class="table table-bordered" id="tblBedTransfers">
                     <thead style="background-color: #3c6b9a; color: white;width: 100% !important;">
                         <tr>
-                            <th>Patient Name</th>
-                            <th>Card Number</th>
-                            <th>Building</th>
                             <th>Room</th>
                             <th>Bed</th>
                             <th>Admitted On</th>
                             <th>Discharged On</th>
+                            <th>Transfer On</th>
+                            <th>Total Hours</th>
+                            <th>Total Days</th>
                             <th>Cost</th>
                         </tr>
                     </thead>
@@ -162,22 +183,37 @@
         <div class="row" style="border-top: 1px solid #CFC8C8; padding-top: 10px;">
             <div class="col-md-5">
                 <div id="divBillingAdvance"></div>
+                Calculate Advanced amount
+                <input type="checkbox" id="chkAdvancedBilling" style="height:20px" class="form-control col-md-1">
             </div>
-            <div class="col-md-2"></div>
-            <div class="col-md-5">
+            <div class="col-md-1">
+            </div>
+            <div class="col-md-3">
                 <h6>Other Charges</h6>
-                <div style="width:60%; float:left;">
-                    <select id="ddlDataListItem" class="form-control">
+                <div class="form-inline">
+                    <select id="ddlDataListItem" class="form-control col-md-12">
                         <option value="0">---Select Data List ---</option>
                         @foreach (Cura.HMS.Viewmodels.InPatient_DataListDTO listItem in Model.DataList)
                         {
                             <option value="@string.Format("{0}__{1}__{2}", listItem.DataListName, listItem.DataListItemValue, (listItem.IsDayBased ? "1" : "0"))">@listItem.DataListName</option>
                         }
                     </select>
+                    @*<input type="text" id="" placeholder="Quantity" class="form-control ml-2 mr-2">
+                        <button class="btn btn-save" onclick="addDataListItem()" type="button" id="btnAdd">Add</button>*@
                 </div>
-                <div style="width:30%; float:right;">
+                @*<div style="width:20%; float:right;">
+                        <button class="btn btn-save" onclick="addDataListItem()" type="button" id="btnAdd">Add</button>
+                    </div>*@
+            </div>
+            <div class="col-md-3">
+                <h6>Quantity</h6>
+                <div class="form-inline">
+                    <input type="text" id="txtquantity" value="1" class="form-control ml-2 mr-2" style="display:none">
                     <button class="btn btn-save" onclick="addDataListItem()" type="button" id="btnAdd">Add</button>
                 </div>
+                @*<div style="width:20%; float:right;">
+                        <button class="btn btn-save" onclick="addDataListItem()" type="button" id="btnAdd">Add</button>
+                    </div>*@
             </div>
         </div>
         @*<div style="padding-top: 40px;">
@@ -223,11 +259,20 @@
                     <tr>
                         <th style="text-align:center; margin:1px">Item</th>
                         <th style="text-align:center; margin:1px">Amount</th>
+                        <th style="text-align:center; margin:1px">Qty</th>
                         <th style="text-align:center; margin:1px">Action</th>
 
                     </tr>
                 </thead>
-                <tbody id="tblDataListCharges"></tbody>
+                <tbody id="tblDataListCharges" class="tblDataListCharges"></tbody>
+                <tfoot>
+                    <tr>
+                        <td style="text-align:center; margin:1px">Bed Charges</td>
+                        <td style="text-align:left; margin:1px;padding-left: 6px;" id="footerTotalCharge">0</td>
+                        <td style="text-align:center;  margin:1px" id="footerQty"><input readonly class='form-control ' /></td>
+                        <td style="text-align:center; margin:1px"><input readonly class='form-control ' /></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
 
@@ -247,10 +292,11 @@
             </div>
             <div class="col-md-3">
                 <div class="form-group">
-                    <label id="lblReceivedAmount" style="padding-right: 15px;" for="txtTotalDue">Receive Amount: </label>
-                    <input type="text" value="0" id="txtReceivedAmount" onkeyup="DueAmountCalculation()" class="form-control" />
+                    <label style="padding-right: 15px;">Discount: </label>
+                    <input type="text" value="0" id="txtDiscount" onkeyup="applyDiscountToDueAmount()" class="form-control" />
                 </div>
             </div>
+
             <div class="col-md-3">
                 <div class="form-group">
                     <label id="lblAmountDue" style="padding-right: 15px;" for="txtTotalDue">Total Amount Due: </label>
@@ -260,10 +306,34 @@
 
         </div>
 
-        <div class="row col-md-12">
-            <div style="margin-left: auto; margin-right: 0;">
-                <button class="btn btn-save" onclick="SaveBilling();" type="button" id="btnSave">Save</button>
+        <div class="row" style="border-top: 1px solid #CFC8C8; padding-top: 10px;">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label style="padding-right: 15px;">Payment Mode:</label>
+                    <select class="form-control" id="txtpaymentmode">
+                        <option>Cash</option>
+                        <option>Online</option>
+                    </select>
+                </div>
             </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label id="lblReceivedAmount" style="padding-right: 15px;" for="txtTotalDue">Receive Amount: </label>
+                    <input type="text" value="0" id="txtReceivedAmount" onkeyup="DueAmountCalculation()" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label style="padding-right: 15px;">Return Amount: </label>
+                    <input type="text" value="0" id="txtReturnAmount" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div style="margin-left: auto; margin-right: 0;">
+                    <button class="btn btn-save" style="margin-top:20px" onclick="SaveBilling();" type="button" id="btnSave">Save</button>
+                </div>
+            </div>
+
         </div>
         <div class="row col-md-12" style="padding-top: 50px;"></div>
     </div>
@@ -300,58 +370,76 @@
                 autoFill: true,
                 select: function (event, ui) {
                     $.ajax({
-                        url: "/HospitalVisit/PatientDetailsNew",
+                        url: "/PharmacySale/GetPatientDetailsByCardNo",
                         type: "POST",
                         dataType: "json",
                         data: { cardno: ui.item.value },
-                        success: function (data) {
-                            if (data.length > 0) {
-                                if (data[0].advanceAmountBalance != null) {
-                                    $('#txtAdvanceAmount').val(data[0].advanceAmountBalance);
+                        success: function (e) {
+
+                            var data = e.patientInfo;
+
+                            if (Object.keys(data).length > 0) {
+
+                                if (data.advAmount != null) {
+                                    $('#txtAdvanceAmount').val(data.advAmount);
                                 }
-                                if (data[0].companyName != null) {
-                                    $('#txtCompany').val(data[0].companyName);
+                                if (data.company != null) {
+                                    $('#txtCompany').val(data.company);
                                 }
-                                if (data[0].address != null) {
-                                    $('#txtInsuranceProvider').val(data[0].address);
+                                if (data.address != null) {
+                                    $('#txtInsuranceProvider').val(data.address);
                                 }
-                                if (data[0].policyNumber != null) {
-                                    $('#txtPolicyNumber').val(data[0].policyNumber);
+                                if (data.policyNumber != null) {
+                                    $('#txtPolicyNumber').val(data.policyNumber);
                                 }
-                                //if (data[0].contactNumber != null) {
-                                //    $('#ContNum').val(data[0].contactNumber);
+                                //if (data.contactNumber != null) {
+                                //    $('#ContNum').val(data.contactNumber);
                                 //}
-                                if (data[0].address != null) {
-                                    $('#txtAddress').val(data[0].address);
+                                if (data.address != null) {
+                                    $('#txtAddress').val(data.address);
                                 }
-                                //if (data[0].careOf != null) {
-                                //    $('#CareOf').val(data[0].careOf);
+                                //if (data.careOf != null) {
+                                //    $('#CareOf').val(data.careOf);
                                 //}
-                                //if (data[0].aadhaarNumber != null) {
-                                //    $('#AadhaarNum').val(data[0].aadhaarNumber)
-                                //    //document.getElementById("AadhaarNum").value = data[0].aadhaarNumber;
+                                //if (data.aadhaarNumber != null) {
+                                //    $('#AadhaarNum').val(data.aadhaarNumber)
+                                //    //document.getElementById("AadhaarNum").value = data.aadhaarNumber;
                                 //}
-                                //if (data[0].patientCategory != null) {
-                                //    $('#ddlPatientCalegory').val(data[0].patientCategory);
+                                //if (data.patientCategory != null) {
+                                //    $('#ddlPatientCalegory').val(data.patientCategory);
                                 //}
-                                if (data[0].patientType != null) {
-                                    $('#txtPatientType').val(data[0].aadhaarNumber);
+                                if (data.patientType != null) {
+                                    $('#txtPatientType').val(data.patientType);
                                 }
-                                //if (data[0].patientType != null) {
-                                //    $('#txtPatientType').val(data[0].aadhaarNumber);
+                                //if (data.patientType != null) {
+                                //    $('#txtPatientType').val(data.aadhaarNumber);
                                 //}
-                                if (data[0].patientRegistrationId != null) {
-                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                                if (data.patientRegistrationId != null) {
+                                    $('#txtPatientRegistrationId').val(data.patientRegistrationId);
                                 }
-                                if (data[0].name != null) {
-                                    $('#txtPatientName').val(data[0].name);
+                                if (data.name != null) {
+                                    $('#txtPatientName').val(data.name);
                                 }
-                                if (data[0].age != null) {
-                                    $('#txtAge').val(data[0].age);
+                                if (data.age != null) {
+                                    $('#txtAge').val(data.age);
                                 }
-                                if (data[0].sex != null) {
-                                    $('#txtSex').val(data[0].sex);
+                                if (data.sex != null) {
+                                    $('#txtSex').val(data.sex);
                                 }
+                                if (data.doctor != null) {
+                                    $('#ddlDoctor').val(data.doctor);
+                                }
+                                if (data.doctorId != null) {
+                                    $('#ddlDoctorid').val(data.doctorId);
+                                }
+                                if (data.departmentId != undefined && data.departmentId != null) {
+                                    $("#ddlDeptId").val(data.departmentId).select2();
+                                }
+                                $('#ddlDeptId').select2('focus')
+                                $('#ddlDeptId').select2('open');
+
+                                $("#chkdischarge").prop("checked", false);
+                                $(".tblDataListCharges").html("");
                                 let today = new Date();
                                 let yyyy = today.getFullYear();
                                 let mm = today.getMonth() + 1; // Months start at 0!
@@ -360,11 +448,12 @@
                                 if (dd < 10) dd = '0' + dd;
                                 if (mm < 10) mm = '0' + mm;
 
-                                let formattedToday = mm + '/' + dd + '/' + yyyy + ' ' + today.getHours().toString().padStart(2, '0') + ":" +
+                                let formattedToday = yyyy + '-' + mm + '-' + dd + ' ' + today.getHours().toString().padStart(2, '0') + ":" +
                                     today.getMinutes().toString().padStart(2, '0') + ":" + today.getSeconds().toString().padStart(2, '0');
                                 $('#txtDischargedOn').val(formattedToday);
                                 document.getElementById("ddlDataListItem").focus();
                                 GetReport();
+
                             }
 
                         }
@@ -376,6 +465,12 @@
 
     <script>
         $("#ddlDataListItem").change(function () {
+            var checkquantityelable = $("#ddlDataListItem").val().charAt($("#ddlDataListItem").val().length - 1);
+            if (checkquantityelable == 1) {
+                $("#txtquantity").css({ "display": "block" });
+            } else {
+                $("#txtquantity").css({ "display": "none" });
+            }
             document.getElementById("btnAdd").focus();
         });
         $('#btnAdd').on("click", function (e) {
@@ -392,53 +487,15 @@
     <script>
         $(document).ready(function () {
             GetReport();
-            var oTable = $("#tblBedTransfers").DataTable();
-        });
-    </script>
-    <script>
-        function GetReport() {
-            var dataclear = document.getElementById('tblBedTransfers_div');
-            dataclear.innerHTML = '&nbsp;';
-            $('#tblBedTransfers_div').append('<table class="table table-bordered" style="width: 100% !important;" id="tblBedTransfers"><thead style="background-color: #3c6b9a; color: white;"><tr><th>Patient Name</th><th>Card Number</th><th>Building</th><th>Room</th><th>Bed</th><th>Admitted On</th><th>Discharged On</th><th>Cost</th></tr></thead><tbody></tbody></table>');
-            otable = document.getElementById('tblBedTransfers');
             var oTable = $("#tblBedTransfers").DataTable({
-                preDrawCallback: function () {
-                    let el = $('div.dataTables_filter label');
-                    if (!el.parent('form').length) {
-                        el.wrapAll('<form action="javascript:void(0);"></form>').parent()
-                            .attr('autocomplete', false)
-                            .attr('autofill', false);
-                    }
-                },
-                autoWidth: true,
-                processing: true,
-                serverSide: true,
-                paging: true,
-                retrieve: true,
-                searching: { regex: true },
-                ajax: {
-                    url: "/AdmitPatient/BedTransferByPatientID?PatientRegistrationId=" + $('#txtPatientRegistrationId').val(),
-                    type: "POST",
-                    contentType: "application/json",
-                    dataType: "json",
-                    data: function (data) {
-                        return JSON.stringify(data);
-                    },
-                    error: function (error) {
-                        alert(error.error);
-                    }
-                },
                 columns: [
-                    { data: "patientName" },
-                    { data: "cardNo" },
-                    { data: "building" },
                     { data: "roomCode" },
                     { data: "bedCode" },
                     {
                         data: "admittedOn",
                         render: function (data) {
                             if (data != null) {
-                                return moment(data).format('DD-MM-YYYY HH:MM:SS');
+                                return moment(data).format('DD/MM/YYYY hh:mm:ss');
                             } else {
                                 return "";
                             }
@@ -448,26 +505,278 @@
                         data: "dischargedOn",
                         render: function (data) {
                             if (data != null) {
-                                return moment(data).format('DD-MM-YYYY HH:MM:SS');
+                                return moment(data).format('DD/MM/YYYY hh:mm:ss');
                             } else {
                                 return "";
                             }
 
                         }
                     },
+                    {
+                        data: "transferOn",
+                        render: function (data) {
+                            if (data != null) {
+                                return moment(data).format('DD/MM/YYYY hh:mm:ss');
+                            } else {
+                                return "";
+                            }
+
+                        }
+                    },
+                    { data: "totalHours" },
+                    { data: "totalDays" },
                     { data: "cost" }
 
-                ]
+                ],
+                "footerCallback": function (row, data, start, end, display) {
+                    var totalamount = 0;
+                    data.forEach(element => {
+                        totalamount += parseFloat(element.cost);
+                    });
+                    $('#footerTotalCharge').html('<input readonly class="form-control" value=' + totalamount + '>');
+                    $('#footerQty').html('<input readonly class="form-control" value="1">');
+                    $('#txtTotalCharge').val(0);
+                    $('#txtTotalCharge').val(parseFloat($('#txtTotalCharge').val()) + parseFloat($('#footerTotalCharge').text()));
+
+                }
             });
-        }
+        });
     </script>
     <script>
-        function DueAmountCalculation() {            
-            var A = parseFloat($('#txtTotalCharge').val());
-            var B = parseFloat($('#txtReceivedAmount').val());
 
-            $('#txtTotalDue').val(parseFloat(A) - parseFloat(B));
+        var gblbeddata = [];
+
+        function GetReport() {
+            var patientRegistrationId = $('#txtPatientRegistrationId').val();
+
+            $.ajax({
+                url: '/AdmitPatient/BedTransferByPatientID',
+                type: 'GET',
+                data: {
+                    PatientRegistrationId: patientRegistrationId
+                },
+                success: function (data) {
+                    gblbeddata = data.data
+                    $('#tblBedTransfers').DataTable().rows.add(data.data).draw();
+                    LoadAdvanceTransactions($('#txtPatientRegistrationId').val());
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while fetching data.');
+                }
+            });
         }
+
+    </script>
+    <script>
+        function DueAmountCalculation() {
+            CalculatePayment();
+            var blcAmunt = 0;
+
+            // Check if the checkbox is checked
+            if ($('#chkAdvancedBilling').is(":checked")) {
+                // If checked, set blcAmunt to the value in #hdnTotalAdvance
+                var advanceValue = $('#hdnTotalAdvance').val();
+                blcAmunt = parseFloat(advanceValue);
+                // If the value is NaN, set it to 0
+                if (isNaN(blcAmunt)) {
+                    blcAmunt = 0;
+                }
+            }
+
+            // Parse the values and handle NaN
+            var totalCharge = parseFloat($('#txtTotalCharge').val());
+            if (isNaN(totalCharge)) {
+                totalCharge = 0;
+            }
+            var receivedAmount = parseFloat($('#txtReceivedAmount').val());
+            if (isNaN(receivedAmount)) {
+                receivedAmount = 0;
+            }
+            var discountAmount = parseFloat($('#txtDiscount').val());
+
+            // Calculate due amount
+            var A = totalCharge - blcAmunt - discountAmount;
+            var B = receivedAmount;
+            var totalDue = A - B;
+
+            // If totalDue is negative, set it to 0 and calculate return amount
+            var returnAmount = 0;
+            if (totalDue < 0) {
+                returnAmount = Math.abs(totalDue);
+                totalDue = 0;
+            }
+
+            // Set the value of #txtTotalDue and #txtReturnAmount, handling NaN
+            if (isNaN(totalDue)) {
+                totalDue = 0;
+            }
+            if (isNaN(returnAmount)) {
+                returnAmount = 0;
+            }
+            $('#txtTotalDue').val(totalDue);
+            $('#txtReturnAmount').val(returnAmount);
+        }
+
+
+        function applyDiscountToDueAmount() {
+
+            // Parse discount value and handle NaN
+            var discountAmount = parseFloat($('#txtDiscount').val());
+            if (isNaN(discountAmount)) {
+                discountAmount = 0;
+            }
+
+            // Calculate due amount
+            var totalDue = parseFloat($('#txtTotalDue').val());
+            if (isNaN(totalDue)) {
+                totalDue = 0;
+            }
+
+            // Deduct discount from due amount
+            totalDue -= discountAmount;
+
+            // If totalDue is negative, set it to 0 and calculate return amount
+            var returnAmount = parseFloat($('#txtReturnAmount').val());
+            if (isNaN(returnAmount)) {
+                returnAmount = 0;
+            }
+
+            if (totalDue < 0) {
+                returnAmount -= Math.abs(totalDue); // Deduct the discount from return amount
+                totalDue = 0;
+                if (returnAmount < 0) {
+                    returnAmount = 0; // Ensure return amount doesn't go negative
+                }
+            }
+
+            $('#txtReturnAmount').val(returnAmount);
+            DueAmountCalculation();
+        }
+
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            $('#chkdischarge').change(function () {
+
+                if (!$(this).is(":checked")) {
+                    $('#chkAdvancedBilling').prop('checked', false);
+                    $('#chkdischarge').prop('readonly', true);
+
+
+                } else {
+                    $('#txtDischargedOn').prop('readonly', false);
+                    $('#chkAdvancedBilling').prop('checked', true);
+                }
+                CaculateBedCost();
+
+            });
+        });
+        function CaculateBedCost() {
+
+            var patientRegistrationId = $('#txtPatientRegistrationId').val();
+
+            $.ajax({
+                url: '/AdmitPatient/BedTransferByPatientID',
+                type: 'GET',
+                data: {
+                    PatientRegistrationId: patientRegistrationId
+                },
+                success: function (data) {
+                    gblbeddata = data.data
+
+                    var table = $('#tblBedTransfers').DataTable();
+                    //table.clear();
+                    // Get all data from the DataTable
+                    var allData = gblbeddata;
+
+                    // Filter the data based on the conditions
+                    var filteredData = allData.filter(function (rowData) {
+                        return (rowData.cost === null || rowData.cost === 0) && (rowData.transferOn === null || rowData.transferOn === 0);
+                    });
+                    if (filteredData.length < 1) {
+                        return false;
+                    }
+
+                    $.ajax({
+                        url: '/AdmitPatient/CalculateBedCostFE',
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {
+                            bedId: filteredData[0].bedID,
+                            fromDate: filteredData[0].admittedOn,
+                            toDate: $('#txtDischargedOn').val()
+                        },
+                        success: function (response) {
+                            var cost = response.cost;
+
+                            // Update allData with the new cost value
+                            var updatedData = allData.map(function (rowData) {
+                                if (rowData.bedID === filteredData[0].bedID && $("#chkdischarge").is(":checked")) {
+                                    // Update cost and transferOn properties for the matching row
+                                    rowData.cost = cost;
+                                    rowData.transferOn = $('#txtDischargedOn').val();
+                                    rowData.totalHours = response.totalHours;
+                                    rowData.totalDays = response.totalDays;
+                                    console.log('Updated row data:', rowData);
+                                } else if (rowData.bedID === filteredData[0].bedID) {
+                                    rowData.cost = 0;
+                                    rowData.transferOn = null;
+                                    rowData.totalHours = 0;
+                                    rowData.totalDays = 0;
+                                }
+                                return rowData;
+                            });
+                            // Update DataTable with the updated data
+                            table.clear().rows.add(updatedData).draw();
+                              CalculatePayment();
+
+
+                        },
+
+                        error: function (xhr, status, error) {
+                            // Handle errors
+                            console.error(error);
+                        }
+                    });
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while fetching data.');
+                }
+            });
+        }
+        $(document).ready(function () {
+            $('#chkAdvancedBilling').change(function () {
+                $('#txtReceivedAmount').val("0");
+
+                CalculatePayment();
+            });
+        });
+        $(document).ready(function () {
+            $.datetimepicker.setDateFormatter({
+                parseDate: function (date, format) {
+                    var d = moment(date, format);
+                    return d.isValid() ? d.toDate() : false;
+                },
+                formatDate: function (date, format) {
+                    return moment(date).format(format);
+                },
+            });
+            $("#txtDischargedOn").datetimepicker({
+                format: 'YYYY-MM-DD HH:mm:ss',
+                //dateFormat: 'YYYY-MM-DD', timeFormat: 'HH:mm:ss',
+                onClose: function (selectedDate) {
+                    $("#txtDischargedOn").datetimepicker("option", "minDate", selectedDate);
+                }
+            }).on('change', function () {
+                CaculateBedCost();
+            });
+        });
+        IsAdmin = '@ViewBag.Role?.ToString().ToLower()' == "admin" || '@ViewBag.Role?.ToString().ToLower()' == "superadmin" ? true : false;
+
     </script>
 }
+
 

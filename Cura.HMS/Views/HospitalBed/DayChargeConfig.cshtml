@@ -50,7 +50,7 @@
                         <span class="failureStyle" id="errorChargeNameExists" style="display:none;">Charge already exists!</span>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-6 d-none">
                     <label>Rate (in %)</label>
                     <div class="form-group">
                         @Html.TextBoxFor(model => model.RatePercentage, new { @class = "form-control", @type = "number", @min = "0", @max = "100" })
@@ -78,7 +78,7 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label>Bed Type</label>
+                    <label>Room Type</label>
                     <div class="form-group">
                         @Html.DropDownListFor(model => model.RoomType, new SelectList(Model.RoomType), "Select", new { @class = "form-control" })
                         <span class="failureStyle" id="errorRoomType" style="display:none;">Please select a bed type!</span>
@@ -102,7 +102,7 @@
                     <thead style="background-color: #3c6b9a; color: white;">
                         <tr>
                             <th>Type of Charge</th>
-                            <th>Rate (in %)</th>
+                            <th>Room Type</th>
                             <th>From Time</th>
                             <th>To Time</th>
                             <th>No. of Hours</th>
@@ -116,11 +116,8 @@
                             <td class="typeOfChargeCls">
                                 @setup.ChargeName
                             </td>
-                            <td>
-                                <input type="number" id="txtRate_@setup.DayChargeConfigurationID" value="@setup.RatePercentage" style="display: none;" />
-                                <input type="hidden" name="hdnDayChargeConfigurationID" value="@setup.DayChargeConfigurationID" />
-                                <label id="lblRate_@setup.DayChargeConfigurationID">@setup.RatePercentage</label>
-                                <span class="failureStyle" id="errorRate_@setup.DayChargeConfigurationID" style="display:none;">Please enter a valid Rate.</span>
+                            <td class="">
+                                @setup.RoomType
                             </td>
                             <td>
                                 @Html.DropDownList("From Time", new SelectList(Model.FromTimeList), "Select", new { @class = "hideControl fromTime", @id = "ddlFromTime_" + @setup.DayChargeConfigurationID })

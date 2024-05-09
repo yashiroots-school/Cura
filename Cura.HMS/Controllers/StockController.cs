@@ -128,6 +128,7 @@ namespace Cura.HMS.Controllers
                 if (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin"))
                 {
                     result = (from m in _context.Tb_StockDetails
+                              where m.ExpiryDate >= DateTime.Now.Date
                               select new StoresModel
                               {
                                   PurchaseOrderItemId = m.PurchaseOrderItemId,
@@ -137,7 +138,7 @@ namespace Cura.HMS.Controllers
                                   BatchStock = m.BatchStock,
                                   ExpiryDate = m.ExpiryDate,
 
-                                  CurrentStock = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderItemId == m.PurchaseOrderItemId).Select(x => x.Quantity).FirstOrDefault(),
+                                  CurrentStock = m.PurchaseUnit - (m.WastageQty ?? 0),
 
                                   StockPosition = _context.Tb_ProductBillDataList.Where(x => x.ProductListId == m.StockPositionId).Select(x => x.ProductListName).FirstOrDefault(),
 
@@ -146,7 +147,7 @@ namespace Cura.HMS.Controllers
                 else
                 {
                     result = (from m in _context.Tb_StockDetails
-                              where m.CreatedBy == loginUserId
+                              where m.CreatedBy == loginUserId && m.ExpiryDate >= DateTime.Now.Date
                               select new StoresModel
                               {
                                   PurchaseOrderItemId = m.PurchaseOrderItemId,
@@ -156,7 +157,7 @@ namespace Cura.HMS.Controllers
                                   BatchStock = m.BatchStock,
                                   ExpiryDate = m.ExpiryDate,
 
-                                  CurrentStock = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderItemId == m.PurchaseOrderItemId).Select(x => x.Quantity).FirstOrDefault(),
+                                  CurrentStock = m.PurchaseUnit - (m.WastageQty ?? 0),
 
                                   StockPosition = _context.Tb_ProductBillDataList.Where(x => x.ProductListId == m.StockPositionId).Select(x => x.ProductListName).FirstOrDefault(),
 
@@ -172,14 +173,16 @@ namespace Cura.HMS.Controllers
                                              select b.ProductListName).FirstOrDefault();
 
                     item.Store_1_Stock = _context.Tb_StoreDetails.Where(x => x.StockId == item.StockId && x.DepartmentStoreId == 3).Select(x => x.TransferQuantity).FirstOrDefault();
-
+                    var wastageQty1 = _context.Tb_StoreDetails.Where(x => x.StockId == item.StockId && x.DepartmentStoreId == 3).Select(x => x.WastageQty).FirstOrDefault() ?? 0;
+                    item.Store_1_Stock = item.Store_1_Stock - wastageQty1;
                     item.Store_2_Position = (from a in _context.Tb_StoreDetails
                                              join b in _context.Tb_ProductBillDataList on a.StorePositionId equals b.ProductListId
                                              where a.DepartmentStoreId == 4 && a.PurchaseOrderItemId == item.PurchaseOrderItemId
                                              select b.ProductListName).FirstOrDefault();
 
                     item.Store_2_Stock = _context.Tb_StoreDetails.Where(x => x.StockId == item.StockId && x.DepartmentStoreId == 4).Select(x => x.TransferQuantity).FirstOrDefault();
-
+                    var wastageQty2 = _context.Tb_StoreDetails.Where(x => x.StockId == item.StockId && x.DepartmentStoreId == 4).Select(x => x.WastageQty).FirstOrDefault() ?? 0;
+                    item.Store_2_Stock = item.Store_2_Stock - wastageQty2;
                 }
 
                 var filteredResultsCount = result.Count();
@@ -212,15 +215,16 @@ namespace Cura.HMS.Controllers
                                   batchDes = m.BatchDes,
                                   BatchStock = m.BatchStock,
                                   expiryDate = Convert.ToDateTime(m.ExpiryDate),
-                                  currentStock = Convert.ToInt32(m.CurrentStock),
+
                                   stockPosition = m.StockPosition,
                                   mPM_PHARMACY_Store = m.Store_1_Stock,
                                   mPM_PHARMACY_Position = m.Store_1_Position,
                                   mPM_HOSPITAL_PHARMACY_Store = m.Store_2_Stock,
                                   mPM_HOSPITAL_PHARMACY_Position = m.Store_2_Position,
+                                  currentStock = Convert.ToInt32(m.CurrentStock) - (m.Store_1_Stock + m.Store_2_Stock),
                               });
 
-                if(searchBy.Length > 0)
+                if (searchBy.Length > 0)
                 {
                     output = output.ToList();
                     //output = output.Where(x => (x.productName.ToUpper().Contains(searchBy.ToUpper()))
@@ -336,53 +340,133 @@ namespace Cura.HMS.Controllers
                 var model = new List<PurchaseOrderItem>();
                 if (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin"))
                 {
-                     model = (from m in _context.Tb_PurchaseOrderItemDetails
-                                 join b in _context.Tb_PurchaseOrderDetails on m.PurchaseOrderId equals b.PurchaseOrderId
-                                 where m.Tb_PurchaseOrderDetails.BillNo != "" && m.Tb_PurchaseOrderDetails.BillNo != null && !purchaseOrderItemIds.Contains(m.PurchaseOrderItemId)
-                                 && (m.BatchNo != null || m.BatchNo == "")
-                                 select new PurchaseOrderItem
-                                 {
-                                     PurchaseOrderItemId = m.PurchaseOrderItemId,
-                                     ProductInformationId = m.ProductInformationId,
-                                     ProductName = m.Tb_ProductInformation.ProductName,
-                                     ProductCode = m.Tb_ProductInformation.ProductCode,
-                                     ItemCode = m.Tb_ProductInformation.ProductCode,
-                                     Quantity = Getuantity(m.Quantity.ToString(), m.FreeQuantity.ToString()),
-                                     UnitPrice = GetCalulate(m.UnitPrice, m.Quantity.ToString(), m.FreeQuantity.ToString()),
-                                     GST = m.GST,
-                                     SGST = m.SGST,
-                                     CGST = m.CGST,
-                                     Amount = m.MRP,
-                                     BatchNo = m.BatchNo,
-                                     ExpiryDate = m.Expiry,
-                                     DiscountAmount = 0,
-                                 }).ToList();
+                    model = (from m in _context.Tb_PurchaseOrderItemDetails
+                             join b in _context.Tb_PurchaseOrderDetails on m.PurchaseOrderId equals b.PurchaseOrderId
+                             where !purchaseOrderItemIds.Contains(m.PurchaseOrderItemId)
+                             && (m.BatchNo != null || m.BatchNo == "")
+                             select new PurchaseOrderItem
+                             {
+                                 PurchaseOrderItemId = m.PurchaseOrderItemId,
+                                 ProductInformationId = m.ProductInformationId,
+                                 ProductName = m.Tb_ProductInformation.ProductName,
+                                 ProductCode = m.Tb_ProductInformation.ProductCode,
+                                 ItemCode = m.Tb_ProductInformation.ProductCode,
+                                 Quantity = Getuantity(m.Quantity.ToString(), m.FreeQuantity.ToString()),
+                                 UnitPrice = GetCalulate(m.UnitPrice, m.Quantity.ToString(), m.FreeQuantity.ToString()),
+                                 GST = m.GST,
+                                 SGST = m.SGST,
+                                 CGST = m.CGST,
+                                 Amount = m.MRP,
+                                 BatchNo = m.BatchNo,
+                                 ExpiryDate = m.Expiry,
+                                 DiscountAmount = 0,
+                                 VendorPrice = m.UnitPrice
+                             }).ToList();
                 }
                 else
                 {
-                     model = (from m in _context.Tb_PurchaseOrderItemDetails
-                                 join b in _context.Tb_PurchaseOrderDetails on m.PurchaseOrderId equals b.PurchaseOrderId
-                                 where b.CreatedBy == loginUserId.ToString() && m.Tb_PurchaseOrderDetails.BillNo != "" && m.Tb_PurchaseOrderDetails.BillNo != null && !purchaseOrderItemIds.Contains(m.PurchaseOrderItemId)
-                                 && (m.BatchNo != null || m.BatchNo == "")
-                              select new PurchaseOrderItem
-                                 {
-                                     PurchaseOrderItemId = m.PurchaseOrderItemId,
-                                     ProductInformationId = m.ProductInformationId,
-                                     ProductName = m.Tb_ProductInformation.ProductName,
-                                     ProductCode = m.Tb_ProductInformation.ProductCode,
-                                     ItemCode = m.Tb_ProductInformation.ProductCode,
-                                     Quantity = Getuantity(m.Quantity.ToString(), m.FreeQuantity.ToString()),
-                                     UnitPrice = GetCalulate(m.UnitPrice, m.Quantity.ToString(), m.FreeQuantity.ToString()),
-                                     GST = m.GST,
-                                     SGST = m.SGST,
-                                     CGST = m.CGST,
-                                     Amount = m.MRP,
-                                     BatchNo = m.BatchNo,
-                                     ExpiryDate = m.Expiry,
-                                     DiscountAmount = 0,
-                                 }).ToList();
+                    model = (from m in _context.Tb_PurchaseOrderItemDetails
+                             join b in _context.Tb_PurchaseOrderDetails on m.PurchaseOrderId equals b.PurchaseOrderId
+                             where b.CreatedBy == loginUserId.ToString() && !purchaseOrderItemIds.Contains(m.PurchaseOrderItemId)
+                             && (m.BatchNo != null || m.BatchNo == "")
+                             select new PurchaseOrderItem
+                             {
+                                 PurchaseOrderItemId = m.PurchaseOrderItemId,
+                                 ProductInformationId = m.ProductInformationId,
+                                 ProductName = m.Tb_ProductInformation.ProductName,
+                                 ProductCode = m.Tb_ProductInformation.ProductCode,
+                                 ItemCode = m.Tb_ProductInformation.ProductCode,
+                                 Quantity = Getuantity(m.Quantity.ToString(), m.FreeQuantity.ToString()),
+                                 UnitPrice = GetCalulate(m.UnitPrice, m.Quantity.ToString(), m.FreeQuantity.ToString()),
+                                 GST = m.GST,
+                                 SGST = m.SGST,
+                                 CGST = m.CGST,
+                                 Amount = m.MRP,
+                                 BatchNo = m.BatchNo,
+                                 ExpiryDate = m.Expiry,
+                                 DiscountAmount = 0,
+                                 VendorPrice = m.UnitPrice
+                             }).ToList();
                 }
-                   
+
+
+                var id = _context.Tb_ProductBillData.Where(a => a.ProductDataName.Contains("Stock")).Select(a => a.ProductDataId).FirstOrDefault();
+
+                var positions = (from a in _context.Tb_ProductBillDataList
+                                 where a.ProductDataId == id
+                                 select new Tb_ProductBillDataList
+                                 {
+                                     ProductListId = a.ProductListId,
+                                     ProductListName = a.ProductListName
+                                 }).ToList();
+                common.PurchaseOrderItem = model;
+                common.Tb_ProductBillDataList = positions;
+                return Json(common);
+            }
+            catch (Exception ex)
+            {
+                return Json("");
+            }
+        }
+        public ActionResult GetOrderItem1()
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoll = GetCurrentUserRole(User);
+                ViewBag.IsTopMenu = "false";
+                var purchaseOrderItemIds = _context.Tb_StockDetails.Select(x => x.PurchaseOrderItemId);
+                var common = new OrderItems();
+                var model = new List<PurchaseOrderItem>();
+                if (loginUserRoll.Equals("SuperAdmin") || loginUserRoll.Equals("Admin"))
+                {
+                    model = (from m in _context.Tb_PurchaseOrderItemDetails
+                             join b in _context.Tb_PurchaseOrderDetails on m.PurchaseOrderId equals b.PurchaseOrderId
+                             where m.Tb_PurchaseOrderDetails.BillNo != "" && m.Tb_PurchaseOrderDetails.BillNo != null && !purchaseOrderItemIds.Contains(m.PurchaseOrderItemId)
+                             && (m.BatchNo != null || m.BatchNo == "")
+                             select new PurchaseOrderItem
+                             {
+                                 PurchaseOrderItemId = m.PurchaseOrderItemId,
+                                 ProductInformationId = m.ProductInformationId,
+                                 ProductName = m.Tb_ProductInformation.ProductName,
+                                 ProductCode = m.Tb_ProductInformation.ProductCode,
+                                 ItemCode = m.Tb_ProductInformation.ProductCode,
+                                 Quantity = Getuantity(m.Quantity.ToString(), m.FreeQuantity.ToString()),
+                                 UnitPrice = m.UnitPrice,
+                                 GST = m.GST,
+                                 SGST = m.SGST,
+                                 CGST = m.CGST,
+                                 Amount = m.MRP,
+                                 BatchNo = m.BatchNo,
+                                 ExpiryDate = m.Expiry,
+                                 DiscountAmount = 0,
+                             }).ToList();
+                }
+                else
+                {
+                    model = (from m in _context.Tb_PurchaseOrderItemDetails
+                             join b in _context.Tb_PurchaseOrderDetails on m.PurchaseOrderId equals b.PurchaseOrderId
+                             where b.CreatedBy == loginUserId.ToString() && m.Tb_PurchaseOrderDetails.BillNo != "" && m.Tb_PurchaseOrderDetails.BillNo != null && !purchaseOrderItemIds.Contains(m.PurchaseOrderItemId)
+                             && (m.BatchNo != null || m.BatchNo == "")
+                             select new PurchaseOrderItem
+                             {
+                                 PurchaseOrderItemId = m.PurchaseOrderItemId,
+                                 ProductInformationId = m.ProductInformationId,
+                                 ProductName = m.Tb_ProductInformation.ProductName,
+                                 ProductCode = m.Tb_ProductInformation.ProductCode,
+                                 ItemCode = m.Tb_ProductInformation.ProductCode,
+                                 Quantity = Getuantity(m.Quantity.ToString(), m.FreeQuantity.ToString()),
+                                 UnitPrice = m.UnitPrice,
+                                 GST = m.GST,
+                                 SGST = m.SGST,
+                                 CGST = m.CGST,
+                                 Amount = m.MRP,
+                                 BatchNo = m.BatchNo,
+                                 ExpiryDate = m.Expiry,
+                                 DiscountAmount = 0,
+                             }).ToList();
+                }
+
 
                 var id = _context.Tb_ProductBillData.Where(a => a.ProductDataName.Contains("Stock")).Select(a => a.ProductDataId).FirstOrDefault();
 
@@ -405,7 +489,7 @@ namespace Cura.HMS.Controllers
         public decimal? GetCalulate(decimal? a, string b, string c)
         {
             decimal? rs = 0;
-            decimal? result =0;
+            decimal? result = 0;
             try
             {
                 result = Getuantity(b, c);
@@ -426,82 +510,143 @@ namespace Cura.HMS.Controllers
             var qu = Convert.ToInt16(temp) + Convert.ToInt16(temp1);
             return qu;
         }
-        public ActionResult GetOrderItemById(int id)
+        public ActionResult GetOrderItemById(string id)
         {
             try
             {
                 ViewBag.IsTopMenu = "false";
-                var OrderItemId = _context.Tb_StockDetails.Where(x => x.StockId == id).SingleOrDefault();
-
                 var commom = new CommonPurchareStore();
-                commom.PurchaseOrderItem = (from m in _context.Tb_PurchaseOrderItemDetails
-                                            where m.PurchaseOrderItemId == OrderItemId.PurchaseOrderItemId
-                                            select new PurchaseOrderItem
-                                            {
-                                                PurchaseOrderItemId = m.PurchaseOrderItemId,
-                                                ProductInformationId = m.ProductInformationId,
-                                                ProductName = m.Tb_ProductInformation.ProductName,
-                                                ProductCode = m.Tb_ProductInformation.ProductCode,
-                                                ItemCode = m.Tb_ProductInformation.ProductCode,
-                                                Quantity = m.Quantity,
-                                                UnitPrice = m.UnitPrice,
-                                                GST = m.GST,
-                                                SGST = m.SGST,
-                                                CGST = m.CGST,
-                                                Amount = m.Amount,
-                                                DiscountAmount = 0,
-                                                //BatchStock = OrderItemId.BatchStock,
-                                                BatchDes = OrderItemId.BatchDes.Trim(),
-                                                ExpiryDate = OrderItemId.ExpiryDate,
-                                                StockId = OrderItemId.StockId
-                                            }).ToList();
+                if (commom.PurchaseOrderItem == null)
+                {
+                    commom.PurchaseOrderItem = new List<PurchaseOrderItem>();
+                }
+                if (commom.Tb_ProductBillDataList == null)
+                {
+                    commom.Tb_ProductBillDataList = new List<Tb_ProductBillDataList>();
+                }
+                var ids = id.Split(',');
+                foreach (var stockId in ids)
+                {
+                    // Parse the stockId to long
+                    if (long.TryParse(stockId, out long idValue))
+                    {
+                        var totalConsumed = _context.Tb_StoreDetails.Where(x => x.StockId == idValue)
+                                                                             .Sum(x => x.TransferQuantity);
+                        var poItems = (from stock in _context.Tb_StockDetails
+                                       join poItem in _context.Tb_PurchaseOrderItemDetails
+                                       on stock.PurchaseOrderItemId equals poItem.PurchaseOrderItemId
+                                       where stock.StockId == idValue
+                                       select new PurchaseOrderItem
+                                       {
+                                           PurchaseOrderItemId = poItem.PurchaseOrderItemId,
+                                           ProductInformationId = poItem.ProductInformationId,
+                                           ProductName = poItem.Tb_ProductInformation.ProductName,
+                                           ProductCode = poItem.Tb_ProductInformation.ProductCode,
+                                           ItemCode = poItem.Tb_ProductInformation.ProductCode,
+                                           Quantity = stock.PurchaseUnit - totalConsumed,
+                                           UnitPrice = poItem.UnitPrice,
+                                           MRP = poItem.MRP,
+                                           GST = poItem.GST,
+                                           SGST = poItem.SGST,
+                                           CGST = poItem.CGST,
+                                           Amount = poItem.Amount,
+                                           DiscountAmount = 0,
+                                           BatchDes = stock.BatchDes.Trim(),
+                                           ExpiryDate = stock.ExpiryDate,
+                                           StockId = stock.StockId,
+                                           SaleUnit = stock.SaleUnit
+                                       }).ToList();
 
-                commom.Tb_ProductBillDataList = _context.Tb_ProductBillDataList.Where(x => x.ProductDataId == 6).ToList();
+                        commom.PurchaseOrderItem.AddRange(poItems);
+                        commom.Tb_ProductBillDataList.AddRange(_context.Tb_ProductBillDataList.ToList());
+                    }
 
-                commom.Tb_ProductBillDataList = _context.Tb_ProductBillDataList.ToList();
-
+                }
                 return Json(commom);
+
             }
+
             catch (Exception ex)
             {
                 return Json("");
             }
         }
 
-        public ActionResult GetEditStock(long id)
+        public ActionResult GetEditStock(long id, int storeId)
         {
             try
             {
                 ViewBag.IsTopMenu = "false";
-                var model = (from m in _context.Tb_StockDetails
-                             where m.StockId == id
-                             select new
-                             //select new PurchaseOrderItem
-                             {
-                                 StockId = m.StockId,
-                                 PurchaseOrderItemId = m.PurchaseOrderItemId.Value,
-                                 ProductInformationId = m.ProductInformationId,
-                                 ProductName = m.Tb_ProductInformation.ProductName,
-                                 ProductCode = m.Tb_ProductInformation.ProductCode,
-                                 ItemCode = m.Tb_ProductInformation.ProductCode,
-                                 Quantity = m.PurchaseUnit,
-                                 UnitPrice = m.PurchasePrice,
-                                 GST = m.GST,
-                                 SGST = m.SGST,
-                                 CGST = m.CGST,
-                                 Amount = 0,
-                                 DiscountAmount = 0,
-                                 m.BatchDes,
-                                 m.BatchStock,
-                                 m.ExpiryDate,
-                                 m.SalePrice,
-                                 m.MRP,
-                                 m.SaleUnit,
-                                 m.PurchasePrice,
-                                 m.PurchaseUnit,
-                                 m.StockPositionId
-                             }).ToList();
-                return Json(model);
+                if (storeId <= 0)
+                {
+                    var totalConsumed = _context.Tb_StoreDetails.Where(x => x.StockId == id).Sum(x => x.TransferQuantity);
+                    var model = (from m in _context.Tb_StockDetails
+                                 where m.StockId == id
+                                 select new
+                                 //select new PurchaseOrderItem
+                                 {
+                                     StockId = m.StockId,
+                                     PurchaseOrderItemId = m.PurchaseOrderItemId.Value,
+                                     ProductInformationId = m.ProductInformationId,
+                                     ProductName = m.Tb_ProductInformation.ProductName,
+                                     ProductCode = m.Tb_ProductInformation.ProductCode,
+                                     ItemCode = m.Tb_ProductInformation.ProductCode,
+                                     Quantity = m.PurchaseUnit - totalConsumed,
+                                     UnitPrice = m.PurchasePrice,
+                                     GST = m.GST,
+                                     SGST = m.SGST,
+                                     CGST = m.CGST,
+                                     Amount = 0,
+                                     DiscountAmount = 0,
+                                     m.BatchDes,
+                                     m.BatchStock,
+                                     m.ExpiryDate,
+                                     m.SalePrice,
+                                     m.MRP,
+                                     m.SaleUnit,
+                                     m.PurchasePrice,
+                                     m.PurchaseUnit,
+                                     m.StockPositionId,
+                                     m.WastageQty,
+                                     m.ReasonOfWastage
+                                 }).ToList();
+                    return Json(model);
+                }
+                else
+                {
+                    var model = (from m in _context.Tb_StoreDetails
+                                 join n in _context.Tb_StoreDetails on m.StockId equals n.StockId
+                                 where m.StockId == id && m.DepartmentStoreId == storeId
+                                 select new
+                                 //select new PurchaseOrderItem
+                                 {
+                                     StockId = m.StockId,
+                                     PurchaseOrderItemId = m.PurchaseOrderItemId.Value,
+                                     ProductInformationId = m.ProductInformationId,
+                                     ProductName = m.Tb_ProductInformation.ProductName,
+                                     ProductCode = m.Tb_ProductInformation.ProductCode,
+                                     ItemCode = m.Tb_ProductInformation.ProductCode,
+                                     Quantity = n.TransferQuantity,
+                                     UnitPrice = m.PurchasePrice,
+                                     GST = m.GST,
+                                     SGST = m.SGST,
+                                     CGST = m.CGST,
+                                     Amount = 0,
+                                     DiscountAmount = 0,
+                                     m.BatchDes,
+                                     m.BatchStock,
+                                     m.ExpiryDate,
+                                     m.SalePrice,
+                                     m.MRP,
+                                     m.SaleUnit,
+                                     m.PurchasePrice,
+                                     m.PurchaseUnit,
+                                     m.WastageQty,
+                                     m.ReasonOfWastage
+                                 }).ToList();
+                    return Json(model);
+                }
+
             }
             catch (Exception ex)
             {
@@ -579,7 +724,7 @@ namespace Cura.HMS.Controllers
                     obj.PurchasePrice = model[i].PurchasePrice;
                     obj.PurchaseUnit = model[i].PurchaseUnit;
 
-                    if(obj != null && obj.StockPositionId != null && obj.StockPositionId != 0)
+                    if (obj != null && obj.StockPositionId != null && obj.StockPositionId != 0)
                         obj.StockPositionId = obj.StockPositionId;
                     else
                         obj.StockPositionId = model[i].StockPositionId;
@@ -607,6 +752,68 @@ namespace Cura.HMS.Controllers
                 return Json("Error");
             }
         }
+        [HttpPost]
+        public JsonResult UpdateData(int StockId, int batchStock, int WastageQty, string ReasonWastage, int DepartmentStoreId, int poItemId)
+        {
+
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                bool needtransaction = false;
+
+                if (DepartmentStoreId <= 0)
+                {
+                    var data = _context.Tb_StockDetails.Where(e => e.StockId == StockId).FirstOrDefault();
+                    if (data == null)
+                    {
+                        return Json("No data found for the provided parameters.");
+                    }
+                    if (data.WastageQty != WastageQty)
+                        needtransaction = true;
+                    data.WastageQty = WastageQty;
+                    data.ReasonOfWastage = ReasonWastage;
+                }
+                else
+                {
+                    var data = _context.Tb_StoreDetails.Where(e => e.StockId == StockId && e.DepartmentStoreId == DepartmentStoreId).FirstOrDefault();
+                    if (data == null)
+                    {
+                        return Json("No data found for the provided parameters.");
+                    }
+                    if (data.WastageQty != WastageQty)
+                        needtransaction = true;
+                    data.WastageQty = WastageQty;
+                    data.ReasonOfWastage = ReasonWastage;
+
+                }
+                if (needtransaction)
+                {
+                    // Insert into WastageTransaction table
+                    var wastageTransaction = new WastageTransaction
+                    {
+                        StoreId = DepartmentStoreId,
+                        WastageQty = WastageQty,
+                        WastageDate = DateTime.Now.Date,
+                        CreatedBy = loginUserId.ToString(),
+                        ReasonOfWastage = ReasonWastage,
+                        PoItemId = poItemId,
+                        StockId = StockId
+                    };
+
+                    _context.WastageTransaction.Add(wastageTransaction);
+                }
+
+                // Save changes to the database
+                _context.SaveChanges();
+
+                return Json("Stock updated Successfully!");
+
+            }
+            catch (Exception ex)
+            {
+                return Json("Error -" + ex.InnerException.Message);
+            }
+        }
 
         public JsonResult SaveDataIntoStoreSaveDepartmentStoreData(List<StoreModel> model)
         {
@@ -615,7 +822,7 @@ namespace Cura.HMS.Controllers
                 var loginUserId = GetCurrentUserId(_userManager);
                 for (int i = 0; i < model.Count; i++)
                 {
-                    var IsPresent = _context.Tb_StoreDetails.Any(x => x.StockId == model[i].StockId.Value & x.DepartmentStoreId ==model[i].DepartmentStoreId);
+                    var IsPresent = _context.Tb_StoreDetails.Any(x => x.StockId == model[i].StockId.Value & x.DepartmentStoreId == model[i].DepartmentStoreId);
                     var obj = new Tb_StoreDetails();
                     if (IsPresent)
                     {
@@ -653,11 +860,11 @@ namespace Cura.HMS.Controllers
                     }
                     _context.SaveChanges();
 
-                    Tb_PurchaseOrderItemDetails objitem = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderItemId == model[i].PurchaseOrderItemId.Value).SingleOrDefault();
-                    objitem.Quantity = objitem.Quantity - model[i].TransferQuantity;
+                    //Tb_PurchaseOrderItemDetails objitem = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderItemId == model[i].PurchaseOrderItemId.Value).SingleOrDefault();
+                    //objitem.Quantity = objitem.Quantity - model[i].TransferQuantity;
 
-                    _context.Tb_PurchaseOrderItemDetails.Update(objitem);
-                    _context.SaveChanges();
+                    //_context.Tb_PurchaseOrderItemDetails.Update(objitem);
+                    //_context.SaveChanges();
                 }
 
                 return Json("Record Inserted Successfully!");
@@ -863,7 +1070,7 @@ namespace Cura.HMS.Controllers
             try
             {
                 var tb = new List<Tb_StoreDataList>();
-                
+
                 var data = _context.Tb_DepartmentStore.Select(s => s.StoreId).Distinct().ToList();
 
                 //if(DepartmentStoreId != 0)
@@ -871,7 +1078,7 @@ namespace Cura.HMS.Controllers
                 foreach (var item in data)
                 {
                     var stores = _context.Tb_StoreDataList.Where(a => a.StoreId == item).FirstOrDefault();
-                    if(stores != null)
+                    if (stores != null)
                         tb.Add(stores);
                 }
 

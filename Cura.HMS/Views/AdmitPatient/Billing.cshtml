@@ -13,14 +13,21 @@
     .table.al {
         padding-top: 50px;
     }
+
+    .print-icon {
+        cursor: pointer;
+    }
 </style>
+
 <div class="border" style="padding-bottom:30px; padding-top:50px;">
+    
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
                 <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
-            </div>
-        </div>
+        @*<p class="back-btn"><a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>*@
+    </div>
+</div>
         <div class="row" style="padding-top: 15px;">
 
             <input type="text" id="IsEdit" value="@ViewBag.IsEdit" hidden class="form-control" placeholder="">
@@ -340,7 +347,7 @@
 
 
     </script>
-    
+
     <script type="text/javascript">
         var url_CreateNew = '@Url.Content("~/AdmitPatient/CreateInPatient/")';
     </script>
@@ -363,7 +370,7 @@
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Invoice No</th><th class="al">BillDate</th><th class="al">Patient Name</th><th class="al">CardNo</th><th class="al">Total Charges</th><th class="al">Total Advance Received</th><th class="al">Total Advance Adjusted</th><th class="al">Total Amount Paid</th><th class="al">Total Amount Returned</th><th class="al">Grand Total</th><th class="al">CreatedBy</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
+            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Invoice No</th><th class="al">BillDate</th><th class="al">Patient Name</th><th class="al">CardNo</th><th class="al">CreatedBy</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblPOReport');
             var oTable = $("#tblPOReport").DataTable({
                 preDrawCallback: function () {
@@ -400,33 +407,79 @@
                     { data: "billDate" },
                     { data: "patientName" },
                     { data: "cardNo" },
-                    { data: "totalCharges" },
-                    { data: "totalAdvanceReceived" },
-                    { data: "totalAdvanceAdjusted" },
-                    { data: "totalAmountPaid" },
-                    { data: "totalAmountReturned" },
-                    { data: "grandTotal" },
                     { data: "createdBy" },
                     {
                         data: "invoiceNo",
                         render: function (data, type, row) {
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
-                                htm += '<span class="print-icon" onclick="GetPrint(' + row.invoiceNo + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
-                                return htm;
+                                htm += '<span class="print-icon" onclick="GetPrintinvoice(' + row.invoiceNo + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="GetPrintinvoice1(' + row.invoiceNo + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.totalAmountPaid != 0 && row.totalAmountReturned == 0) {
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.invoiceNo + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
-                                    return htm;
+                                    //            return htm;
                                 }
+                            }
+                            if ($('#IsView').val() == 'value') {
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.invoiceNo + ')"><img src="/Cura/img/cancel.png" alt="View Image" height="15px;"></span>';
+                                //         return htm;
                             }
                             return htm;
 
                         }
+
                     }
                 ]
             });
+        }
+        function GetPrintinvoice(id) {
+            // Construct the URL with the id parameter
+            const url = "/admitPatient/BillPrint?id=" + id;
+
+            // Redirect the user to the new URL
+            window.location.replace(url);
+        }
+        function GetPrintinvoice1(id) {
+            // Construct the URL with the id parameter
+            const url = "/admitPatient/BillPrintitems?id=" + id;
+
+            // Redirect the user to the new URL
+            window.location.replace(url);
+        }
+
+        function CancelBill(InvNumber) {
+            var confirmed = confirm('Are you sure you want to cancel the billing?');
+            if (confirmed) {
+                $.ajax({
+                    url: '/AdmitPatient/CancelBilling',
+                    type: 'POST',
+                    data: { invoiceNo: InvNumber },
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.success === 'true') {
+                            alert('Billing canceled successfully.');
+                            location.reload();
+                        } else {
+                            alert('Cancellation failed:', response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle error
+                        console.error('Error:', error);
+                        alert('An error occurred while canceling billing.');
+                    }
+                });
+
+            }
+        }
+        function GetPrint(InvNumber) {
+            window.open("/AdmitPatient/GetPatientBillingSummaryPrint?id=" + InvNumber)
+        }
+        function GetPrintSingle(InvNumber) {
+            window.open("/AdmitPatient/GetPatientBillingSummaryPrint?id=" + InvNumber)
         }
     </script>
     <script>

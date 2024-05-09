@@ -44,8 +44,8 @@ function LoadData() {
                     }
                     else {
                         var IsPremssion = permissions.filter(x => x.SubModuleName == 'PharmacyMaster' && x.ModuleName == 'Pharmacy');
-                        var IsEdit = IsPremssion == undefined ? false : (IsPremssion[0].Edit ? true : false);
-                        var IsDelete = IsPremssion == undefined ? false : (IsPremssion[0].Delete ? true : false);
+                        var IsEdit = IsPremssion.length == 0 ? false : (IsPremssion[0].Edit ? true : false);
+                        var IsDelete = IsPremssion.length == 0 ? false : (IsPremssion[0].Delete ? true : false);
 
                         var html = '';
                         if (IsEdit) {
@@ -71,7 +71,7 @@ function getPemissions() {
         url: "/DashboardReception/GetPermissions",
         type: "POST",
         success: function (result) {
-            
+
             for (var i = 0; i < result.length; i++) {
                 obj = {};
                 obj.RoleId = result[i].roleId;
@@ -99,7 +99,7 @@ function GoBack() {
 }
 
 function SaveData() {
-    
+
     if ($('#ProductCode').val() == "") {
         alert("please enter ProductCode");
         return;
@@ -163,7 +163,7 @@ function SaveData() {
             IsGiftRemarksproducts: $('#IsGiftRemarksproducts').val(),
             AcceptRangeForSerialNumber: $('#AcceptRangeForSerialNumber').val(),
             OrderType: $('#OrderType').val(),
-            ScheduleId:$('#ddlSchedule').val()
+            ScheduleId: $('#ddlSchedule').val()
         },
         type: "POST",
         dataType: "json",

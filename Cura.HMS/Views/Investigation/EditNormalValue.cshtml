@@ -3,7 +3,7 @@
     ViewData["Title"] = "EditNormalValue";
 }
 
-<center><h3>Edit Normal Vlaues</h3></center>
+<center><h3>Edit Normal Values</h3></center>
 <div class="col-6.5" style="padding:30px;">
     <div class="border">
         <div class="container" style="padding:20px;">
@@ -13,7 +13,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Test Name</label>
-                                <input readonly class="form-control" id="InvestigationListId" value="@ViewBag.Testid" />
+                                <input  class="form-control" id="InvestigationListId" value="@ViewBag.Testid" />
                                 @*<select id="InvestigationListId" class="form-control" id="Tests">
                                         @foreach (var item in ViewBag.InvestigationData as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
                                         {
@@ -31,7 +31,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Test Parameter</label>
-                                <input readonly id="InvestigationListItem" class="form-control" id="txtTestParam" value="@ViewBag.InvestigationListItem" />
+                                <input  id="InvestigationListItem" class="form-control" id="txtTestParam" value="@ViewBag.InvestigationListItem" />
                                 <input id="txtTestPara" class="form-control" value="@ViewBag.InvestigationDataId" style="display:none;" />
                             </div>
                         </div>
@@ -84,7 +84,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Unit</label>
-                                <input id="Unit" readonly class="form-control" id="txtunit" value="@ViewBag.Unit" />
+                                <input id="Unit"  class="form-control" id="txtunit" value="@ViewBag.Unit" />
                             </div>
                         </div>
                     </div>
@@ -129,8 +129,8 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Category Name</label>
-                                <input readonly class="form-control" id="InvestigationCategory" value="@ViewBag.InvestigationCategoryId" />
-                                @*<select class="form-control" id="InvestigationCategory">
+                                @*<input  class="form-control" id="InvestigationCategory" value="@ViewBag.InvestigationCategoryId" />*@
+                                <select class="form-control" id="InvestigationCategory">
                                         @foreach (var item in ViewBag.InvestigationCategory as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationCategory>)
                                         {
                                             if (@ViewBag.InvestigationCategoryId == item.InvestigationCategoryId)
@@ -143,13 +143,13 @@
                                             }
 
                                         }
-                                    </select>*@
+                                    </select>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>Negative Value</label>
-                                <input readonly class="form-control" id="txtNeg" value="@ViewBag.NegativeValue" />
+                                <input  class="form-control" id="txtNeg" value="@ViewBag.NegativeValue" />
                             </div>
                         </div>
                     </div>

@@ -22,7 +22,9 @@
         type: "POST",
         dataType: "json",
         success: function (result) {
-            alert("Record saved successfully.");
+            if (result.success) {
+                alert(result.message)
+            }
             window.location.reload();
         },
         error: function (errormessage) {
@@ -99,7 +101,10 @@ function LoadTblInvestigationListItem() {
             dataType: "json",
             data: function (data) {
                 return JSON.stringify(data);
-            }
+            },
+            error: function (data) {
+                alert()
+            },
         },
         columns: [
             { data: "tb_InvestigationData.investigationListId" },
@@ -109,7 +114,7 @@ function LoadTblInvestigationListItem() {
             {
                 data: "normalValue",
                 render: function (data, type, dataToSet) {
-                    
+                    debugger
                     var temp = '';
                     var tc = '';
                     temp = dataToSet.normalValue;

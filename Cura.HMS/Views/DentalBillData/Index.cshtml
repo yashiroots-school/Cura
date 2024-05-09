@@ -13,7 +13,7 @@
     }*@
 <style>
     .al {
-        text-align: center;
+        text-align: left;
     }
 
     .table.al {
@@ -22,16 +22,17 @@
 </style>
 
 <div class="border" style="padding-bottom:20px; padding-top:50px;">
+    
     <div class="container">
-        <div class="row">
-            <div class="col-md-6">
+            <div class="row">
+                <div class="col-md-6">
 
-            </div>
-            <div class="col-sm-6">
-                <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                </div>
+                <div class="col-sm-6">
+                    <p class="back-btn"><a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                </div>
             </div>
         </div>
-    </div>
 
     <div class="container">
         <div class="container">
@@ -94,7 +95,7 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblPOReport_div">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visit No</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>
+                    <table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>
                 </div><!-- col-msx-12  closed -->
             </div>
 
@@ -187,14 +188,14 @@
                                         <input type="text" value="" readonly="readonly" id="EchotxtPatientType" class="form-control" />
                                     </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <label>Department</label>
-                                    <input type="text" readonly class="form-control" id="EchotxDEPT" />
-                                </div>
-                                <div class="col-md-2">
-                                    <label>Doctor Name</label>
-                                    <input type="text" readonly class="form-control" id="EchotxtDoctor" />
-                                </div>
+                                @*<div class="col-md-2">
+                                        <label>Department</label>
+                                        <input type="text" readonly class="form-control" id="EchotxDEPT" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label>Doctor Name</label>
+                                        <input type="text" readonly class="form-control" id="EchotxtDoctor" />
+                                    </div>*@
                             </div>
                             <div class="row" style="border-top: 1px solid #CFC8C8;">
                                 <div class="col-md-8">
@@ -312,7 +313,28 @@
         function GetPrintMain() {
             window.open("/DentalBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
         }
+        function CancelBill(id, task) {
+            if (confirm("Are you sure you want to cancel this bill?")) {
+                var data = {
+                    billid: id,
+                    name: task
+                };
 
+                $.ajax({
+                    url: '/CommonBilling/CancelBill',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: data,
+                    success: function (response) {
+                        alert(response);
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Error canceling bill:', error);
+                    }
+                });
+            }
+        }
     </script>
 
     <script src="@Url.Content("~/Script/Master/DentalBill.js")"></script>
@@ -344,7 +366,7 @@
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visit No</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
+            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblPOReport');
             var oTable = $("#tblPOReport").DataTable({
                 preDrawCallback: function () {
@@ -383,18 +405,22 @@
                     { data: "billNo" },
                     { data: "dept" },
                     { data: "doctor" },
+                    { data: "createdBy" },
                     {
                         data: "bloodBankBillId",
                         render: function (data, type, row) {
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
-                                htm += '<span class="print-icon" onclick="GetPrint(' + row.dentalBillId + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.dentalBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.amount != 0 && row.returnAmount == 0) {
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.dentalBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
                                 }
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.dentalBillId + ', \'Tb_DentalBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+
                             }
+                            console.log(htm);
                             return htm;
                         }
                     }

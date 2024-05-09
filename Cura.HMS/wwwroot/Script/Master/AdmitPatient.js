@@ -26,7 +26,7 @@
     document.getElementById("AdmitDate").value = outputDate;
 }
 function saveBilling() {
-    $("#btnSave").css('display', 'none');
+  
     var Name = $("#txtPatientName").val();
     var CardNo = $("#CardNo").val();
     var Gender = "";
@@ -39,7 +39,7 @@ function saveBilling() {
     if ($('#Other').is(":checked") == true) {
         Gender = "Other";
     }
-    
+
     var Age = $("#age").val();
     var Department = $("#Department option:selected").val();
     var Doctor = $("#Doctor option:selected").val();
@@ -51,7 +51,7 @@ function saveBilling() {
     var patientRegistrationId = $("#txtPatientRegistrationId").val();
     var language = $('#language option:selected').val();
     var roomNo = $('#RoomNo').val();
-    var contactNum = $("#ContNum").val();  
+    var contactNum = $("#ContNum").val();
     var careOf = $("#CareOf").val();
     var aadhar = $("#AadhaarNum").val();
     var address = $("#Address").val();
@@ -59,7 +59,15 @@ function saveBilling() {
     let insurance = $('#Insurance').val();
     let policyNumber = $('#policynumber').val();
     let title = $("#Title").val();
-
+    if (CardNo == "" || CardNo == undefined) {
+        alert("Please Select Card No");
+        return;
+    }
+    if (SelectBed == "" || SelectBed == undefined) {
+        alert("Please Select Bed");
+        return;
+    }
+    $("#btnSave").css('display', 'none');
     $.ajax({
         url: '/AdmitPatient/AddAdmitPatient',
         data: {
@@ -71,7 +79,7 @@ function saveBilling() {
         dataType: "json",
         success: function (result) {
             window.location.reload();
-            alert("Data Saved Successfully");
+            alert(result);
         },
         error: function (errormessage) {
 

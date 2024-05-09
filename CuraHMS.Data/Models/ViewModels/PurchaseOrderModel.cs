@@ -15,6 +15,7 @@ namespace CuraHMS.Data.Models.ViewModels
         }
         //[Key]
         public long PurchaseOrderId { get; set; }
+        public long ParentPurchaseOrderId { get; set; }
         public string PONo { get; set; }
         public DateTime PODate { get; set; }
         public DateTime DeliveryDate { get; set; }
@@ -47,12 +48,14 @@ namespace CuraHMS.Data.Models.ViewModels
     public class PurchaseOrderItem : StockModel
     {
         public long PurchaseOrderItemId { get; set; }
+        public long ParentPurchaseOrderId { get; set; }
         public long? PurchaseOrderId { get; set; }
         public long? ProductInformationId { get; set; }
         public string ProductCode { get; set; }
         public string ProductName { get; set; }
         public string ItemCode { get; set; }
         public int? Quantity { get; set; }
+        public int? POQty { get; set; }
         public int? FreeQuantity { get; set; }
         public decimal? UnitPrice { get; set; }
         public decimal? DiscountAmount { get; set; }
@@ -69,8 +72,11 @@ namespace CuraHMS.Data.Models.ViewModels
         public string ProductTypeName { get; set; }
         public string ManufactureName { get; set; }
         public int? ProductQtyId { get; set; }
+        public decimal? VendorPrice { get; set; }
         public string ProductQty { get; set; }
         public List<Tb_ProductBillDataList> Tb_ProductBillDataList{ get; set; }
+        public int? WastageQty { get; set; }
+        public string ReasonOfWastage { get; set; }
     }
     public class PharmacyPOPdfModel
     {
@@ -128,5 +134,6 @@ namespace CuraHMS.Data.Models.ViewModels
     {
         public List<PurchaseItemModel> PurchaseItemModel { get; set; }
         public List<SupplyInformationModel> SupplyInformationModel { get; set; }
+        public List<Tb_StoreDataList> tb_StoreDataLists { get; set; }
     }
 }

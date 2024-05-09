@@ -1,4 +1,65 @@
-﻿function ClickInvestigationDataName() {
+﻿function LoadData() {
+    $("#tblInvestigationDataReport").DataTable({
+        preDrawCallback: function () {
+            let el = $('div.dataTables_filter label');
+            if (!el.parent('form').length) {
+                el.wrapAll('<form action="javascript:void(0);"></form>').parent()
+                    .attr('autocomplete', false)
+                    .attr('autofill', false);
+            }
+        },
+        autoWidth: true,
+        processing: true,
+        serverSide: true,
+        paging: true,
+        retrieve: true,
+        searching: { regex: true },
+        ajax: {
+            url: url_SupplyInformationLoadTable,
+            type: "POST",
+            contentType: "application/json",
+            dataType: "json",
+            data: function (data) {
+                return JSON.stringify(data);
+            }
+        },
+        columns: [
+
+            { data: "supplyInformationId" },
+            { data: "supplierCode" },
+            { data: "supplierName" },
+            //{ data: "Abbreviation" },
+            { data: "address" },
+            { data: "state" },
+            { data: "city" },
+            //{ data: "Pincode" },
+            //{ data: "ContactPerson" },
+            {
+                data: "supplyInformationId",
+                render: function (data, type, row) {
+                    if (isAdmin == "true") {
+                        var html = '';
+                        html += `<a href="/SupplyInformation/Edit/${data}"><img src="/Cura/img/edit.png" alt="print" width="20px;"></a>`;
+                        //html += `<a href="/Manufacture/View/${data}"><img src="/Cura/img/view.png" alt="print" width="20px;"></a>`;
+                        html += `<span onclick="DeleteSupplyInfoDetsils(${data})"><img src="/Cura/img/delete.png" alt="print" width="20px;"></span>`;
+                        return html;
+                    }
+                    else {
+                        var html = '';
+                        html += `<a href="/SupplyInformation/Edit/${data}"><img src="/Cura/img/edit.png" alt="print" width="20px;"></a>`;
+                        //html += `<a href="/Manufacture/View/${data}"><img src="/Cura/img/view.png" alt="print" width="20px;"></a>`;
+                        //html += `<span onclick="DeleteStaffDetsils(${data})"><img src="/Cura/img/delete.png" alt="print" width="20px;"></span>`;
+                        return html;
+                    }
+                }
+            }
+        ]
+    });
+}
+
+
+
+function ClickInvestigationDataName() {
     $('#InvestigationDataName').attr("readonly", false);
 }
 function SaveInvestigationList() {
@@ -81,3 +142,5 @@ function GetInvestigationListItem(InvestigationDataId) {
         }
     });
 }
+
+

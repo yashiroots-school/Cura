@@ -57,8 +57,8 @@ namespace Cura.HMS.Controllers.Master
                     var rec = _context.Tb_BloodBankBillDataList.Find(id);
                     _context.Tb_BloodBankBillDataList.Remove(rec);
 
-                    var data = _context.Tb_BloodBankBillDataList.Find(rec.BloodBankDataId);
-                    _context.Tb_BloodBankBillDataList.Remove(data);
+                    //var data = _context.Tb_BloodBankBillDataList.Find(rec.BloodBankDataId);
+                    //_context.Tb_BloodBankBillDataList.Remove(data);
 
                     _context.SaveChanges();
 

@@ -33,6 +33,7 @@ namespace CuraHMS.Data.Models.Tables
         public DateTime CreatedDate { get; set; }
         public string LastModifiedBy { get; set; }
         public DateTime LastModifiedDate { get; set; }
+        public long ParentPurchaseOrderId { get; set; }
 
         //public ICollection<Tb_PurchaseOrderItemDetails> Tb_PurchaseOrderItemDetails { get; set; }
 

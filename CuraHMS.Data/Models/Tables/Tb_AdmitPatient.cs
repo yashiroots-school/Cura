@@ -31,5 +31,7 @@ namespace CuraHMS.Data.Models.Tables
 
         public string Language { get; set; }
         public bool? isActive { get; set; }
+        public string DeleteReason { get; set; }
+
     }
 }

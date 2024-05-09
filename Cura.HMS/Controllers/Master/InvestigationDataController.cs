@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Cura.HMS.Models.Context;
+using CuraHMS.Data.Models.Tables;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using Cura.HMS.Models.Context;
-using Microsoft.AspNetCore.Mvc;
-using CuraHMS.Data.Models.Tables;
 
 namespace Cura.HMS.Controllers.Master
 {

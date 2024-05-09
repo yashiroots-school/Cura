@@ -90,9 +90,10 @@ function SaveBilling() {
             "DueAmount": $('#txtTotalDue').val(),
             "BloodBankBillItems": EchoBillItems,
             "AdvanceSummary": AdvanceSummary,
-            "InPatient": $('#txtPatientType').val() == 1 ? true : false,
+            "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
             "DepartmentId": dept,
-            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked')
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            PaymentMode: $('#ddlPaymentMode option:selected').val()
         }
 
         $.ajax({
@@ -101,8 +102,8 @@ function SaveBilling() {
             type: "POST",
             dataType: "json",
             success: function (data) {
-                alert(data);
-                window.location.href = url_ManageEcho;
+                alert(data.message);
+                window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.id;
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);
@@ -219,8 +220,9 @@ function DueAmountCalculation() {
 }
 
 function SaveReturnAmount() {
-    var totalamt = $('#EchTotalAmt').val();
-    var Returnamt = $('#EchReturnAmt').val();
+    var totalamt = parseFloat($('#EchTotalAmt').val());
+    var Returnamt = parseFloat($('#EchReturnAmt').val());
+
     var id = $('#EchoBillID_').val();
     if (id == 0 && totalamt == 0 && Returnamt == 0) {
         alert('Something went wrong...');

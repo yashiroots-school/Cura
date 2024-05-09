@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
 
 namespace CuraHMS.Data.Models.Tables
 {
@@ -16,6 +14,11 @@ namespace CuraHMS.Data.Models.Tables
         public int TestId { get; set; }
         public double TestAmount { get; set; }
         public bool? IsGeneralTest { get; set; }
+        public Nullable<int> Quantity { get; set; }
+        public double DiscountAmount { get; set; }
+        public double ReceivedAmount { get; set; }
+        public double DueAmount { get; set; }
+        public DateTime CreatedDate { get; set; }
     }
 
 

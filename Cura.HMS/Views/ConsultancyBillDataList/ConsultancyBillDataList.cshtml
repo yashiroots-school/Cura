@@ -139,14 +139,16 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered">
+                    <input type="search" class="form-control mb-2" autocomplete="off" id="tableSearch" placeholder="Search..." style="float:right;width:350px" />
+                    <!-- col-msx-12 started -->
+                    <table id="listTable" class="table table-bordered">
                         <thead style="background-color: #3c6b9a; color: white;">
                             <tr>
                                 @*<th>
-                                        <div class="sexbox">
-                                            <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
-                                        </div>
-                                    </th>*@
+                        <div class="sexbox">
+                            <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                        </div>
+                    </th>*@
                                 <th>S.No</th>
                                 <th>D-List Item</th>
                                 <th>Name</th>
@@ -167,6 +169,8 @@
                                     <td>
 
                                         <span class="edit-icon"><a href="#"><img src="/Cura/img/edit.png" onclick="GetConsultancyList(@item.ConsultancyListId);" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                        <span id="del' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRecords(@item.ConsultancyListId);" alt="Delete" style="height:15px;width:15px" /></a></span>
+
                                     </td>
                                 </tr>
 
@@ -189,6 +193,22 @@
 <script>
     //
     //$('#PatiebtType').val('236');
+    $(document).ready(function () {
+        // Add event listener to search input
+        $('#tableSearch').on('keyup', function () {
+            var searchText = $(this).val().toLowerCase();
+            // Loop through each table row
+            $('#listTable tbody tr').each(function () {
+                var rowText = $(this).text().toLowerCase();
+                // Show/hide table row based on search text
+                if (rowText.includes(searchText)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    });
 </script>
 
 

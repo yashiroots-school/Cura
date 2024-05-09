@@ -100,7 +100,7 @@ namespace Cura.HMS.Controllers
                 GetPermissionsForCurrentUser(true);
                 HttpContext.Session.SetString("IsTopMenu", "false");
                 ViewBag.IsTopMenu = "false";
-                var summaryAll = new ConsultancySummary();
+                var summaryAll = new List<ConsultancySummary>();
 
                 var result = (from a in _context.Tb_XrayBill
                               join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
@@ -114,14 +114,14 @@ namespace Cura.HMS.Controllers
                                   Doctor = c.Name,
                                   Date = a.BillDate,
                                   TotalRecieved = a.ReceivedAmount,
-                                  GrandTotal = a.GrandTotalAmount,
+                                  GrandTotal = a.TotalAmount,
                                   ReturnAmount = a.ReturnAmount,
                                   StaffName = d.UserName,
                                   ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
 
                               }).ToList();
 
-                return View(result);
+                return View(summaryAll);
             }
             catch (Exception ex)
             {
@@ -183,7 +183,7 @@ namespace Cura.HMS.Controllers
 
                 dt.Columns.AddRange(col.ToArray());
 
-                dt.Rows.Add("Consultancy",
+                dt.Rows.Add("Xray",
                             result.TotalRecieved,
                             result.TotalAmount,
                             result.ReturnAmount,
@@ -199,7 +199,7 @@ namespace Cura.HMS.Controllers
 
                 using (XLWorkbook wb = new XLWorkbook())
                 {
-                    wb.Worksheets.Add(dt, "Consultancy summary Report");
+                    wb.Worksheets.Add(dt, "Xray summary Report");
                     wb.Worksheet(1).Columns().AdjustToContents();
                     wb.Worksheet(1).Rows().AdjustToContents();
                     wb.Worksheet(1).Column(1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -234,7 +234,7 @@ namespace Cura.HMS.Controllers
                             Doctor = c.Name,
                             Date = a.BillDate,
                             TotalRecieved = a.ReceivedAmount,
-                            GrandTotal = a.GrandTotalAmount,
+                            GrandTotal = a.TotalAmount,
                             ReturnAmount = a.ReturnAmount,
                             StaffName = d.UserName,
                             ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
@@ -253,7 +253,7 @@ namespace Cura.HMS.Controllers
                         Doctor = c.Name,
                         Date = a.BillDate,
                         TotalRecieved = a.ReceivedAmount,
-                        GrandTotal = a.GrandTotalAmount,
+                        GrandTotal = a.TotalAmount,
                         ReturnAmount = a.ReturnAmount,
                         StaffName = d.UserName,
                         ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()

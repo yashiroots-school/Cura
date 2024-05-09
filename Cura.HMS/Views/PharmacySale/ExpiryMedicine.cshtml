@@ -28,18 +28,18 @@
         <div class="row">
             <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
 
-                @*<div class="col-md-2">
-            <div class="row" style="float:right; padding-bottom: 15px;">
-                <label style="padding-right: 15px;" for="">FromDate</label>
-                <input type="date" id="FromDate" />
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="row" style="float:right; padding-bottom: 15px;">
-                <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
-                <input type="date" id="ToDate" />
-            </div>
-        </div>*@
+                <div class="col-md-2">
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                         <label style="padding-right: 15px;" for="">Expiry FromDate</label>
+                        <input class="form-control" type="date" id="FromDate" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="row" style="float:right; padding-bottom: 15px;">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
+                        <input class="form-control" type="date" id="ToDate" />
+                    </div>
+                </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         <label style="padding-right: 15px;" for="txtTotalCharge">Supplier:</label>
@@ -52,6 +52,18 @@
                         </select>
                     </div>
                 </div>
+                @*<div class="col-md-3">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="">Store:</label>
+                        <select id="ddlstoreId" class="form-control">
+                            <option>-- Select --</option>
+                            @foreach (var item in @Model.tb_StoreDataLists)
+                            {
+                                <option value="@item.StoreId">@item.StoreDataName</option>
+                            }
+                        </select>
+                    </div>
+                </div>*@
 
                 @*<div class="col-md-3">
             <div class="row" style="float:left; padding-bottom: 15px;">
@@ -68,7 +80,7 @@
                         <input type="button" id="" class="form-control btn-primary" onclick="Search()" value="Search" />
                     </div>
                 </div>
-                @if(@ViewBag.IsView)
+                @if (@ViewBag.IsView)
                 {
                     <div class="col-md-1">
                         <div class="form-group">
@@ -133,70 +145,70 @@
                                 //var SGST_ = @item.SGST != null ? (decimal)@item.SGST : 0;
                                 //var Amount_ = @item.Amount != null ? (decimal)@item.Amount : 0;
 
-                        <tr>
-                            @*<th>@i</th>
-                                <th>@item.ProductName</th>
-                                <th>@item.SupplierName</th>
-                                <th>@item.BatchNo</th>
-                                <th>@item.ExpiryDate</th>
-                                <th>@Gross_.ToString("N")</th>
-                                <th>@Quantity_.ToString("N")</th>
-                                <th>@GST_.ToString("N")</th>
-                                <th>@CGST_.ToString("N")</th>
-                                <th>@SGST_.ToString("N")</th>
-                                <th>@Amount_.ToString("N")</th*@
+                                <tr>
+                                    @*<th>@i</th>
+                    <th>@item.ProductName</th>
+                    <th>@item.SupplierName</th>
+                    <th>@item.BatchNo</th>
+                    <th>@item.ExpiryDate</th>
+                    <th>@Gross_.ToString("N")</th>
+                    <th>@Quantity_.ToString("N")</th>
+                    <th>@GST_.ToString("N")</th>
+                    <th>@CGST_.ToString("N")</th>
+                    <th>@SGST_.ToString("N")</th>
+                    <th>@Amount_.ToString("N")</th*@
 
-                                <th>@i</th>
-                                <th>@item.ProductName</th>
-                                <th>@item.SupplierName</th>
-                                <th>@item.BatchNo</th>
-                                <th>@item.ExpiryDate</th>
-                                <th>@item.Gross</th>
-                                <th>@item.Quantity</th>
-                                <th>@item.GST</th>
-                                <th>@item.CGST</th>
-                                <th>@item.SGST</th>
-                                <th>@item.Amount</th>
-                            </tr>
+                                    <th>@i</th>
+                                    <th>@item.ProductName</th>
+                                    <th>@item.SupplierName</th>
+                                    <th>@item.BatchNo</th>
+                                    <th>@item.ExpiryDate</th>
+                                    <th>@item.Gross</th>
+                                    <th>@item.Quantity</th>
+                                    <th>@item.GST</th>
+                                    <th>@item.CGST</th>
+                                    <th>@item.SGST</th>
+                                    <th>@item.Amount</th>
+                                </tr>
 
-                            Gross = Gross + (item.Gross != null ? item.Gross : 0);
-                            Quantity = (item.Quantity != null ? item.Quantity : 0);
-                            GST = GST + (item.GST != null ? item.GST : 0);
-                            CGST = CGST + (item.CGST != null ? item.CGST : 0);
-                            SGST = SGST + (item.SGST != null ? item.SGST : 0);
-                            Amount = Amount + (item.Amount != null ? item.Amount : 0);
-                        }
+                                Gross = Gross + (item.Gross != null ? item.Gross : 0);
+                                Quantity = (item.Quantity != null ? item.Quantity : 0);
+                                GST = GST + (item.GST != null ? item.GST : 0);
+                                CGST = CGST + (item.CGST != null ? item.CGST : 0);
+                                SGST = SGST + (item.SGST != null ? item.SGST : 0);
+                                Amount = Amount + (item.Amount != null ? item.Amount : 0);
+                            }
                             <tr>
                                 @{
                                     @*var b = "";
-        <th></th>
-        <th></th>
-        <th></th>
-        <th></th>
-        <th>Total :</th>
-        <th>@(((decimal)@Gross).ToString("N"))</th>
-        <th>@(((decimal)Quantity).ToString("N"))</th>
-        <th>@(((decimal)GST).ToString("N"))</th>
-        <th>@(((decimal)CGST).ToString("N"))</th>
-        <th>@(((decimal)SGST).ToString("N"))</th>
-        <th>@(((decimal)Amount).ToString("N"))</th>*@
-                            var b = "";
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th>Total :</th>
-                            <th>@Gross</th>
-                            <th>@Quantity</th>
-                            <th>@GST</th>
-                            <th>@CGST</th>
-                            <th>@SGST</th>
-                            <th>@Amount</th>
-                            }
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>Total :</th>
+                    <th>@(((decimal)@Gross).ToString("N"))</th>
+                    <th>@(((decimal)Quantity).ToString("N"))</th>
+                    <th>@(((decimal)GST).ToString("N"))</th>
+                    <th>@(((decimal)CGST).ToString("N"))</th>
+                    <th>@(((decimal)SGST).ToString("N"))</th>
+                    <th>@(((decimal)Amount).ToString("N"))</th>*@
+                                    var b = "";
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th>Total :</th>
+                                    <th>@Gross</th>
+                                    <th>@Quantity</th>
+                                    <th>@GST</th>
+                                    <th>@CGST</th>
+                                    <th>@SGST</th>
+                                    <th>@Amount</th>
+                                }
 
 
-                        </tr>
-                        }
+                            </tr>
+                        }Search()
                     </tbody>
                 </table>
             </div><!-- col-msx-12  closed -->

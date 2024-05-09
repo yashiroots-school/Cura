@@ -32,8 +32,11 @@ function LoadData(fromDate, toDate) {
             {
                 data: "consultancyBillId",
                 render: function (data, type, dataToSet) {
-                    return `<span class="edit-icon" onclick="editBill(${dataToSet.consultancyBillId})"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></span><span class="print-icon"><a href="/Billing/PrintReport/${dataToSet.consultancyBillId}"><img src="/Cura/img/print.svg" alt="Edit Image" height="15px;" width="15px"></a></span>`;
-
+                    if (loginUserRoll === 'Registration') {
+                        return `<span class="print-icon"><a href="/Billing/PrintReport/${dataToSet.consultancyBillId}"><img src="/Cura/img/print.svg" alt="Edit Image" height="15px;" width="15px"></a></span>`;
+                    } else {
+                        return `<span class="edit-icon" onclick="editBill(${dataToSet.consultancyBillId})"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></span><span class="print-icon"><a href="/Billing/PrintReport?id=${dataToSet.consultancyBillId}&createdBy=${dataToSet.createdBy}"><img src="/Cura/img/print.svg" alt="Edit Image" height="15px;" width="15px"></a></span>`;
+                    }
                 }
             }
         ]

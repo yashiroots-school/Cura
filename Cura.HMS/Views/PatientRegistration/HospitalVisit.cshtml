@@ -11,7 +11,7 @@
             <h3>New Patient Token</h3>
         </div>
         <div class="col-sm-6">
-            <p class="back-btn"><a href="#"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
         </div>
     </div>
 </div>
@@ -77,30 +77,28 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Department</label><label style="color:red">*</label>
-                    <select class="form-control" id="ddlDepartment" onchange="GetConsultancyBill()">
+                    <select class="form-control" id="ddlDepartment" onchange="onDepartmentChange()">
                         <option disabled selected value="">Select Department</option>
                         @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                         {
                             <option value="@item.DataListItemId">@item.DataListItem</option>
                         }
                     </select>
-                    @*<select class="form-control">
-                            <option value="">Select</option>
-                            <option value="">ENT</option>
-                            <option value="">General</option>
-                            <option value="">Physio</option>
-                        </select>*@
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Doctor</label><label style="color:red">*</label>
+                    @*<select class="form-control js-example-basic-single" onchange="LoadPatientCount()" id="ddlDoctor">
+                            <option disabled selected value="">Select Doctor</option>
+                            @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                            {
+                                <option value="@item.StaffId">@item.Name</option>
+                            }
+                        </select>*@
                     <select class="form-control js-example-basic-single" onchange="LoadPatientCount()" id="ddlDoctor">
                         <option disabled selected value="">Select Doctor</option>
-                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
-                        {
-                            <option value="@item.StaffId">@item.Name</option>
-                        }
+
                     </select>
                 </div>
             </div>
@@ -110,7 +108,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Patient Type</label><label style="color:red">*</label>
-                    <select id="PatientType" class="form-control"  onchange="LoadPatientCount()" >
+                    <select id="PatientType" class="form-control" onchange="LoadPatientCount()">
                         <option value="@ViewBag.PatientTypeId">@ViewBag.PatientTypeName</option>
                         @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                         {
@@ -151,6 +149,15 @@
                 <div class="form-group">
                     <label>Due Amount</label>
                     <input type="number" readonly id="txtDueAmount" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select class="form-control" id="ddlPaymentMode">
+                        <option selected value="Cash">Cash</option>
+                        <option value="Online">Online</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -289,6 +296,23 @@
 </div>
 @section Scripts{
     <script src="@Url.Content("~/Script/Master/HospitalVisitPatientRegistration.js")"></script>
+    <script>
+        $("#txtPatientName").focus();
+        $("#txtPatientName").change(function () {
+            $('#ddlDepartment').select2('focus');
+            $('#ddlDepartment').select2('open');
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.ctrlKey && e.which === 83) {
+                saveHistoryVisit();
+                e.preventDefault();
+                return false;
+            }
+
+        });
+    </script>
+
     <script type="text/javascript">
     var url_SaveHospitalVisit = "@Url.Content("~/PatientRegistration/AddHospitalVisit")";
         var url_getPatientDetails = "@Url.Content("~/HospitalVisit/GetPatientDetails")";

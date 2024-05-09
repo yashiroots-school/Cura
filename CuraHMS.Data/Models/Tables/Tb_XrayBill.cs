@@ -35,6 +35,7 @@ namespace CuraHMS.Data.Models.Tables
         public long UserId { get; set; }
         public long? EditedUserId { get; set; }
         public bool? IsAdvancePayment { get; set; }
+        public string PaymentMode { get; set; }
 
         //public virtual Tb_HospitalVisit Tb_HospitalVisit { get; set; }
         //public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }

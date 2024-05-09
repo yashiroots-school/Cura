@@ -1,4 +1,4 @@
-﻿
+﻿@using Newtonsoft.Json;
 @{
     ViewData["Title"] = "SonographyDataList";
 }
@@ -28,7 +28,8 @@
                     </div>
                 </div>
                 <div class="col-md-1">
-                    <a href="#" onclick="SaveSonographyList();"><button class="btn btn-new" type="button">Save</button></a>
+                    <a id="Save" href="#" onclick="SaveSonographyList();"><button class="btn btn-new" type="button">Save</button></a>
+
                 </div>
             </div>
             <div class="row">
@@ -59,7 +60,7 @@
                     <div class="form-group">
                         <label>Value:</label>
                         <input type="hidden" id="SonographyListId" class="form-control">
-                        <input type="text" id="SonographyListName" class="form-control">
+                        <input type="text" id="SonographyListName"  class="form-control">
                     </div>
                 </div>
                 <div class="col-md-1" style="padding-top: 20px;">
@@ -89,8 +90,9 @@
             </div>
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <input type="search" class="form-control mb-2" autocomplete="off" id="tableSearch" placeholder="Search..." style="float:right;width:350px"/>
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered">
+                    <table id="listTable" class="table table-bordered">
                         <thead style="background-color: #3c6b9a; color: white;">
                             <tr>
                                 @*<th>
@@ -100,7 +102,7 @@
                                     </th>*@
                                 <th>S.No</th>
                                 <th>D-List Item</th>
-                                <th>Name</th>
+                                <th>Value</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -108,26 +110,26 @@
                             @{
                                 int Icnt = 0;
                             }
-                            @foreach (var item in ViewBag.SonographyListName as IEnumerable<CuraHMS.Data.Models.Tables.Tb_SonographyDataList>)
+                            @foreach (var item in (ViewBag.SonographyListName as IEnumerable<CuraHMS.Data.Models.Tables.Tb_SonographyDataList>).OrderByDescending(e => e.SonographyListId))
                             {
                                 Icnt++;
-                            <tr>
-                                <td>@Icnt</td>
-                                <td>@item.Tb_SonographyData.SonographyDataName</td>
-                                <td>@item.SonographyListName</td>
-                                @*<td>
+                                <tr>
+                                    <td>@Icnt</td>
+                                    <td>@item.Tb_SonographyData.SonographyDataName</td>
+                                    <td>@item.SonographyListName</td>
+                                    @*<td>
 
-            <span class="edit-icon"><a href="#"><img src="Cura/img/edit.png" onclick="GetSonographyData(@item.SonographyListId);" alt="Edit Image" height="15px;" width="15px"></a></span>
-        </td>*@
-                                <td>
-                                    <span class="edit-icon"><a href="#"><img src="~/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px" onclick="UpdateSonographyData(@item.SonographyListId)" /></a></span>
-                                    <span id="del' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRecords(@item.SonographyListId);" alt="Delete" style="height:15px;width:15px" /></a></span>
-                                </td>
-                                <td style="display:none;">
-                                    <input type="hidden" id="EchoDataName_@item.SonographyListId" value="@item.Tb_SonographyData.SonographyDataName" />
-                                    <input type="hidden" id="EchoListName_@item.SonographyListId" value="@item.SonographyListName" />
-                                </td>
-                            </tr>
+                                            <span class="edit-icon"><a href="#"><img src="Cura/img/edit.png" onclick="GetSonographyData(@item.SonographyListId);" alt="Edit Image" height="15px;" width="15px"></a></span>
+                                        </td>*@
+                                    <td>
+                                        <span class="edit-icon"><a href="#"><img src="~/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px" onclick="UpdateSonographyData('@(JsonConvert.SerializeObject(item).ToString())')" /></a></span>
+                                        <span id="del' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRecords(@item.SonographyListId);" alt="Delete" style="height:15px;width:15px" /></a></span>
+                                    </td>
+                                    <td style="display:none;">
+                                        <input type="hidden" id="EchoDataName_@item.SonographyListId" value="@item.Tb_SonographyData.SonographyDataName" />
+                                        <input type="hidden" id="EchoListName_@item.SonographyListId" value="@item.SonographyListName" />
+                                    </td>
+                                </tr>
 
                             }
 
@@ -197,6 +199,22 @@
 <script>
     var url_GetProductDetails = '@Url.Content("~/SonographyDataList/DeleteRecords/")';
      var url_UpdateProductDetails = '@Url.Content("~/SonographyDataList/UpdateSonographyData/")';
+    $(document).ready(function () {
+        // Add event listener to search input
+        $('#tableSearch').on('keyup', function () {
+            var searchText = $(this).val().toLowerCase();
+            // Loop through each table row
+            $('#listTable tbody tr').each(function () {
+                var rowText = $(this).text().toLowerCase();
+                // Show/hide table row based on search text
+                if (rowText.includes(searchText)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    });
 
 </script>
 

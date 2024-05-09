@@ -157,7 +157,7 @@ namespace Cura.HMS.Controllers
 
         public IActionResult PostCommonBill(PostCommonBillDTO postData)
         {
-            if(postData != null)
+            if (postData != null)
             {
                 var loginUserId = GetCurrentUserId(_userManager);
                 var _billRepo = _uow.GetUdtSpRepository<ResponseDTO, PostCommonBillData>();
@@ -184,9 +184,10 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             var spRepo = _uow.GetSpRepository<CommonBillDataDTO>();
             var result = new CommonBillDataDTO();
-
-            spRepo.GetMultiResultSetData("SP_GetCommonBilingPatientWithVisit", new Dictionary<string, string>
-            { { "patientRegistrationId", Id.ToString() } },
+            var userParam = new Dictionary<string, string>();
+            userParam.Add("@patientRegistrationId", Id.ToString());
+            spRepo.GetMultiResultSetData("SP_GetCommonBilingPatientWithVisit",
+             userParam,
              (multiResulset) =>
              {
                  if (multiResulset is GridReader multResultReader)
@@ -195,18 +196,28 @@ namespace Cura.HMS.Controllers
                      result.PatientDetails = multResultReader.Read<PatientDetailsCommonBill>().FirstOrDefault();
                  }
              });
+
             result.PatientDetails.PatientRegistrationId = Id;
             ViewBag.Token = result.PatientVisitToken;
             return View(result);
         }
 
-        public IActionResult GetCommonBillingItems(Int64 Id, long visitId = 0)
+        public IActionResult GetCommonBillingItems(Int64 Id, long visitId = 0, long billType = 0)
         {
+            ViewBag.role = User.FindFirst(ClaimTypes.Role).Value; ;
             var spRepo = _uow.GetSpRepository<CommonBillDataEdit>();
             var result = spRepo.ExecuteProcedure("SP_GetCommonBilingDataItemsByPatient", new Dictionary<string, string>
-            { { "patientRegistrationId", Id.ToString() }, {"visitId", visitId.ToString() } }).ToList();
+            { { "patientRegistrationId", Id.ToString() }, {"visitId", visitId.ToString() }, {"billType", billType.ToString() } }).ToList();
 
             return PartialView("_BillDetailsList", result);
+        }
+        public JsonResult CancelBill(string name, string billid)
+        {
+            var loginUserId = GetCurrentUserId(_userManager);
+
+            _context.Database.ExecuteSqlCommand("EXEC SP_CancelBill @p0, @p1, @p2", name, billid, loginUserId);
+
+            return Json("Bill Canceled Sucessfully");
         }
 
         public JsonResult SaveFinalSettelment(int HospitalVistId, double Amt, int Dis, int Id)
@@ -1453,13 +1464,13 @@ namespace Cura.HMS.Controllers
                         result.Add(common);
                     }
                 }
-                if (!string.IsNullOrEmpty(searchBy) )
+                if (!string.IsNullOrEmpty(searchBy))
                 {
                     //var isNumeric = int.TryParse(searchBy, out int n);
                     //if (isNumeric) {
-                        result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper())) || (r.DueAmount != null && (r.DueAmount.ToString()).Contains(searchBy))||(r.DiscountAmount.ToString()).Contains(searchBy) || (r.TotalAmount.ToString()).Contains(searchBy) || (r.ReceivedAmount.ToString()).Contains(searchBy)
+                    result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper())) || (r.DueAmount != null && (r.DueAmount.ToString()).Contains(searchBy)) || (r.DiscountAmount.ToString()).Contains(searchBy) || (r.TotalAmount.ToString()).Contains(searchBy) || (r.ReceivedAmount.ToString()).Contains(searchBy)
 
-                   ).ToList();
+               ).ToList();
                     //}
                     //else
                     //result = result.Where(r => (r.Name != null && r.Name.ToUpper().Contains(searchBy.ToUpper()))
@@ -1595,7 +1606,7 @@ namespace Cura.HMS.Controllers
             var billRepo = _uow.GetSpRepository<CommonBillDataEdit>();
             var result = new CommonBillPatientWithBill();
             var patient = pateintRepo.ExecuteProcedure("SP_GetCommonBilingPatientInfo", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() } }).FirstOrDefault();
-            if(patient != null)
+            if (patient != null)
             {
                 result.CardNo = patient.CardNo;
                 result.Name = patient.Name;
@@ -1608,7 +1619,7 @@ namespace Cura.HMS.Controllers
                 result.Country = patient.Country;
 
                 var report = billRepo.ExecuteProcedure("SP_GetCommonBilingReport", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() } }).ToList();
-                if(report.Count > 0)
+                if (report.Count > 0)
                 {
                     result.CommonBillDataEdit = report;
                 }

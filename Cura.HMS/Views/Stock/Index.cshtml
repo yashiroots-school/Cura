@@ -4,7 +4,6 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-
 <div class="border" style="margin-top:10px;">
     <div class="container">
         <div class="row">
@@ -23,15 +22,17 @@
             {
                 <div class="row">
 
-                    <div class="col-md-4">
-                        <div class="form-group">
-                        </div>
-                        <div class="form-group" style="margin-top: 20px;">
+                    <div class="col-md-12 row">
+
+                        <div class="form-group col-md-4" style="margin-top: 20px;">
                             <button class="btn btn-new" id="CreateBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Add New Stock</button>
                         </div>
-
+                        <div class="float-right col-md-8" style="margin-top: 20px;">
+                            <button class="btn btn-new" style="float: inline-end" id="TransferBulkStock">Transfer Stock</button>
+                        </div>
                     </div>
                 </div>
+
             }
         }
 
@@ -53,52 +54,7 @@
                     Launch demo modal
                 </button>*@
 
-            <!-- Modal -->
-            <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                @*<div class="modal-dialog" role="document">*@
-                <div class="modal-dialog" style="max-width: 80%;" role="document">
 
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Stock Edit</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
-                                <!-- col-msx-12 started -->
-                                <table class="table table-bordered" id="tblStockEdit">
-                                    <thead style="background-color: #3c6b9a; color: white;">
-                                        <tr>
-                                            <th style="width:5%">S.No</th>
-                                            <th style="width:40%">Product Name</th>
-                                            <th style="width:7%">Batch No</th>
-                                            @*<th style="width:7%">Is MultiBatch </th>*@
-                                            <th style="width:7%">BatchStock</th>
-                                            <th style="width:7%">ExpiryDate</th>
-                                            @*<th style="width:7%">SalesPrice</th>*@
-                                            <th style="width:7%">MRP</th>
-                                            <th style="width:7%">GST</th>
-                                            <th style="width:7%">SGST</th>
-                                            <th style="width:7%">CGST</th>
-                                            <th style="width:7%">Sale Unit</th>
-                                            <th style="width:7%;display:none">PurchasePrice</th>
-                                            <th style="width:7%;display:none">PurchaseUnit</th>
-                                            @*<th style="width:3%">Action</th>*@
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyPOItem"></tbody>
-                                </table>
-                            </div><!-- col-msx-12  closed -->
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-primary" onclick="SaveData();">Save changes</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
         </div>
 
@@ -114,19 +70,20 @@
                 <table class="table table-bordered" id="tblPOReport">
                     <thead style="background-color: #3c6b9a; color: white;">
                         <tr>
+                            <th></th>
                             <th>ID</th>
                             <th>PRODUCT NAME</th>
                             <th>BATCH NO</th>
                             @*<th>Batch Stock</th>*@
                             <th>EXPIRY DATE</th>
-                            <th>CURRENT STOCK</th>
-                            <th>STOCK POSITION</th>
+                            <th>Store STOCK</th>
+                            @*<th>STOCK POSITION</th>*@
 
                             <th>MPM PHARMACY STORE</th>
-                            <th>MPM PHARMACY POSITION</th>
+                            @*  <th>MPM PHARMACY POSITION</th>*@
 
                             <th>MPM HOSPITALPHARMACY STORE</th>
-                            <th>MPM HOSPITAL PHARMACY POISTION</th>
+                            @*<th>MPM HOSPITAL PHARMACY POISTION</th>*@
                             @*@{
                                     foreach (var item in ViewBag.Stores as List<string>)
                                     {
@@ -143,7 +100,64 @@
     </div>
 </div>
 
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    @*<div class="modal-dialog" role="document">*@
+    <div class="modal-dialog" style="max-width: 80%;" role="document">
 
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Stock Edit</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-12">
+                    Select Store
+                    <div class="form-group">
+                        <select id="DepartmentStore1" style="width:200px;" class="form-control" name="DepartmentStore1">
+                            <option value="0">Store</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <!-- col-msx-12 started -->
+                    <table class="table table-bordered" id="tblStockEdit">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th style="width:5%">S.No</th>
+                                <th style="width:30%">Product Name</th>
+                                <th style="width:7%">Batch No</th>
+                                @*<th style="width:7%">Is MultiBatch </th>*@
+                                <th style="width:7%">BatchStock</th>
+                                <th style="width:7%">ExpiryDate</th>
+                                @*<th style="width:7%">SalesPrice</th>*@
+                                <th style="width:7%">MRP</th>
+                                <th style="width:7%">GST</th>
+                                <th style="width:7%">SGST</th>
+                                <th style="width:7%">CGST</th>
+                                <th style="width:7%">Sale Unit</th>
+                                <th style="width:7%">Wastage Qty</th>
+                                @*<th style="width:3%">Action</th>*@
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPOItem"></tbody>
+                    </table>
+
+                </div><!-- col-msx-12  closed -->
+                <div class="col-md-12">
+                    <b>Reason *</b>
+                    <textarea class="form-control" id="ReasonWastage"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer container">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="UpdateData();">Update changes</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!--department Store Modal -->
 <div class="modal fade" id="departmentStoreModal" tabindex="-1" role="dialog" aria-labelledby="departmentStoreModalLabel" aria-hidden="true">
     <div class="modal-dialog" style="max-width: 80%;" role="document">
@@ -173,9 +187,9 @@
                                         <select id="DepartmentStore" style="width:200px;" class="form-control" name="DepartmentStore">
                                             <option value="0">-- Select --</option>
                                             @*@foreach (var item in ViewBag.Stores as IEnumerable<CuraHMS.Data.Models.Tables.Tb_StoreDataList>)
-                                            {
-                                                <option value="@item.StoreId">@item.StoreDataName</option>
-                                            }*@
+                                                {
+                                                    <option value="@item.StoreId">@item.StoreDataName</option>
+                                                }*@
 
                                         </select>
                                     </div>
@@ -196,12 +210,12 @@
                                         <th style="text-align:center;width:3%">Quantity</th>
                                         <th style="text-align:center;width:5%">ExpiryDate</th>
                                         <th style="text-align:center;width:3%">MRP</th>
+                                        <th style="text-align:center;width:3%">VENDOR RATE</th>
                                         <th style="text-align:center;width:3%">GST</th>
                                         <th style="text-align:center;width:3%">SGST</th>
                                         <th style="text-align:center;width:3%">CGST</th>
                                         <th style="text-align:center;width:3%">Sale Unit</th>
                                         <th style="text-align:center;width:5%">Transfer Quantity</th>
-                                        <th style="text-align:center;width:3%">Store Position</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tblPOReportById"></tbody>
@@ -243,6 +257,7 @@
 
     <script src="@Url.Content("~/Script/Master/Stock.js")"></script>
     <script type="text/javascript">
+
         var url_CreateNew = '@Url.Content("~/Stock/Create/")';
         var url_SaveData = '@Url.Content("~/Stock/SaveData/")';
         var url_Delete = '@Url.Content("~/Stock/Delete/")';

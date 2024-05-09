@@ -29,7 +29,7 @@ namespace Cura.HMS.Controllers.Master
             _context = context;
             _userManager = userManager;
             _uow = uow;
-        }       
+        }
         public void GetPermissionsForCurrentUser()
         {
             try
@@ -88,9 +88,34 @@ namespace Cura.HMS.Controllers.Master
                 //return Json("");
             }
         }
+        private void SetLoginUserDashboard()
+        {
+            var loginUserId = GetCurrentUserId(_userManager);
+            var loginUserRoles = (from u in _context.Users
+                                  join ur in _context.UserRoles on u.Id equals ur.UserId
+                                  join r in _context.Roles on ur.RoleId equals r.Id
+                                  where u.Id == loginUserId
+                                  select new { ur.RoleId, role = r.Name, isactive = u.IsActive }).FirstOrDefault();
+
+            string DashboardPage = "";
+            if (loginUserRoles.role.Equals("SuperAdmin") || loginUserRoles.role.Equals("Admin"))
+            {
+                DashboardPage = "~/Dashboard/index";
+            }
+            else if (loginUserRoles.role.Equals("Account") || loginUserRoles.role.Equals("officestaff"))
+            {
+                DashboardPage = "~/Accounts/index";
+            }
+            else
+            {
+                DashboardPage = "~/DashboardReception/index";
+            }
+            ViewBag.DashboardPage = DashboardPage;
+        }
         public async Task<IActionResult> Index()
         {
             GetPermissionsForCurrentUser();
+            SetLoginUserDashboard();
             ViewBag.IsTopMenu = "false";
             return View();
         }
@@ -198,6 +223,7 @@ namespace Cura.HMS.Controllers.Master
                 orderCriteria = "Id";
                 orderAscendingDirection = true;
             }
+            var loginUserId = GetCurrentUserId(_userManager);
             var frmDate = (fromDates == string.Empty || fromDates == null) ? DateTime.Now : Convert.ToDateTime(fromDates);
             var toDate = (todates == string.Empty || todates == null) ? DateTime.Now : Convert.ToDateTime(todates);
             toDate = toDate.AddDays(1);
@@ -210,6 +236,7 @@ namespace Cura.HMS.Controllers.Master
             userParam.Add("@pageindex", dtParameters.Start.ToString());
             userParam.Add("@pagesize", dtParameters.Length.ToString());
             userParam.Add("@search", dtParameters.Search.Value.ToString());
+            userParam.Add("@userId", loginUserId.ToString());
             try
             {
                 var _dentalBill = _uow.GetSpRepository<DentalBillItems>();
@@ -228,14 +255,14 @@ namespace Cura.HMS.Controllers.Master
                     draw = dtParameters.Draw,
                     recordsTotal = count,
                     recordsFiltered = count,
-                    data = result
+                    data = result.OrderByDescending(x => x.BillDate)
                 });
             }
             catch (Exception ex)
             {
 
                 throw;
-            }           
+            }
 
         }
         public IActionResult Create()
@@ -624,10 +651,10 @@ namespace Cura.HMS.Controllers.Master
                 var loginUserId = GetCurrentUserId(_userManager);
                 if (echoBillModel != null)
                 {
-
+                    echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
                     var obj = new Tb_DentalBill();
                     obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.TokenNo).ToString().First();
+                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
                     obj.BillDate = DateTime.Now;
                     obj.BillNo = "";
                     obj.DueAmount = echoBillModel.DueAmount;
@@ -638,12 +665,18 @@ namespace Cura.HMS.Controllers.Master
                     obj.UserId = loginUserId;
                     obj.EditedUserId = loginUserId;
                     obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                    obj.PaymentMode = echoBillModel.PaymentMode;
                     obj.Tb_DentalBill_Items = new List<Tb_DentalBill_Items>();
                     var item = (from m in echoBillModel.DentalBillItems
                                 select new Tb_DentalBill_Items
                                 {
                                     DentalDataId = m.DentalDataId,
                                     Amount = m.Amount,
+                                    DiscountAmount = m.DiscountAmount,
+                                    ReceivedAmount = m.ReceivedAmount,
+                                    DueAmount = m.DueAmount,
+                                    Quantity = m.Quantity,
+                                    CreatedDate = DateTime.Now
                                 }).ToList();
                     obj.DepartmentId = echoBillModel.DepartmentId;
                     obj.Tb_DentalBill_Items.AddRange(item);
@@ -667,7 +700,7 @@ namespace Cura.HMS.Controllers.Master
                     _context.Tb_PatientRegistration.Update(patientreg);
                     _context.SaveChanges();
 
-                    return Json("Records Succefully saved!!");
+                    return Json(new { Id = obj.DentalBillId, Message = "Records Successfully saved!!" });
                 }
             }
             catch (Exception ex)
@@ -678,7 +711,7 @@ namespace Cura.HMS.Controllers.Master
             return Json("");
 
         }
-        public IActionResult PrintBillReport(int id)
+        public IActionResult PrintBillReport(int id, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);
 
@@ -686,18 +719,20 @@ namespace Cura.HMS.Controllers.Master
 
             var patientDetails = _context.Tb_DentalBill.Where(x => x.DentalBillId == id).SingleOrDefault();
 
-            var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
-                .Where(x => x.UserId == loginUserId || x.UserId == null).Select(x => new HospitalVisitModel
-                {
-                    TokenNo = Convert.ToInt32(x.TokenNo),
-                    Department = x.Department,
-                    Id = x.Id,
-                    Doctor = x.Doctor,
-                    PatientName = x.Tb_PatientRegistration.Name,
-                    PatientRegistrationId = x.Tb_PatientRegistration.PatientRegistrationId,
-                    Date = x.Date,
-                    CardNo = x.Tb_PatientRegistration.CardNo
-                }).OrderByDescending(x => x.Id).FirstOrDefault();
+            var hospitalVisit = (from a in _context.Tb_HospitalVisit
+                                 join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                                 where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
+                                 select (new HospitalVisitModel
+                                 {
+                                     TokenNo = Convert.ToInt32(a.TokenNo),
+                                     Department = a.Department,
+                                     Id = a.Id,
+                                     Doctor = a.Doctor,
+                                     PatientName = b.Name,
+                                     PatientRegistrationId = b.PatientRegistrationId,
+                                     Date = a.Date,
+                                     CardNo = b.CardNo
+                                 })).FirstOrDefault();
 
             var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
 
@@ -724,9 +759,11 @@ namespace Cura.HMS.Controllers.Master
                               BillNo = a.BillNo,
                               BillDate = a.BillDate,
                               Amount = ((decimal)c.Amount).ToString("N"),
-                              ReceivedAmount = ((decimal)a.ReceivedAmount).ToString("N"),
+                              ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
+                              DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
                               ReturnAmount = a.ReturnAmount.ToString(),
-                              DueAmount = ((decimal)a.DueAmount).ToString("N")
+                              DueAmount = ((decimal)c.DueAmount).ToString("N"),
+                              Quantity = c.Quantity
 
                           }).ToList();
 
@@ -739,14 +776,326 @@ namespace Cura.HMS.Controllers.Master
                 totalamount = totalamount + ReturnItemTotalAmount[i].TotalAmount;
             }
 
+
             summaryAll.ReturnItemTotalAmount = "00.00";
-            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount).ToString("N");
+            summaryAll.CreatedBy = createdBy;
+            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
+            summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
             summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
+            summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
 
             summaryAll.EchoBIllItemModel = result;
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
             //return View(summaryAll);
         }
+
+        // Convert Amount in words
+        // Start Code
+        public static string MoneyConvFn(string MVal)
+        {
+            string TxtMon = MVal;
+            string iout = "";
+
+            if (TxtMon.Trim().Length > 18)
+            {
+                iout = "Maximum 18 digits only Allowed";
+            }
+            else
+            {
+                iout = NToW(TxtMon.Trim());
+            }
+
+            return iout;
+        }
+
+
+        public static string NToW(string ParaNum)
+        {
+
+            if (ParaNum.Length > 18)
+            {
+                return "Maximum 18 digits only Allowed";
+            }
+            decimal a1 = Convert.ToDecimal(ParaNum);
+            Int64 a2 = (Int64)decimal.Floor(a1);
+            decimal a3 = a1 - a2;
+            if (a2.ToString().Length > 18)
+            {
+                return "Maximum 18 digits only Allowed";
+            }
+
+            Int64 Part1 = default(Int64);
+            Int64 Part2 = default(Int64);
+            Int64 Part3 = default(Int64);
+            Int64 TempV1 = default(Int64);
+            Int64 TempV2 = default(Int64);
+            TempV1 = TempV2 = Part1 = Part2 = Part3 = 0;
+            Int64 Fr = (Int64)(a3 * 100);
+            TempV1 = a2;
+
+            TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+            Part1 = TempV1 - TempV2 * 10000000;
+            TempV1 = TempV2;
+
+            if (TempV1 >= 10000000)
+            {
+                TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+                Part2 = TempV1 - TempV2 * 10000000;
+                TempV1 = TempV2;
+            }
+            else
+            {
+                Part2 = TempV1;
+                TempV1 = 0;
+            }
+
+            if (TempV1 >= 10000000)
+            {
+                TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+                Part3 = TempV1 - TempV2 * 10000000;
+                TempV1 = TempV2;
+            }
+            else
+            {
+                Part3 = TempV1;
+                TempV1 = 0;
+            }
+            if (TempV1 >= 10000000)
+            {
+                return "Rupees Conversion Error: Number exceeds the Length 21 digits";
+            }
+
+            string NName = "";
+            int ln = NName.Trim().Length;
+
+            if (Part3 > 0)
+            {
+                NName = NName.Trim() + NToWConv(Part3.ToString()) + " Crore Crore ";
+            }
+            if (Part2 > 0)
+            {
+                if (Part2 == 1)
+                {
+                    NName = NName.Trim() + "" + NToWConv(Part2.ToString()) + " Crore ";
+                }
+                else
+                {
+                    NName = NName.Trim() + "" + NToWConv(Part2.ToString()) + " Crores ";
+                }
+            }
+            if (Part1 > 0)
+            {
+                NName = NName.Trim() + "" + NToWConv(Part1.ToString());
+            }
+            if (NName.Trim().Length > 0)
+            {
+                NName = " " + NName;
+                //NName = "Rupees " + NName;
+            }
+            if (Fr > 0)
+            {
+                if (NName.Trim().Length > 0)
+                {
+                    NName = NName.Trim() + " And " + NToWConv(Fr.ToString()) + " Paise";
+                }
+                else
+                {
+                    NName = NToWConv(Fr.ToString()) + " Paise";
+                }
+            }
+            if (NName.Trim().Length > 0)
+            {
+                NName = NName + " Rupees Only";
+            }
+            return NName;
+        }
+
+        private static string NToWConv(String aaa)
+        {
+            Int64[] no = new Int64[10];
+            int k = 0;
+            string a = "";
+            k = aaa.Length;
+            for (int j = 0; j <= 6; j++)
+            {
+                if (k > 0)
+                {
+                    no[j] = Convert.ToInt64(aaa.Substring(k - 1, 1));
+                }
+                else
+                {
+                    no[j] = 0;
+                }
+                k = k - 1;
+            }
+
+            a = a + sxsn(no[6], no[5]);
+            a = a + frfv(no[4], no[3]);
+            a = a + three(no[2]);
+
+            if (a.Trim().Length > 0)
+            {
+                if (no[1] != 0 || no[0] != 0)
+                {
+                    a = a + " And ";
+                }
+            }
+
+            a = a + two(no[1], no[0]);
+            if (no[1] != 1)
+            {
+                a = a + One(no[0]);
+            }
+            return a;
+        }
+
+        private static string sxsn(Int64 x, Int64 y)
+        {
+            if (x == 0 && y == 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (x != 0)
+                {
+                    if (x != 1)
+                    {
+                        return two(x, y) + One(y) + " Lakhs ";
+                    }
+                    else
+                    {
+                        return two(x, y) + " Lakhs ";
+                    }
+                }
+                else
+                {
+                    return One(y) + " Lakh ";
+                }
+            }
+        }
+        private static string frfv(Int64 x, Int64 y)
+        {
+            if (x == 0 && y == 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (x != 0)
+                {
+                    if (x != 1)
+                    {
+                        return two(x, y) + One(y) + " Thousand ";
+                    }
+                    else
+                    {
+                        return two(x, y) + " Thousand ";
+                    }
+                }
+                else
+                {
+                    return One(y) + " Thousand ";
+                }
+            }
+        }
+
+        private static string three(Int64 x)
+        {
+            if (x != 0)
+            {
+                //to avoid empty hundred for 1000
+                string xx = One(x) + " Hundred ";
+                return xx;
+            }
+            else
+            {
+                return "";
+            }
+        }
+
+        private static string two(Int64 x, Int64 y)
+        {
+            switch (x)
+            {
+                case 1:
+                    switch (y)
+                    {
+                        case 0:
+                            return "Ten";
+                        case 1:
+                            return "Eleven";
+                        case 2:
+                            return "Twelve";
+                        case 3:
+                            return "Thirteen";
+                        case 4:
+                            return "Fourteen";
+                        case 5:
+                            return "Fifteen";
+                        case 6:
+                            return "Sixteen";
+                        case 7:
+                            return "Seventeen";
+                        case 8:
+                            return "Eighteen";
+                        case 9:
+                            return "Nineteen";
+                        default:
+                            return "";
+                    }
+                    break;
+                case 2:
+                    return "Twenty ";
+                case 3:
+                    return "Thirty ";
+                case 4:
+                    return "Forty ";
+                case 5:
+                    return "Fifty ";
+                case 6:
+                    return "Sixty ";
+                case 7:
+                    return "Seventy ";
+                case 8:
+                    return "Eighty ";
+                case 9:
+                    return "Ninety ";
+                default:
+                    return "";
+            }
+        }
+
+        private static string One(Int64 x)
+        {
+            switch (x)
+            {
+                case 1:
+                    return "One";
+                case 2:
+                    return "Two";
+                case 3:
+                    return "Three";
+                case 4:
+                    return "Four";
+                case 5:
+                    return "Five";
+                case 6:
+                    return "Six";
+                case 7:
+                    return "Seven";
+                case 8:
+                    return "Eight";
+                case 9:
+                    return "Nine";
+                default:
+
+                    return "";
+            }
+        }
+
+        // End code : Convert Amount in words
+
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

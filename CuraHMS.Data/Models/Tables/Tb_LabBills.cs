@@ -26,6 +26,7 @@ namespace CuraHMS.Data.Models.Tables
         public long? HospitalVisitId { get; set; }
         public double TotalAmount { get; set; }
         public double ReceivedAmount { get; set; }
+        public double DiscountAmount { get; set; }
         public double ReturnAmount { get; set; }
         public long? EditedUserId { get; set; }
         [ForeignKey("Tb_InvestigationData")]
@@ -38,6 +39,7 @@ namespace CuraHMS.Data.Models.Tables
         public virtual Tb_HospitalVisit Tb_HospitalVisit { get; set; }
         public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }
         public virtual Tb_InvestigationData Tb_InvestigationData { get; set; }
+        public string PaymentMode { get; set; }
     }
 
 

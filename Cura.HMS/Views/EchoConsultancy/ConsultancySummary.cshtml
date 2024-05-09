@@ -102,6 +102,12 @@
 </div>
 @section Scripts{
     <script type="text/javascript">
+        $(document).ready(function () {
+            var today = new Date().toISOString().slice(0, 10);
+            $('#fromDate, #toDate').val(today);
+            GetReport();
+        });
+
         function GetReport() {
             $.ajax({
                 url: "/EchoConsultancy/SearchSummaryRecored",
@@ -113,9 +119,9 @@
                         $('#tbSUmmary').html('')
                         html = '';
                         html += '<tr><td>Consultancy</td>';
-                        html += '<td>' + data.totalRecieved + '</td><td>' + data.totalAmount + '</td><td>' + data.returnAmount + '</td><td>' + data.grandTotal + '</td></tr>';
+                        html += '<td>' + data.totalRecieved + '</td><td>' + data.totalAmount + '</td><td>' + data.returnAmount + '</td><td>' + data.totalAmount + '</td></tr>';
                         html += '<tr><td><span style="float: right;">Total</span></td><td>' + data.totalRecieved +
-                            '</td><td>' + data.totalAmount + '</td><td>' + data.returnAmount + '</td><td>' + data.grandTotal + '</td></tr>';
+                            '</td><td>' + data.totalAmount + '</td><td>' + data.returnAmount + '</td><td>' + data.totalAmount + '</td></tr>';
                         $('#tbSUmmary').append(html);
                     }
                     else {

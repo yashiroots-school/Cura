@@ -45,5 +45,6 @@ namespace CuraHMS.Data.Models.Tables
         [ForeignKey("Tb_PatientRegistration")]
         public long? PatientRegistrationId { get; set; }
         public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }
+        public string PaymentMode { get; set; }
     }
 }

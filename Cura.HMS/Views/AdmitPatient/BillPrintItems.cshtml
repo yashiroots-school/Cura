@@ -1,0 +1,521 @@
+﻿@{
+    ViewData["Title"] = "Ward Bill";
+    Layout = null;
+}
+<script src="~/Script/jquery-3.3.1.js"></script>
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        hr.dashed {
+            border-top: 1px dashed gray;
+        }
+
+        hr.dashedbt {
+            border-bottom: 1px dashed gray;
+            margin-top: 2px;
+        }
+
+        body {
+            width: 210mm;
+            /* A4 paper width */
+            margin: 0 auto;
+            /* Center the content */
+            font-family: Arial, sans-serif;
+            /* Specify a fallback font */
+            border: 1px solid gray;
+            min-height: 100vh;
+            padding: 5px;
+            font-family: "Gill Sans", sans-serif;
+        }
+
+        @@media print {
+            body {
+                border: 0px;
+                min-height: auto;
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table,
+        th,
+        td {
+            border: 0px solid black;
+        }
+
+        #maininfo th,
+        td {
+            padding: 2px;
+            text-align: left;
+        }
+
+        #maininfo tr td:nth-child(odd) {
+            font-weight: bold;
+        }
+
+            #maininfo tr td:nth-child(odd)::after {
+                content: " : ";
+            }
+
+        th {
+            text-align: left;
+        }
+
+        tfoot tr:first-child {
+            border-top: 1px dashed gray;
+        }
+
+        thead tr:nth-child(2) {
+            border-top: 1px dashed gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="invoice-logo" style="text-align:center;padding:10px;">
+                <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
+                <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
+                <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
+
+            </div>
+        </div>
+    </div>
+
+    <h3 style="text-align: center;">Final Ward Bill</h3>
+
+    <table id="maininfo">
+        <tbody>
+            <tr>
+                <td>Patient Id</td>
+                <td></td>
+                <td>Sex</td>
+                <td></td>
+                <td>Admission Date</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Patient Name</td>
+                <td></td>
+                <td>Bill No</td>
+                <td></td>
+                <td>Discharge Date</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C / O</td>
+                <td></td>
+                <td>Bill Date</td>
+                <td></td>
+                <td>Ward Detalis</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Age</td>
+                <td></td>
+                <td>Bill Tyep</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+    <hr>
+    <div>
+        <table id="InvestigationTable">
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Date</th>
+                    <th>Particular</th>
+                    <th>Bill No</th>
+                    <th>Bill Amt</th>
+                    <th>Disc</th>
+                    <th>Amt Paid</th>
+                    <th>Adv Adj</th>
+                    <th>Due</th>
+                </tr>
+
+            </thead>
+        </table>
+    </div>
+
+    <hr />
+    <div id="footerSection">
+        <table id="summaryTable">
+            <tbody>
+                <!-- Summary rows will be added dynamically -->
+            </tbody>
+        </table>
+    </div>
+</body>
+<script>
+
+    function getPatientBillingSummaryPrint(id) {
+        $.ajax({
+            url: '/AdmitPatient/GetPatientBillingSummaryPrint?id=' + id,
+            type: 'GET',
+            dataType: 'json',
+            success: function (response) {
+
+                populateMainInfoTable(response.data[0][0]);
+                populateTable("Investigation", response.data[1]);
+                populateTable("Echo", response.data[2]);
+                populateTable("ECG", response.data[3]);
+                populateTable("X-Ray", response.data[4]);
+                populateTable("Blood Bank", response.data[5]);
+                populateTable("OPD", response.data[6]);
+                populateTable("Physiotherapy", response.data[7]);
+                populateTable("Dental", response.data[8]);
+                populateTable("Mortuary", response.data[9]);
+                populateTable("Sonography", response.data[10]);
+                populateTable("Ambulance", response.data[11]);
+                populateTable("Pharmacy", response.data[12]);
+                //var OtherCharger = JSON.parse(response.data[0][0].OtherCharges);
+                //document.getElementById('otrh1').style.display = 'none';
+
+                //if (OtherCharger.length > 0) {
+                //    var t = generateOtherChargesTable(OtherCharger);
+                //    $("#otherServices").empty();
+                //    $("#otherServices").append(t);
+                //} else {
+                //    document.getElementById('otrh1').style.display = 'none';
+                //}
+                var summaryData = calculateSummary(response.data);
+                populateSummaryTable(summaryData);
+
+            },
+            error: function (xhr, status, error) {
+                // Handle errors here
+                console.error('Error:', error);
+            }
+        });
+    }
+    function getQueryStringValue(key) {
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+        return urlParams.get(key);
+    }
+
+    var id = getQueryStringValue("id");
+    if (id)
+        getPatientBillingSummaryPrint(id);
+    function populateMainInfoTable(data) {
+        // Extracting data from the object
+        var patientName = data.PatientName || '';
+        var cardNo = data.CardNo || '';
+        var policyNumber = data.PolicyNumber || '';
+        var totalAdvancePaid = data.TotalAdvancePaid || 0;
+        var totalCharges = data.TotalCharges || 0;
+        var Age = data.Age || '';
+        var careOf = data.CareOf || '';
+        var Sex = data.Sex || '';
+        var billDate = data.BillDate ? new Date(data.BillDate).toLocaleDateString() : '';
+        var invoiceNo = data.InvoiceNo || '';
+        var admissionDate = data.AdmissionDate ? new Date(data.AdmissionDate).toLocaleDateString() : '';
+        var dischargedOn = data.DischargedOn ? new Date(data.DischargedOn).toLocaleDateString() : '';
+        var amountDue = data.AmountDue || 0;
+        var refundDue = data.RefundDue || 0;
+        var type = '';
+        var ward = JSON.parse(data.BedCharges);
+        var firstRoomNumber = ward.find(function (item) {
+            return item.dischargedOn !== "";
+        });
+        var warddetails = firstRoomNumber != undefined ? firstRoomNumber.room || '' : '';
+        // Selecting table body
+        var tableBody = document.querySelector('#maininfo tbody');
+
+        // Clearing existing rows
+        tableBody.innerHTML = '';
+
+        // Appending new rows with data
+        tableBody.innerHTML += `
+        <tr>
+            <td>Patient Id</td>
+            <td>${cardNo}</td>
+            <td>Sex</td>
+            <td>${Sex}</td>
+            <td>Admission Date</td>
+            <td>${admissionDate}</td>
+        </tr>
+        <tr>
+            <td>Patient Name</td>
+            <td>${patientName}</td>
+             <td>Bill No</td>
+            <td>${invoiceNo}</td>
+            <td>Discharge Date</td>
+            <td>${dischargedOn}</td>
+        </tr>
+        <tr>
+            <td>C/O</td>
+            <td>${careOf}</td>
+            <td>Bill Date</td>
+            <td>${billDate}</td>
+            <td>Ward Detalis</td>
+            <td>${warddetails}</td>
+        </tr>
+        <tr>
+            <td>Age</td>
+            <td>${Age}</td>
+            <td>Bill Type</td>
+            <td>${type}</td>
+        </tr>
+    `;
+    }
+    function populateTable(tableName, data) {
+        if (data.length <= 0) {
+            return;
+        }
+        // Get the table body and footer elements
+        var table = document.getElementById("InvestigationTable");
+
+        // Create table body element
+        var tableBody = document.createElement('tbody');
+        table.appendChild(tableBody);
+
+        // Create table footer element
+        var tableFooter = document.createElement('tfoot');
+        table.appendChild(tableFooter);
+
+        var totalBillAmt = 0;
+        var totalAmtPaid = 0;
+        var totalAdvAdj = 0;
+        var totalDue = 0;
+        tableBody.insertRow().style.borderTop = "1px dashed black";
+
+        tableBody.insertRow().innerHTML = `<td>&nbsp</td>`;
+        var hrow = tableBody.insertRow();
+        var h = hrow.insertCell()
+        h.innerHTML = `<th style="text-align:left; font-weight: bold" colspan="9">${tableName}</th>`;
+        h.style.fontWeight = "bold";
+
+        // Loop through the data and create rows
+        for (var i = 0; i < data.length; i++) {
+            var rowData = data[i];
+
+            var rowData = data[i];
+            totalBillAmt += parseFloat(rowData["Bill Amt"]);
+            totalAmtPaid += parseFloat(rowData["Amt Paid"]);
+            totalAdvAdj += parseFloat(rowData["Adv Adj"]);
+            totalDue += parseFloat(rowData.Due);
+            // Create a new row
+            var row = tableBody.insertRow();
+
+            // Add cells to the row
+            var snoCell = row.insertCell();
+            snoCell.textContent = i + 1; // S.No.
+
+            var dateCell = row.insertCell();
+            dateCell.textContent = new Date(rowData.BillDate).toLocaleDateString();
+
+            var particularCell = row.insertCell();
+            particularCell.textContent = rowData.Particular;
+
+            var billNoCell = row.insertCell();
+            billNoCell.textContent = rowData["BillNo"];
+
+            var billAmtCell = row.insertCell();
+            billAmtCell.textContent = rowData["Bill Amt"].toFixed(2);
+
+            var discCell = row.insertCell();
+            discCell.textContent = rowData.Disc;
+
+            var amtPaidCell = row.insertCell();
+            amtPaidCell.textContent = rowData["Amt Paid"].toFixed(2);
+
+            var advAdjCell = row.insertCell();
+            advAdjCell.textContent = rowData["Adv Adj"].toFixed(2);
+
+            var dueCell = row.insertCell();
+            dueCell.textContent = rowData.Due.toFixed(2);
+        }
+        tableBody.insertRow(); tableBody.insertRow().style.borderTop = "1px dashed black";
+
+        var totalRow = table.insertRow();
+        totalRow.innerHTML = "<td colspan='4'>Total</td>" +
+            "<td>" + totalBillAmt.toFixed(2) + "</td>" +
+            "<td></td>" +
+            "<td>" + totalAmtPaid.toFixed(2) + "</td>" +
+            "<td>" + totalAdvAdj.toFixed(2) + "</td>" +
+            "<td>" + totalDue.toFixed(2) + "</td>";
+    }
+    function generateOtherChargesTable(data) {
+        if (data.length < 1)
+            return false;
+        // Create table element
+        var table = document.createElement('table');
+
+        // Create table head
+        var thead = document.createElement('thead');
+        var headerRow = document.createElement('tr');
+        var headers = ["Item", "Qty", "Base Amount", "Amount"];
+
+        headers.forEach(function (headerText) {
+            var th = document.createElement('th');
+            var alias = getHeaderAlias(headerText); // Get alias for header
+            th.textContent = alias;
+            headerRow.appendChild(th);
+        });
+
+        function getHeaderAlias(headerText) {
+            switch (headerText) {
+                case "Item":
+                    return "Service Name";
+                case "Qty":
+                    return "Amount";
+                case "Base Amount":
+                    return "Qty";
+                case "Amount":
+                    return "Net Amt";
+                default:
+                    return headerText;
+            }
+        }
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+        // Create table body
+        var tbody = document.createElement('tbody');
+        tbody.insertRow().style.borderTop = "1px dashed black";
+        tbody.insertRow().innerHTML = `<td>&nbsp</td>`;
+        data.forEach(function (rowData) {
+            var row = document.createElement('tr');
+            for (var key in rowData) {
+                var cell = document.createElement('td');
+                cell.textContent = rowData[key];
+                row.appendChild(cell);
+            }
+            tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+
+        // Calculate sum of amount
+        var sum = data.reduce(function (acc, curr) {
+            return acc + parseFloat(curr.amount);
+        }, 0);
+        // Create table footer
+        var tfoot = document.createElement('tfoot');
+        var footerRow = document.createElement('tr');
+
+        // Create cell for "Total Amount" text
+        var totalTextCell = document.createElement('td');
+        totalTextCell.textContent = 'Total Amount:';
+        footerRow.appendChild(totalTextCell);
+        footerRow.appendChild(document.createElement('td'));
+        footerRow.appendChild(document.createElement('td'));
+
+        // Create cell for the total value
+        var totalValueCell = document.createElement('td');
+        totalValueCell.textContent = sum.toFixed(2);
+
+        //  totalValueCell.style.textAlign = "right";
+        footerRow.appendChild(totalValueCell);
+
+        tfoot.appendChild(footerRow);
+        table.appendChild(tfoot);
+
+
+        return table;
+    }
+    function calculateSummary(data) {
+
+        var totalBillAmt = 0;;
+        var totalAmtPaid = 0;
+        var totalAdvAdj = 0;
+        var totalDue = 0;
+        var totalDis = 0;
+        var totalAdv = 0;
+
+        for (var i = 1; i < data.length; i++) {
+            var innerArray = data[i];
+            innerArray.forEach(function (rowData) {
+                totalBillAmt += parseFloat(rowData["Bill Amt"]) || 0;
+                totalAmtPaid += parseFloat(rowData["Amt Paid"]) || 0;
+                totalAdvAdj += parseFloat(rowData["Adv Adj"]) || 0;
+                totalDue += parseFloat(rowData["Due"]) || 0;
+                totalDis += parseFloat(rowData["Disc"]) || 0;
+            });
+        }
+
+        // Calculate Advanced Amount Refunded
+        var totalAdvRefunded = totalAdv - totalAdvAdj;
+
+        return {
+            totalBillAmt: totalBillAmt.toFixed(2),
+            totalAmtPaid: totalAmtPaid.toFixed(2),
+            totalAdvRefunded: totalAdvRefunded.toFixed(2),
+            totalAdvAdj: totalAdvAdj.toFixed(2),
+            totalDue: totalDue.toFixed(2),
+            totalAdvAmt: totalAdv.toFixed(2),
+            totalDisAmt: totalDis.toFixed(2)
+        };
+    }
+
+
+
+    function populateSummaryTable(summaryData) {
+        var tableBody = document.querySelector('#summaryTable tbody');
+
+        // Clear existing rows
+        tableBody.innerHTML = '';
+
+        // Append summary rows
+        tableBody.innerHTML += `
+            <tr>
+                <td>Total Bill Amount</td>
+                <td>${summaryData.totalBillAmt}</td>
+            </tr>
+             <tr>
+                <td>Total Cons.</td>
+                <td>${summaryData.totalDisAmt}</td>
+            </tr>
+            <tr>
+                <td>Total Amount Paid</td>
+                <td>${summaryData.totalAmtPaid}</td>
+            </tr>
+            <tr>
+                <td>Total Advanced Amount</td>
+                <td>${summaryData.totalAdvAmt}</td>
+            </tr>
+            <tr>
+                <td>Total Advance Adjustment</td>
+                <td>${summaryData.totalAdvAdj}</td>
+            </tr>
+            <tr>
+                <td>Total Advanced Amount Refund</td>
+                <td>${summaryData.totalAdvRefunded}</td>
+            </tr>
+            <tr>
+                <td>Total Due Amount</td>
+                <td>${summaryData.totalDue}</td>
+            </tr>
+        `;
+    }
+
+    window.onload = function () {
+        setTimeout(function () {
+             window.print();
+        }, 1000); // 2 seconds delay before printing
+
+        // Function to handle redirect after print
+        function redirectAfterPrint() {
+            // Redirect the user to the desired URL after printing is successful
+            window.location.href = "/AdmitPatient/CreateInPatient/";
+        }
+
+        // Event handler for after printing
+        window.onafterprint = redirectAfterPrint;
+
+        // Event handler for before window is unloaded (closing the window)
+        window.onbeforeunload = function () {
+            redirectAfterPrint(); // Redirect even if the window is closed before printing
+        };
+    };
+
+
+</script>

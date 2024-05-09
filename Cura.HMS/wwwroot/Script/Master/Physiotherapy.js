@@ -1,9 +1,16 @@
 ﻿function ClickPhysiotherapyDataName() {
     $('#PhysiotherapyDataName').attr("readonly", false);
 }
+
+function CreateNewPhysiotherapyBill() {
+
+    window.location.href = url_CreateNew;
+}
+
 function SavePhysiotherapyList() {
     if ($('#PhysiotherapyDataName').val() == "") {
         alert("Please enter the ListName");
+        return;
         return;
     }
     $.ajax({
@@ -92,7 +99,8 @@ function SaveBilling() {
             "AdvanceSummary": AdvanceSummary,
             "InPatient": $('#txtPatientType').val() == 1 ? true : false,
             "DepartmentId": dept,
-            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked')
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            PaymentMode: $('#ddlPaymentMode option:selected').val()
         }
 
         $.ajax({
@@ -219,8 +227,9 @@ function DueAmountCalculation() {
 }
 
 function SaveReturnAmount() {
-    var totalamt = $('#EchTotalAmt').val();
-    var Returnamt = $('#EchReturnAmt').val();
+    var totalamt = parseFloat($('#EchTotalAmt').val());
+    var Returnamt = parseFloat($('#EchReturnAmt').val());
+
     var id = $('#EchoBillID_').val();
     if (id == 0 && totalamt == 0 && Returnamt == 0) {
         alert('Something went wrong...');
@@ -507,7 +516,6 @@ function SavePhysiotherapyListItem() {
         alert("Please enter the ListName");
         return;
     }
-
     $.ajax({
         url: "/PhysiotherapyBillDataList/SavePhysiotherapyListItem",
         data: { PhysiotherapyDataId: $('#PhysiotherapyDataId1').val(), PhysiotherapyListId: $('#PhysiotherapyListId').val(), PhysiotherapyListName: $('#PhysiotherapyListName').val() },
@@ -826,8 +834,3 @@ function DueAmountCalculation_() {
 //        });
 //    }
 //}
-
-function CreateNewPhysiotherapyBill() {
-
-    window.location.href = url_CreateNew;
-}

@@ -13,6 +13,8 @@ namespace Cura.HMS.Viewmodels
         public DateTime PaidOn { get; set; }
         public decimal Amount { get; set; }
         public decimal TotalBalance { get; set; }
-        public string CompanyName { get; set; }
+        public string ContactNumber { get; set; }
+        public string CreatedBy { get; set; }
+        public string AmountInWords { get; set; }
     }
 }

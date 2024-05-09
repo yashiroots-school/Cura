@@ -147,6 +147,7 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_ProductBillData> Tb_ProductBillData { get; set; }
         public DbSet<Tb_ProductBillDataList> Tb_ProductBillDataList { get; set; }
         public DbSet<CuraHMS.Data.Models.ViewModels.MortuaryBillItem> MortuaryBillItem { get; set; }
+        public DbSet<WastageTransaction> WastageTransaction { get; set; }
        
     }
 

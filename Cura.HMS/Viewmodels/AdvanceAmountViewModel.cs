@@ -34,5 +34,7 @@ namespace Cura.HMS.Viewmodels
         public string PaitentCardNo { get; set; }
 
         public decimal Total { get; set; }
+        public string createdBy { get; set; }
+
     }
 }

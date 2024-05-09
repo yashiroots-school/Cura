@@ -560,11 +560,11 @@ namespace Cura.HMS.Controllers
                 tb_InvestigationDataList.IsMultiNormalValue = true;
                 _context.Add(tb_InvestigationDataList);
                 _context.SaveChanges();
-                return Json("Saved");
+                return Json(new {Success=true ,Message= "Record saved successfully.",Data="" });
             }
             catch (Exception ex)
             {
-                return Json("Something went wrong!");
+                return Json(new { Success = true, Message = ex.Message, Data = "" });
             }
         }
         
@@ -613,6 +613,8 @@ namespace Cura.HMS.Controllers
 
                 var filteredResultsCount = result.Count();
                 var totalResultsCount = await _context.Tb_InvestigationDataList.CountAsync();
+                string test = "a";
+                int b = Convert.ToInt32(test);
                 return Json(new
                 {
                     draw = dtParameters.Draw,
@@ -621,13 +623,27 @@ namespace Cura.HMS.Controllers
                     data = result
                         .Skip(dtParameters.Start)
                         .Take(dtParameters.Length)
-                        .ToList()
+                        .ToList(),
+                    Suceess = true,
+                    Message = "Sucess"
+
                 });
+               
             }
 
             catch (Exception ex)
             {
-                return null;
+                Tb_InvestigationDataList result = new Tb_InvestigationDataList();
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = 0,
+                    recordsFiltered = 0,
+                    data = result,
+                    Suceess = true,
+                    Message = ex.Message
+
+                });
             }
 
         }
@@ -900,8 +916,8 @@ namespace Cura.HMS.Controllers
             ViewBag.NegativeValue = resultt.NegativeValue;
             ViewBag.InvestigationListItem = resultt.InvestigationListItem;
             ViewBag.InvestigationDataId = resultt.InvestigationDataId;
-            //ViewBag.InvestigationCategoryId = resultt.InvestigationCategoryId;
-            ViewBag.InvestigationCategoryId = _context.Tb_InvestigationCategory.Where(x => x.InvestigationCategoryId == resultt.InvestigationCategoryId).Select(s=>s.InvestigationCategoryName).FirstOrDefault();
+            ViewBag.InvestigationCategoryId = resultt.InvestigationCategoryId;
+            //ViewBag.InvestigationCategoryId = _context.Tb_InvestigationCategory.Where(x => x.InvestigationCategoryId == resultt.InvestigationCategoryId).Select(s=>s.InvestigationCategoryName).FirstOrDefault();
             ViewBag.Unit = resultt.Unit;
             ViewBag.IsMultiValu = !string.IsNullOrEmpty(resultt.IsMultiNormalValue.ToString())? resultt.IsMultiNormalValue : false;
             return View();

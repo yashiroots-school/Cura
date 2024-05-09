@@ -2,9 +2,15 @@
 @{
     ViewData["Title"] = "EditLabBill";
 }
+<style>
+    .inputbox {
+        width: 140px;
+    }
+</style>
 <h3 style="text-align:center;">Edit Lab Bill</h3>
 <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
     <div class="container-fluid" style="padding-top: 5px;">
+       
         <div class="row">
             <div class="col-md-4">
                 <div class="form-group">
@@ -117,11 +123,15 @@
                     <table class="table table-borderless" style="width:800px;" id="EdittblEcholist">
                         <thead style="background-color: #3c6b9a; color: white;">
                             <tr>
-                                <th style="text-align:center;">Sr.No</th>
-                                <th style="text-align:center;">Test Name</th>
-                                <th style="text-align:center;">Charges</th>
-                                <th style="text-align:center;">Total Amount</th>
-                                @*<th style="text-align:center;">Action</th>*@
+                                <th style="text-align:left;">Sr.No</th>
+                                <th style="text-align:left;">Test Name</th>
+                                <th style="text-align:left;">Quantity</th>
+                                <th style="text-align:left;">Charges</th>
+                                <th style="text-align:left;">Total Amount</th>
+                                <th style="text-align:left; margin:1px">Discount</th>
+                                <th style="text-align:left; margin:1px">Recived Amount</th>
+                                <th style="text-align:left; margin:1px">Due Amount</th>
+                                <th style="text-align:left;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="EdittblEchoBill">
@@ -131,8 +141,8 @@
                                 {
                                     i++;
                                     <tr id="Row_@i">
-                                        <td style="width:50px; text-align:center;">@i</td>
-                                        <td style="width:200px;padding:3px;text-align:center;">
+                                        <td style="width:80px; text-align:left;">@i</td>
+                                        <td style="width:200px;padding:3px;text-align:left;">
                                             <select id="ddlTest_@i" style="width:300px;" onchange="Updateamount(@i);">
                                                 @if (item.Id != 0)
                                                 {
@@ -150,77 +160,80 @@
 
                                             </select>
                                         </td>
-                                        <td style="width:100px;text-align:center;">
-                                            <input id="Value_@i" type="text" readonly value="@item.Amount"
+                                        <td><input class="inputbox" id="Quantity_@i" readonly type="text" disabled value="@item.Quantity" /></td>
+                                        <td style="width:80px;text-align:left;">
+                                            <input class="inputbox" id="Value_@i" type="text" readonly disabled value="@item.Amount"
                                                    style="padding-left:10px;" />
                                         </td>
-                                        <td style="width:100px;text-align:center;"><input id="Total_@i" readonly value="@item.Amount" type="text" /></td>
-                                        <td style="display:none;"><input id="Amount_@i" type="hidden" value="@item.Amount" /></td>
-                                        <td style="display:none;"><input id="BillItemId_@i" type="hidden" value="@item.LabBillItemId" /></td>
-                                        @*<td style="width:100px;text-align:center;"><span id="Delete_" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRow(@i);" alt="Delete" height="15px;" width="15px"></a></span></td>*@
+                                        <td style="width:80px;text-align:left;"><input class="inputbox" id="Total_@i" readonly disabled value="@item.Amount" type="text" /></td>
+                                        <td style="width:80px;text-align:left;"><input class="inputbox" id="Discount_@i" readonly disabled value="@item.DiscountAmount" type="text" /></td>
+                                        <td style="width:80px;text-align:left;"><input class="inputbox" id="TotalRecived_@i" readonly disabled value="@item.ReceivedAmount" type="text" /></td>
+                                        <td style="width:80px;text-align:left;"><input class="inputbox" id="Due_@i" disabled readonly value="@item.DueAmount" type="text" /></td>
+                                        <td style=""><input class="inputbox" id="Amount_@i" type="hidden" value="@item.Amount" /></td>
+                                        <td style="display:none;"><input class="inputbox" id="BillItemId_@i" type="hidden" value="@item.LabBillItemId" /></td>
+                                        <td style="width:80px;text-align:left;"><span id="Delete_" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRow(@i);" alt="Delete" height="15px;" width="15px"></a></span></td>
                                     </tr>
                                 }
-                                <tr><td><input type="hidden" id="RowCount" value="@i" /></td></tr>
+                                <input type="hidden" id="RowCount" value="@i" />
                             }
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div class="col-md-4" style="padding-right:40px;padding-top:10px;">
-                <div class="row" style="float:right; padding-bottom: 15px;">
+            <div class="row">
+                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label style="padding-right: 15px;">Total Amount</label>
-                    <input type="text" readonly="readonly" value="@ViewBag.LabBillData.TotalAmount" id="EdittxtTAmount" />
+                    <input class="form-control" type="text" readonly="readonly" value="@ViewBag.LabBillData.TotalAmount" id="EdittxtTAmount" />
                 </div>
-                <div class="row" style="float:right; padding-bottom: 15px;">
+                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label style="padding-right: 15px;">Discount Amount: </label>
-                    <input type="text" value="0" id="EdittxtDiscountAmount" onblur="" />
+                    <input type="text" value="@ViewBag.LabBillData.DiscountAmount" id="EdittxtDiscountAmount" onblur="calculateDiscountAndReceivedAmounts()" class="form-control" />
                 </div>
 
 
-                <div class="row" style="float:right; padding-bottom: 15px;">
+                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
                     @if (@ViewBag.LabBillData.IsAdvancePayment)
                     {
-                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" value="@ViewBag.PatientData.AdvanceAmount" />
+                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" class="form-control" value="@ViewBag.PatientData.AdvanceAmount" />
                     }
                     else
                     {
-                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" value="0" />
+                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" class="form-control" min="0" value="0" />
                     }
                     @*<input type="text" readonly="readonly" value="0" id="EdittxtAdvanceAmount1" />*@
                 </div>
-                <div class="row" style="float:right; padding-bottom: 15px;">
+                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
-                    <input type="text" readonly="readonly" value="@ViewBag.LabBillData.GrandTotal" id="EdittxtGrandTotal" />
+                    <input type="text" readonly="readonly" value="@ViewBag.LabBillData.GrandTotal" class="form-control" id="EdittxtGrandTotal" />
                 </div>
-                <div class="row" style="float:right; padding-bottom: 15px;">
+                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
-                    <input type="text" onkeyup="updateDueAmount()" id="EdittxtReceivedAmount" />
+                    <input type="text" onblur="calculateDiscountAndReceivedAmounts()" id="EdittxtReceivedAmount" class="form-control" value="@ViewBag.LabBillData.ReceivedAmount" />
                 </div>
-                <div class="row" style="float:right; padding-bottom: 15px;">
+                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
-                    <input type="text" readonly="readonly" id="EdittxtTotalDue" min="0" value="@ViewBag.LabBillData.DueAmount" />
+                    <input type="text" readonly="readonly" id="EdittxtTotalDue" min="0" class="form-control" value="@ViewBag.LabBillData.DueAmount" />
+                </div>
+                <div class="row col-md-12">
+                    <div style="margin-left: auto; margin-right: 0;">
+                        <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
+                        <button class="btn btn-save" onclick="saveBilling();" type="button" id="btnSave">Save</button>
+                    </div>
                 </div>
             </div>
-            <div class="row col-md-12">
-                <div style="margin-left: auto; margin-right: 0;">
-                    <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
-                    <button class="btn btn-save" onclick="saveBilling();" type="button" id="btnSave">Save</button>
-                </div>
-            </div>
+
         </div>
-
     </div>
-</div>
 
-@section Scripts {
-    <script Type="text/javascript">
+    @section Scripts {
+        <script Type="text/javascript">
         var url_LabBillingList = '@Url.Content("~/DashboardReception/LabBillingList/")'
         function RedirectToIndex() {
             window.location.href = url_LabBillingList;
         }
         function Updateamount(id) {
-            
+
             var selectedtestid = $('#ddlTest_'+id).val();
             $.ajax({
                 url: "/DashboardReception/GetTestAmountByTestId",
@@ -264,10 +277,11 @@
             var finaltotal = parseFloat(Total) - parseFloat(deleteAmount);
             $('#EdittxtTAmount').val(finaltotal);
             $('#EdittxtGrandTotal').val(finaltotal);
+            $('#EdittxtTotalDue').val(finaltotal);
             $('#Row_' + a).closest('tr').remove();
         }
         function updateDueAmount() {
-            
+
             var grnd = $('#EdittxtGrandTotal').val();
             var updateDueAmount = $('#EdittxtReceivedAmount').val();
             if (updateDueAmount=="") {
@@ -278,7 +292,7 @@
             $('#EdittxtTotalDue').val(due);
         }
         function UpdateValues(t) {
-            
+
             var countRow = $('#RowCount').val();
             var enteredValue =  $('#Value_'+t).val();
             $('#Total_' + t).val(enteredValue);
@@ -296,7 +310,7 @@
 
         }
         function saveBilling() {
-            
+
             var Total = $('#EdittxtTAmount').val();
             var grnd = $('#EdittxtGrandTotal').val();
             var Rec = $('#EdittxtReceivedAmount').val();
@@ -321,7 +335,10 @@
                         obj = {};
                         obj.LabBillItemId = $('#BillItemId_'+i).val();
                             obj.TestId = $('#ddlTest_' + i).val();
-                            obj.TestAmount = $('#Amount_' + i).val();
+                        obj.TestAmount = $('#Amount_' + i).val();
+                        obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+                        obj.DueAmount = parseFloat($('#Due_' + i).val());
+                        obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
                         BillItem.push(obj);
                     }
                 }
@@ -330,6 +347,7 @@
                     "TotalAmount": $("#EdittxtTAmount").val(),
                     "ReceivedAmount": $("#EdittxtReceivedAmount").val(),
                     "DueAmount": $("#EdittxtTotalDue").val(),
+                    "DiscountAmount": $("#EdittxtDiscountAmount").val(),
                     "LabBillItems": BillItem,
                     "GrandTotal": $('#EdittxtGrandTotal').val()
                 }
@@ -347,8 +365,72 @@
                         }
                     }
                 });
-        }
+            }
 
-    </script>
-}
+            function sumTableColumn(selector) {
+                var sum = 0;
+            var index = 1;
+                $(selector).each(function () {
+                    var value = parseFloat($("#Total_"+index).val());
+                    sum += isNaN(value) ? 0 : value; index++;
+                });
+                return sum;
+            }
+            function calculateDiscountAndReceivedAmounts() {
+                var totalDiscount = parseNumericValue($('#EdittxtDiscountAmount').val());
+                var totalSettledAmount = 0;
+
+                var receivedTotalAmount = parseNumericValue($('#EdittxtReceivedAmount').val());
+                var remainingReceivedAmount = receivedTotalAmount;
+
+                var totalAmount = sumTableColumn('#EdittblEchoBill tr');
+
+                // Initialize remaining discount for each iteration
+                var remainingDiscount = totalDiscount;
+
+                $('#EdittblEchoBill tr').each(function () {
+                    var $row = $(this);
+                    var itemAmount = parseNumericValue($row.find('td:eq(4) input').val());
+                    var discountAmount = Math.min(remainingDiscount, itemAmount); // Apply discount to current item
+
+                    // Update discount input field
+                    $row.find('td:eq(5) input').val(discountAmount.toFixed(2));
+
+                    // Calculate the discounted amount for the current item
+                    var discountedAmount = itemAmount - discountAmount;
+
+                    // Calculate due amount for the current item
+                    var calculatedDueAmount = Math.max(0, discountedAmount);
+
+                    // Settle received amount against the due amount
+                    var settledAmount = Math.min(remainingReceivedAmount, calculatedDueAmount);
+                    $row.find('td:eq(6) input').val(settledAmount.toFixed(2));
+                    $row.find('td:eq(7) input').val((calculatedDueAmount - settledAmount).toFixed(2));
+
+                    // Update remaining received amount and total settled amount
+                    remainingReceivedAmount -= settledAmount;
+                    totalSettledAmount += settledAmount;
+
+                    // Update remaining discount for next iteration
+                    remainingDiscount -= discountAmount;
+                });
+
+                // Update UI fields
+                $('#EdittxtTAmount').val(totalAmount.toFixed(2));
+                $('#EdittxtTotalReceivedAmount').val(totalSettledAmount.toFixed(2));
+
+                var grandTotal = totalAmount - (totalDiscount + totalSettledAmount + parseNumericValue($('#EdittxtAdvanceAmount1').val()));
+                $('#EdittxtGrandTotal').val(Math.max(0, grandTotal).toFixed(2));
+                $('#EdittxtTotalDue').val(Math.max(0, grandTotal).toFixed(2));
+            }
+            function parseNumericValue(text) {
+                if (text.trim() !== '') {
+                    return parseFloat(text.trim()) || 0;
+                } else {
+                    return 0;
+                }
+            }
+
+        </script>
+    }
 

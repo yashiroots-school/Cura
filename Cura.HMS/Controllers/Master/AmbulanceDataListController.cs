@@ -33,12 +33,14 @@ namespace Cura.HMS.Controllers.Master
                 return View();
             }
 
-            public JsonResult UpdateEcoData(int EchoListId, string EchoListName, string EchoDataName)
+            public JsonResult UpdateEcoData(int EchoListId, string EchoListName, string EchoDataName, int KiloMeter, int ChargesPerKM)
             {
                 try
                 {
                     var rec = _context.Tb_AmbulanceDataLists.Find(EchoListId);
                     rec.AmbulanceListName = EchoDataName;
+                    rec.KiloMeter = KiloMeter;
+                    rec.ChargesPerKM = ChargesPerKM;
                     _context.Tb_AmbulanceDataLists.Update(rec);
 
                     var data = _context.Tb_AmbulanceData.Find(rec.AmbulanceDataId);
@@ -63,8 +65,8 @@ namespace Cura.HMS.Controllers.Master
                         var rec = _context.Tb_AmbulanceDataLists.Find(id);
                         _context.Tb_AmbulanceDataLists.Remove(rec);
 
-                        var data = _context.Tb_AmbulanceData.Find(rec.AmbulanceDataId);
-                        _context.Tb_AmbulanceData.Remove(data);
+                        //var data = _context.Tb_AmbulanceData.Find(rec.AmbulanceDataId);
+                        //_context.Tb_AmbulanceData.Remove(data);
 
                         _context.SaveChanges();
 
@@ -141,6 +143,7 @@ namespace Cura.HMS.Controllers.Master
                         var obj = _context.Tb_AmbulanceDataLists.FirstOrDefault(x => x.AmbulanceListId == tb_EchoBillDataList.AmbulanceListId);
                         obj.AmbulanceDataId = tb_EchoBillDataList.AmbulanceDataId;
                         obj.AmbulanceListName = tb_EchoBillDataList.AmbulanceListName;
+                        obj.ChargesPerKM = tb_EchoBillDataList.ChargesPerKM;
                         _context.SaveChanges();
                         return Json("Updated Successfully!");
                     }

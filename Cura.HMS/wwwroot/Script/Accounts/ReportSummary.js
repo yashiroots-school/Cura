@@ -39,9 +39,9 @@
                         //html += '<td>' + summary.discount + '</td>';
                         html += '<td>' + summary.totalRecieved + '</td>';
                         //html += '<td>' + summary.dueAmount + '</td>';
-                        html += '<td>' + summary.totalAmount + '</td>';
-                        //html += '<td>' + summary.preDue + '</td>';
                         html += '<td>' + summary.returnAmount + '</td>';
+                        //html += '<td>' + summary.preDue + '</td>';
+                        html += '<td></td>';
                         html += '<td>Grand Total: ' + summary.grandTotal + '</td>';
                         html += '</tr>';
                     }

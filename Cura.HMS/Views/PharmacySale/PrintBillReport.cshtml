@@ -15,10 +15,11 @@
     <link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" />
     <link href="~/Cura/css/style.css" rel="stylesheet">
     <style>
-        th, td {
-            height: 50px;
+        /*th, td {
+            height: 10px;
             text-align: center;
-        }
+        }*/
+
     </style>
     <title>PrintBillReport</title>
 </head>
@@ -40,14 +41,14 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-md-6 col-sm-6 col-xs-6">
-                <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11716</h4>
-                <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11717</h4>
-            </div>
-            <div class="col-md-6 col-sm-6 col-xs-6">
-                <h4 style="text-align:right">Tele No.  07782-229030</h4>
-                <h4 style="text-align: right; font-weight: bold;">
-                    GSTIN No: 22AACTS3989E1ZD
+            @*<div class="col-md-6 col-sm-6 col-xs-6">
+                    <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11716</h4>
+                    <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11717</h4>
+                </div>*@
+            <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+                <h4 style="text-align:center">PH.NO - 07782-229030.  MOBILE NO - 81092-29030</h4>
+                <h4 style="text-align: center; font-weight: bold;">
+                    GSTIN No: 22AACTS3989E1ZD, LICENCE NO : CG-BAS-11716
                 </h4>
             </div>
         </div>
@@ -57,25 +58,25 @@
             </h4>
         </div>
 
-        <hr style="height:4px;border-color:gray;" />
+        <hr style="height:4px;border-color:gray;margin:0px;" />
         <div class="row">
             <div class="col-md-6 col-sm-6 col-xs-6">
-                <h4 style="text-align:left"> <span style="margin-right:24px">Reg No </span> <span style="margin-left: 55px; margin-right: 10px;">:</span>RG @pharmacyDetails.PatientRegistrationId</h4>
-                <h4 style="text-align:left"><span style="margin-right:24px">Bill No </span><span style="margin-left: 55px; margin-right: 10px;">:</span>@pharmacyDetails.BillNo</h4>
+                <h4 style="text-align:left"> <span style="margin-right:33px">UHID </span> <span style="margin-left: 55px; margin-right: 10px;">:</span>RG @pharmacyDetails.PatientRegistrationId</h4>
+                <h4 style="text-align:left"><span style="margin-right:23px">Bill No </span><span style="margin-left: 55px; margin-right: 10px;">:</span>@pharmacyDetails.BillNo</h4>
                 <h4 style="text-align:left"><span style="margin-right:25px">Pat Name </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.PatientName</h4>
-                <h4 style="text-align:left"><span style="margin-right:20px">Phone No. </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.ContactNumber</h4>
-                <h4 style="text-align:left"><span style="margin-right:32px">Pat Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.PatientType</h4>
-                <h4 style="text-align:left"><span style="margin-right:20px">Settled By </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.UserName</h4>
+                @*<h4 style="text-align:left"><span style="margin-right:20px">Phone No. </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.ContactNumber</h4>*@
+
+
             </div>
             <div class="col-md-6 col-sm-6 col-xs-6">
-                <h4 style="text-align:left"> <span style="margin-right:16px">Docotr Name </span> <span style="margin-left: 40px; margin-right: 10px;">:</span>@pharmacyDetails.Doctor</h4>
+                <h4 style="text-align:left"> <span style="margin-right:15px">Doctor Name </span> <span style="margin-left: 40px; margin-right: 10px;">:</span>@pharmacyDetails.Doctor</h4>
                 <h4 style="text-align:left"><span style="margin-right:65px">Date </span><span style="margin-left: 55px; margin-right: 10px;">:</span>@pharmacyDetails.AdmissionDate</h4>
-                <h4 style="text-align:left"><span style="margin-right:30px">Clinical Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.Dept </h4>
-                <h4 style="text-align:left"><span style="margin-right:55px">Visit Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>IP</h4>
-                <h4 style="text-align:left"><span style="margin-right:60px">Bill Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>Others</h4>
+                <h4 style="text-align:left"> <span style="margin-right:26px">Department </span> <span style="margin-left: 40px; margin-right: 10px;">:</span>@pharmacyDetails.dept</h4>
+                @*<h4 style="text-align:left"><span style="margin-right:30px">Clinical Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.Dept </h4>*@
+                @*<h4 style="text-align:left"><span style="margin-right:32px">Pat Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@pharmacyDetails.PatientType</h4>*@
             </div>
         </div>
-        <hr style="height:4px;border-color:gray;" />
+        <hr style="height:4px;border-color:gray;margin:0px;" />
 
 
         <div class="row">
@@ -86,7 +87,6 @@
                             <th>#</th>
                             <th>Item Name</th>
                             <th>HSN Code</th>
-                            <th>Bill No</th>
                             <th>ExpiryDate</th>
                             <th>Qty</th>
                             <th>MRP</th>
@@ -103,7 +103,6 @@
                                     <td>@sno</td>
                                     <td>@data.ProductName</td>
                                     <td>@data.HSNCode</td>
-                                    <td>@pharmacyDetails.BillNo</td>
                                     <td>@data.ExpiryDate</td>
                                     <td>@data.Quantity</td>
                                     <td>@data.SalePriceString</td>
@@ -111,28 +110,28 @@
                                 </tr>
                             }
 
-                            <tr>
-                                <td colspan="8"> <hr style="height:4px;border-color:gray;" /></td>
+
+                            <tr style="border-top:2px solid;border-bottom:2px solid;border-color:gray;">
+                                <td colspan="6" style="text-align:right;padding-right:10px;"><b>Total :</b></td>
+                                <td style="text-align:left"><b><b>@Model.saleTotalString</b></b></td>
                             </tr>
-                            <tr>
-                                <td colspan="7" style="text-align:right"><b>Total :</b></td>
-                                <td style="text-align:center"><b><b>@Model.saleTotalString</b></b></td>
-                            </tr>
-                            <tr>
-                                <td colspan="8"> <hr style="height:4px;border-color:gray;" /></td>
-                            </tr>
+
 
                             foreach (var data in ProductReturnBill)
                             {
-                                <tr>
-                                    <td colspan="2" style="text-align:left;">@data.ReturnItemNo &nbsp; @data.ExpiryString</td>
-                                    <td style="text-align:left;">@data.ProductName</td>
-                                    <td style="text-align:right;">@data.HSNCode</td>
-                                    <td></td>
-                                    <td style="text-align:right;">@data.Quantity</td>
-                                    <td style="text-align:center;">@data.SalePriceString</td>
-                                    <td>@data.AmountString</td>
-                                </tr>
+                            <tr>
+                                @*<td style="text-align:left;">@data.ReturnItemNo &nbsp; @data.ExpiryString</td>*@
+                                <td style="text-align:left;">
+                                    @data.ReturnItemNo <br />
+                                                                @data.ExpiryString
+                                                            </td>
+                                <td style="text-align:left;">@data.ProductName</td>
+                                <td style="text-align:left;">@data.HSNCode</td>
+                                <td>&nbsp; </td>
+                                <td style="text-align:left;">@data.Quantity</td>
+                                <td style="text-align:left;">@data.SalePriceString</td>
+                                <td >@data.AmountString</td>
+                            </tr>
                             }
 
                         }
@@ -142,30 +141,39 @@
                 @{
                     if (Model.ProductReturnBill.Count() > 0)
                     {
-                        <hr style="height:4px;border-color:gray;" />
+                        <hr style="height:4px;border-color:gray;margin:0px;" />
                         <div style="padding-right :30px; font-size: 17px;text-align:right"><b>@Model.returnotalString</b></div>
-                        <hr style="height:4px;border-color:gray;" />
+                        <hr style="height:4px;border-color:gray;margin:0px;" />
                     }
                 }
 
                 <table style="font-size: 17px;">
-                    <tbody>
+                    <tbody class="reportbottom">
                         @{
                             if (Model.ProductReturnBill.Count() > 0)
                             {
-                                <tr>
-                                    <td style="width:700px;text-align:right;"><b>Net Return :</b></td>
-                                    <td style="width:100px;text-align:center;">@Model.returnotalString</td>
+                                <tr >
+
+                                    <td style="width:500px;text-align:left;"><b>Net Return : @Model.returnotalString </b></td>
+                                    <td style="width:400px;text-align:center;"><b>Received Amount : @pharmacyDetails.TotalAmountString</b></td>
+
                                 </tr>
+                                @*<tr>
+                                        <td style="width:700px;text-align:right;"><b>Net Return :</b></td>
+                                        <td style="width:100px;text-align:center;">@Model.returnotalString</td>
+                                    </tr>*@
                             }
-                            <tr>
-                                <td style="width:700px;text-align:right;"><b>Net Payable :</b></td>
-                                <td style="width:100px;text-align:center;">@pharmacyDetails.NetPayableString</td>
+                            <tr >
+
+                                <td style="width:500px;text-align:left;"><b>Net Payable : @pharmacyDetails.NetPayable </b></td>
+                                <td style="width:400px;text-align:center;"><b><label id="lblAmtInWords">@pharmacyDetails.AmountInWords</label></b></td>
                             </tr>
-                            <tr>
-                                <td style="width:700px;text-align:right;"><b>Net Amount :</b></td>
-                                <td style="width:100px;text-align:center;">@pharmacyDetails.TotalAmountString</td>
+
+                            <tr >
+                                <td style="width:500px;text-align:left;"><b>Settled By : @pharmacyDetails.UserName</b></td>
+
                             </tr>
+
                         }
                     </tbody>
 

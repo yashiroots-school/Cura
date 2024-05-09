@@ -31,6 +31,7 @@ namespace CuraHMS.Data.Models.Tables
         public double ReceivedAmount { get; set; }
         public double ReturnAmount { get; set; }
         public double DueAmount { get; set; }
+        //public  string AmountInWords { get; set; }
 
         public long? EditedUserId { get; set; }
 

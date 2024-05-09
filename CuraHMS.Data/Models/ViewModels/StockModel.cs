@@ -15,7 +15,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public DateTime? ExpiryDate { get; set; }
         public decimal? SalePrice { get; set; }
         public decimal? MRP { get; set; }
-        public int SaleUnit { get; set; }
+        public double? SaleUnit { get; set; }
         public decimal? PurchasePrice { get; set; }
         public int PurchaseUnit { get; set; }
         public string GRNNumber { get; set; }

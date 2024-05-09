@@ -43,10 +43,10 @@
                     <div class="form-group">
                         <label>Item Name List:</label>
                         @*<select class="form-control">
-                                <option value="">Country</option>
-                                <option value="">State</option>
-                                <option value="">District</option>
-                            </select>*@
+                    <option value="">Country</option>
+                    <option value="">State</option>
+                    <option value="">District</option>
+                </select>*@
                         <select id="EchoDataId1" class="form-control">
                             <option value="">---Select  List ---</option>
                             @foreach (var item in ViewBag.EchoList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_AmbulanceData>)
@@ -56,11 +56,30 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-3">
+                @*<div class="col-md-3">
                     <div class="form-group">
                         <label>Value:</label>
                         <input type="hidden" id="EchoListId" class="form-control">
                         <input type="number" id="EchoListName" class="form-control">
+                    </div>
+                </div>*@
+                @*<div class="col-md-3">
+                    <div class="form-group">
+                        <label>Kilo Meter:</label>*@
+                        @*<select id="DdlEchoKMId" class="form-control">
+                    <option value="">---Select  KM ---</option>
+                    @foreach (var item in ViewBag.EchoList as IEnumerable<CuraHMS.Data.Models.Tables.Tb_AmbulanceData>)
+                    {
+                        <option value="@item.AmbulanceDataId">@item.AmbulanceDataName</option>
+                    }
+                </select>*@
+                        @*<input type="number" id="TxtKM" class="form-control">
+                    </div>
+                </div>*@
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Per KM (Rs.):</label>
+                        <input type="number" id="TxtChargesPerKM" class="form-control">
                     </div>
                 </div>
                 <div class="col-md-1" style="padding-top: 20px;">
@@ -90,46 +109,57 @@
             </div>
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                    <input type="search" class="form-control mb-2" autocomplete="off" id="tableSearch" placeholder="Search..." style="float:right;width:350px" />
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered">
-                        <thead style="background-color: #3c6b9a; color: white;">
-                            <tr>
-                                @*<th>
-                                        <div class="sexbox">
-                                            <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
-                                        </div>
-                                    </th>*@
-                                <th>S.No</th>+-
-                                <th>D-List Item</th>
-                                <th>Name</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tblecolist">
-                            @{
-                                int Icnt = 0;
-                            }
-                            @foreach (var item in ViewBag.EchoListName as IEnumerable<CuraHMS.Data.Models.Tables.Tb_AmbulanceDataList>)
-                            {
-                                Icnt++;
+                    <table id="listTable" class="table table-bordered">
+                        <!-- col-msx-12 started -->
+                      
+                            <thead style="background-color: #3c6b9a; color: white;">
                                 <tr>
-                                    <td>@Icnt</td>
-                                    <td>@item.Tb_AmbulanceData.AmbulanceDataName</td>
-                                    <td>@item.AmbulanceListName</td>
-                                    <td>
-                                        <span class="edit-icon"><a href="#"><img src="~/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px" onclick="UpdateEcoData(@item.AmbulanceListId)" /></a></span>
-                                        <span id="del' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRecords(@item.AmbulanceListId);" alt="Delete" style="height:15px;width:15px" /></a></span>
-                                    </td>
-                                    <td style="display:none;">
-                                        <input type="hidden" id="EchoDataName_@item.AmbulanceListId" value="@item.Tb_AmbulanceData.AmbulanceDataName" />
-                                        <input type="hidden" id="EchoListName_@item.AmbulanceListId" value="@item.AmbulanceListName" />
-                                    </td>
+                                    @*<th>
+                            <div class="sexbox">
+                                <input type="checkbox" class="form-control" id="Male" name="defaultExampleRadios">
+                            </div>
+                        </th>*@
+
+                                    <th style="width:3%">S.No</th>
+                                    <th>D-List Item</th>
+                                    @*<th style="width:5%">Value</th>
+                        <th>Name</th>
+                        <th style="width:6%">Kilo Meter</th>*@
+                                    <th style="width:12%">Charges Per KiloMeter</th>
+                                    <th>Action</th>
                                 </tr>
+                            </thead>
+                            <tbody id="tblecolist">
+                                @{
+                                    int Icnt = 0;
+                                }
+                                @foreach (var item in ViewBag.EchoListName as IEnumerable<CuraHMS.Data.Models.Tables.Tb_AmbulanceDataList>)
+                                {
+                                    Icnt++;
+                                    <tr>
+                                        <td>@Icnt</td>
+                                        <td>@item.Tb_AmbulanceData.AmbulanceDataName</td>
+                                        @*<td>@item.AmbulanceListName</td>
+                            <td>@item.KiloMeter</td>*@
+                                        <td>@item.ChargesPerKM</td>
+                                        <td>
+                                            <span class="edit-icon"><a href="#"><img src="~/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px" onclick="UpdateEcoData(@item.AmbulanceListId,@item.AmbulanceDataId)" /></a></span>
+                                            <span id="del' + cnt + '" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteRecords(@item.AmbulanceListId);" alt="Delete" style="height:15px;width:15px" /></a></span>
+                                        </td>
+                                        <td style="display:none;">
+                                            <input type="hidden" id="EchoDataName_@item.AmbulanceListId" value="@item.Tb_AmbulanceData.AmbulanceDataName" />
+                                            <input type="hidden" id="EchoListName_@item.AmbulanceListId" value="@item.AmbulanceListName" />
+                                            <input type="hidden" id="EchoKiloMeter_@item.AmbulanceListId" value="@item.KiloMeter" />
+                                            <input type="hidden" id="EchoChargesPerKM_@item.AmbulanceListId" value="@item.ChargesPerKM" />
+                                        </td>
+                                    </tr>
 
-                            }
+                                }
 
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
                 </div>
             </div>
         </div>
@@ -140,20 +170,20 @@
         <div id="mContent" class="modal-content">
             <div class="container-fluid" style="border:5px;padding-top: 2rem; text-align:center;">
                 @*<div class="row" style="border-bottom: 1px solid #CFC8C8;">
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label>D-List Item</label>
-                                <input type="text" id="datlstitem" class="form-control" />
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label>Name</label>
-                                <input type="text" id="dataname" class="form-control" />
-                                <input type="hidden" id="EchoListId_" class="form-control">
-                            </div>
-                        </div>
-                    </div>*@
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>D-List Item</label>
+                        <input type="text" id="datlstitem" class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="dataname" class="form-control" />
+                        <input type="hidden" id="EchoListId_" class="form-control">
+                    </div>
+                </div>
+            </div>*@
                 <div class="container" style="border-bottom: 1px solid #CFC8C8;">
                     <div class="row">
                         <div class="col-6" style="padding:20px; text-align:center;">
@@ -172,9 +202,10 @@
                     </div>
                 </div>
             </div>
+            <input type="hidden" id="EchoListId" class="form-control">
             @*<div class="modal-footer" style="text-align:center;">
-                    <button type="button" class="btn btn-primary" onclick="UpdateEcoBillData();" data-dismiss="modal">Update</button>
-                </div>*@
+            <button type="button" class="btn btn-primary" onclick="UpdateEcoBillData();" data-dismiss="modal">Update</button>
+        </div>*@
             <div class="container">
                 <div class="row">
                     <div class="col-12" style="padding:20px; text-align:center;">
@@ -192,7 +223,23 @@
 <script>
     
     var url_GetProductDetails = '@Url.Content("~/AmbulanceDataList/DeleteRecords/")';
-      var url_UpdateProductDetails = '@Url.Content("~/AmbulanceDataList/UpdateEcoData/")';
+    var url_UpdateProductDetails = '@Url.Content("~/AmbulanceDataList/UpdateEcoData/")';
+    $(document).ready(function () {
+        // Add event listener to search input
+        $('#tableSearch').on('keyup', function () {
+            var searchText = $(this).val().toLowerCase();
+            // Loop through each table row
+            $('#listTable tbody tr').each(function () {
+                var rowText = $(this).text().toLowerCase();
+                // Show/hide table row based on search text
+                if (rowText.includes(searchText)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    }); 
 </script>
 
 

@@ -8,13 +8,19 @@
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>*@
 
 
-<div class="border" style="margin-top:10px;">
+<div class="border" style="padding-bottom:20px; padding-top:50px;">
     <div class="row" style="float:right;">
 
-    </div>
-
+        </div>
+    
     <div class="container" style="padding-top:10px;">
-
+        <div class="row">
+                <div class="col-sm-12">
+                    <p class="back-btn">
+                        <a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a>
+                    </p>
+                </div>
+            </div>
         <table id="jsGrid"></table>
 
         <div class="row">
@@ -46,7 +52,7 @@
                     }
                 </select>
                 Per Page
-            </div>           
+            </div>
             @{
                 if (ViewBag.IsLanIn == false)
                 {
@@ -180,7 +186,7 @@
                                 <td style="padding-left:15px;width:120px;">@item.Tb_LabBills.TotalAmount</td>
                                 <td style="padding-left:15px;width:120px;">@item.Tb_LabBills.ReturnAmount</td>
 
-                                <td style="display:none;:15px;"><input type="text" id="TotalAmt_@item.Tb_LabBills.LabBillId" value="@item.Tb_LabBills.ReceivedAmount" /></td>
+                                <td style="display:none;:15px;"><input type="text" id="TotalAmt_@item.Tb_LabBills.LabBillId" value="@item.Tb_LabBills.TotalAmount" /></td>
                                 <td style="padding-left:15px;width:200px;">@item.TestNames</td>
 
 
@@ -190,7 +196,7 @@
                                     {
                                         if (@ViewBag.IsEdit)
                                         {
-                                            <span><a href="/DashboardReception/EditLabBill?LabBillId=@item.Tb_LabBills.LabBillId">@*<img src="/Cura/img/edit.png" alt="print" width="20px;" />*@</a></span>
+                                            <span><a href="/DashboardReception/EditLabBill?LabBillId=@item.Tb_LabBills.LabBillId"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>
                                         }
 
                                     }
@@ -252,6 +258,7 @@
 
                                     }
 
+
                                 </td>
                             </tr>
                         }
@@ -284,49 +291,50 @@
             </div>
         </div>
     </div>
-</div>
-<div class="container">
-    <div class="modal fade" id="exampleModal1" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="text-center" style="padding:20px;">
-                    <h5>Return Payment</h5>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-3">
-                        </div>
-                        <div class="col-6">
-                            <div class="form-group">
-                                <label>Total Amount</label>
-                                <input type="text" id="EchTotalAmt" readonly class="form-control">
+    <div class="container">
+        <div class="modal fade" id="exampleModal1" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="text-center" style="padding:20px;">
+                        <h5>Return Payment</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-3">
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label>Total Amount</label>
+                                    <input type="text" id="EchTotalAmt" readonly class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-3">
                             </div>
                         </div>
-                        <div class="col-3">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-3">
-                        </div>
-                        <div class="col-6">
-                            <div class="form-group">
-                                <label>Enter Return Amount</label>
-                                <input type="number" id="EchReturnAmt" min="0" value="0" class="form-control">
-                                <input type="hidden" id="EchoBillID_" class="form-control">
+                        <div class="row">
+                            <div class="col-3">
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label>Enter Return Amount</label>
+                                    <input type="number" id="EchReturnAmt" min="0" value="0" class="form-control">
+                                    <input type="hidden" id="EchoBillID_" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-3">
                             </div>
                         </div>
-                        <div class="col-3">
-                        </div>
                     </div>
-                </div>
-                <div class="text-center border-top" style="padding:15px;">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="SaveReturnAmount()">Save</button>
+                    <div class="text-center border-top" style="padding:15px;">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="SaveReturnAmount()">Save</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 @section Scripts{
     <script src="@Url.Content("~/Script/Accounts/LabBilling.js")"></script>
 

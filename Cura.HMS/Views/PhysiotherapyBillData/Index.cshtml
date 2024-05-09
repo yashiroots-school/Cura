@@ -13,7 +13,7 @@
     }*@
 <style>
     .al {
-        text-align: center;
+        text-align: left;
     }
 
     .table.al {
@@ -21,17 +21,19 @@
     }
 </style>
 
-<div class="border" style="padding-bottom:20px; padding-top:50px;">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
 
-            </div>
-            <div class="col-sm-6">
-                <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+<div class="border" style="padding-bottom:20px; padding-top:50px;">
+    
+    <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+
+                </div>
+                <div class="col-sm-6">
+                    <p class="back-btn"><a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                </div>
             </div>
         </div>
-    </div>
 
     <div class="container">
         <div class="container">
@@ -94,7 +96,7 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblPOReport_div">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visit No</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>
+                    <table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>
                 </div><!-- col-msx-12  closed -->
             </div>
 
@@ -311,6 +313,28 @@
         function GetPrintMain() {
             window.open("/PhysiotherapyBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
         }
+        function CancelBill(id, task) {
+            if (confirm("Are you sure you want to cancel this bill?")) {
+                var data = {
+                    billid: id,
+                    name: task
+                };
+
+                $.ajax({
+                    url: '/CommonBilling/CancelBill',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: data,
+                    success: function (response) {
+                        alert(response);
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Error canceling bill:', error);
+                    }
+                });
+            }
+        }
 
     </script>
 
@@ -330,6 +354,11 @@
             GetReport();
             var oTable = $("#tblPOReport").DataTable();
         });
+        function CreateNewPhysiotherapyBill() {
+
+            window.location.href = url_CreateNew;
+        }
+
     </script>
     <script>
         $(document).bind("keyup keydown", function (e) {
@@ -343,7 +372,7 @@
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visit No</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
+            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblPOReport');
             var oTable = $("#tblPOReport").DataTable({
                 preDrawCallback: function () {
@@ -382,17 +411,20 @@
                     { data: "billNo" },
                     { data: "dept" },
                     { data: "doctor" },
+                    { data: "createdBy" },
                     {
                         data: "bloodBankBillId",
                         render: function (data, type, row) {
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
-                                htm += '<span class="print-icon" onclick="GetPrint(' + row.physiotherapyBillId + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.physiotherapyBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.amount != 0 && row.returnAmount == 0) {
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.physiotherapyBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
                                 }
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.physiotherapyBillId + ', \'Tb_PhysiotherapyBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+
                             }
                             return htm;
                         }

@@ -120,6 +120,53 @@ namespace Cura.HMS.Controllers.Master
             return Json("");
         }
 
+        public JsonResult DeleteRecordsListItem(int id)
+        {
+            if (id != 0)
+            {
+                try
+                {
+                    var rec = _context.Tb_SonographyDataList.Find(id);
+                    if (rec == null)
+                    {
+                        return Json("Some thing went wrong !!");
+                    }
+                    _context.Tb_SonographyDataList.Remove(rec);
+                    _context.SaveChanges();
+
+
+                    //var EchoList = (from a in _context.Tb_EchoBillData.OrderBy(x => x.EchoDataName)
+                    //                select new EcoBillModel
+                    //                {
+                    //                    EchoDataId = a.EchoDataId,
+                    //                    EchoDataName = a.EchoDataName
+
+                    //                }).ToList();
+                    //var EchoListName = (from b in _context.Tb_EchoBillDataList
+                    //                    join c in _context.Tb_EchoBillData on b.EchoDataId equals c.EchoDataId
+                    //                    select new EcoBillListModel
+                    //                    {
+                    //                        EchoDataId = b.EchoDataId,
+                    //                        EchoListId = b.EchoListId,
+                    //                        EchoListName = b.EchoListName,
+                    //                         EchoDataName = c.EchoDataName
+                    //                    }).ToList();
+
+                    //EcoBillDataListModel eco  = new EcoBillDataListModel()
+                    //{
+                    //    EcoBillListModel = EchoListName,
+                    //    EcoBillModel = EchoList
+                    //};
+                    return Json("Record deleted!!");
+                }
+                catch (Exception)
+                {
+                    return Json("Some thing went wrong !!");
+                }
+            }
+            return Json("");
+        }
+
         public JsonResult SaveSonographyListItem(Tb_SonographyDataList tb_SonographyDataList)
         {
             try
@@ -133,6 +180,8 @@ namespace Cura.HMS.Controllers.Master
                 else
                 {
                     var obj = _context.Tb_SonographyDataList.FirstOrDefault(x => x.SonographyDataId == tb_SonographyDataList.SonographyDataId);
+                    if (obj == null)
+                        return Json("Some thing went wrong !!");
                     obj.SonographyListId = tb_SonographyDataList.SonographyListId;
                     obj.SonographyListName = tb_SonographyDataList.SonographyListName;
                     _context.SaveChanges();

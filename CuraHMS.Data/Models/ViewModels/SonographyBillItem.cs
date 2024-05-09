@@ -24,5 +24,6 @@ namespace CuraHMS.Data.Models.ViewModels
         public double? ReturnAmount { get; set; }
         public decimal? AdvanceAmount { get; set; }
         public double? DueAmount { get; set; }
+        public string CreatedBy { get; set; }
     }
 }

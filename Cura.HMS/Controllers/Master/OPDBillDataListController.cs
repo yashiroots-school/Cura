@@ -57,8 +57,8 @@ namespace Cura.HMS.Controllers.Master
                     var rec = _context.Tb_OPDBillDataList.Find(id);
                     _context.Tb_OPDBillDataList.Remove(rec);
 
-                    var data = _context.Tb_OPDBillDataList.Find(rec.OPDDataId);
-                    _context.Tb_OPDBillDataList.Remove(data);
+                    //var data = _context.Tb_OPDBillDataList.Find(rec.OPDDataId);
+                    //_context.Tb_OPDBillDataList.Remove(data);
 
                     _context.SaveChanges();
 

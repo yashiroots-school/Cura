@@ -17,9 +17,15 @@
     <link href="~/Cura/css/style.css" rel="stylesheet">
     <style>
         th, td {
-            height: 50px;
-            text-align: center;
+            height: 30px;
+            text-align: left;
+            padding: 0px 5px 0px 5px;
         }
+
+            td:first-child {
+                padding-right: 10px;
+            }
+
         body {
             padding: 20px;
         }
@@ -32,7 +38,7 @@
     <title>PrintBillReport</title>
 </head>
 <body>
-    <div class="container" style="border: 2px solid black;height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+    <div class="container" style="height: 796px;width:556.8px; margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
         <div class="row">
             <div class="col-sm-12">
                 <div class="invoice-logo" style="text-align:center;padding:5px;">
@@ -55,7 +61,7 @@
             </div>
             <div class="col-sm-6" style="float: right; width: 50%;">
                 <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
-                    Docotr Name :- @Model.DoctorName
+                    Doctor Name :- @Model.DoctorName
                 </span>
             </div>
         </div>
@@ -90,60 +96,66 @@
                 <table style="font-size: 15px;">
                     <thead>
                         <tr style="border-bottom:1.5px solid;border-color:gray;">
-                            <th>#</th>
+                            <th style="text-align:left">#</th>
                             <th>Item Name</th>
-                            <th>MRP</th>
-                            <th>Payable Amount</th>
-                            <th>Due Amount</th>
-                            <th>Recived Amount</th>
+                            <th>Qty</th>
+                            <th>Total Amt</th>
+                            <th>Discount Amt</th>
+                            <th>Payable Amt</th>
+                            <th>Paid Amt</th>
+                            <th>Due Amt</th>
                         </tr>
                     </thead>
                     <tbody>
                         @{
                             int sno = 0;
+                            double returnamount = 0;
                             foreach (var data in Model.LabItems)
                             {
                                 sno++;
                                 <tr>
-                                    <td>@sno</td>
+                                    <td style="text-align:left">@sno</td>
                                     <td>@data.Name</td>
+                                    <td>@data.Quantity</td>
                                     <td>@data.TestAmount</td>
-                                    <td>@data.TestAmount</td>
-                                    <td>@Model.DueAmount</td>
-                                    <td>@Model.ReceivedAmount</td>
+                                    <td>@data.DiscountAmount</td>
+                                    <td>@((data.TestAmount - data.DiscountAmount))</td>
+                                    <td>@data.ReceivedAmount</td>
+                                    <td>@data.DueAmount</td>
                                 </tr>
                             }
 
                         }
-
                     </tbody>
 
                 </table>
-                <hr style="height:4px;border-color:gray;" />
+                <hr style="height:4px;border-color:gray;margin:0px" />
+
                 <table style="font-size: 15px;">
                     <tbody>
                         @{
-                            if (Model.LabItems.Count() > 0)
-                            {
-                                <tr>
-                                    <td style="width:700px;text-align:right;"><b>Net Return :</b></td>
-                                    <td style="width:100px;text-align:center;">@Model.ReturnAmount</td>
-                                </tr>
-                            }
                             <tr>
-                                <td style="width:700px;text-align:right;"><b>Net Payable :</b></td>
-                                <td style="width:100px;text-align:center;">@Model.TotalAmount</td>
+                                <td style="text-align:left;"><b>Net Amt : @Model.TotalAmount </b></td>
+                                <td style="text-align:left;"><b>Net Payable : @Model.NetPayable </b></td>
+                                <td style="text-align:left;"><b>Discount Amt : @Model.DiscountAmount</b></td>
                             </tr>
                             <tr>
-                                <td style="width:700px;text-align:right;"><b>Received Amount :</b></td>
-                                <td style="width:100px;text-align:center;">@Model.ReceivedAmount</td>
+                                <td style="text-align:left;"><b>Paid Amt : @Model.ReceivedAmount</b></td>
+                                <td style="text-align:left;"><b>Net Return : @Model.ReturnAmount</b></td>
+                                <td style="text-align:left;"><b>Due Amt : @Model.DueAmount</b></td>
                             </tr>
-
+                            <tr>
+                                <td style="text-align:left;" colspan="3"><b>Amount in words : <label id="lblAmtInWords">@Model.AmountInWords</label></b></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:right;" colspan="3"><b>Settled By : @Model.CreatedBy</b></td>
+                            </tr>
                         }
                     </tbody>
+
                 </table>
             </div>
         </div>
     </div>
 </body>
-              
+

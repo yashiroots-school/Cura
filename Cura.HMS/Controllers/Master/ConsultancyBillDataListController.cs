@@ -70,6 +70,25 @@ namespace Cura.HMS.Controllers.Master
                 return Json("Error");
             }
         }
+        public JsonResult DeleteConsultancyList(int ConsultancyDataId)
+        {
+            try
+            {
+                var obj = _context.Tb_ConsultancyBillDataList.FirstOrDefault(x => x.ConsultancyListId == ConsultancyDataId);
+
+                if (obj != null)
+                {
+                    _context.Tb_ConsultancyBillDataList.Remove(obj);
+                    _context.SaveChanges();
+                }
+                return Json("Deleted Successfully!");               
+                
+            }
+            catch (Exception ex)
+            {
+                return Json("Error");
+            }
+        }
         public JsonResult SaveConsultancyListItem(Tb_ConsultancyBillDataList tb_ConsultancyBillDataList)
         {
             try
@@ -85,6 +104,10 @@ namespace Cura.HMS.Controllers.Master
                     var obj = _context.Tb_ConsultancyBillDataList.FirstOrDefault(x => x.ConsultancyListId == tb_ConsultancyBillDataList.ConsultancyListId);
                     obj.ConsultancyDataId = tb_ConsultancyBillDataList.ConsultancyDataId;
                     obj.ConsultancyListName = tb_ConsultancyBillDataList.ConsultancyListName;
+                    obj.NoofDays = tb_ConsultancyBillDataList.NoofDays;
+                    obj.PatiebtType = tb_ConsultancyBillDataList.PatiebtType;
+                    obj.DoctorId = tb_ConsultancyBillDataList.DoctorId;
+                    obj.DepartmentId = tb_ConsultancyBillDataList.DepartmentId;
                     _context.SaveChanges();
                     return Json("Updated Successfully!");
                 }

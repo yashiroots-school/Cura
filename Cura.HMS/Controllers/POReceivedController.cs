@@ -1,24 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using ClosedXML.Excel;
+using Cura.HMS.Models;
 using Cura.HMS.Models.Context;
-using Microsoft.AspNetCore.Mvc;
-
-using Cura.HMS.Models.Context;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 using CuraHMS.Data.Models;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
-using System.Data;
-using System.Reflection;
-using ClosedXML.Excel;
-using System.IO;
-using Cura.HMS.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Cura.HMS.Viewmodels;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Cura.HMS.Controllers
 {
@@ -78,6 +73,7 @@ namespace Cura.HMS.Controllers
                               select new
                               {
                                   purchaseOrderId = m.PurchaseOrderId,
+                                  parentPurchaseOrderId = m.ParentPurchaseOrderId,
                                   supplierName = s.SupplierName,
                                   poNo = m.PONo,
                                   billNo = m.BillNo,
@@ -169,9 +165,13 @@ namespace Cura.HMS.Controllers
                                                    ProductName = m.Tb_ProductInformation.ProductName,
                                                    ProductCode = m.Tb_ProductInformation.ProductCode,
                                                    ItemCode = m.Tb_ProductInformation.ProductCode,
+                                                   POQty = m.POQty,
                                                    Quantity = m.Quantity,
                                                    UnitPrice = 0,
                                                    Amount = 0,
+                                                   ManufactureId = m.ManufactureId,
+                                                   ProductTypeId = m.ProductTypeId,
+                                                   ProductQtyId = m.ProductQtyId,
                                                    DiscountAmount = 0,
                                                }).ToList();
 
@@ -201,6 +201,7 @@ namespace Cura.HMS.Controllers
                 var data = _context.Tb_PurchaseOrderDetails.FirstOrDefault(x => x.PurchaseOrderId == id);
                 var SupplyInfo = _context.Tb_SupplyInformation.FirstOrDefault(x => x.SupplyInformationId == data.SupplyInformationId);
                 model.PurchaseOrderId = data.PurchaseOrderId;
+                model.ParentPurchaseOrderId = data.ParentPurchaseOrderId;
                 model.PONo = data.PONo;
                 model.BillNo = data.BillNo;
                 model.SupplyInformationId = data.SupplyInformationId;
@@ -235,28 +236,41 @@ namespace Cura.HMS.Controllers
             {
                 ViewBag.IsTopMenu = "false";
                 var model = (from m in _context.Tb_PurchaseOrderItemDetails
-                             join n in _context.Tb_ProductInformation on m.ProductInformationId equals n.ProductInformationId
-                             where m.PurchaseOrderId == id
-                             && (m.BatchNo == null || m.BatchNo == "")
+                             join p in _context.Tb_ProductInformation on m.ProductInformationId equals p.ProductInformationId
+                             where m.PurchaseOrderId == id && (m.BatchNo == null || m.BatchNo == "") && ((from subM in _context.Tb_PurchaseOrderItemDetails
+                                                                                                          where subM.PurchaseOrderId == m.PurchaseOrderId && subM.ProductInformationId == m.ProductInformationId
+                                                                                                          select subM.POQty).Sum() ?? 0) - ((from subM in _context.Tb_PurchaseOrderItemDetails
+                                                                                                                                             where subM.ParentPurchaseOrderId == m.PurchaseOrderId && subM.ProductInformationId == m.ProductInformationId
+                                                                                                                                             select subM.Quantity).Sum() ?? 0) > 0
                              select new PurchaseOrderItem
                              {
-                                 PurchaseOrderItemId = m.PurchaseOrderItemId,
+                                 PurchaseOrderId = m.PurchaseOrderId,
+                                 ParentPurchaseOrderId = m.ParentPurchaseOrderId,
                                  ProductInformationId = m.ProductInformationId,
-                                 ProductName = m.Tb_ProductInformation.ProductName,
-                                 ProductCode = m.Tb_ProductInformation.ProductCode,
-                                 ItemCode = m.Tb_ProductInformation.ProductCode,
-                                 Quantity = m.Quantity.HasValue ? m.Quantity.Value : 0,
-                                 UnitPrice = m.UnitPrice.HasValue ? m.UnitPrice.Value : 0,
-                                 Amount = m.Amount.HasValue ? m.Amount.Value : 0,
-                                 FreeQuantity = m.FreeQuantity.HasValue ? m.FreeQuantity.Value : 0,
-                                 DiscountAmount = m.DiscountAmount.HasValue ? m.UnitPrice.Value : 0,
-                                 GST = string.IsNullOrEmpty(n.Tax) ? 0 : Convert.ToDecimal(n.Tax.Replace("%", "")),
-                                 SGST = string.IsNullOrEmpty(n.Sgst) ? 0 : Convert.ToDecimal(n.Sgst.Replace("%", "")),
-                                 CGST = string.IsNullOrEmpty(n.Cgst) ? 0 : Convert.ToDecimal(n.Cgst.Replace("%", "")),
+                                 ProductName = p.ProductName,
+                                 ProductCode = p.ProductCode,
+                                 ItemCode = p.ProductCode,
+                                 Quantity = 0,
+                                 POQty = ((from subM in _context.Tb_PurchaseOrderItemDetails
+                                           where subM.PurchaseOrderId == m.PurchaseOrderId && subM.ProductInformationId == m.ProductInformationId
+                                           select subM.POQty).Sum() ?? 0) - ((from subM in _context.Tb_PurchaseOrderItemDetails
+                                                                              where subM.ParentPurchaseOrderId == m.PurchaseOrderId && subM.ProductInformationId == m.ProductInformationId
+                                                                              select subM.Quantity).Sum() ?? 0),
+                                 UnitPrice = m.UnitPrice ?? 0,
+                                 Amount = m.Amount ?? 0,
+                                 FreeQuantity = m.FreeQuantity ?? 0,
+                                 DiscountAmount = m.DiscountAmount ?? 0,
+                                 GST = string.IsNullOrEmpty(p.Tax) ? 0 : Convert.ToDecimal(p.Tax.Replace("%", "")),
+                                 SGST = string.IsNullOrEmpty(p.Sgst) ? 0 : Convert.ToDecimal(p.Sgst.Replace("%", "")),
+                                 CGST = string.IsNullOrEmpty(p.Cgst) ? 0 : Convert.ToDecimal(p.Cgst.Replace("%", "")),
                                  BatchNo = m.BatchNo,
                                  ExpiryDate = m.Expiry,
                                  MRP = string.IsNullOrEmpty(m.MRP.ToString()) ? 0 : Convert.ToDecimal(m.MRP),
+                                 ManufactureId = m.ManufactureId,
+                                 ProductTypeId = m.ProductTypeId,
+                                 ProductQtyId = m.ProductQtyId,
                              }).ToList();
+
 
                 return Json(model);
             }
@@ -268,6 +282,51 @@ namespace Cura.HMS.Controllers
 
             }
         }
+        public JsonResult GetOrderItemEdit(long id)
+        {
+            try
+            {
+                ViewBag.IsTopMenu = "false";
+                var model = (from m in _context.Tb_PurchaseOrderItemDetails
+                             join p in _context.Tb_ProductInformation on m.ProductInformationId equals p.ProductInformationId
+                             where m.ParentPurchaseOrderId == id
+                             select new PurchaseOrderItem
+                             {
+                                 PurchaseOrderId = m.PurchaseOrderId,
+                                 ParentPurchaseOrderId = m.ParentPurchaseOrderId,
+                                 ProductInformationId = m.ProductInformationId,
+                                 ProductName = p.ProductName,
+                                 ProductCode = p.ProductCode,
+                                 ItemCode = p.ProductCode,
+                                 Quantity = m.Quantity,
+                                 POQty = _context.Tb_PurchaseOrderItemDetails.FirstOrDefault(e => e.PurchaseOrderId == m.ParentPurchaseOrderId && e.ProductInformationId == m.ProductInformationId).POQty,
+                                 UnitPrice = m.UnitPrice ?? 0,
+                                 Amount = m.Amount ?? 0,
+                                 FreeQuantity = m.FreeQuantity ?? 0,
+                                 DiscountAmount = m.DiscountAmount ?? 0,
+                                 GST = m.GST,
+                                 CGST = m.CGST,
+                                 SGST = m.SGST,
+                                 BatchNo = m.BatchNo,
+                                 ExpiryDate = m.Expiry,
+                                 MRP = string.IsNullOrEmpty(m.MRP.ToString()) ? 0 : Convert.ToDecimal(m.MRP),
+                                 ManufactureId = m.ManufactureId,
+                                 ProductTypeId = m.ProductTypeId,
+                                 ProductQtyId = m.ProductQtyId,
+                             }).Distinct().ToList();
+
+
+                return Json(model);
+            }
+            catch (Exception ex)
+            {
+
+                //throw;
+                return Json("");
+
+            }
+        }
+
         public DateTime ConvertToDateTimeFormat(string date)
         {
             var dateTime = DateTime.Now;
@@ -288,6 +347,186 @@ namespace Cura.HMS.Controllers
             try
             {
 
+                //var obj = _context.Tb_PurchaseOrderDetails.FirstOrDefault(x => x.PurchaseOrderId == model.PurchaseOrderId);
+
+                //obj.PONo = model.PONo;
+                //obj.SupplyInformationId = model.SupplyInformationId;
+                //obj.PODate = ConvertToDateTimeFormat(model.PODate.ToShortDateString());
+                //obj.DeliveryDate = ConvertToDateTimeFormat(model.DeliveryDate.ToShortDateString());
+                //obj.Description = model.Description;
+                //obj.BillNo = model.BillNo;
+                //obj.GrandTotal = model.GrandTotal;
+                //obj.TotalAmount = model.TotalAmount;
+
+                //obj.DiscountAmount = model.DiscountAmount;
+                //obj.LastModifiedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
+                //_context.SaveChanges();
+                // Create a new entity
+                var newObj = new Tb_PurchaseOrderDetails
+                {
+                    PONo = model.PONo,
+                    SupplyInformationId = model.SupplyInformationId,
+                    PODate = ConvertToDateTimeFormat(model.PODate.ToShortDateString()),
+                    DeliveryDate = ConvertToDateTimeFormat(model.DeliveryDate.ToShortDateString()),
+                    Description = model.Description,
+                    BillNo = model.BillNo,
+                    GrandTotal = model.GrandTotal,
+                    TotalAmount = model.TotalAmount,
+                    DiscountAmount = model.DiscountAmount,
+                    LastModifiedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString()),
+                    ParentPurchaseOrderId = model.PurchaseOrderId
+                };
+
+                _context.Tb_PurchaseOrderDetails.Add(newObj);
+
+                var objitem = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderId == model.PurchaseOrderId);
+                //var objUpdate = new Tb_PurchaseOrderItemDetai ls();
+                //for (int i = 0; i < model.PurchaseOrderItem.Count; i++)
+                //{
+                //    var objUpdate = objitem.FirstOrDefault(x => x.PurchaseOrderItemId == model.PurchaseOrderItem[i].PurchaseOrderItemId);
+
+                //    objUpdate.ProductInformationId = model.PurchaseOrderItem[i].ProductInformationId;
+                //    objUpdate.ItemCode = model.PurchaseOrderItem[i].ProductCode;
+                //    objUpdate.Quantity = model.PurchaseOrderItem[i].Quantity.HasValue ? model.PurchaseOrderItem[i].Quantity.Value : 0;
+                //    objUpdate.UnitPrice = model.PurchaseOrderItem[i].UnitPrice.HasValue ? model.PurchaseOrderItem[i].UnitPrice.Value : 0;
+                //    objUpdate.Amount = model.PurchaseOrderItem[i].Amount.HasValue ? model.PurchaseOrderItem[i].Amount.Value : 0;
+                //    objUpdate.DiscountAmount = model.PurchaseOrderItem[i].DiscountAmount.HasValue ? model.PurchaseOrderItem[i].DiscountAmount.Value : 0;
+                //    objUpdate.FreeQuantity = model.PurchaseOrderItem[i].FreeQuantity.HasValue ? model.PurchaseOrderItem[i].FreeQuantity : 0;
+                //    objUpdate.GST = model.PurchaseOrderItem[i].GST.HasValue ? model.PurchaseOrderItem[i].GST.Value : 0;
+                //    objUpdate.SGST = model.PurchaseOrderItem[i].SGST.HasValue ? model.PurchaseOrderItem[i].SGST.Value : 0;
+                //    objUpdate.CGST = model.PurchaseOrderItem[i].CGST.HasValue ? model.PurchaseOrderItem[i].CGST.Value : 0;
+
+                //    objUpdate.MRP = model.PurchaseOrderItem[i].MRP.HasValue ? model.PurchaseOrderItem[i].MRP.Value : 0;
+                //    objUpdate.BatchNo = model.PurchaseOrderItem[i].BatchNo;
+                //    objUpdate.Expiry = model.PurchaseOrderItem[i].ExpiryDate;
+
+                //    _context.SaveChanges();
+
+                //    var p = _context.Tb_ProductInformation.Where(x => x.ProductInformationId == model.PurchaseOrderItem[i].ProductInformationId).FirstOrDefault();
+                //    if (p.Tax == null && p.Cgst == null && p.Sgst == null)
+                //    {
+                //        p.Tax = model.PurchaseOrderItem[i].GST.Value.ToString() + "%";
+                //        p.Cgst = model.PurchaseOrderItem[i].CGST.Value.ToString() + "%";
+                //        p.Sgst = model.PurchaseOrderItem[i].SGST.Value.ToString() + "%";
+                //        _context.Tb_ProductInformation.Update(p);
+                //        _context.SaveChanges();
+                //    }
+                //    else
+                //    {
+                //        var gst = p.Tax?.Replace("%", "") ?? "0";
+                //        var cgst = p.Cgst?.Replace("%", "") ?? "0";
+                //        var sgst = p.Sgst?.Replace("%", "") ?? "0";
+                //        var IsChanging = false;
+
+                //        if (model.PurchaseOrderItem[i].GST.HasValue && gst == model.PurchaseOrderItem[i].GST.Value.ToString())
+                //        {
+                //            IsChanging = true;
+                //            p.Tax = model.PurchaseOrderItem[i].GST.Value.ToString() + "%";
+                //        }
+
+                //        if (model.PurchaseOrderItem[i].CGST.HasValue && cgst == model.PurchaseOrderItem[i].CGST.Value.ToString())
+                //        {
+                //            IsChanging = true;
+                //            p.Cgst = model.PurchaseOrderItem[i].CGST.Value.ToString() + "%";
+                //        }
+
+                //        if (model.PurchaseOrderItem[i].SGST.HasValue && sgst == model.PurchaseOrderItem[i].SGST.Value.ToString())
+                //        {
+                //            IsChanging = true;
+                //            p.Sgst = model.PurchaseOrderItem[i].SGST.Value.ToString() + "%";
+                //        }
+
+                //        if (IsChanging)
+                //        {
+                //            _context.Tb_ProductInformation.Update(p);
+                //            _context.SaveChanges();
+                //        }
+
+                //    }
+
+                //}
+                for (int i = 0; i < model.PurchaseOrderItem.Count; i++)
+                {
+                    var newItem = new Tb_PurchaseOrderItemDetails
+                    {
+                        PurchaseOrderId = newObj.PurchaseOrderId,
+                        ParentPurchaseOrderId = model.PurchaseOrderId,
+                        ProductInformationId = model.PurchaseOrderItem[i].ProductInformationId,
+                        ProductTypeId = model.PurchaseOrderItem[i].ProductTypeId,
+                        ProductQtyId = model.PurchaseOrderItem[i].ProductQtyId,
+                        ManufactureId = model.PurchaseOrderItem[i].ManufactureId,
+                        ItemCode = model.PurchaseOrderItem[i].ProductCode,
+                        Quantity = model.PurchaseOrderItem[i].Quantity.HasValue ? model.PurchaseOrderItem[i].Quantity.Value : 0,
+                        UnitPrice = model.PurchaseOrderItem[i].UnitPrice.HasValue ? model.PurchaseOrderItem[i].UnitPrice.Value : 0,
+                        Amount = model.PurchaseOrderItem[i].Amount.HasValue ? model.PurchaseOrderItem[i].Amount.Value : 0,
+                        DiscountAmount = model.PurchaseOrderItem[i].DiscountAmount.HasValue ? model.PurchaseOrderItem[i].DiscountAmount.Value : 0,
+                        FreeQuantity = model.PurchaseOrderItem[i].FreeQuantity.HasValue ? model.PurchaseOrderItem[i].FreeQuantity : 0,
+                        GST = model.PurchaseOrderItem[i].GST.HasValue ? model.PurchaseOrderItem[i].GST.Value : 0,
+                        SGST = model.PurchaseOrderItem[i].SGST.HasValue ? model.PurchaseOrderItem[i].SGST.Value : 0,
+                        CGST = model.PurchaseOrderItem[i].CGST.HasValue ? model.PurchaseOrderItem[i].CGST.Value : 0,
+
+                        MRP = model.PurchaseOrderItem[i].MRP.HasValue ? model.PurchaseOrderItem[i].MRP.Value : 0,
+                        BatchNo = model.PurchaseOrderItem[i].BatchNo,
+                        Expiry = model.PurchaseOrderItem[i].ExpiryDate
+                    };
+
+                    _context.Tb_PurchaseOrderItemDetails.Add(newItem);
+
+                    var p = _context.Tb_ProductInformation.Where(x => x.ProductInformationId == model.PurchaseOrderItem[i].ProductInformationId).FirstOrDefault();
+                    if (p.Tax == null && p.Cgst == null && p.Sgst == null)
+                    {
+                        p.Tax = model.PurchaseOrderItem[i].GST.Value.ToString() + "%";
+                        p.Cgst = model.PurchaseOrderItem[i].CGST.Value.ToString() + "%";
+                        p.Sgst = model.PurchaseOrderItem[i].SGST.Value.ToString() + "%";
+                        _context.Tb_ProductInformation.Update(p);
+                    }
+                    else
+                    {
+                        var gst = p.Tax?.Replace("%", "") ?? "0";
+                        var cgst = p.Cgst?.Replace("%", "") ?? "0";
+                        var sgst = p.Sgst?.Replace("%", "") ?? "0";
+                        var IsChanging = false;
+
+                        if (model.PurchaseOrderItem[i].GST.HasValue && gst == model.PurchaseOrderItem[i].GST.Value.ToString())
+                        {
+                            IsChanging = true;
+                            p.Tax = model.PurchaseOrderItem[i].GST.Value.ToString() + "%";
+                        }
+
+                        if (model.PurchaseOrderItem[i].CGST.HasValue && cgst == model.PurchaseOrderItem[i].CGST.Value.ToString())
+                        {
+                            IsChanging = true;
+                            p.Cgst = model.PurchaseOrderItem[i].CGST.Value.ToString() + "%";
+                        }
+
+                        if (model.PurchaseOrderItem[i].SGST.HasValue && sgst == model.PurchaseOrderItem[i].SGST.Value.ToString())
+                        {
+                            IsChanging = true;
+                            p.Sgst = model.PurchaseOrderItem[i].SGST.Value.ToString() + "%";
+                        }
+
+                        if (IsChanging)
+                        {
+                            _context.Tb_ProductInformation.Update(p);
+                        }
+
+                    }
+                }
+                _context.SaveChanges();
+                return Json("Purchase Order received Updated Successfully!");
+
+            }
+            catch (Exception ex)
+            {
+                return Json("Error");
+            }
+        }
+
+        public JsonResult UpdateSaveData(PurchaseOrderModel model)
+        {
+            try
+            {
+
                 var obj = _context.Tb_PurchaseOrderDetails.FirstOrDefault(x => x.PurchaseOrderId == model.PurchaseOrderId);
 
                 obj.PONo = model.PONo;
@@ -302,13 +541,14 @@ namespace Cura.HMS.Controllers
                 obj.DiscountAmount = model.DiscountAmount;
                 obj.LastModifiedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
                 _context.SaveChanges();
+                // Create a new entity
 
 
                 var objitem = _context.Tb_PurchaseOrderItemDetails.Where(x => x.PurchaseOrderId == model.PurchaseOrderId);
-                //var objUpdate = new Tb_PurchaseOrderItemDetai ls();
+                var objUpdate = new Tb_PurchaseOrderItemDetails();
                 for (int i = 0; i < model.PurchaseOrderItem.Count; i++)
                 {
-                    var objUpdate = objitem.FirstOrDefault(x => x.PurchaseOrderItemId == model.PurchaseOrderItem[i].PurchaseOrderItemId);
+                    objUpdate = objitem.FirstOrDefault(x => x.ParentPurchaseOrderId == model.PurchaseOrderItem[i].ParentPurchaseOrderId && x.ProductInformationId == model.PurchaseOrderItem[i].ProductInformationId);
 
                     objUpdate.ProductInformationId = model.PurchaseOrderItem[i].ProductInformationId;
                     objUpdate.ItemCode = model.PurchaseOrderItem[i].ProductCode;
@@ -338,30 +578,35 @@ namespace Cura.HMS.Controllers
                     }
                     else
                     {
-                        var gst = p.Tax.Replace("%", "") ?? "0";
-                        var cgst = p.Cgst.Replace("%", "") ?? "0";
-                        var sgst = p.Sgst.Replace("%", "") ?? "0";
+                        var gst = p.Tax?.Replace("%", "") ?? "0";
+                        var cgst = p.Cgst?.Replace("%", "") ?? "0";
+                        var sgst = p.Sgst?.Replace("%", "") ?? "0";
                         var IsChanging = false;
-                        if (gst == model.PurchaseOrderItem[i].GST.Value.ToString())
+
+                        if (model.PurchaseOrderItem[i].GST.HasValue && gst == model.PurchaseOrderItem[i].GST.Value.ToString())
                         {
                             IsChanging = true;
                             p.Tax = model.PurchaseOrderItem[i].GST.Value.ToString() + "%";
                         }
-                        if (cgst == model.PurchaseOrderItem[i].CGST.Value.ToString())
+
+                        if (model.PurchaseOrderItem[i].CGST.HasValue && cgst == model.PurchaseOrderItem[i].CGST.Value.ToString())
                         {
                             IsChanging = true;
                             p.Cgst = model.PurchaseOrderItem[i].CGST.Value.ToString() + "%";
                         }
-                        if (sgst == model.PurchaseOrderItem[i].SGST.Value.ToString())
+
+                        if (model.PurchaseOrderItem[i].SGST.HasValue && sgst == model.PurchaseOrderItem[i].SGST.Value.ToString())
                         {
                             IsChanging = true;
                             p.Sgst = model.PurchaseOrderItem[i].SGST.Value.ToString() + "%";
                         }
+
                         if (IsChanging)
                         {
                             _context.Tb_ProductInformation.Update(p);
                             _context.SaveChanges();
                         }
+
                     }
 
                 }
@@ -374,8 +619,6 @@ namespace Cura.HMS.Controllers
                 return Json("Error");
             }
         }
-
-
 
 
         public JsonResult Delete(long id)
@@ -451,9 +694,9 @@ namespace Cura.HMS.Controllers
                 model.CGST = data.GSTAmount;
                 model.CreatedBy = data.CreatedBy;
                 model.CreatedDate = data.CreatedDate;
-                
-                
-                
+
+
+
 
                 // model.PODate = ConvertToDateTimeFormat(model.PODate.ToShortDateString());
 
@@ -516,24 +759,24 @@ namespace Cura.HMS.Controllers
 
                     //if (model.billno.length != 0)
                     //{
-                        purchaseOrder.Tb_ProductBillDataList = new List<Tb_ProductBillDataList>();
-                        purchaseOrder.Tb_ProductBillDataList = (from x in _context.Tb_ProductBillDataList
-                                                                where x.ProductListId == purchaseOrder.ProductQtyId
-                                                                select new Tb_ProductBillDataList
-                                                                {
-                                                                    ProductDataId = 0,
-                                                                    ProductListName = ""
-                                                                }).ToList();
-                        if (purchaseOrder.Tb_ProductBillDataList.Count == 0)
-                        {
-                            Tb_ProductBillDataList tb_ProductBillDataList = new Tb_ProductBillDataList();
-                            tb_ProductBillDataList.ProductDataId = 0;
-                            tb_ProductBillDataList.ProductListId = 0;
-                            tb_ProductBillDataList.ProductListName = "";
+                    purchaseOrder.Tb_ProductBillDataList = new List<Tb_ProductBillDataList>();
+                    purchaseOrder.Tb_ProductBillDataList = (from x in _context.Tb_ProductBillDataList
+                                                            where x.ProductListId == purchaseOrder.ProductQtyId
+                                                            select new Tb_ProductBillDataList
+                                                            {
+                                                                ProductDataId = 0,
+                                                                ProductListName = ""
+                                                            }).ToList();
+                    if (purchaseOrder.Tb_ProductBillDataList.Count == 0)
+                    {
+                        Tb_ProductBillDataList tb_ProductBillDataList = new Tb_ProductBillDataList();
+                        tb_ProductBillDataList.ProductDataId = 0;
+                        tb_ProductBillDataList.ProductListId = 0;
+                        tb_ProductBillDataList.ProductListName = "";
 
-                            tb_ProductBillDataList.Tb_ProductBillDatas = new Tb_ProductBillData();
+                        tb_ProductBillDataList.Tb_ProductBillDatas = new Tb_ProductBillData();
 
-                            tb_ProductBillDataList.Tb_ProductBillDatas = (from x in _context.Tb_ProductBillData
+                        tb_ProductBillDataList.Tb_ProductBillDatas = (from x in _context.Tb_ProductBillData
                                                                       where x.ProductDataId == tb_ProductBillDataList.ProductDataId
                                                                       select new Tb_ProductBillData
                                                                       {
@@ -541,19 +784,19 @@ namespace Cura.HMS.Controllers
                                                                           ProductDataName = ""
                                                                       }).FirstOrDefault();
 
-                            if(tb_ProductBillDataList.Tb_ProductBillDatas == null)
-                            {
+                        if (tb_ProductBillDataList.Tb_ProductBillDatas == null)
+                        {
 
                             tb_ProductBillDataList.Tb_ProductBillDatas = new Tb_ProductBillData();
                             tb_ProductBillDataList.Tb_ProductBillDatas.ProductDataId = 0;
                             tb_ProductBillDataList.Tb_ProductBillDatas.ProductDataName = "";
-                            }
-                            
-                            purchaseOrder.Tb_ProductBillDataList.Add(tb_ProductBillDataList);
                         }
+
+                        purchaseOrder.Tb_ProductBillDataList.Add(tb_ProductBillDataList);
+                    }
                     //}
 
-                        model.PurchaseOrderItem.Add(purchaseOrder);
+                    model.PurchaseOrderItem.Add(purchaseOrder);
                 }
 
 
@@ -757,7 +1000,7 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
 
             var result = (from P in _context.Tb_PurchaseOrderDetails
-                          join Po in _context.Tb_PurchaseOrderItemDetails on P.PurchaseOrderId equals Po.PurchaseOrderId 
+                          join Po in _context.Tb_PurchaseOrderItemDetails on P.PurchaseOrderId equals Po.PurchaseOrderId
                           join Si in _context.Tb_SupplyInformation on P.SupplyInformationId equals Si.SupplyInformationId
                           where (Po.Expiry != null)
                           && Po.BatchNo != null && (P.PODate >= DateTime.Now.AddYears(1) || P.PODate <= DateTime.Now)
@@ -793,7 +1036,7 @@ namespace Cura.HMS.Controllers
             return View(viewModel);
         }
 
-        public JsonResult GetPOReportDetails(DateTime FromDate, DateTime ToDate,string status)
+        public JsonResult GetPOReportDetails(DateTime FromDate, DateTime ToDate, string status)
         {
             //var objData = _context.Tb_PurchaseOrderDetails.Where(x => x.CreatedDate >= FromDate && x.CreatedDate <= ToDate).ToList();
             //var objData = (from m in _context.Tb_PurchaseOrderDetails
@@ -813,7 +1056,7 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
 
             int year = FromDate.Year;
-            DateTime fDate ;
+            DateTime fDate;
             if (year == 1)
                 fDate = DateTime.Now.AddYears(-1);
             else
@@ -832,7 +1075,7 @@ namespace Cura.HMS.Controllers
                           join Si in _context.Tb_SupplyInformation on P.SupplyInformationId equals Si.SupplyInformationId
                           //where (String.IsNullOrEmpty(FromDate.ToString()) || P.DeliveryDate >= FromDate)
                           //&& (String.IsNullOrEmpty(ToDate.ToString()) || P.DeliveryDate <= ToDate)
-                          where  P.PODate >= fDate
+                          where P.PODate >= fDate
                           && P.PODate >= tDate
                           select new PurchaseOrderReportModel
                           {
@@ -843,7 +1086,7 @@ namespace Cura.HMS.Controllers
                               DiscountAmount = Po.DiscountAmount,
                               GST = Po.GST == null ? 0 : Po.GST,
                               CGST = Po.CGST == null ? 0 : Po.CGST,
-                              SGST = Po.SGST == null ?  0 : Po.SGST,
+                              SGST = Po.SGST == null ? 0 : Po.SGST,
                               TotalAmount = P.TotalAmount,
                               CreatedDate = P.DeliveryDate,
                               ReportType = "POC",
@@ -853,7 +1096,7 @@ namespace Cura.HMS.Controllers
 
             if (status.ToLower().Contains("created and processed"))
             {
-                
+
                 result = (from r in result
                           where r.ExpiryDate != null && r.BatchNo != null
                           select new PurchaseOrderReportModel
@@ -875,20 +1118,20 @@ namespace Cura.HMS.Controllers
             {
                 result = (from r in result
                           where r.ExpiryDate != null && r.BatchNo != null
-                         select new PurchaseOrderReportModel
-                         {
-                             purchaseOrderID = r.purchaseOrderID,
+                          select new PurchaseOrderReportModel
+                          {
+                              purchaseOrderID = r.purchaseOrderID,
                               PartyName = r.SupplierName,
-                             BillNo = r.BillNo == null ? "" : r.BillNo,
-                             Gross = r.Gross,
-                             DiscountAmount = r.DiscountAmount,
-                             GST = r.GST == null ? 0 : r.GST,
-                             CGST = r.CGST == null ? 0 : r.CGST,
-                             SGST = r.SGST == null ? 0 : r.SGST,
-                             TotalAmount = r.TotalAmount,
-                             CreatedDate = r.CreatedDate,
-                             ReportType = "POC"
-                         }).ToList();
+                              BillNo = r.BillNo == null ? "" : r.BillNo,
+                              Gross = r.Gross,
+                              DiscountAmount = r.DiscountAmount,
+                              GST = r.GST == null ? 0 : r.GST,
+                              CGST = r.CGST == null ? 0 : r.CGST,
+                              SGST = r.SGST == null ? 0 : r.SGST,
+                              TotalAmount = r.TotalAmount,
+                              CreatedDate = r.CreatedDate,
+                              ReportType = "POC"
+                          }).ToList();
             }
             return Json(result);
         }

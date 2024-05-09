@@ -17,5 +17,8 @@ namespace CuraHMS.Data.Models.Tables
         public int AmbulanceDataId { get; set; }
         public Tb_AmbulanceData Tb_AmbulanceData { get; set; }
 
+        public Nullable<int> KiloMeter { get; set; }
+        public Nullable<int> ChargesPerKM { get; set; }
+
     }
 }

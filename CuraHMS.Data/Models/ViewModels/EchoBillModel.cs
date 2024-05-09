@@ -28,6 +28,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public string UserName { get; set; }
         public string ReturnBy { get; set; }
         public bool IsAdvancePayment { get; set; }
+        public string PaymentMode { get; set; }
     }
     public class EchoBillItem
     {

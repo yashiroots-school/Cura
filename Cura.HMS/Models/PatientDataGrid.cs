@@ -24,6 +24,35 @@ namespace Cura.HMS.Models
         public string InsuranceProvider { get; set; }
         public string PolicyNumber { get; set; }
         public string AdvAmount { get; set; }
+
+        public long? DoctorId { get; set; }
+        public int? PatientTypeId { get; set; }
+        public long? DepartmentId { get; set; }
+        public DateTime LastVisitDate { get; set; }
+        public DateTime Date { get; set; }
     }
+
+    public class HospitalVisit
+    {
+        public string CardNo { get; set; }
+        public long TokenNo { get; set; }
+        public long Id { get; set; }
+        public string PatientName { get; set; }
+        public string Age { get; set; }
+        public DateTime Date { get; set; }
+        public string Department { get; set; }
+        public string Doctor { get; set; }
+        public string Category { get; set; }
+        public string DueAmount { get; set; }
+        public DateTime LastVisitDate { get; set; }
+        public string PurposeOfVisit { get; set; }
+        public string NumberOfDays { get; set; }
+        public string Remarks { get; set; }
+        public string GenerateTokenDoctor { get; set; }
+        public long PatientRegistrationId { get; set; }
+        public long? DoctorId { get; set; }
+        public long? DepartmentId { get; set; }
+    }
+
    
 }

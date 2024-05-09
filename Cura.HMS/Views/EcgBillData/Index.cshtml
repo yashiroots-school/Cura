@@ -13,7 +13,7 @@
     }*@
 <style>
     .al {
-        text-align: center;
+        text-align: left;
     }
 
     .table.al {
@@ -21,17 +21,20 @@
     }
 </style>
 
-<div class="border" style="padding-bottom:20px; padding-top:50px;">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
 
-            </div>
-            <div class="col-sm-6">
-                <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+<div class="border" style="padding-bottom:20px; padding-top:50px;">
+    
+
+    <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+
+                </div>
+                <div class="col-sm-6">
+                    <p class="back-btn"><a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                </div>
             </div>
         </div>
-    </div>
 
     <div class="container">
         <div class="container">
@@ -97,14 +100,15 @@
                     <table class="table table-bordered" id="tblEchoBill">
                         <thead style="background-color: #3c6b9a; color: white;">
                             <tr>
-                                <th class="al">Id</th>
-                                <th class="al">Patient Name</th>
-                                <th class="al">UHID</th>
-                                <th class="al">Hospital Visi tNo</th>
-                                <th class="al">Bill NO</th>
-                                <th class="al">Department</th>
-                                <th class="al">Doctor</th>
-                                <th class="al">Action</th>
+                                <th class="al" style="width: 5%">Id</th>
+                                <th class="al" style="width: 20%">Patient Name</th>
+                                <th class="al" style="width: 10%">UHID</th>
+                                <th class="al" style="width: 10%">Hospital Visit No</th>
+                                <th class="al" style="width: 8%">Bill NO</th>
+                                <th class="al" style="width: 12%">Department</th>
+                                <th class="al" style="width: 15%">Doctor</th>
+                                <th class="al" style="width: 10%">Created By</th>
+                                <th class="al" style="width: 10%">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -367,6 +371,28 @@
         function GetPrintMain() {
             window.open("/EcgBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
         }
+        function CancelBill(id, task) {
+            if (confirm("Are you sure you want to cancel this bill?")) {
+                var data = {
+                    billid: id,
+                    name: task
+                };
+
+                $.ajax({
+                    url: '/CommonBilling/CancelBill',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: data,
+                    success: function (response) {
+                        alert(response);
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Error canceling bill:', error);
+                    }
+                });
+            }
+        }
 
     </script>
 
@@ -396,10 +422,15 @@
         });
     </script>
     <script>
+
+        function CreateNewEcgBill() {
+
+            window.location.href = url_CreateNew;
+        }
         function GetReport() {
             var dataclear = document.getElementById('tblEchoBill_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblEchoBill_div').append('<table class="table table-bordered" id="tblEchoBill"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al">Id</th><th class="al">Patient Name</th><th class="al">UHID</th><th class="al">Hospital Visit No</th><th class="al">Bill NO</th><th class="al">Department</th><th class="al">Doctor</th><th class="al">Action</th></tr></thead><tbody></tbody></table>');
+            $('#tblEchoBill_div').append('<table class="table table-bordered" id="tblEchoBill"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblPOReport');
             var oTable = $("#tblEchoBill").DataTable({
                 preDrawCallback: function () {
@@ -439,24 +470,34 @@
                     { data: "billNo" },
                     { data: "dept" },
                     { data: "doctor" },
+                    { data: "createdBy" },
                     {
                         data: "ecgBillId",
                         render: function (data, type, row) {
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
-                                htm += '<span class="print-icon" onclick="GetPrint(' + row.ecgBillId + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.ecgBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.amount != 0 && row.returnAmount == 0) {
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.ecgBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
 
                                 }
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.ecgBillId + ', \'Tb_EcgBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+
                             }
                             return htm;
                         }
                     }
                 ]
             });
+        }
+
+        function GetPrint(id, createdBy) {
+            if (id != 0) {
+                //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
+                window.open("/EcgBillData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
+            }
         }
     </script>
     <script>

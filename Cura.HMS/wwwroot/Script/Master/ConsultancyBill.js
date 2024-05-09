@@ -7,6 +7,28 @@
 function ClickConsultancyDataName() {
     $('#ConsultancyDataName').attr("readonly", false);
 }
+function DeleteRecords(id) {
+
+    var confirmation = confirm("Are you sure you want to delete this record?");
+
+    if (confirmation) {
+        $.ajax({
+            url: "/ConsultancyBillDataList/DeleteConsultancyList",
+            data: { ConsultancyDataId: id },
+            //type: "POST",
+            dataType: "json",
+            async: false,
+            success: function (result) {
+                alert(result);
+                window.location.reload();
+            },
+            error: function (errormessage) {
+                alert(errormessage);
+            }
+        });
+    }
+}
+
 function SaveConsultancyList() {
     if ($('#ConsultancyDatatName').val() == "") {
         alert("Please enter the ListName");
@@ -78,9 +100,13 @@ function GetConsultancyList(ConsultancyListId) {
         dataType: "json",
         success: function (data) {
             if (data != "") {
-                $('#ConsultancyDataId1').val(data.ConsultancyDataId);
-                $('#ConsultancyListId').val(data.ConsultancyListId);
-                $('#ConsultancyListName').val(data.ConsultancyListName);
+                $('#ConsultancyDataId1').val(data.consultancyDataId).trigger('change');
+                $('#ConsultancyListId').val(data.consultancyListId).trigger('change');
+                $('#PatientType').val(data.patiebtType).trigger('change');
+                $('#DepartmentId').val(data.departmentId).trigger('change');
+                $('#DoctorId').val(data.doctorId).trigger('change');
+                $('#ConsultancyListName').val(data.consultancyListName);
+                $('#NoofDays').val(data.noofDays);
                 $('#ItemSaveBtnId').text("Update");
             }
         },

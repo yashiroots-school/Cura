@@ -107,6 +107,12 @@
 @section Scripts
     {
     <script type="text/javascript">
+        $(document).ready(function () {
+            var today = new Date().toISOString().slice(0, 10);
+            $('#fromDate, #toDate').val(today);
+            GetReport();
+        });
+
         function GetReport() {
             
             $.ajax({

@@ -108,7 +108,7 @@ namespace CuraHMS.DAL.Repository
                 action.Invoke(multiResultSet);
             }
         }
-
+        
         private DynamicParameters GetParameters(Dictionary<string, string> param)
         {
             var parameters = new DynamicParameters();

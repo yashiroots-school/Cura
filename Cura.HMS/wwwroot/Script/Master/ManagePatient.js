@@ -41,19 +41,20 @@ function LoadData() {
     var batch = $("#selectBatch option:selected").val();
     var category = $("#selecCategory option:selected").val();
     var age = "";
-    var sex ="";
+    var sex = "";
     var filterReligion = "";
     var filterDistrict = "";
     var filterTehsil = "";
     var filterVillage = "";
 
     if (isAdmin == "true") {
-         age = $("#filterAge").val();
-         sex = $("#filterSex option:selected").val();
-         filterReligion = $("#filterReligion option:selected").val();
-         filterDistrict = $("#filterDistrict option:selected").val();
-         filterTehsil = $("#filterTehsil option:selected").val();
-         filterVillage = $("#filterVillage option:selected").val();
+        var age = $("#filterAge").val() || "";
+        var sex = $("#filterSex option:selected").val() || "";
+        var filterReligion = $("#filterReligion option:selected").val() || "";
+        var filterDistrict = $("#filterDistrict option:selected").val() || "";
+        var filterTehsil = $("#filterTehsil option:selected").val() || "";
+        var filterVillage = $("#filterVillage option:selected").val() || "";
+
     }
 
     //$('#tblManagePatient tfoot th').each(function () {
@@ -73,7 +74,7 @@ function LoadData() {
             type: "POST",
             contentType: "application/json",
             dataType: "json",
-            data: function (data) {                
+            data: function (data) {
                 return JSON.stringify(data);
             }
         },
@@ -93,7 +94,7 @@ function LoadData() {
             { data: "village" },
             { data: "religion" },
             { data: "registeredBy" },
-            { data: "editedBy" },  
+            { data: "editedBy" },
             {
                 data: "isCancelled",
                 render: function (data, type, dataToSet) {
@@ -105,7 +106,7 @@ function LoadData() {
                     }
                 }
             },
-            { data: "cancelledBy" },            
+            { data: "cancelledBy" },
             {
                 data: "patientRegistrationId",
                 render: function (data, type, dataToSet) {
@@ -116,9 +117,9 @@ function LoadData() {
                     }
                     else {
                         var IsPremssion = permissions.filter(x => x.SubModuleName == 'PatientRegistration' && x.ModuleName == 'Reception');
-                        var IsEdit = IsPremssion == undefined ? false : (IsPremssion[0].Edit ? true : false);
-                        var IsDelete = IsPremssion == undefined ? false : (IsPremssion[0].Delete ? true : false);
-                        var IsView = IsPremssion == undefined ? false : (IsPremssion[0].View ? true : false);
+                        var IsEdit = IsPremssion.length == 0 ? false : (IsPremssion[0].Edit ? true : false);
+                        var IsDelete = IsPremssion.length == 0 ? false : (IsPremssion[0].Delete ? true : false);
+                        var IsView = IsPremssion.length == 0 ? false : (IsPremssion[0].View ? true : false);
                         var html = '';
                         if (IsEdit) {
                             html += `<span class="edit-icon"><a href="/PatientRegistration/EditPatientRegistration/${dataToSet.patientRegistrationId}"><img src="/Cura/img/edit.png" alt="Edit Image" height="15px;" width="15px"></a></span>`;
@@ -130,8 +131,8 @@ function LoadData() {
                             html += `<span class="view-icon"><a href="/ManagePatient/ViewPatient/${dataToSet.patientRegistrationId}"><img src="/Cura/img/view.png" alt="View Image" height="15px;"></a></span>`;
                         }
                         return html;
-                                
-                    }                   
+
+                    }
                 }
             }
         ],
@@ -165,7 +166,7 @@ function getPemissions() {
         url: "/DashboardReception/GetPermissions",
         type: "POST",
         success: function (result) {
-            
+
             for (var i = 0; i < result.length; i++) {
                 obj = {};
                 obj.RoleId = result[i].roleId;
@@ -193,7 +194,7 @@ function deletePatient(id) {
         type: "POST",
         dataType: "json",
         success: function (data) {
-            if (data) {               
+            if (data) {
                 showModelDialogBox("Success", "Record deleted successfully.", false, true, "", "Close", "", "", "", "");
                 SearchData();
             }

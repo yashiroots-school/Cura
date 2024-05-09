@@ -184,7 +184,7 @@ namespace Cura.HMS.Controllers.DashBoard
                     foreach (var item in data.Tb_LabInvestigationDetails)
                     {
                         var temp = _context.Tb_LabInvestigationDetails.Where(x => x.InvestigationDataId == item.InvestigationDataId && x.LabInvestigationId == OldId).FirstOrDefault();
-                        if (temp!=null)
+                        if (temp != null)
                         {
                             if (item.Result != temp.Result)
                             {
@@ -195,13 +195,13 @@ namespace Cura.HMS.Controllers.DashBoard
                         else
                         {
                             var temp1 = _context.Tb_InvestigationDataList.Where(x => x.InvestigationDataId == item.InvestigationDataId && x.NegativeValue != item.Result).FirstOrDefault();
-                            if (temp1!=null)
+                            if (temp1 != null)
                             {
                                 abd.Add(item);
                             }
-                           
+
                         }
-                        
+
                     }
                 }
                 catch (Exception ex)
@@ -589,8 +589,27 @@ namespace Cura.HMS.Controllers.DashBoard
                     return View(hospitalVisit);
                 }
                 else
-                   
-                return BadRequest("request is incorrect");
+                {
+                    ViewBag.DepartmentId = 0;
+                    ViewBag.PatientRegistrationId = 0;
+
+
+
+                    var generatl = (from a in _context.Tb_InvestigationData
+                                    join b in _context.Tb_InvestigationDataList on a.InvestigationListId equals b.InvestigationListId
+                                    where a.InvestigationListName == "General"
+                                    select new Tb_InvestigationData
+                                    {
+                                        InvestigationListId = b.InvestigationDataId,
+                                        InvestigationListName = b.InvestigationListItem
+                                    }).ToList();
+                    var test = _context.Tb_InvestigationData.ToList();
+                    ViewBag.Tests = generatl.Concat(test);
+
+                    return View(hospitalVisit);
+                }
+
+                //return BadRequest("request is incorrect");
 
             }
             catch (Exception ex)
@@ -717,24 +736,24 @@ namespace Cura.HMS.Controllers.DashBoard
 
             var patientData = (from pr in _context.Tb_PatientRegistration
                                where pr.PatientRegistrationId == LabBills.PatientRegistrationId
-                                              select new PatientRegistration()
-                                              {
-                                                  PatientRegistrationId = pr.PatientRegistrationId,
-                                                  Title = pr.Title,
-                                                  CardNo = pr.CardNo,
-                                                  Name = pr.Name,
-                                                  Surname = pr.Surname ?? string.Empty,
-                                                  Age = pr.Age,
-                                                  ContactNumber = pr.ContactNumber ?? string.Empty,
-                                                  Sex = pr.Sex,
-                                                  Address = pr.Address,
-                                                  PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == pr.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
-                                                  PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == pr.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
-                                                  CompanyName = pr.CompanyName,
-                                                  Institution = pr.Institution,
-                                                  PolicyNumber = pr.PolicyNumber,
-                                                  AdvanceAmount = pr.AdvanceAmountBalance,
-                                              }).FirstOrDefault();
+                               select new PatientRegistration()
+                               {
+                                   PatientRegistrationId = pr.PatientRegistrationId,
+                                   Title = pr.Title,
+                                   CardNo = pr.CardNo,
+                                   Name = pr.Name,
+                                   Surname = pr.Surname ?? string.Empty,
+                                   Age = pr.Age,
+                                   ContactNumber = pr.ContactNumber ?? string.Empty,
+                                   Sex = pr.Sex,
+                                   Address = pr.Address,
+                                   PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == pr.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
+                                   PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == pr.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
+                                   CompanyName = pr.CompanyName,
+                                   Institution = pr.Institution,
+                                   PolicyNumber = pr.PolicyNumber,
+                                   AdvanceAmount = pr.AdvanceAmountBalance,
+                               }).FirstOrDefault();
 
 
             List<LabBillingModels> LabBillItem = (from a in _context.Tb_LabBillItem
@@ -746,7 +765,10 @@ namespace Cura.HMS.Controllers.DashBoard
                                                       Name = b.InvestigationListName,
                                                       Amount = ((decimal)a.TestAmount).ToString("N"),
                                                       LabBillItemId = a.LabBillItemId,
-                                                      LabBillId = a.LabBillId
+                                                      LabBillId = a.LabBillId,
+                                                      DueAmount = a.DueAmount,
+                                                      ReceivedAmount = a.ReceivedAmount,
+                                                      DiscountAmount = a.DiscountAmount
                                                   }).ToList();
 
             var LabLabBillItem = (from a in _context.Tb_LabBillItem
@@ -758,7 +780,11 @@ namespace Cura.HMS.Controllers.DashBoard
                                       Name = b.InvestigationListItem,
                                       Amount = ((decimal)a.TestAmount).ToString("N"),
                                       LabBillItemId = a.LabBillItemId,
-                                      LabBillId = a.LabBillId
+                                      LabBillId = a.LabBillId,
+                                      Quantity = a.Quantity,
+                                      DueAmount = a.DueAmount,
+                                      ReceivedAmount = a.ReceivedAmount,
+                                      DiscountAmount = a.DiscountAmount
                                   }).ToList();
             var tb_LabBillItem = LabBillItem.Concat(LabLabBillItem).ToList();
 
@@ -1140,6 +1166,27 @@ namespace Cura.HMS.Controllers.DashBoard
                 //return Json("");
             }
         }
+
+        private void SetLoginUserDashboard()
+        {
+            string loginUserRoles = GetCurrentUserRole(User);
+
+            string DashboardPage = "";
+            if (loginUserRoles.Equals("SuperAdmin") || loginUserRoles.Equals("Admin"))
+            {
+                DashboardPage = "~/Dashboard/index";
+            }
+            else if (loginUserRoles.Equals("Account") || loginUserRoles.Equals("officestaff"))
+            {
+                DashboardPage = "~/Accounts/index";
+            }
+            else
+            {
+                DashboardPage = "~/DashboardReception/index";
+            }
+            ViewBag.DashboardPage = DashboardPage;
+        }
+
         public IActionResult LabBillingList(bool IsLabIn, string RowPerPage)
         {
             try
@@ -1147,7 +1194,7 @@ namespace Cura.HMS.Controllers.DashBoard
                 var loginUserRole = GetCurrentUserRole(User);
                 var loginUserId = GetCurrentUserId(Usermanager);
                 GetPermissionsForCurrentUser(IsLabIn);
-
+                SetLoginUserDashboard();
                 ViewBag.PageStartFrom = Configuration["Pagination:PageStartFrom"];
                 ViewBag.RowsAddition = Configuration["Pagination:RowsAddition"];
                 ViewBag.PagesCount = Configuration["Pagination:PagesCount"];
@@ -1173,32 +1220,33 @@ namespace Cura.HMS.Controllers.DashBoard
                 //ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
                 //ViewBag.Department = _context.Tb_DataListItem.Where(x => x.DataListId == 11).ToList();
 
-                var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
-                    .Select(x => new HospitalVisitModel
-                    {
-                        TokenNo = Convert.ToInt32(x.TokenNo),
-                        Department = x.Department,
-                        Id = x.Id,
-                        Doctor = x.Doctor,
-                        PatientName = x.Tb_PatientRegistration.Name,
-                        Date = x.Date,
-                        CardNo = x.Tb_PatientRegistration.CardNo,
-                        DepartmentId = x.DepartmentId,
-                        DoctorId = x.DoctorId,
-                        Surname = x.Tb_PatientRegistration.Surname
-                    }).OrderByDescending(x => x.Id).FirstOrDefault();
+                //var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
+                //    .Select(x => new HospitalVisitModel
+                //    {
+                //        TokenNo = Convert.ToInt32(x.TokenNo),
+                //        Department = x.Department,
+                //        Id = x.Id,
+                //        Doctor = x.Doctor,
+                //        PatientName = x.Tb_PatientRegistration.Name,
+                //        Date = x.Date,
+                //        CardNo = x.Tb_PatientRegistration.CardNo,
+                //        DepartmentId = x.DepartmentId,
+                //        DoctorId = x.DoctorId,
+                //        Surname = x.Tb_PatientRegistration.Surname
+                //    }).OrderByDescending(x => x.Id).FirstOrDefault();
 
 
-                if (hospitalVisit != null)
-                {
-                    ViewBag.DepartmentId = _context.Tb_DataListItem.Where(x => x.DataListItem == hospitalVisit.Department).Select(x => x.DataListItemId).LastOrDefault();
-                    ViewBag.PatientRegistrationId = _context.Tb_PatientRegistration.Where(x => x.CardNo == hospitalVisit.CardNo).Select(x => x.PatientRegistrationId).LastOrDefault();
+                //if (hospitalVisit != null)
+                //{
+                //    ViewBag.DepartmentId = _context.Tb_DataListItem.Where(x => x.DataListItem == hospitalVisit.Department).Select(x => x.DataListItemId).LastOrDefault();
+                //    ViewBag.PatientRegistrationId = _context.Tb_PatientRegistration.Where(x => x.CardNo == hospitalVisit.CardNo).Select(x => x.PatientRegistrationId).LastOrDefault();
 
 
-                    return View(hospitalVisit);
-                }
-                else
-                    return BadRequest("request is incorrect");
+                //    return View(hospitalVisit);
+                //}
+                //else
+                //    return BadRequest("request is incorrect");
+                return View();
 
             }
             catch (Exception ex)
@@ -1207,9 +1255,9 @@ namespace Cura.HMS.Controllers.DashBoard
                 return BadRequest("request is incorrect");
             }
         }
-       
-       
-       
+
+
+
         public JsonResult SaveReturnData(int id, int TotalAmount, int ReturnAount)
         {
             try
@@ -1478,14 +1526,14 @@ namespace Cura.HMS.Controllers.DashBoard
                                       TestNames = u.TestNames,
                                       LabBillId = u.Tb_LabBills.LabBillId.ToString(),
                                       ReportStatus = u.Tb_LabBills.ReportStatus,
-                                      Surname = (u.Tb_PatientRegistration.Surname==null?"": u.Tb_PatientRegistration.Surname),
+                                      Surname = (u.Tb_PatientRegistration.Surname == null ? "" : u.Tb_PatientRegistration.Surname),
                                       CardNo = u.Tb_PatientRegistration.CardNo
                                   }).ToList();
                     }
                     result = (from u in result
-                              where u.Name.ToLower().StartsWith(Searchtext.ToLower()) 
-                              || u.Surname.ToLower().StartsWith(Searchtext.ToLower()) 
-                              || u.CardNo.ToLower().StartsWith(Searchtext.ToLower()) 
+                              where u.Name.ToLower().StartsWith(Searchtext.ToLower())
+                              || u.Surname.ToLower().StartsWith(Searchtext.ToLower())
+                              || u.CardNo.ToLower().StartsWith(Searchtext.ToLower())
                               || u.BillNumber.ToLower().StartsWith(Searchtext.ToLower())
                               select new BillSearchModel
                               {
@@ -1506,7 +1554,7 @@ namespace Cura.HMS.Controllers.DashBoard
                 var RowperPage = 0;
                 if (string.IsNullOrEmpty(Rows))
                 {
-                    RowperPage = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+                    RowperPage = 20;//Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
                 }
                 else
                 {
@@ -1658,22 +1706,29 @@ namespace Cura.HMS.Controllers.DashBoard
                     obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == model.PatientRegistrationId).Select(x => x.Id).First();
                     obj.PatientRegistrationId = model.PatientRegistrationId;
                     obj.ReceivedAmount = model.ReceivedAmount;
+                    obj.DiscountAmount = model.DiscountAmount;
                     obj.TotalAmount = model.TotalAmount;
                     obj.GrandTotal = model.GrandTotal;
                     obj.UserId = GetCurrentUserId(Usermanager);
+                    obj.PaymentMode = model.PaymentMode;
                     obj.Tb_LabBillItem = new List<Tb_LabBillItem>();
                     var item = (from m in model.LabBillItems
                                 select new Tb_LabBillItem
                                 {
                                     TestAmount = m.TestAmount,
                                     TestId = m.TestId,
-                                    IsGeneralTest = GetExist(m.TestId)
+                                    IsGeneralTest = GetExist(m.TestId),
+                                    DiscountAmount = m.DiscountAmount,
+                                    ReceivedAmount = m.ReceivedAmount,
+                                    DueAmount = m.DueAmount,
+                                    Quantity = m.Quantity,
+                                    CreatedDate = DateTime.Now
                                 }).ToList();
                     obj.Tb_LabBillItem.AddRange(item);
                     _context.Tb_LabBills.Add(obj);
                     _context.SaveChanges();
                     //return Json(billno);
-                    return Json("Bill Created Successfully.");
+                    return Json(new { Id = obj.BillNumber, Message = "Bill Successfully saved!!" });
                 }
                 else
                 {
@@ -1682,6 +1737,7 @@ namespace Cura.HMS.Controllers.DashBoard
                     obj.DueAmount = model.DueAmount;
                     obj.ReceivedAmount = model.ReceivedAmount;
                     obj.TotalAmount = model.TotalAmount;
+                    obj.DiscountAmount = model.DiscountAmount;
                     obj.GrandTotal = model.GrandTotal;
                     _context.Tb_LabBills.Update(obj);
 
@@ -1692,6 +1748,10 @@ namespace Cura.HMS.Controllers.DashBoard
                         var temp = _context.Tb_LabBillItem.Where(x => x.LabBillItemId == Litem.LabBillItemId).First();
                         temp.TestId = Litem.TestId;
                         temp.TestAmount = Litem.TestAmount;
+                        temp.DiscountAmount = Litem.DiscountAmount;
+                        temp.ReceivedAmount = Litem.ReceivedAmount;
+                        temp.DueAmount = Litem.DueAmount;
+
                         temp.IsGeneralTest = GetExist(Litem.TestId);
                         _context.Tb_LabBillItem.Update(temp);
                         _context.SaveChanges();
@@ -1708,7 +1768,7 @@ namespace Cura.HMS.Controllers.DashBoard
             return Json("Bill Created Successfully.");
 
         }
-      
+
         public IActionResult PrintBillReportPDF(string BillNo)
         {
             var loginUserId = GetCurrentUserId(Usermanager);
@@ -1718,18 +1778,20 @@ namespace Cura.HMS.Controllers.DashBoard
 
             var patientDetails = _context.Tb_LabBills.Where(x => x.BillNumber == BillNo).SingleOrDefault();
 
-            var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
-                .Where(x => x.UserId == loginUserId || x.UserId == null).Select(x => new HospitalVisitModel
-                {
-                    TokenNo = Convert.ToInt32(x.TokenNo),
-                    Department = x.Department,
-                    Id = x.Id,
-                    Doctor = x.Doctor,
-                    PatientName = x.Tb_PatientRegistration.Name,
-                    PatientRegistrationId = x.Tb_PatientRegistration.PatientRegistrationId,
-                    Date = x.Date,
-                    CardNo = x.Tb_PatientRegistration.CardNo
-                }).OrderByDescending(x => x.Id).FirstOrDefault();
+               var hospitalVisit = (from a in _context.Tb_HospitalVisit
+                                 join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                                 where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
+                                 select (new HospitalVisitModel
+                                 {
+                                     TokenNo = Convert.ToInt32(a.TokenNo),
+                                     Department = a.Department,
+                                     Id = a.Id,
+                                     Doctor = a.Doctor,
+                                     PatientName = b.Name,
+                                     PatientRegistrationId = b.PatientRegistrationId,
+                                     Date = a.Date,
+                                     CardNo = b.CardNo
+                                 })).FirstOrDefault();
 
             var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
 
@@ -1751,10 +1813,13 @@ namespace Cura.HMS.Controllers.DashBoard
                                                     {
                                                         Id = b.InvestigationListId,
                                                         Name = b.InvestigationListName,
-                                                        Amount = ((decimal)patientDetails.TotalAmount).ToString("N"),
                                                         LabBillItemId = a.LabBillItemId,
                                                         LabBillId = a.LabBillId,
-                                                        TestAmount=a.TestAmount
+                                                        TestAmount = a.TestAmount,
+                                                        ReceivedAmount = a.ReceivedAmount,
+                                                        DiscountAmount = a.DiscountAmount,
+                                                        DueAmount = a.DueAmount,
+                                                        Quantity = a.Quantity
                                                     }).ToList();
 
             var generalTest = (from a in _context.Tb_LabBillItem
@@ -1764,12 +1829,13 @@ namespace Cura.HMS.Controllers.DashBoard
                                {
                                    Id = b.InvestigationListId,
                                    Name = b.InvestigationListItem,
-                                   Amount = ((decimal)patientDetails.TotalAmount).ToString("N"),
-                                   LabBillItemId = a.LabBillItemId,
+                                    LabBillItemId = a.LabBillItemId,
                                    LabBillId = a.LabBillId,
                                    TestAmount = a.TestAmount,
-                                  
-
+                                   ReceivedAmount = a.ReceivedAmount,
+                                   DiscountAmount = a.DiscountAmount,
+                                   DueAmount = a.DueAmount,
+                                   Quantity = a.Quantity
                                }).ToList();
 
             var tb_LabBillItem = t_LabBillItem.Concat(generalTest).ToList();
@@ -1783,12 +1849,322 @@ namespace Cura.HMS.Controllers.DashBoard
                 totalamount = totalamount + ReturnItemTotalAmount[i].TotalAmount;
             }
 
+            //summaryAll.ReturnItemTotalAmount = "00.00";
+            //summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount).ToString("N");
             summaryAll.ReturnItemTotalAmount = "00.00";
-            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount).ToString("N");
+           // summaryAll.CreatedBy = createdBy;
+            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
+            summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
+            summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
+            summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
+            summaryAll.ReturnAmount = ((decimal)patientDetails.ReturnAmount).ToString("N");
 
             summaryAll.LabItems = tb_LabBillItem;
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReportPDF", summaryAll);
             //return View(summaryAll);
+        }
+        public static string MoneyConvFn(string MVal)
+        {
+            string TxtMon = MVal;
+            string iout = "";
+
+            if (TxtMon.Trim().Length > 18)
+            {
+                iout = "Maximum 18 digits only Allowed";
+            }
+            else
+            {
+                iout = NToW(TxtMon.Trim());
+            }
+
+            return iout;
+        }
+        public static string NToW(string ParaNum)
+        {
+
+            if (ParaNum.Length > 18)
+            {
+                return "Maximum 18 digits only Allowed";
+            }
+            decimal a1 = Convert.ToDecimal(ParaNum);
+            Int64 a2 = (Int64)decimal.Floor(a1);
+            decimal a3 = a1 - a2;
+            if (a2.ToString().Length > 18)
+            {
+                return "Maximum 18 digits only Allowed";
+            }
+
+            Int64 Part1 = default(Int64);
+            Int64 Part2 = default(Int64);
+            Int64 Part3 = default(Int64);
+            Int64 TempV1 = default(Int64);
+            Int64 TempV2 = default(Int64);
+            TempV1 = TempV2 = Part1 = Part2 = Part3 = 0;
+            Int64 Fr = (Int64)(a3 * 100);
+            TempV1 = a2;
+
+            TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+            Part1 = TempV1 - TempV2 * 10000000;
+            TempV1 = TempV2;
+
+            if (TempV1 >= 10000000)
+            {
+                TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+                Part2 = TempV1 - TempV2 * 10000000;
+                TempV1 = TempV2;
+            }
+            else
+            {
+                Part2 = TempV1;
+                TempV1 = 0;
+            }
+
+            if (TempV1 >= 10000000)
+            {
+                TempV2 = (Int64)decimal.Floor(TempV1 / 10000000);
+                Part3 = TempV1 - TempV2 * 10000000;
+                TempV1 = TempV2;
+            }
+            else
+            {
+                Part3 = TempV1;
+                TempV1 = 0;
+            }
+            if (TempV1 >= 10000000)
+            {
+                return "Rupees Conversion Error: Number exceeds the Length 21 digits";
+            }
+
+            string NName = "";
+            int ln = NName.Trim().Length;
+
+            if (Part3 > 0)
+            {
+                NName = NName.Trim() + NToWConv(Part3.ToString()) + " Crore Crore ";
+            }
+            if (Part2 > 0)
+            {
+                if (Part2 == 1)
+                {
+                    NName = NName.Trim() + "" + NToWConv(Part2.ToString()) + " Crore ";
+                }
+                else
+                {
+                    NName = NName.Trim() + "" + NToWConv(Part2.ToString()) + " Crores ";
+                }
+            }
+            if (Part1 > 0)
+            {
+                NName = NName.Trim() + "" + NToWConv(Part1.ToString());
+            }
+            if (NName.Trim().Length > 0)
+            {
+                NName = " " + NName;
+                //NName = "Rupees " + NName;
+            }
+            if (Fr > 0)
+            {
+                if (NName.Trim().Length > 0)
+                {
+                    NName = NName.Trim() + " And " + NToWConv(Fr.ToString()) + " Paise";
+                }
+                else
+                {
+                    NName = NToWConv(Fr.ToString()) + " Paise";
+                }
+            }
+            if (NName.Trim().Length > 0)
+            {
+                NName = NName + " Rupees Only";
+            }
+            return NName;
+        }
+
+        private static string NToWConv(String aaa)
+        {
+            Int64[] no = new Int64[10];
+            int k = 0;
+            string a = "";
+            k = aaa.Length;
+            for (int j = 0; j <= 6; j++)
+            {
+                if (k > 0)
+                {
+                    no[j] = Convert.ToInt64(aaa.Substring(k - 1, 1));
+                }
+                else
+                {
+                    no[j] = 0;
+                }
+                k = k - 1;
+            }
+
+            a = a + sxsn(no[6], no[5]);
+            a = a + frfv(no[4], no[3]);
+            a = a + three(no[2]);
+
+            if (a.Trim().Length > 0)
+            {
+                if (no[1] != 0 || no[0] != 0)
+                {
+                    a = a + " And ";
+                }
+            }
+
+            a = a + two(no[1], no[0]);
+            if (no[1] != 1)
+            {
+                a = a + One(no[0]);
+            }
+            return a;
+        }
+
+        private static string sxsn(Int64 x, Int64 y)
+        {
+            if (x == 0 && y == 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (x != 0)
+                {
+                    if (x != 1)
+                    {
+                        return two(x, y) + One(y) + " Lakhs ";
+                    }
+                    else
+                    {
+                        return two(x, y) + " Lakhs ";
+                    }
+                }
+                else
+                {
+                    return One(y) + " Lakh ";
+                }
+            }
+        }
+        private static string frfv(Int64 x, Int64 y)
+        {
+            if (x == 0 && y == 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (x != 0)
+                {
+                    if (x != 1)
+                    {
+                        return two(x, y) + One(y) + " Thousand ";
+                    }
+                    else
+                    {
+                        return two(x, y) + " Thousand ";
+                    }
+                }
+                else
+                {
+                    return One(y) + " Thousand ";
+                }
+            }
+        }
+
+
+        private static string three(Int64 x)
+        {
+            if (x != 0)
+            {
+                //to avoid empty hundred for 1000
+                string xx = One(x) + " Hundred ";
+                return xx;
+            }
+            else
+            {
+                return "";
+            }
+        }
+
+
+        private static string two(Int64 x, Int64 y)
+        {
+            switch (x)
+            {
+                case 1:
+                    switch (y)
+                    {
+                        case 0:
+                            return "Ten";
+                        case 1:
+                            return "Eleven";
+                        case 2:
+                            return "Twelve";
+                        case 3:
+                            return "Thirteen";
+                        case 4:
+                            return "Fourteen";
+                        case 5:
+                            return "Fifteen";
+                        case 6:
+                            return "Sixteen";
+                        case 7:
+                            return "Seventeen";
+                        case 8:
+                            return "Eighteen";
+                        case 9:
+                            return "Nineteen";
+                        default:
+                            return "";
+                    }
+                    break;
+                case 2:
+                    return "Twenty ";
+                case 3:
+                    return "Thirty ";
+                case 4:
+                    return "Forty ";
+                case 5:
+                    return "Fifty ";
+                case 6:
+                    return "Sixty ";
+                case 7:
+                    return "Seventy ";
+                case 8:
+                    return "Eighty ";
+                case 9:
+                    return "Ninety ";
+                default:
+                    return "";
+            }
+        }
+
+
+        private static string One(Int64 x)
+        {
+            switch (x)
+            {
+                case 1:
+                    return "One";
+                case 2:
+                    return "Two";
+                case 3:
+                    return "Three";
+                case 4:
+                    return "Four";
+                case 5:
+                    return "Five";
+                case 6:
+                    return "Six";
+                case 7:
+                    return "Seven";
+                case 8:
+                    return "Eight";
+                case 9:
+                    return "Nine";
+                default:
+
+                    return "";
+            }
         }
         public IActionResult PrintBillReport(string BillNo)
         {

@@ -26,7 +26,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public bool InPatient { get; set; }
         public int DepartmentId { get; set; }
         public bool IsAdvancePayment { get; set; }
-
+        public string PaymentMode { get; set; }
     }
     public class PhysiotherapyBillItemsList
     {
@@ -34,5 +34,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public int PhysiotherapyBillId { get; set; }
         public int PhysiotherapyDataId { get; set; }
         public int Amount { get; set; }
+        public int Quantity { get; set; }
+        public int ReceivedAmount { get; set; }
+        public int DiscountAmount { get; set; }
+        public int DueAmount { get; set; }
     }
 }

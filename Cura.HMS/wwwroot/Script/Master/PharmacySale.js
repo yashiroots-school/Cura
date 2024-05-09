@@ -219,8 +219,8 @@ function LoadData() {
                         var html = `<div class="container" style="width:150px;">`;
                         html += `<div class="row">`;
                         var IsPremssion = permissions.filter(x => x.SubModuleName == 'Billing' && x.ModuleName == 'Pharmacy');
-                        var edit = IsPremssion == undefined ? false : (IsPremssion[0].Edit ? true : false);
-                        var prit = IsPremssion == undefined ? false : (IsPremssion[0].View ? true : false);
+                        var edit = IsPremssion.length == 0 ? false : (IsPremssion[0].Edit ? true : false);
+                        var prit = IsPremssion.length == 0 ? false : (IsPremssion[0].View ? true : false);
                         if (edit) {
                             html += `<span onclick="GetEditPO(${data})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
                         }
@@ -363,7 +363,7 @@ $(document).ready(function () {
 
 function attacheEvents() {
 
-  
+
     $('body').off('change', '#ddlstoreId');
     $('body').on('change', '#ddlstoreId', function () {
         if (!pharmacySale.isReturnMedicine || !pharmacySale.isBillNumber) {
@@ -542,7 +542,7 @@ function attacheEvents() {
         var gst = stockData.gst == null ? 0 : stockData.gst;
         var sgst = stockData.sgst == null ? 0 : stockData.sgst;
         var cgst = stockData.cgst == null ? 0 : stockData.cgst;
-        var saleUnit = stockData.mrp == null ? 0 : stockData.mrp;
+        var saleUnit = stockData.saleUnit == null ? 0 : stockData.saleUnit;
         var amt = stockData.MRP == null ? 0 : stockData.MRP;
         ExpiryDate = stockData.expiryDate;
         var totalAmt = parseFloat(qty) * parseFloat(saleUnit);
@@ -611,7 +611,7 @@ function attacheEvents() {
         calculatePayableAmount();
         $('#ddlProductId').prop('selectedIndex', 0).change();
         $('#txtQuantity').val('');
-       
+
         $('#ddlProductId').select2('focus');
         $('#ddlProductId').select2('open');
     });
@@ -861,11 +861,11 @@ function DueAmountCalculation() {
     pharmacySale.receivedAmount = ($('#txtReceivedAmount').val() != null && $('#txtReceivedAmount').val() != "") ? $('#txtReceivedAmount').val() : 0;
     pharmacySale.receivedAmount = parseFloat(pharmacySale.receivedAmount).toFixed(2);
     var grandTotal = ($("#txtGrandTotal").val() != null && $("#txtGrandTotal").val() != "") ? $("#txtGrandTotal").val() : 0;
-    if (pharmacySale.advanceAmount > pharmacySale.receivedAmount) {
-        alert("Advance amount available!");
-        $('#txtReceivedAmount').val('0');
-        return;
-    }
+    //if (pharmacySale.advanceAmount > pharmacySale.receivedAmount) {
+    //    alert("Advance amount available!");
+    //    $('#txtReceivedAmount').val('0');
+    //    return;
+    //}
     var dueAmount = grandTotal - parseFloat(pharmacySale.receivedAmount)
     $('#txtTotalDue').val(dueAmount.toFixed(2));
     pharmacySale.dueAmount = dueAmount;
@@ -1450,8 +1450,8 @@ function GetEditPO(id) {
             $('#txtDiscountAmount_').val(data.discountAmount);
             $('#txtGrandTotal_').val(data.grandTotal);
             $('#txtAdvanceAmount1_').val(data.advanceSummary.advanceAmount);
-            //$('#txtReceivedAmount_').val(data.receivedAmount);
-            $('#txtReceivedAmount_').val();
+            $('#txtReceivedAmount_').val(data.receivedAmount);
+            //$('#txtReceivedAmount_').val();
             $('#txtTotalDue_').val(data.dueAmount);
 
             var chk = document.getElementsByName("chkIsSaleRetrn");
@@ -1658,6 +1658,8 @@ function Search() {
         url: url_SearchReport,
         data: {
             "Id": $('#ddlSupId').val(),
+            "expiryFrom": $('#FromDate').val(),
+            "expiryTo": $('#ToDate').val(),
         },
         type: "POST",
         async: false,

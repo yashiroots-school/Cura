@@ -12,15 +12,16 @@
         </div>
         <div class="col-sm-6">
             <p class="back-btn"><a href="@Url.Action("Index", "DashboardReception")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+            @*<p class="back-btn"><a href="@Url.Content(ViewBag.DashboardPage)"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>*@
         </div>
     </div>
 </div>
 
-
-<div class="border">
+<div class="border" style="padding-bottom:30px; padding-top:10px;">
+    
     <div class="container">
         <div class="row">
-            <input type="hidden" id="IsView" value="@ViewBag.IsView"/>
+            <input type="hidden" id="IsView" value="@ViewBag.IsView" />
             <br />
         </div>
 
@@ -49,21 +50,23 @@
                             <th>PatientName</th>
                             <th>Patient Card No.</th>
                             <th>Amount</th>
-                            <th>Paid On</th><th>Total Advance Remaining</th><th class="al">Action</th>
+                            <th>Paid On</th>
+                            <th>Total Advance Remaining</th>
+                            <th class="al">Action</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div><!-- col-msx-12  closed -->
         </div>
-       
+
     </div>
 </div>
 @section Scripts{
     <script src="~/Script/Master/Advance.js"></script>
     <script>
-        function GetPrint(id) {
-            window.open("/Billing/PrintAdvanceReport?id=" + id);
+        function GetPrint(id,createdBy) {
+            window.open("/Billing/PrintAdvanceReport?id=" + id + "&createdBy=" + createdBy);
         }
     </script>
     <script>
@@ -126,7 +129,7 @@
                         render: function (data, type, row) {
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
-                                htm += '<span class="print-icon" onclick="GetPrint(' + row.advanceAmountID + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.advanceAmountID + ',\'' + row.createdBy+'\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px; "></span>';
                             }                            
                             return htm
                         }

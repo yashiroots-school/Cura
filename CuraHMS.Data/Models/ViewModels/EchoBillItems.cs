@@ -20,11 +20,15 @@ namespace CuraHMS.Data.Models.ViewModels
         public double TotalAmount { get; set; }
         public DateTime BillDate { get; set; }
         public double Amount { get; set; }
+        public int Quantity { get; set; }
         public double ReceivedAmount { get; set; }
         public DateTime ReturnDate { get; set; }
         public DateTime? ReturnBillDate { get; set; }
         public double? ReturnAmount { get; set; }
         public decimal? AdvanceAmount { get; set; }
-        public double? DueAmount { get; set; }
+        public double DueAmount { get; set; }
+        public string CreatedBy { get; set; }
+        public double DiscountAmount { get; set; }
+        public DateTime CreatedDate { get; set; }
     }
 }

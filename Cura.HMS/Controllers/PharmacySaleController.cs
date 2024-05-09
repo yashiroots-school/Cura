@@ -4,6 +4,7 @@ using Cura.HMS.Models.Context;
 using Cura.HMS.Viewmodels;
 using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models;
+using CuraHMS.Data.Models.Common;
 using CuraHMS.Data.Models.DTO;
 using CuraHMS.Data.Models.Enum;
 using CuraHMS.Data.Models.Tables;
@@ -128,14 +129,26 @@ namespace Cura.HMS.Controllers
                                               SupplyInformationId = a.SupplyInformationId,
                                               SupplierName = a.SupplierName
                                           }).ToList();
+            var tb = new List<Tb_StoreDataList>();
+
+            var data = _context.Tb_DepartmentStore.Select(s => s.StoreId).Distinct().ToList();
+
+            foreach (var item in data)
+            {
+                var stores = _context.Tb_StoreDataList.Where(a => a.StoreId == item).FirstOrDefault();
+                if (stores != null)
+                    tb.Add(stores);
+            }
+
+            model.tb_StoreDataLists = tb;
             model.PurchaseItemModel = res;
             model.SupplyInformationModel = supplyInformationModel;
             return View(model);
         }
 
-        public IActionResult ExpiryReportPDF(int Id)
+        public IActionResult ExpiryReportPDF(int Id,string expiryFrom,string expiryTo)
         {
-            var model = GetSearchData(Id);
+            var model = GetSearchData(Id,expiryFrom,expiryTo);
             //return View(model);
             return new Rotativa.AspNetCore.ViewAsPdf("ExpiryReportPDF", model)
             {
@@ -147,14 +160,27 @@ namespace Cura.HMS.Controllers
             };
         }
 
-        public JsonResult SearchSupplier(int Id)
+        public JsonResult SearchSupplier(int Id, string expiryFrom, string expiryTo)
         {
-            var res = GetSearchData(Id);
+            var res = GetSearchData(Id, expiryFrom, expiryTo);
             return Json(res);
         }
-        public List<PurchaseItemModel> GetSearchData(int Id)
+
+        public List<PurchaseItemModel> GetSearchData(int Id, string expiryFrom, string expiryTo)
         {
             var res = new List<PurchaseItemModel>();
+            DateTime? fromDate = null;
+            DateTime? toDate = null;
+
+            if (!string.IsNullOrEmpty(expiryFrom))
+            {
+                fromDate = DateTime.Parse(expiryFrom);
+            }
+            if (!string.IsNullOrEmpty(expiryTo))
+            {
+                toDate = DateTime.Parse(expiryTo);
+            }
+
             if (Id == 0)
             {
                 res = (from a in _context.Tb_PurchaseOrderItemDetails
@@ -162,6 +188,9 @@ namespace Cura.HMS.Controllers
                        join c in _context.Tb_StockDetails on a.PurchaseOrderItemId equals c.PurchaseOrderItemId
                        join d in _context.Tb_ProductInformation on a.ProductInformationId equals d.ProductInformationId
                        join e in _context.Tb_SupplyInformation on b.SupplyInformationId equals e.SupplyInformationId
+                       where 
+                             (fromDate == null || c.ExpiryDate >= fromDate) &&
+                             (toDate == null || c.ExpiryDate <= toDate)
                        select new PurchaseItemModel
                        {
                            ProductName = d.ProductName,
@@ -183,7 +212,9 @@ namespace Cura.HMS.Controllers
                        join c in _context.Tb_StockDetails on a.PurchaseOrderItemId equals c.PurchaseOrderItemId
                        join d in _context.Tb_ProductInformation on a.ProductInformationId equals d.ProductInformationId
                        join e in _context.Tb_SupplyInformation on b.SupplyInformationId equals e.SupplyInformationId
-                       where e.SupplyInformationId == Id
+                       where e.SupplyInformationId == Id &&
+                             (fromDate == null || c.ExpiryDate >= fromDate) &&
+                             (toDate == null || c.ExpiryDate <= toDate)
                        select new PurchaseItemModel
                        {
                            ProductName = d.ProductName,
@@ -200,6 +231,7 @@ namespace Cura.HMS.Controllers
             }
             return res;
         }
+
 
         [HttpPost]
         public async Task<IActionResult> LoadTable([FromBody] DtParameters dtParameters)
@@ -224,7 +256,7 @@ namespace Cura.HMS.Controllers
 
                 var currentPage = (dtParameters.Start / dtParameters.Length) + 1;
                 var spRepo = _uow.GetSpRepository<PharmacyBillModel>();
-                var output =  spRepo.ExecuteProcedure("A_GetPharmacyBillingList", new Dictionary<string, string>
+                var output = spRepo.ExecuteProcedure("A_GetPharmacyBillingList", new Dictionary<string, string>
                 {
                     {"CurrentPageNo",  currentPage.ToString()},
                     {"PageSize", dtParameters.Length.ToString() },
@@ -321,9 +353,9 @@ namespace Cura.HMS.Controllers
             }
         }
 
-        public IActionResult ExpiryReportExcel(int Id)
+        public IActionResult ExpiryReportExcel(int Id, string expiryFrom, string expiryTo)
         {
-            var res = GetSearchData(Id);
+            var res = GetSearchData(Id,expiryFrom,expiryTo);
             DataTable dt = new DataTable("Grid");
 
             List<DataColumn> col = new List<DataColumn>();
@@ -1881,7 +1913,7 @@ namespace Cura.HMS.Controllers
                         PatientName = x.Tb_PatientRegistration.Name,
                         PatientRegistrationId = x.Tb_PatientRegistration.PatientRegistrationId,
                         Date = x.Date,
-                        CardNo = x.Tb_PatientRegistration.CardNo
+                        CardNo = x.Tb_PatientRegistration.CardNo,
                     }).OrderByDescending(x => x.Id).FirstOrDefault();
 
                 var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
@@ -1894,6 +1926,7 @@ namespace Cura.HMS.Controllers
                     summaryAll.DoctorName = hospitalVisit.Doctor;
                 summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
                 summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+                summaryAll.CreatedBy = patientRegDetails.RegisteredBy;
 
                 var productBill = (from a in _context.Tb_PharmacySaleItemDetails
                                    join b in _context.Tb_ProductInformation on a.ProductInformationId equals b.ProductInformationId
@@ -1977,6 +2010,7 @@ namespace Cura.HMS.Controllers
                     summaryAll.DoctorName = hospitalVisit.Doctor;
                 summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
                 summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+                summaryAll.CreatedBy = patientRegDetails.RegisteredBy;
 
                 var productBill = (from a in _context.Tb_PharmacySaleItemReturnDetails
                                    join b in _context.Tb_ProductInformation on a.ProductInformationId equals b.ProductInformationId
@@ -2032,7 +2066,7 @@ namespace Cura.HMS.Controllers
                 summaryAll.ProductReturnBill = productReturnBill;
                 summaryAll.ProductBill = productBill;
             }
-
+            summaryAll.AmountInWords = CommonFunction.AmountInWords(Convert.ToDouble(summaryAll.TotalAmount));
 
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
             //return View(summaryAll);
@@ -2060,6 +2094,7 @@ namespace Cura.HMS.Controllers
                    if (multiResulset is GridReader multResultReader)
                    {
                        billData.pharmacyDetails = multResultReader.Read<PharmacyPatientDetails>().FirstOrDefault();
+                       billData.pharmacyDetails.AmountInWords = CommonFunction.AmountInWords(Convert.ToDouble(billData.pharmacyDetails.TotalAmount));
                        billData.ProductBill = multResultReader.Read<PharmacyPatientProducts>().ToList();
                        billData.ProductReturnBill = multResultReader.Read<PharmacyPatientProductsReturn>().ToList();
                    }

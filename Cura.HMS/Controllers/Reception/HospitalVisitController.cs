@@ -158,6 +158,11 @@ namespace Cura.HMS.Controllers.Reception
                     .Where(x => x.DataListItemId == int.Parse(hospitalVisit.TitleId))
                     .Select(x => x.DataListItem).FirstOrDefault();
             }
+            hospitalVisit.AgeYMD = hospitalVisit.AgeYMD.ToLower()
+                                         .Replace("years", "Y").Replace("year", "Y")
+                                         .Replace("months", "M").Replace("month", "M")
+                                         .Replace("days", "D").Replace("day", "D");
+
 
             return new Rotativa.AspNetCore.ViewAsPdf("PrintReport", hospitalVisit);
         }
@@ -189,11 +194,16 @@ namespace Cura.HMS.Controllers.Reception
         [HttpPost]
         public JsonResult PatientCardNo(string Prefix)
         {
-            var cardnos = (from r in _context.Tb_PatientRegistration.Where(x => x.CardNo.StartsWith(Prefix))
-                           select r.CardNo).ToList();
+            //var cardnos = (from r in _context.Tb_PatientRegistration.Where(x => x.CardNo.StartsWith(Prefix))
+            //               select r.CardNo).ToList();
 
+            var cardnos = (from r in _context.Tb_PatientRegistration.Where(x => x.CardNo.StartsWith(Prefix))
+                           join hv in _context.Tb_HospitalVisit.Where(x => x.IsActive)
+                           on r.PatientRegistrationId equals hv.PatientRegistrationId
+                           select r.CardNo).ToList();
             return Json(cardnos);
         }
+        [HttpPost]
         [HttpPost]
         public async Task<JsonResult> PatientDetailsNew(string cardno)
         {
@@ -217,7 +227,6 @@ namespace Cura.HMS.Controllers.Reception
                                   select r).ToList();
             return Json(patientdetails);
         }
-
         public async Task<IActionResult> PatientDetailsGrid([FromForm]DtParameters dtParameters, string mode)
         {
 
@@ -300,12 +309,12 @@ namespace Cura.HMS.Controllers.Reception
             }
 
         }
-        public  string GetPatientTypeAsync(long id)
+        public string GetPatientTypeAsync(long id)
         {
             try
             {
                 var type = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == id).ToList();
-                return  _context.Tb_DataListItem.Where(x => x.DataListId == type.FirstOrDefault().PatientType).Select(x => x.DataListItem).FirstOrDefault();
+                return _context.Tb_DataListItem.Where(x => x.DataListId == type.FirstOrDefault().PatientType).Select(x => x.DataListItem).FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -324,6 +333,8 @@ namespace Cura.HMS.Controllers.Reception
                                 where !string.IsNullOrWhiteSpace(ap.BedNo)
                                 select new PatientDataGrid()
                                 {
+                                    DepartmentId = ap.DepartmentId,
+                                    DoctorId = ap.DoctorId,
                                     PatientRegistrationId = pr.PatientRegistrationId,
                                     Title = pr.Title,
                                     CareOf = pr.CareOf,
@@ -339,36 +350,41 @@ namespace Cura.HMS.Controllers.Reception
                                     Company = pr.CompanyName,
                                     InsuranceProvider = pr.Institution,
                                     PolicyNumber = pr.PolicyNumber,
-                                    AdvAmount = string.IsNullOrEmpty(pr.AdvanceAmountBalance.ToString())? "0" : pr.AdvanceAmountBalance.ToString()
-                              }).Distinct().ToListAsync();
+                                    AdvAmount = string.IsNullOrEmpty(pr.AdvanceAmountBalance.ToString()) ? "0" : pr.AdvanceAmountBalance.ToString(),
+
+                                }).Distinct().ToListAsync();
             }
             else
             {
-                result= await (from d in _context.Tb_PatientRegistration
-                             select new PatientDataGrid
-                             {
-                                 PatientRegistrationId = d.PatientRegistrationId,
-                                 Title = d.Title,
-                                 CareOf = d.CareOf,
-                                 CardNo = d.CardNo,
-                                 Name = d.Name,
-                                 Surname = d.Surname ?? string.Empty,
-                                 Age = d.Age,
-                                 ContactNumber = d.ContactNumber ?? string.Empty,
-                                 Sex = d.Sex,
-                                 Address = d.Address,
-                                 AadhaarNumber = d.AadhaarNumber,
-                                 PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == d.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
-                                 PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == d.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
-                                 Company = d.CompanyName,
-                                 InsuranceProvider = d.Institution,
-                                 PolicyNumber = d.PolicyNumber,
-                                 AdvAmount = string.IsNullOrEmpty(d.AdvanceAmountBalance.ToString()) ? "0" : d.AdvanceAmountBalance.ToString()
-                             }).ToListAsync();
+                result = await (from d in _context.Tb_PatientRegistration
+                                join ap in _context.Tb_HospitalVisit on d.PatientRegistrationId equals ap.PatientRegistrationId
+                                select new PatientDataGrid
+                                {
+                                    PatientRegistrationId = d.PatientRegistrationId,
+                                    Title = d.Title,
+                                    CareOf = d.CareOf,
+                                    CardNo = d.CardNo,
+                                    Name = d.Name,
+                                    Surname = d.Surname ?? string.Empty,
+                                    Age = d.Age,
+                                    ContactNumber = d.ContactNumber ?? string.Empty,
+                                    Sex = d.Sex,
+                                    Address = d.Address,
+                                    AadhaarNumber = d.AadhaarNumber,
+                                    PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == d.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
+                                    PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == d.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
+                                    Company = d.CompanyName,
+                                    InsuranceProvider = d.Institution,
+                                    PolicyNumber = d.PolicyNumber,
+                                    AdvAmount = string.IsNullOrEmpty(d.AdvanceAmountBalance.ToString()) ? "0" : d.AdvanceAmountBalance.ToString(),
+                                    DoctorId = ap.DoctorId,
+                                    DepartmentId = ap.DepartmentId,
+                                }).ToListAsync();
 
             }
             return result;
         }
+
 
         public ActionResult GetLastVisit(string id, string name, string RegId)
         {
@@ -427,6 +443,7 @@ namespace Cura.HMS.Controllers.Reception
                 obj.DepartmentId = data.DepartmentId;
                 obj.ReferedDoctorId = data.ReferedDoctorId;
                 obj.PatientRegistrationId = data.PatientRegistrationId;
+                obj.PaymentMode = data.PaymentMode;
 
                 if (obj.FreeConsultation)
                 {
@@ -442,8 +459,8 @@ namespace Cura.HMS.Controllers.Reception
 
                 _context.Tb_HospitalVisit.Add(obj);
                 _context.SaveChanges();
+                return Json(new { Id = obj.Id, Message = "Data Saved Successfully!!" });
 
-                return Json("Data Saved Successfully");
             }
             catch (Exception ex)
             {
@@ -667,9 +684,26 @@ namespace Cura.HMS.Controllers.Reception
                 var ConsultancyDataId = (data1 != null) ? data1.ConsultancyDataId : 0;
                 return Json(data + "$" + ConsultancyDataId);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return Json(0);
+            }
+        }
+
+        public JsonResult GetConsultancyAmount(int departmentId, long doctorId, long patientType)
+        {
+            try
+            {
+                var ConsultancyData = _context.Tb_ConsultancyBillDataList.Where(x => x.DepartmentId == departmentId && x.DoctorId == doctorId && x.PatiebtType == patientType).FirstOrDefault();
+                //var data1 = _context.Tb_ConsultancyBillDataList.FirstOrDefault(x => x.DepartmentId == departmentId && x.PatiebtType == patientType);
+                if (ConsultancyData != null)
+                    return Json(new { Success = true, Message = "Success", Data = ConsultancyData.ConsultancyListName + "$" + ConsultancyData.ConsultancyDataId });
+                else
+                    return Json(new { Success = true, Message = "Consulatancy amount not updated.", Data = 0 + "$" + 0 });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { Success = false, Message = ex.Message, Data = "" });
             }
         }
 

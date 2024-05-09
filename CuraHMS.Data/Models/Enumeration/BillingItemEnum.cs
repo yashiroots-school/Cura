@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace CuraHMS.Data.Models.Enum
+﻿namespace CuraHMS.Data.Models.Enum
 {
     public enum BillingItemEnum
     {
@@ -19,5 +15,11 @@ namespace CuraHMS.Data.Models.Enum
         PhysiotherapyBill = 11,
         OPDBill = 12,
         EcgBill = 13
+    }
+
+    public enum RolesEnum
+    {
+        Admin=1,
+        SuperAdmin = 10
     }
 }
