@@ -96,8 +96,25 @@ function SaveBilling() {
             "AdvanceSummary": AdvanceSummary,
             "InPatient": $('#txtPatientType').val() == 1 ? true : false,
             //"DepartmentId": dept,
-            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked')
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            "BloodBankBillId": $("#hdnBloodBankId").val()
         }
+
+        //        $.ajax({
+        //            url: "/BloodBankBillData/SaveData",
+        //            data: model,
+        //            type: "POST",
+        //            dataType: "json",
+        //            success: function (data) {
+        //                alert(data.message);
+        //                window.location.href = url_ManageEcho;
+        //            },
+        //            error: function (errormessage) {
+        //                //alert(errormessage.responseText);
+        //            }
+        //        });
+        //    }
+        //}
 
         $.ajax({
             url: "/BloodBankBillData/SaveData",
@@ -106,7 +123,7 @@ function SaveBilling() {
             dataType: "json",
             success: function (data) {
                 alert(data.message);
-                window.location.href = url_ManageEcho;
+                window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.bloodBankBillId + "&createdBy=" + $("#useName").val();
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);
@@ -114,7 +131,6 @@ function SaveBilling() {
         });
     }
 }
-
 function UpdateValues() {
 
     var istrue = $('#chkAdvancePayment').is(':checked');
@@ -211,10 +227,12 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmounts() {
-    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
-        alert("Recived amount should not be greater then Due amount");
-        $("#txtReceivedAmount").val(0);
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
 
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
+        $("#txtReceivedAmount").val(0);
         return;
     }
     var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
@@ -335,7 +353,7 @@ function SaveReturnAmount() {
         });
     }
 }
-function PayReturn(id,amount) {    
+function PayReturn(id, amount) {
     $('#exampleModal1').modal('show');
     //var amt = $('#TotalAmt_' + id).val();
     $('#EchTotalAmt').val(amount);

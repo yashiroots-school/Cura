@@ -155,7 +155,7 @@
                     <tbody id="tbLabBill_">
 
 
-                        @foreach (var item in ViewBag.LabListName as IEnumerable<CuraHMS.Data.Models.ViewModels.LabBillingModel>)
+                        @*@foreach (var item in ViewBag.LabListName as IEnumerable<CuraHMS.Data.Models.ViewModels.LabBillingModel>)
                         {
                             Icnt++;
                             <tr>
@@ -238,7 +238,7 @@
                                                         <input type="button" value="Pay Return" onclick="PayReturn(@item.Tb_LabBills.LabBillId);" id="CreateBtn" class="btn btn-new" />
                                                     </span>*@
 
-                                                <span class="print-icon" onclick="PayReturn(@item.Tb_LabBills.LabBillId);"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>
+                                                @*<span class="print-icon" onclick="PayReturn(@item.Tb_LabBills.LabBillId);"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>
                                             }
                                         }
                                     }
@@ -261,7 +261,7 @@
 
                                 </td>
                             </tr>
-                        }
+                        }*@
 
                     </tbody>
                 </table>
@@ -348,7 +348,7 @@
         }
         function RefreshTable() {
 
-            var count = $('#RowPerPage').val();
+            var count = $('#RowPerPage').val() || 20;
             var IsIn = $('#txtIsLanIn').val();
             if (IsIn == "true") {
                 window.location.href = "/DashboardReception/LabBillingList?IsLabIn=True&RowPerPage=" + count;
@@ -357,6 +357,7 @@
                 window.location.href = "/DashboardReception/LabBillingList?IsLabIn=false&RowPerPage=" + count;
             }
         }
+   
         function IssueReport(billno) {
 
                      $.ajax({

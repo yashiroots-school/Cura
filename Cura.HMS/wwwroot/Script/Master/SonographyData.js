@@ -45,7 +45,7 @@ function addSonoBillItems() {
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
             }
-            calculateDiscountAndReceivedAmounts();
+            calculateDiscountAndReceivedAmountsSonography();
 
         },
         error: function (errormessage) {
@@ -53,6 +53,78 @@ function addSonoBillItems() {
         }
     });
 }
+function sumTableColumn(selector, index) {
+    var sum = 0;
+    $(selector).each(function () {
+        var value = parseFloat($(this).find('td').eq(index).text());
+        sum += isNaN(value) ? 0 : value;
+    });
+    return sum;
+}
+function calculateDiscountAndReceivedAmountsSonography() {
+
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
+
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
+        $("#txtReceivedAmount").val(0);
+        return;
+    }
+    var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
+    var totalSettledAmount = 0;
+
+    var receivedTotalAmount = parseNumericValue($('#txtReceivedAmount').val());
+    var remainingReceivedAmount = receivedTotalAmount;
+
+    var totalAmount = sumTableColumn('#tblEchoBill tr', 6);
+
+    // Initialize remaining discount for each iteration
+    var remainingDiscount = totalDiscount;
+
+    $('#tblEchoBill tr').each(function () {
+        var $row = $(this);
+        var itemAmount = parseNumericValue($row.find('td:eq(6)').text());
+        var discountAmount = Math.min(remainingDiscount, itemAmount); // Apply discount to current item
+
+        // Update discount input field
+        $row.find('td:eq(5) input').val(discountAmount.toFixed(2));
+
+        // Calculate the discounted amount for the current item
+        var discountedAmount = itemAmount - discountAmount;
+
+        // Calculate due amount for the current item
+        var calculatedDueAmount = Math.max(0, discountedAmount);
+
+        // Settle received amount against the due amount
+        var settledAmount = Math.min(remainingReceivedAmount, calculatedDueAmount);
+        $row.find('td:eq(7) input').val(settledAmount.toFixed(2));
+        $row.find('td:eq(8) input').val((calculatedDueAmount - settledAmount).toFixed(2));
+
+        // Update remaining received amount and total settled amount
+        remainingReceivedAmount -= settledAmount;
+        totalSettledAmount += settledAmount;
+
+        // Update remaining discount for next iteration
+        remainingDiscount -= discountAmount;
+    });
+
+    // Update UI fields
+    $('#txtTAmount').val(totalAmount.toFixed(2));
+    $('#txtTotalReceivedAmount').val(totalSettledAmount.toFixed(2));
+
+    var grandTotal = totalAmount - (totalDiscount + totalSettledAmount + parseNumericValue($('#txtAdvanceAmount1').val()));
+    $('#txtGrandTotal').val(Math.max(0, grandTotal).toFixed(2));
+    $('#txtTotalDue').val(Math.max(0, grandTotal).toFixed(2));
+}
+function parseNumericValue(text) {
+    if (text.trim() !== '') {
+        return parseFloat(text.trim()) || 0;
+    } else {
+        return 0;
+    }
+}
+
 function UpdateValues() {
 
     var istrue = $('#chkAdvancePayment').is(':checked');
@@ -93,10 +165,12 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmounts() {
-    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
-        alert("Recived amount should not be greater then Due amount");
-        $("#txtReceivedAmount").val(0);
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
 
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
+        $("#txtReceivedAmount").val(0);
         return;
     }
     var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
@@ -364,7 +438,8 @@ function SaveBilling() {
             "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-            PaymentMode: $('#ddlPaymentMode option:selected').val()
+            PaymentMode: $('#ddlPaymentMode option:selected').val(),
+            XrayBillId: $('#hdnSonographyId').val()
         }
 
         $.ajax({
@@ -374,7 +449,7 @@ function SaveBilling() {
             dataType: "json",
             success: function (data) {
                 alert(data.message);
-                window.location.href = "/SonographyData/PrintBillReport?id=" + data.id;
+                window.location.href = "/SonographyData/PrintBillReport?id=" + data.sonographyBillId + "&createdBy=" + $("#useName").val();;
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);

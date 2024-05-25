@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using ClosedXML.Excel;
 using Cura.HMS.Models;
@@ -284,6 +285,7 @@ namespace Cura.HMS.Controllers.Master
                             DeptName = m.Department
                         }).ToList();
             ViewBag.Department = dept;
+            ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
             return View();
         }
         public JsonResult GetDentalBills(int id)
@@ -575,6 +577,66 @@ namespace Cura.HMS.Controllers.Master
 
             return Json(model);
         }
+
+        public ActionResult GetDentalEditBills(int id)
+        {
+            var dentalBillData = _context.Tb_DentalBill
+                  .Where(a => a.DentalBillId == id).Select(e =>
+               new
+               {
+                   e.PatientRegistrationId,
+                   e.HospitalVisitId,
+                   e.DentalBillId,
+                   totalAmount = e.TotalAmount,
+                   discountAmount = e.DiscountAmount,
+                   //advanceAmount=e.Ad
+                   grandTotalAmount = e.GrandTotalAmount,
+                   receivedAmount = e.ReceivedAmount,
+                   paymentMode = e.PaymentMode,
+                   dueAmount = e.DueAmount
+
+               }
+            ).FirstOrDefault();
+            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+               new
+               {
+                   name = e.Name,
+                   companyName = e.CompanyName,
+                   cardNo = e.CardNo,
+                   age = e.Age,
+                   sex = e.Sex,
+                   address = e.Address,
+                   company = e.CompanyName,
+                   policyNumber = e.PolicyNumber,
+                   advanceAmount = e.AdvanceAmountBalance,
+                   inPatient = e.InPatient,
+                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
+                   e.PatientRegistrationId
+
+
+               }
+            ).FirstOrDefault(e => e.PatientRegistrationId == dentalBillData.PatientRegistrationId);
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == dentalBillData.HospitalVisitId);
+
+            var dentalBillDataList = _context.Tb_DentalBill_Items
+                .Where(b => b.DentalBillId == id).Select(i =>
+                new
+                {
+                    value = i.Amount,
+                    quantity = i.Quantity,
+                    discount = i.DiscountAmount,
+                    totalAmout = i.Amount * i.Quantity,
+                    receviedAmount = i.ReceivedAmount,
+                    dueAmount = i.DueAmount,
+                    dataListItem = _context.Tb_DentalBillData.FirstOrDefault(e => e.DentalDataId == i.DentalDataId).DentalDataName,
+                    id = i.DentalDataId
+                }
+                )
+                .ToList();
+
+            return Json(new { dentalBillData, dentalBillDataList, hospitalvisit, patientRegistration });
+        }
+
         // GET: DataList/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
@@ -644,6 +706,74 @@ namespace Cura.HMS.Controllers.Master
 
             return userId;
         }
+        //public JsonResult SaveData(DentalBillItemModel echoBillModel)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
+        //        if (echoBillModel != null)
+        //        {
+        //            echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+        //            var obj = new Tb_DentalBill();
+        //            obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //            obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+        //            obj.BillDate = DateTime.Now;
+        //            obj.BillNo = "";
+        //            obj.DueAmount = echoBillModel.DueAmount;
+        //            obj.TotalAmount = echoBillModel.TotalAmount;
+        //            obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //            obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //            obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //            obj.UserId = loginUserId;
+        //            obj.EditedUserId = loginUserId;
+        //            obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //            obj.PaymentMode = echoBillModel.PaymentMode;
+        //            obj.Tb_DentalBill_Items = new List<Tb_DentalBill_Items>();
+        //            var item = (from m in echoBillModel.DentalBillItems
+        //                        select new Tb_DentalBill_Items
+        //                        {
+        //                            DentalDataId = m.DentalDataId,
+        //                            Amount = m.Amount,
+        //                            DiscountAmount = m.DiscountAmount,
+        //                            ReceivedAmount = m.ReceivedAmount,
+        //                            DueAmount = m.DueAmount,
+        //                            Quantity = m.Quantity,
+        //                            CreatedDate = DateTime.Now
+        //                        }).ToList();
+        //            obj.DepartmentId = echoBillModel.DepartmentId;
+        //            obj.Tb_DentalBill_Items.AddRange(item);
+        //            _context.Tb_DentalBill.Add(obj);
+        //            _context.SaveChanges();
+
+        //            obj.BillNo = "Dental-" + obj.DentalBillId;
+        //            _context.SaveChanges();
+
+        //            var objAdv = new Tb_AdvanceSummary();
+        //            objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //            objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
+        //            objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
+        //            objAdv.CreatedDate = DateTime.Now;
+        //            objAdv.CreatedBy = loginUserId;
+        //            _context.Tb_AdvanceSummary.Add(objAdv);
+        //            _context.SaveChanges();
+
+        //            var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
+        //            patientreg.InPatient = echoBillModel.InPatient;
+        //            _context.Tb_PatientRegistration.Update(patientreg);
+        //            _context.SaveChanges();
+
+        //            return Json(new { Id = obj.DentalBillId, Message = "Records Successfully saved!!" });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json("Some thing went wrong...");
+        //    }
+
+        //    return Json("");
+
+        //}
+
         public JsonResult SaveData(DentalBillItemModel echoBillModel)
         {
             try
@@ -651,66 +781,113 @@ namespace Cura.HMS.Controllers.Master
                 var loginUserId = GetCurrentUserId(_userManager);
                 if (echoBillModel != null)
                 {
-                    echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
                     var obj = new Tb_DentalBill();
-                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
-                    obj.BillDate = DateTime.Now;
-                    obj.BillNo = "";
-                    obj.DueAmount = echoBillModel.DueAmount;
-                    obj.TotalAmount = echoBillModel.TotalAmount;
-                    obj.DiscountAmount = echoBillModel.DiscountAmount;
-                    obj.GrandTotalAmount = echoBillModel.GrandTotal;
-                    obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                    obj.UserId = loginUserId;
-                    obj.EditedUserId = loginUserId;
-                    obj.ReceivedAmount = echoBillModel.ReceivedAmount;
-                    obj.PaymentMode = echoBillModel.PaymentMode;
-                    obj.Tb_DentalBill_Items = new List<Tb_DentalBill_Items>();
-                    var item = (from m in echoBillModel.DentalBillItems
-                                select new Tb_DentalBill_Items
-                                {
-                                    DentalDataId = m.DentalDataId,
-                                    Amount = m.Amount,
-                                    DiscountAmount = m.DiscountAmount,
-                                    ReceivedAmount = m.ReceivedAmount,
-                                    DueAmount = m.DueAmount,
-                                    Quantity = m.Quantity,
-                                    CreatedDate = DateTime.Now
-                                }).ToList();
-                    obj.DepartmentId = echoBillModel.DepartmentId;
-                    obj.Tb_DentalBill_Items.AddRange(item);
-                    _context.Tb_DentalBill.Add(obj);
+                    if (echoBillModel.DentalBillId <= 0 || echoBillModel.DentalBillId == null)
+                    {
+                        // Create new Dental bill
+                        obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                        obj.BillDate = DateTime.Now;
+                        obj.BillNo = "";
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.Tb_DentalBill_Items = new List<Tb_DentalBill_Items>();
+                        obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+
+                        var items = (from m in echoBillModel.DentalBillItems
+                                     select new Tb_DentalBill_Items
+                                     {
+                                         DentalDataId = m.DentalDataId,
+                                         Amount = m.Amount,
+                                         Quantity = m.Quantity,
+                                         DiscountAmount = m.DiscountAmount,
+                                         ReceivedAmount = m.ReceivedAmount,
+                                         DueAmount = m.DueAmount,
+                                         CreatedDate = DateTime.Now
+                                     }).ToList();
+
+                        obj.Tb_DentalBill_Items.AddRange(items);
+                        _context.Tb_DentalBill.Add(obj);
+                    }
+                    else
+                    {
+                        // Update existing Dental bill
+                        obj = _context.Tb_DentalBill.FirstOrDefault(e => e.DentalBillId == echoBillModel.DentalBillId);
+                        if (obj == null)
+                        {
+                            return Json(new { Success = false, Message = "Dental Bill not found" });
+                        }
+
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+
+                        var existingItems = _context.Tb_DentalBill_Items.Where(e => e.DentalBillId == echoBillModel.DentalBillId).ToList();
+                        _context.Tb_DentalBill_Items.RemoveRange(existingItems);
+
+                        var newItems = (from m in echoBillModel.DentalBillItems
+                                        select new Tb_DentalBill_Items
+                                        {
+                                            DentalDataId = m.DentalDataId,
+                                            Amount = m.Amount,
+                                            Quantity = m.Quantity,
+                                            DiscountAmount = m.DiscountAmount,
+                                            ReceivedAmount = m.ReceivedAmount,
+                                            DueAmount = m.DueAmount,
+                                            CreatedDate = DateTime.Now
+                                        }).ToList();
+
+                        obj.Tb_DentalBill_Items.AddRange(newItems);
+                        _context.Tb_DentalBill.Update(obj);
+                    }
+
                     _context.SaveChanges();
 
                     obj.BillNo = "Dental-" + obj.DentalBillId;
                     _context.SaveChanges();
 
-                    var objAdv = new Tb_AdvanceSummary();
-                    objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
-                    objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
-                    objAdv.CreatedDate = DateTime.Now;
-                    objAdv.CreatedBy = loginUserId;
+                    var objAdv = new Tb_AdvanceSummary
+                    {
+                        PatientRegistrationId = echoBillModel.PatientRegistrationId,
+                        AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount,
+                        PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount,
+                        CreatedDate = DateTime.Now,
+                        CreatedBy = loginUserId
+                    };
                     _context.Tb_AdvanceSummary.Add(objAdv);
                     _context.SaveChanges();
 
-                    var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
-                    patientreg.InPatient = echoBillModel.InPatient;
-                    _context.Tb_PatientRegistration.Update(patientreg);
+                    var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
+                    patientReg.InPatient = echoBillModel.InPatient;
+                    _context.Tb_PatientRegistration.Update(patientReg);
                     _context.SaveChanges();
 
-                    return Json(new { Id = obj.DentalBillId, Message = "Records Successfully saved!!" });
+                    return Json(new { DentalBillId = obj.DentalBillId, Message = "Records Successfully saved!!" });
                 }
             }
             catch (Exception ex)
             {
-                return Json("Some thing went wrong...");
+                // Log the exception (ex) here using your preferred logging framework
+                return Json(new { Success = false, Message = "Something went wrong..." });
             }
 
-            return Json("");
-
+            return Json(new { Success = false, Message = "Invalid model data." });
         }
+
+
         public IActionResult PrintBillReport(int id, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);

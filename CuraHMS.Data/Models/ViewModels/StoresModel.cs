@@ -21,5 +21,7 @@ namespace CuraHMS.Data.Models.ViewModels
 
         public string Store_2_Position { get; set; }
         public int Store_2_Stock { get; set; }
+        public long ProductInformationId { get; set; }
+        public string BatchNo { get; set; }
     }
 }

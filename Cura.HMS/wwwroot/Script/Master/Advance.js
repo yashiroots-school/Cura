@@ -30,16 +30,24 @@ function saveAdvance() {
     $.ajax({
         url: '/AdmitPatient/AddAdvance',
         data: {
-            patientRegId: regId, amount: amount, PaymentMode: $('#ddlPaymentMode option:selected').val()
+            patientRegId: regId,
+            amount: amount,
+            PaymentMode: $('#ddlPaymentMode option:selected').val()
         },
         type: "POST",
         dataType: "json",
         success: function (result) {
-            window.location.reload();
-            alert("Data Saved Successfully");
+            if (result && result.indexOf("successfully") !== -1) {
+                alert("Data Saved Successfully");
+                window.location.reload();
+            } else {
+                alert(result);
+            }
         },
-        error: function (errormessage) {
-            alert(errormessage);
+        error: function (xhr, status, error) {
+            var errorMessage = xhr.status + ': ' + xhr.statusText;
+            alert('Error - ' + errorMessage);
         }
     });
+
 }

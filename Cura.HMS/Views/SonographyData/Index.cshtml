@@ -461,6 +461,11 @@
     </script>
 
     <script>
+        function EditBill(id) {
+            var url = "/SonographyData/Create?id=" + id;
+            location.replace(url);
+        }
+
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
@@ -516,6 +521,8 @@
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.sonographyBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.sonographyBillId + ', \'Tb_SonographyBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.sonographyBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
 
                             }
                             return htm;

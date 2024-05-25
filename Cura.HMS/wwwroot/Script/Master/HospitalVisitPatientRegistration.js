@@ -48,6 +48,65 @@ function addRowHandlers() {
         currentRow.onclick = createClickHandler(currentRow);
     }
 }
+
+function saveHistoryVisit_bkp() {
+
+    var BatchNo = $("#BatchNo option:selected").text();
+    var cardNo = $("#CardNo").val();
+    var PatientName = $("#txtPatientName").val();
+    var Department = $("#ddlDepartment option:selected").text();
+    var DepartmentId = $("#ddlDepartment option:selected").val();
+    var Category = $("#ddlCategory option:selected").val();
+    var Doctor = $("#ddlDoctor option:selected").text();
+    var DoctorId = $("#ddlDoctor option:selected").val();
+    var PurposeOfVisit = $("#txtPurposeVisit").val();
+    var Remarks = $("#txtRemarks").val();
+    var Date = $("#Datecurrent").val();
+    var InPatient = $('#chkInPatient').is(":checked");
+
+    var Amount = $("#txtAmount").val();
+    var ReceivedAmount = $("#txtReceivedAmount").val();
+    var DueAmount = $("#txtDueAmount").val();
+    var ConsultancyDataId = $("#ConsultancyDataId").val();
+    var PatientType = $("#PatientType").val();
+
+    //alert(1);
+    //alert(url_SaveHospitalVisit);
+
+
+    if (PatientName.length > 0 && Department.length > 0 && DoctorId.length > 0) {
+        $.ajax({
+            url: url_SaveHospitalVisit,
+            data: {
+                PatientName: PatientName, Department: Department, Category: Category,
+                Doctor: Doctor, PurposeOfVisit: PurposeOfVisit, Remarks: Remarks,
+                Date: Date, GenerateTokenDoctor: DoctorId, BatchNo: BatchNo, PatientType: PatientType,
+                CardNo: cardNo, InPatient: InPatient, DoctorId: DoctorId, DepartmentId: DepartmentId, Amount: Amount,
+                ReceivedAmount: ReceivedAmount, DueAmt: DueAmount, ConsultancyDataId: ConsultancyDataId,
+                PaymentMode: $('#ddlPaymentMode option:selected').val()
+            },
+            type: "POST",
+            dataType: "json",
+            success: function (result) {
+                console.log("Success", result.id);
+                alert(result);
+                window.open("/Billing/PrintLastBillReport", '_blank');
+                //showModelDialogBox("Alert", result, false, true, "", "Close", "", "", "", "/PatientRegistration/PatientRegistration");
+                //location.reload()  // reload the current page
+                window.location = "/PatientRegistration/PatientRegistration";
+                //location.reload()  // reload the current page
+            },
+            error: function (errormessage) {
+                alert(errormessage.responseText);
+            }
+        });
+    }
+    else {
+        alert("Please fill the mandatory fields");
+    }
+
+}
+
 function saveHistoryVisit() {
 
     var BatchNo = $("#BatchNo option:selected").text();
@@ -69,6 +128,9 @@ function saveHistoryVisit() {
     var ConsultancyDataId = $("#ConsultancyDataId").val();
     var PatientType = $("#PatientType").val();
 
+    //alert(1);
+    //alert(url_SaveHospitalVisit);
+
 
     if (PatientName.length > 0 && Department.length > 0 && DoctorId.length > 0) {
         $.ajax({
@@ -86,7 +148,10 @@ function saveHistoryVisit() {
             success: function (result) {
                 console.log("Success", result.id);
                 alert(result);
-                window.open("/Billing/PrintLastBillReport", '_blank');
+                //---x-rnik--commented
+                //window.open("/Billing/PrintLastBillReport", '_blank');
+
+
                 //showModelDialogBox("Alert", result, false, true, "", "Close", "", "", "", "/PatientRegistration/PatientRegistration");
                 //location.reload()  // reload the current page
                 window.location = "/PatientRegistration/PatientRegistration";

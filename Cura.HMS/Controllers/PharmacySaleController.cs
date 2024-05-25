@@ -375,9 +375,9 @@ namespace Cura.HMS.Controllers
             int i = 0;
             decimal? Gross = 0;
             decimal? Quantity = 0;
-            decimal? GST = 0;
-            decimal? CGST = 0;
-            decimal? SGST = 0;
+            double? GST = 0;
+            double? CGST = 0;
+            double? SGST = 0;
             decimal? Amount = 0;
 
             foreach (var item in res)

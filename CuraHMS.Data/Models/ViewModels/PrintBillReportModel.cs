@@ -33,6 +33,8 @@ namespace CuraHMS.Data.Models.ViewModels
         public List<EcgBillItems> EcgBillItems { get; set; }
         public List<Tb_DataListItem> DataListItem { get; set; }
         public Tb_ConsultancyBill consultancyBills { get; set; }
+        public ConsultancyBillModel ConsultancyBillModel { get; set; }
+        public string PrintedBy { get; set; }
 
     }
     public class ProductBillModel

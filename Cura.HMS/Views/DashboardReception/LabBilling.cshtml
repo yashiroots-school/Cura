@@ -431,75 +431,86 @@
                         success: function (data) {
                             response($.map(data, function (item) {
                                 return { label: item, value: item };
-                            }))
-
+                            }));
                         }
-                    })
-
+                    });
                 },
                 autoFill: true,
                 select: function (event, ui) {
-                    $.ajax({
-                        url: "/HospitalVisit/PatientDetailsNew",
-                        type: "POST",
-                        dataType: "json",
-                        data: { cardno: ui.item.value },
-                        success: function (data) {
-                            if (data.length > 0) {
-                                if (data[0].advanceAmountBalance != null) {
-                                    $('#txtAdvanceAmount').val(data[0].advanceAmountBalance);
-                                }
-                                if (data[0].companyName != null) {
-                                    $('#Company').val(data[0].companyName);
-                                }
-                                if (data[0].address != null) {
-                                    $('#InsuranceProvider').val(data[0].address);
-                                }
-                                if (data[0].policyNumber != null) {
-                                    $('#txtPolicyNumber').val(data[0].policyNumber);
-                                }
-                                if (data[0].contactNumber != null) {
-                                    $('#ContNum').val(data[0].contactNumber);
-                                }
-                                if (data[0].address != null) {
-                                    $('#Address').val(data[0].address);
-                                }
-                                if (data[0].careOf != null) {
-                                    $('#CareOf').val(data[0].careOf);
-                                }
-                                if (data[0].aadhaarNumber != null) {
-                                    $('#AadhaarNum').val(data[0].aadhaarNumber)
-                                    //document.getElementById("AadhaarNum").value = data[0].aadhaarNumber;
-                                }
-                                if (data[0].patientCategory != null) {
-                                    $('#ddlPatientCalegory').val(data[0].patientCategory);
-                                }
-                                if (data[0].patientType != null) {
-                                    $('#txtPatientType').val(data[0].patientType);
-                                }
-                                //if (data[0].patientType != null) {
-                                //    $('#txtPatientType').val(data[0].aadhaarNumber);
-                                //}
-                                if (data[0].patientRegistrationId != null) {
-                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
-                                }
-                                if (data[0].name != null) {
-                                    $('#txtPatientName').val(data[0].name);
-                                }
-                                if (data[0].age != null) {
-                                    $('#age').val(data[0].age);
-                                }
-                                if (data[0].sex != null) {
-                                    $('#Sex').val(data[0].sex);
-                                }
-                                document.getElementById("ddlDeptId").focus();
-                            }
-
+                    fetchPatientDetails(ui.item.value);
+                }
+            }).keypress(function (event) {
+                if (event.which == 13) {
+                    var selected = $("#CardNo").autocomplete("widget").find(".ui-state-active");
+                    if (selected.length) {
+                        selected.trigger("click");
+                    } else {
+                        var inputValue = $("#CardNo").val();
+                        if (inputValue) {
+                            fetchPatientDetails(inputValue);
                         }
-                    })
+                    }
                 }
             });
-        })
+
+            function fetchPatientDetails(cardno) {
+                $.ajax({
+                    url: "/HospitalVisit/PatientDetailsNew",
+                    type: "POST",
+                    dataType: "json",
+                    data: { cardno: cardno },
+                    success: function (data) {
+                        if (data.length > 0) {
+                            var patient = data[0];
+                            if (patient.advanceAmountBalance != null) {
+                                $('#txtAdvanceAmount').val(patient.advanceAmountBalance);
+                            }
+                            if (patient.companyName != null) {
+                                $('#Company').val(patient.companyName);
+                            }
+                            if (patient.address != null) {
+                                $('#InsuranceProvider').val(patient.address);
+                            }
+                            if (patient.policyNumber != null) {
+                                $('#txtPolicyNumber').val(patient.policyNumber);
+                            }
+                            if (patient.contactNumber != null) {
+                                $('#ContNum').val(patient.contactNumber);
+                            }
+                            if (patient.address != null) {
+                                $('#Address').val(patient.address);
+                            }
+                            if (patient.careOf != null) {
+                                $('#CareOf').val(patient.careOf);
+                            }
+                            if (patient.aadhaarNumber != null) {
+                                $('#AadhaarNum').val(patient.aadhaarNumber);
+                            }
+                            if (patient.patientCategory != null) {
+                                $('#ddlPatientCalegory').val(patient.patientCategory);
+                            }
+                            if (patient.patientType != null) {
+                                $('#txtPatientType').val(patient.patientType);
+                            }
+                            if (patient.patientRegistrationId != null) {
+                                $('#txtPatientRegistrationId').val(patient.patientRegistrationId);
+                            }
+                            if (patient.name != null) {
+                                $('#txtPatientName').val(patient.name);
+                            }
+                            if (patient.age != null) {
+                                $('#age').val(patient.age);
+                            }
+                            if (patient.sex != null) {
+                                $('#Sex').val(patient.sex);
+                            }
+                            document.getElementById("ddlDeptId").focus();
+                        }
+                    }
+                });
+            }
+        });
+
     </script>
 
 

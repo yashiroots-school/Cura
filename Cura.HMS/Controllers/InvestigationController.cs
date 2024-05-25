@@ -613,8 +613,8 @@ namespace Cura.HMS.Controllers
 
                 var filteredResultsCount = result.Count();
                 var totalResultsCount = await _context.Tb_InvestigationDataList.CountAsync();
-                string test = "a";
-                int b = Convert.ToInt32(test);
+                //string test = "a";
+                //int b = Convert.ToInt32(test);
                 return Json(new
                 {
                     draw = dtParameters.Draw,

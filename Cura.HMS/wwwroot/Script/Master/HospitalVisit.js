@@ -91,52 +91,62 @@ function addRowHandlers() {
 }
 function saveHistoryVisit(patientId = "") {
 
-    var PatientName = $("#txtPatientName").val();
-    var PatientRegistrationId = $("#txtPatientRegistrationId").val();
-    var Department = $("#ddlDepartment option:selected").text();
-    var DepartmentId = $("#ddlDepartment option:selected").val();
-    var Category = $("#ddlCategory option:selected").val();
-    var Doctor = $("#ddlDoctor option:selected").text();
-    var DoctorId = $("#ddlDoctor option:selected").val();
-    var PurposeOfVisit = $("#txtPurposeVisit").val();
-    var Remarks = $("#txtRemarks").val();
-    var Date = $("#Datecurrent").val();
-    var CardNo = $("#txtPatientCardNo").val();
-    var isFreeConsultation = $('#chkFreeConsultation').is(":checked");
-    var ReferedDoctor = "";
-    var ReferedDoctorId = "";
+    if ($('#HospitalVisitID').val() == 0 || $('#HospitalVisitID').val() == undefined) {
+        var PatientName = $("#txtPatientName").val();
+        var PatientRegistrationId = $("#txtPatientRegistrationId").val();
+        var Department = $("#ddlDepartment option:selected").text();
+        var DepartmentId = $("#ddlDepartment option:selected").val();
+        var Category = $("#ddlCategory option:selected").val();
+        var Doctor = $("#ddlDoctor option:selected").text();
+        var DoctorId = $("#ddlDoctor option:selected").val();
+        var PurposeOfVisit = $("#txtPurposeVisit").val();
+        var Remarks = $("#txtRemarks").val();
+        var Date = $("#Datecurrent").val();
+        var CardNo = $("#txtPatientCardNo").val();
+        var isFreeConsultation = $('#chkFreeConsultation').is(":checked");
+        var ReferedDoctor = "";
+        var ReferedDoctorId = "";
+        //alert(2);
+        //alert(url_SaveHospitalVisit);
+        if ($('#chkReferTo').is(":checked")) {
+            ReferedDoctor = $("#fromDoctor option:selected").text();
+            ReferedDoctorId = $("#fromDoctor option:selected").val();
+        }
+        if (PatientName.length > 0 && Department.length > 0 && DoctorId.length > 0) {
+            $.ajax({
+                url: url_SaveHospitalVisit,
+                data: {
+                    PatientName: PatientName, Department: Department, Category: Category,
+                    Doctor: Doctor, PurposeOfVisit: PurposeOfVisit, Remarks: Remarks,
+                    Date: Date, GenerateTokenDoctor: DoctorId, CardNo: CardNo,
+                    FreeConsultation: isFreeConsultation, ReferedDoctor: ReferedDoctor,
+                    DoctorId: DoctorId, DepartmentId: DepartmentId, ReferedDoctorId: ReferedDoctorId,
+                    PatientRegistrationId: PatientRegistrationId,
+                    PaymentMode: $('#ddlPaymentMode option:selected').val()
+                },
+                type: "POST",
+                dataType: "json",
+                success: function (result) {
+                    alert(result.message);
+                    $("#HospitalVisitID").val(result.id);
+                    //window.open("/HospitalVisit/PrintReport/" + result.id, '_blank');
+                    //  location.replace("/HospitalVisit/Index");
 
-    if ($('#chkReferTo').is(":checked")) {
-        ReferedDoctor = $("#fromDoctor option:selected").text();
-        ReferedDoctorId = $("#fromDoctor option:selected").val();
-    }
-    if (PatientName.length > 0 && Department.length > 0 && DoctorId.length > 0) {
-        $.ajax({
-            url: url_SaveHospitalVisit,
-            data: {
-                PatientName: PatientName, Department: Department, Category: Category,
-                Doctor: Doctor, PurposeOfVisit: PurposeOfVisit, Remarks: Remarks,
-                Date: Date, GenerateTokenDoctor: DoctorId, CardNo: CardNo,
-                FreeConsultation: isFreeConsultation, ReferedDoctor: ReferedDoctor,
-                DoctorId: DoctorId, DepartmentId: DepartmentId, ReferedDoctorId: ReferedDoctorId,
-                PatientRegistrationId: PatientRegistrationId,
-                PaymentMode: $('#ddlPaymentMode option:selected').val()
-            },
-            type: "POST",
-            dataType: "json",
-            success: function (result) {
-                alert(result.message);
-                window.open("/HospitalVisit/PrintReport/" + result.id, '_blank');
-                location.replace("/HospitalVisit/Index");
+                },
+                error: function (errormessage) {
+                    //alert(errormessage.responseText);
+                }
+            });
+        }
+        else {
+            alert("Please fill the mandatory fields");
+        }
 
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
+
+
     }
     else {
-        alert("Please fill the mandatory fields");
+        alert('Data already Saved.');
     }
 }
 //$(".test1").click(function (e) {
@@ -200,6 +210,7 @@ function getPatientDetails() {
     });
 }
 
+
 function GetConsultancyBillData() {
     var DoctorId = $("#ddlDoctor").val();
     var DepartmentId = $("#ddlDepartment").val();
@@ -216,15 +227,46 @@ function GetConsultancyBillData() {
                 $("#txtAmount").val(result.consultancyListName);
                 $("#DueAmount").val(result.dueAmount);
                 //$("#ReceivedAmount").val(result.receivedAmount);
-                if (result.noofDays <= 7) {
+                //----------------------------commented ---x-rnik
+                //if (result.noofDays <= 7) {
+                //    $("#btnTokenPrint").focus();
+                //    $('#chkFreeConsultation').attr('disabled', false);
+                //    $('#chkFreeConsultation').attr('checked', true);
+                //    $('#btnSaveHistoryVisit').css('display', 'none');
+                //}
+                //else {
+                //    $("#ReceivedAmount").focus();
+                //    $('#chkFreeConsultation').attr('disabled', true);
+                //    $('#btnSaveHistoryVisit').css('display', '');
+
+                //}
+                //--------------
+
+                var currentDate = new Date();
+
+                const yyyy = currentDate.getFullYear();
+                let mm = ('0' + (currentDate.getMonth() + 1)).slice(-2); // Months start at 0!
+                let dd = ('0' + currentDate.getDate()).slice(-2);
+
+
+
+                var td = yyyy + '' + mm + '' + dd
+                //alert(td);
+                //alert(result.sFreeTillDate);
+
+                if (td <= result.sFreeTillDate) {
+                    //alert('free');
                     $("#btnTokenPrint").focus();
                     $('#chkFreeConsultation').attr('disabled', false);
                     $('#chkFreeConsultation').attr('checked', true);
                     $('#btnSaveHistoryVisit').css('display', 'none');
                 }
                 else {
+                    //alert('paid');
+
                     $("#ReceivedAmount").focus();
                     $('#chkFreeConsultation').attr('disabled', true);
+                    $('#chkFreeConsultation').attr('checked', false);
                     $('#btnSaveHistoryVisit').css('display', '');
 
                 }
@@ -236,7 +278,6 @@ function GetConsultancyBillData() {
         });
     }
 }
-
 
 
 function LoadPatientCount() {

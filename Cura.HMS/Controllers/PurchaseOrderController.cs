@@ -392,6 +392,7 @@ namespace Cura.HMS.Controllers
                     obj.GrandTotal = 0;
                     obj.GrandTotal = 0;
                     obj.TotalAmount = 0;
+                    obj.GSTAmount = 0;
                     obj.CreatedBy = loginUserId.ToString();
                     obj.CreatedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
                     obj.LastModifiedDate = ConvertToDateTimeFormat(DateTime.Now.ToShortDateString());
@@ -409,6 +410,9 @@ namespace Cura.HMS.Controllers
                                     UnitPrice = 0,
                                     Amount = 0,
                                     DiscountAmount = 0,
+                                    GST =0,
+                                    CGST=0,
+                                    SGST=0,
                                     ManufactureId = m.ManufactureId,
                                     ProductTypeId = m.ProductTypeId,
                                     ProductQtyId = m.ProductQtyId
@@ -687,7 +691,7 @@ namespace Cura.HMS.Controllers
                 var SupplyInfo = _context.Tb_SupplyInformation.FirstOrDefault(x => x.SupplyInformationId == data.SupplyInformationId);
 
                 model.BillNo = data.BillNo;
-                model.CGST = data.GSTAmount;
+                model.CGST = (double)data.GSTAmount;
                 model.CreatedBy = data.CreatedBy;
 
                 model.CreatedDate = data.CreatedDate;

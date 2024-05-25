@@ -5,6 +5,7 @@
     Layout = "_Layout-billing";
 }
 <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
+    <input type="hidden" id="useName" value="@ViewBag.UserName" />
     <div class="Customcontainer">
         <div class="row" style="justify-content: space-between;">
             <h3>ECG Bill</h3>
@@ -30,24 +31,25 @@
                 </div>
             </div>
             @*<div class="col-md-4">
-                    <div class="form-group">
-                        <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
-                        <input type="hidden" value="" id="txtNoOfDays" class="form-control">
-                        <label>Name</label>
-                        <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
-                                        'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                            <input type="text" id="txtPatientName" class="form-control" onkeypress="return false;">
-                        </a>
-                        <input type="button" style="display:none;" id="btnDummy" />
-                        <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form-group">
-                        <label>Card No</label>
-                        <input type="text" readonly="readonly" id="CardNo" class="form-control" onchange="udate()">
-                    </div>
-                </div>*@
+            <div class="form-group">
+                <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                <input type="hidden" value="" id="txtNoOfDays" class="form-control">
+                <label>Name</label>
+                <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+                                'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                    <input type="text" id="txtPatientName" class="form-control" onkeypress="return false;">
+                </a>
+                <input type="button" style="display:none;" id="btnDummy" />
+                <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label>Card No</label>
+                <input type="text" readonly="readonly" id="CardNo" class="form-control" onchange="udate()">
+            </div>
+        </div>*@
+            <input type="hidden" id="hdnEcgId" />
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Age</label>
@@ -423,6 +425,95 @@
             return false;
         }
     });
+
+    function getParameterByName(name, url) {
+        if (!url) url = window.location.href;
+        name = name.replace(/[\[\]]/g, "\\$&");
+        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+            results = regex.exec(url);
+        if (!results) return null;
+        if (!results[2]) return '';
+        return decodeURIComponent(results[2].replace(/\+/g, " "));
+    }
+    var id = getParameterByName('id');
+    if (id) {
+        // Call the EditBill function with the 'id' parameter value
+        EditBill(id);
+    }
+
+    function EditBill(id) {
+
+        var data = {
+            id: id
+        };
+
+        $.ajax({
+            url: '/EcgBillData/GetEcgEditBills', // Adjust the URL to match your endpoint for editing bills
+            type: 'POST',
+            dataType: 'json',
+            data: data,
+            success: function (response) {
+                console.log(response);
+                $("#hdnEcgId").val(id)
+                $("#txtPatientRegistrationId").val((response.patientRegistration.patientRegistrationId))
+                $("#CardNo").val((response.patientRegistration.cardNo || ''))
+                $("#txtPatientName").val(response.patientRegistration.name || '')
+                $("#age").val(response.patientRegistration.age || '')
+                $("#Sex").val(response.patientRegistration.sex || '')
+                $("#Address").val(response.patientRegistration.address || '')
+                $("#Company").val(response.patientRegistration.companyName || '')
+                $("#txtPolicyNumber").val(response.patientRegistration.policyNumber || '')
+                $("#ddlPatientCalegory").val(response.patientRegistration.patientType || '')
+                $("#txtAdvanceAmount").val(response.patientRegistration.advanceAmount || '')
+                //$("#txtPatientType").val(response.patientRegistration.inPatient || '')
+
+
+                $("#txtTAmount").val(response.ecgBillData.totalAmount || 0)
+                $("#txtDiscountAmount").val(response.ecgBillData.discountAmount || 0)
+                // $("#txtAdvanceAmount1").val(response.xrayBillData.DiscountAmount || '')
+                $("#txtGrandTotal").val(response.ecgBillData.grandTotalAmount || 0)
+                $("#txtReceivedAmount").val(response.ecgBillData.receivedAmount || 0)
+                $("#select2-ddlPaymentMode-container").val(response.ecgBillData.paymentMode || '')
+                $("#txtTotalDue").val(response.ecgBillData.dueAmount || 0)
+
+                if (response.patientRegistration.inPatient == true) {
+                    alert(inPatient);
+                    $("#txtPatientType").val("InPatient");
+                } else
+                    $("#txtPatientType").val("OutPatient");
+                //location.reload();
+                $('#tblEchoBill').empty();
+                for (var i = 0; i < response.ecgBillDataList.length; i++) {
+                    var currentItem = response.ecgBillDataList[i];
+                    itemList.push({ Quantity: currentItem.quantity });
+                    var htm = "";
+                    htm += '<tr id="Row_' + (i + 1) + '">';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="removeid" value="' + (i + 1) + '"/></td>';
+                    htm += '<td style="width:50px;text-align:center;">' + (i + 1) + '</td>';
+                    htm += '<td style="width:200px;text-align:center;">' + currentItem.dataListItem + '</td>';
+                    htm += '<td style="width:200px;text-align:center;">' + currentItem.value + '</td>';
+                    htm += '<td style="width:200px;text-align:center;">' + currentItem.quantity + '</td>';
+                    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Discount_' + (i + 1) + '" value="0" /></td>';
+                    htm += '<td style="width:200px;text-align:center;">' + (currentItem.quantity * currentItem.value) + '</td>';
+                    htm += '<td style="width:200px;text-align:center;"><input class="form-control" type="textbox" readonly id="TotalRecived_' + (i + 1) + '" value="0" /></td>';
+                    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Due_' + (i + 1) + '" value="' + currentItem.quantity * currentItem.value + '" /></td>';
+                    htm += '<td style="width:200px;text-align:center;"><span class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + (i + 1) + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="Name_' + (i + 1) + '" value="' + currentItem.dataListItem + '" /></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="Value_' + (i + 1) + '" value="' + currentItem.value + '" /></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="TotalValue_' + (i + 1) + '" value="' + currentItem.totalValue + '" /></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="Id_' + (i + 1) + '" value="' + currentItem.id + '" /></td>';
+                    htm += '</tr>';
+
+                    $('#tblEchoBill').append(htm);
+                }
+
+                r = response.ecgBillDataList.length;
+            },
+            error: function (xhr, status, error) {
+                console.log('Error editing bill:', error);
+            }
+        });
+    }
 </script>
 
 

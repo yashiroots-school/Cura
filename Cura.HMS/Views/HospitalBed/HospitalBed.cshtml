@@ -88,30 +88,6 @@
     <script type="text/javascript">
         $(".navbar").hide();
         $(".sidebar").hide();
-        $(document).ready(function () {
-            //$('#tblHospitalBed').DataTable();
-            $("#tblHospitalBed").DataTable({
-                //"columnDefs": [
-                //    {
-                //        "targets": [7],
-                //        "visible": false,
-                //        "searchable": false
-                //    },
-                //    {
-                //        "targets": [8],
-                //        "visible": false,
-                //        "searchable": false
-                //    }
-                //],
-                createdRow: function (row, data, dataIndex) {
-                    if (data[8] == 'true') {
-                        $(row).addClass('gray');
-                    } else {
-                        $(row).removeClass('gray');
-                    }
-                }
-            });
-        });
 
         $('#Empty').on('change', function () {
             $('#Occupied').prop('checked', false);
@@ -144,7 +120,7 @@
                 window.close();
             }
         });
-
+        GetReport();
         function GetReport() {
             var RoomType = $("#RoomType option:selected").text();
             var isEmptyChecked = $('#Empty').is(":checked") === true

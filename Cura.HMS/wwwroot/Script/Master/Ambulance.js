@@ -70,10 +70,12 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmounts() {
-    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
-        alert("Recived amount should not be greater then Due amount");
-        $("#txtReceivedAmount").val(0);
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
 
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
+        $("#txtReceivedAmount").val(0);
         return;
     }
     var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
@@ -450,7 +452,8 @@ function SaveBilling() {
             "PharmacySaleId": $('#PharmacySaleId').val(),
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-            PaymentMode: $('#ddlPaymentMode option:selected').val()
+            PaymentMode: $('#ddlPaymentMode option:selected').val(),
+            AmbulanceBillId: $('#hdnAmbulancedId').val()
         }
 
         $.ajax({
@@ -460,7 +463,7 @@ function SaveBilling() {
             dataType: "json",
             success: function (data) {
                 alert(data.message);
-                window.location.href = "/AmbulanceData/PrintBillReport?id=" + data.id;
+                window.location.href = "/AmbulanceData/PrintBillReport?id=" + data.ambulanceBillId + "&createdBy=" + $("#useName").val();
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);

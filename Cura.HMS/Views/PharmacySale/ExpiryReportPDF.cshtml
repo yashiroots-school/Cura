@@ -78,17 +78,17 @@
                                 </thead>
                                 <tbody id="tbodyEXPhSaleReport">
                                     @{
-                                    var i = 0;
-                                    decimal? Gross = 0;
-                                    decimal? Quantity = 0;
-                                    decimal? GST = 0;
-                                    decimal? CGST = 0;
-                                    decimal? SGST = 0;
-                                    decimal? Amount = 0;
+                                        var i = 0;
+                                        decimal? Gross = 0;
+                                        decimal? Quantity = 0;
+                                        double? GST = 0;
+                                        double? CGST = 0;
+                                        double? SGST = 0;
+                                        decimal? Amount = 0;
 
-                                    foreach (var item in @Model)
-                                    {
-                                        i = i + 1;
+                                        foreach (var item in @Model)
+                                        {
+                                            i = i + 1;
                                         <tr>
                                             <th>@i</th>
                                             <th>@item.ProductName</th>

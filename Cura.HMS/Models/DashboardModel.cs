@@ -15,5 +15,9 @@ namespace Cura.HMS.Models
         public int DischargeCount { get; set; }
         public int DeathCount { get; set; }
         public int BirthCount { get; set; }
+        //---x-rnik-
+        public int PatientRegCount { get; set; }
+        public int PatientHospitalVisitCount { get; set; }
+        //--
     }
 }

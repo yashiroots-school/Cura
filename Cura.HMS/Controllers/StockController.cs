@@ -137,6 +137,8 @@ namespace Cura.HMS.Controllers
                                   BatchDes = m.BatchDes,
                                   BatchStock = m.BatchStock,
                                   ExpiryDate = m.ExpiryDate,
+                                  ProductInformationId = m.ProductInformationId,
+                                  BatchNo = m.BatchDes,
 
                                   CurrentStock = m.PurchaseUnit - (m.WastageQty ?? 0),
 
@@ -148,6 +150,9 @@ namespace Cura.HMS.Controllers
                 {
                     result = (from m in _context.Tb_StockDetails
                               where m.CreatedBy == loginUserId && m.ExpiryDate >= DateTime.Now.Date
+                              let totalSoldQty = _context.Tb_PharmacySaleItemDetails
+                    .Where(e => e.ProductInformationId == m.ProductInformationId && e.Batch == m.BatchDes)
+                   .Sum(e => (decimal?)e.Quantity) ?? 0M
                               select new StoresModel
                               {
                                   PurchaseOrderItemId = m.PurchaseOrderItemId,
@@ -156,7 +161,8 @@ namespace Cura.HMS.Controllers
                                   BatchDes = m.BatchDes,
                                   BatchStock = m.BatchStock,
                                   ExpiryDate = m.ExpiryDate,
-
+                                  ProductInformationId = m.ProductInformationId,
+                                  BatchNo = m.BatchDes,
                                   CurrentStock = m.PurchaseUnit - (m.WastageQty ?? 0),
 
                                   StockPosition = _context.Tb_ProductBillDataList.Where(x => x.ProductListId == m.StockPositionId).Select(x => x.ProductListName).FirstOrDefault(),
@@ -208,6 +214,14 @@ namespace Cura.HMS.Controllers
                 }
 
                 var output = (from m in relsr
+                              let totalSoldQty = _context.Tb_PharmacySaleItemDetails
+                  .Where(e => e.ProductInformationId == m.ProductInformationId && e.Batch == m.BatchDes)
+                  .GroupBy(e => new { e.PharmacySaleId, e.ProductInformationId })
+                  .Select(g => g.FirstOrDefault().Quantity)
+                  .Sum(q => (decimal?)q) ?? 0M
+                              let returnqty = _context.Tb_PharmacySaleItemReturnDetails
+                                        .Where(e => e.ProductInformationId == m.ProductInformationId && e.Batch == m.BatchDes)
+                                        .Sum(g => g.Quantity) ?? 0M
                               select new Stock
                               {
                                   stockId = m.StockId,
@@ -221,7 +235,7 @@ namespace Cura.HMS.Controllers
                                   mPM_PHARMACY_Position = m.Store_1_Position,
                                   mPM_HOSPITAL_PHARMACY_Store = m.Store_2_Stock,
                                   mPM_HOSPITAL_PHARMACY_Position = m.Store_2_Position,
-                                  currentStock = Convert.ToInt32(m.CurrentStock) - (m.Store_1_Stock + m.Store_2_Stock),
+                                  currentStock = Convert.ToInt32(m.CurrentStock) - (m.Store_1_Stock + m.Store_2_Stock + ((int)totalSoldQty - (int)returnqty)),
                               });
 
                 if (searchBy.Length > 0)

@@ -4,6 +4,10 @@
     Layout = "_Layout-billing";
 
 }
+
+<input type="hidden" id="useName" value="@ViewBag.UserName" />
+<input type="hidden" id="hdnAmbulancedId" />
+
 <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
     <div class="Customcontainer">
         <div class="row" style="justify-content: space-between;">
@@ -401,4 +405,93 @@
             return false;
         }
     });
+
+    function getParameterByName(name, url) {
+        if (!url) url = window.location.href;
+        name = name.replace(/[\[\]]/g, "\\$&");
+        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+            results = regex.exec(url);
+        if (!results) return null;
+        if (!results[2]) return '';
+        return decodeURIComponent(results[2].replace(/\+/g, " "));
+    }
+    var id = getParameterByName('id');
+    if (id) {
+        // Call the EditBill function with the 'id' parameter value
+        EditBill(id);
+    }
+    function EditBill(id) {
+
+        var data = {
+            id: id
+        };
+
+        $.ajax({
+            url: '/AmbulanceData/GetAmbulanceEditBills', // Adjust the URL to match your endpoint for editing bills
+            type: 'POST',
+            dataType: 'json',
+            data: data,
+            success: function (response) {
+                console.log(response);
+
+                $("#hdnAmbulancedId").val(id)
+                $("#txtPatientRegistrationId").val((response.patientRegistration.patientRegistrationId))
+                $("#CardNo").val((response.patientRegistration.cardNo || ''))
+                $("#txtPatientName").val(response.patientRegistration.name || '')
+                $("#age").val(response.patientRegistration.age || '')
+                $("#Sex").val(response.patientRegistration.sex || '')
+                $("#Address").val(response.patientRegistration.address || '')
+                $("#Company").val(response.patientRegistration.companyName || '')
+                $("#txtPolicyNumber").val(response.patientRegistration.policyNumber || '')
+                $("#ddlPatientCalegory").val(response.patientRegistration.patientType || '')
+                $("#txtAdvanceAmount").val(response.patientRegistration.advanceAmountBalance || 0)
+                //$("#txtPatientType").val(response.patientRegistration.inPatient || '')
+
+
+                $("#txtTAmount").val(response.ambulanceBillData.totalAmount || 0)
+                $("#txtDiscountAmount").val(response.ambulanceBillData.discountAmount || 0)
+                // $("#txtAdvanceAmount1").val(response.ambulanceBillData.DiscountAmount || '')
+                $("#txtGrandTotal").val(response.ambulanceBillData.grandTotalAmount || 0)
+                $("#txtReceivedAmount").val(response.ambulanceBillData.receivedAmount || 0)
+                $("#select2-ddlPaymentMode-container").val(response.ambulanceBillData.paymentMode || 0)
+                $("#txtTotalDue").val(response.ambulanceBillData.dueAmount || 0)
+
+                if (response.patientRegistration.inPatient == true) {
+                    $("#txtPatientType").val("InPatient");
+                } else
+                    $("#txtPatientType").val("OutPatient");
+                //location.reload();
+                $('#tblEchoBill').empty();
+                for (var i = 0; i < response.ambulanceBillDataList.length; i++) {
+                    var currentItem = response.ambulanceBillDataList[i];
+                    itemList.push({ Quantity: currentItem.quantity });
+                    var htm = "";
+                    htm += '<tr id="Row_' + (i + 1) + '">';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="removeid" value="' + (i + 1) + '"/></td>';
+                    htm += '<td style="width:50px;text-align:center;">' + (i + 1) + '</td>';
+                    htm += '<td style="width:200px;text-align:center;">' + currentItem.dataListItem + '</td>';
+                    htm += '<td style="width:200px;text-align:center;">' + currentItem.value + '</td>';
+                    htm += '<td style="width:200px;text-align:center;">' + currentItem.quantity + '</td>';
+                    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Discount_' + (i + 1) + '" value="0" /></td>';
+                    htm += '<td style="width:200px;text-align:center;">' + (currentItem.quantity * currentItem.value) + '</td>';
+                    htm += '<td style="width:200px;text-align:center;"><input class="form-control" type="textbox" readonly id="TotalRecived_' + (i + 1) + '" value="0" /></td>';
+                    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Due_' + (i + 1) + '" value="' + currentItem.quantity * currentItem.value + '" /></td>';
+                    htm += '<td style="width:200px;text-align:center;"><span class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + (i + 1) + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="Name_' + (i + 1) + '" value="' + currentItem.dataListItem + '" /></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="Value_' + (i + 1) + '" value="' + currentItem.value + '" /></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="TotalValue_' + i + '" value="' + currentItem.totalValue + '" /></td>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly id="Id_' + (i + 1) + '" value="' + currentItem.id + '" /></td>';
+                    htm += '</tr>';
+
+                    $('#tblEchoBill').append(htm);
+                }
+
+                r = response.ambulanceBillDataList.length;
+            },
+            error: function (xhr, status, error) {
+                console.log('Error editing bill:', error);
+            }
+        });
+    }
+
 </script>

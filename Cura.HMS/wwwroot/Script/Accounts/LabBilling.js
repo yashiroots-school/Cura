@@ -227,10 +227,13 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmounts() {
-    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
-        alert("Recived amount should not be greater then Due amount");
-        $("#txtReceivedAmount").val(0);
+  
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
 
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
+        $("#txtReceivedAmount").val(0);
         return;
     }
     var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
@@ -560,6 +563,7 @@ function getdoctorName() {
         }
     });
 }
+SearchBillData();
 function SearchBillData() {
     var frmdate = $('#txtFromDate').val();
     var toDate = $('#txtToDate').val();
@@ -598,7 +602,7 @@ function SearchBillData() {
                     p++;
                     htm += '<tr>';
                     htm += '<td style="padding-left:15px;"  >' + p + '</td>';
-                    htm += '<td style="padding-left:15px;"  >' + result[i].name + '</td>';
+                    htm += '<td style="padding-left:15px;"  >' + (result[i].name || '') + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + (result[i].surname || '') + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].cardNo + '</td>';
                     htm += '<td style="padding-left:15px;"  >' + result[i].billNumber + '</td>';
@@ -634,7 +638,8 @@ function SearchBillData() {
                     else {
                         var IsCompleted = result[i].reportStatus == null ? "" : result[i].reportStatus;
                         if (IsCompleted == "Completed") {
-                            htm += '<span style="padding-left:10px;"><input type="button" id="btnIssued" value="Issued" class="btn btn-new" /></span>';
+                            htm += '<span style="padding-left:10px;"><input type="button" id="btnIssued" value="Issued" class="btn btn-new"';
+                            htm += 'onclick = "IssueReport(\'' + result[i].billNumber + '\');"/></span >';
                         }
 
                     }

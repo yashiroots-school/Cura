@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -29,9 +27,9 @@ namespace CuraHMS.Data.Models.Tables
         public decimal? UnitPrice { get; set; }
         public decimal? DiscountAmount { get; set; }
         public decimal? Amount { get; set; }
-        public decimal? GST { get; set; }
-        public decimal? SGST { get; set; }
-        public decimal? CGST { get; set; }
+        public double? GST { get; set; }
+        public double? SGST { get; set; }
+        public double? CGST { get; set; }
         public int ActualQuantity { get; set; }
         public string ManufactureId { get; set; }
         public string BatchNo { get; set; }

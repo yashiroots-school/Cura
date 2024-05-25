@@ -90,7 +90,7 @@ function LoadData(fromDate, toDate) {
                                 <span class="print-icon"><a href="/HospitalVisit/PrintReport/${data}"><img src="/Cura/img/print.svg" alt="Edit Image" height="15px;" width="15px"></a></span>`;
                     }
                     else {
-                        
+
                         var IsPremssion = permissions.filter(x => x.SubModuleName == 'OutPatient' && x.ModuleName == 'Reception');
                         var IsEdit = IsPremssion.length == 0 ? false : (IsPremssion[0].Edit ? true : false);
                         var IsView = IsPremssion.length == 0 ? false : (IsPremssion[0].View ? true : false);
@@ -116,7 +116,7 @@ function getPemissions() {
         url: "/DashboardReception/GetPermissions",
         type: "POST",
         success: function (result) {
-            
+
             for (var i = 0; i < result.length; i++) {
                 obj = {};
                 obj.RoleId = result[i].roleId;
@@ -158,7 +158,7 @@ function editDoctor(id, currentDoctor, currentDepartment) {
 
 function saveEditDoctor(id, currentDoctor, currentDepartment) {
 
- 
+
 
     var saveflag = 1;
     $('#editDoctorField').parent().find('span').remove();
@@ -175,7 +175,7 @@ function saveEditDoctor(id, currentDoctor, currentDepartment) {
         $('#editDoctorField').parent().append('<span class="model-error">Please select doctor</span>');
         saveflag = 0;
     }
-   
+
 
     if (editDeptId == 0) {
         editDept = currentDepartment;
@@ -185,19 +185,19 @@ function saveEditDoctor(id, currentDoctor, currentDepartment) {
             }
         })
     }
-    
 
-    if (currentDoctor == editDoctor) {        
+
+    if (currentDoctor == editDoctor) {
         $('#editDoctorField').parent().append('<span class="model-error">You cannot chose the same Doctor</span>');
         saveflag = 0;
     }
-    
+
     //if (currentDepartment == editDept) {        
     //    $('#editDepartField').parent().append('<span class="model-error">You cannot chose the same Department</span>');
     //    saveflag = 0;
     //}  
 
-    if (editDoctorId != 0  && saveflag == 1) {
+    if (editDoctorId != 0 && saveflag == 1) {
         $.ajax({
             url: "/HospitalVisit/SaveEditDoctor",
             data: { id: id, editDoctor: editDoctor, editDoctorId: editDoctorId, editDept: editDept, editDeptId: editDeptId },

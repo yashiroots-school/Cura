@@ -61,6 +61,7 @@
                     <input type="text" id="CardNo" class="form-control">
                     <input type="button" style="display:none;" id="btnDummy" />
                     <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
+                    <input type="text" id="HospitalVisitID" readonly style="display:none" class="form-control">
                 </div>
             </div>
             <div class="col-md-4">
@@ -86,7 +87,7 @@
                         {
                             <option value="@item.DataListItemId">@item.DataListItem</option>
                         }
-                    </select> 
+                    </select>
                 </div>
             </div>
             <div class="col-md-6">
@@ -407,60 +408,142 @@
     </script>
     <script type="text/javascript">
         $(document).ready(function () {
-            $("#CardNo").autocomplete({
-                source: function (request, response) {
-                    $.ajax({
-                        url: "/HospitalVisit/PatientCardNo",
-                        type: "POST",
-                        dataType: "json",
-                        data: { Prefix: request.term },
-                        success: function (data) {
-                            response($.map(data, function (item) {
-                                return { label: item, value: item };
-                            }))
+            ////$("#CardNo").autocomplete({
+            ////    source: function (request, response) {
+            ////        $.ajax({
+            ////            url: "/HospitalVisit/PatientCardNo",
+            ////            type: "POST",
+            ////            dataType: "json",
+            ////            data: { Prefix: request.term },
+            ////            success: function (data) {
+            ////                debugger
+            ////                response($.map(data, function (item) {
+            ////                    return { label: item, value: item };
+            ////                }))
 
-                        }
-                    })
+            ////            }
+            ////        })
 
-                },
-                autoFill: true,
-                select: function (event, ui) {
+            ////    },
+            ////    autoFill: true,
+            ////    select: function (event, ui) {
 
-                    //$('#btnSaveHistoryVisit').css('display', '');
-                    //$('#chkFreeConsultation').attr('checked', false);
-                    //$('#chkFreeConsultation').attr('disabled', false);
-                    $.ajax({
-                        url: "/HospitalVisit/PatientDetailsNew",
-                        type: "POST",
-                        dataType: "json",
-                        data: { cardno: ui.item.value },
-                        success: function (data) {
-                            if (data.length > 0) {
+            ////        //$('#btnSaveHistoryVisit').css('display', '');
+            ////        //$('#chkFreeConsultation').attr('checked', false);
+            ////        //$('#chkFreeConsultation').attr('disabled', false);
+            ////        $.ajax({
+            ////            url: "/HospitalVisit/PatientDetailsNew",
+            ////            type: "POST",
+            ////            dataType: "json",
+            ////            data: { cardno: ui.item.value },
+            ////            success: function (data) {
+            ////                if (data.length > 0) {
 
-                                if (data[0].patientRegistrationId != null) {
-                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
-                                }
-                                if (data[0].name != null) {
-                                    $('#txtPatientName').val(data[0].name);
-                                }
-                                 searchDoctorId = data[0].doctorId;
-                                $('#ddlDepartment').val(data[0].departmentId).trigger('change');
-                                //$('#ddlDoctor').val(data[0].doctorId).trigger('change');
-                                if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
-                                    searchPatientTypeId = data[0].patientTypeId;
-                                    //$('#PatientType').val(data[0].patientTypeId).trigger('change');
+            ////                    if (data[0].patientRegistrationId != null) {
+            ////                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+            ////                    }
+            ////                    if (data[0].name != null) {
+            ////                        $('#txtPatientName').val(data[0].name);
+            ////                    }
+            ////                    searchDoctorId = data[0].doctorId;
+            ////                    $('#ddlDepartment').val(data[0].departmentId).trigger('change');
+            ////                    //$('#ddlDoctor').val(data[0].doctorId).trigger('change');
+            ////                    if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
+            ////                        searchPatientTypeId = data[0].patientTypeId;
+            ////                    //$('#PatientType').val(data[0].patientTypeId).trigger('change');
 
-                                GettblPatientVisits(ui.item.value)
-                            }
+            ////                    GettblPatientVisits(ui.item.value)
+            ////                }
 
-                        }
-                    })
-                }
-            });
+            ////            }
+            ////        })
+            ////    }
+            ////});
+
+            //$(document).ready(function () {
+            //    $("#CardNo").on('keypress', function (e) {
+            //        if (e.which == 13) { // Enter key is pressed
+            //            var cardNo = $(this).val();
+            //            if (cardNo) {
+            //                $.ajax({
+            //                    url: "/HospitalVisit/PatientDetailsNew",
+            //                    type: "POST",
+            //                    dataType: "json",
+            //                    data: { cardno: cardNo },
+            //                    success: function (data) {
+            //                        if (data.length > 0) {
+            //                            if (data[0].patientRegistrationId != null) {
+            //                                $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+            //                            }
+            //                            if (data[0].name != null) {
+            //                                $('#txtPatientName').val(data[0].name);
+            //                            }
+            //                            var searchDoctorId = data[0].doctorId;
+            //                            $('#ddlDepartment').val(data[0].departmentId).trigger('change');
+            //                            if (data[0].patientTypeId != undefined && data[0].patientTypeId != null) {
+            //                                var searchPatientTypeId = data[0].patientTypeId;
+            //                            }
+            //                            GettblPatientVisits(cardNo);
+            //                        }
+            //                    },
+            //                    error: function (xhr, status, error) {
+            //                        console.error("Error fetching patient details:", error);
+            //                    }
+            //                });
+            //            }
+            //        }
+            //    });
+            //});
+
         })
 
     </script>
 
+    @*x-rnik*@
+    <script type="text/javascript">
+        const textInput = document.getElementById('CardNo');
+        textInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                //alert(event.key);
 
+                $('#HospitalVisitID').val(0);
+                $.ajax({
+                    url: "/HospitalVisit/PatientDetailsNew",
+                    type: "POST",
+                    dataType: "json",
+                    data: { cardno: $('#CardNo').val() },
+                    success: function (data) {
+                        if (data.length > 0) {
 
+                            if (data[0].patientRegistrationId != null) {
+                                $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                            }
+                            if (data[0].name != null) {
+                                $('#txtPatientName').val(data[0].name);
+                            }
+                            searchDoctorId = data[0].doctorId;
+                            $('#ddlDepartment').val(data[0].departmentId).trigger('change');
+                            if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
+                                searchPatientTypeId = data[0].patientTypeId;
+                            GettblPatientVisits($('#CardNo').val())
+                        }
+
+                    }
+                })
+            }
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.ctrlKey && e.which === 80) {
+                if ($('#HospitalVisitID').val() == 0) {
+                    alert('Data not saved yet. Please save and try again.');
+                }
+                else {
+                    window.open("/HospitalVisit/PrintReport/" + $('#HospitalVisitID').val(), '_blank');
+                    e.preventDefault();
+                }
+                return false;
+            }
+        });
+    </script>
 }

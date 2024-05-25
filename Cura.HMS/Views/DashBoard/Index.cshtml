@@ -61,10 +61,18 @@
                             </div>
                             <div class="col-md-8">
                                 <div class="card1">
-                                    <div class="dot1">Out Patient</div>
-                                    @if (Model != null)
+                                    @*<div class="dot1">Out Patient</div>*@
+                                    @*@if (Model != null)
                                     {
                                         <div class="dot2">@Model.OutPatientCount</div>
+                                    }*@
+                                    @if (Model != null)
+                                    {
+                                        <div class="dot2">Hospital Visit Count : @Model.PatientHospitalVisitCount</div>
+                                    }
+                                    @if (Model != null)
+                                    {
+                                        <div class="dot2">Registraion Count : @Model.PatientRegCount</div>
                                     }
                                 </div>
                             </div>

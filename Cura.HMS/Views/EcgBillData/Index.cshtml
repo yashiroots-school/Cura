@@ -422,7 +422,10 @@
         });
     </script>
     <script>
-
+        function EditBill(id) {
+            var url = "/EcgBillData/Create?id=" + id;
+            location.replace(url);
+        }
         function CreateNewEcgBill() {
 
             window.location.href = url_CreateNew;
@@ -484,6 +487,8 @@
 
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.ecgBillId + ', \'Tb_EcgBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.ecgBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
 
                             }
                             return htm;

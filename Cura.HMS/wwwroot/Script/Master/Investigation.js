@@ -114,10 +114,12 @@ function LoadTblInvestigationListItem() {
             {
                 data: "normalValue",
                 render: function (data, type, dataToSet) {
-                    debugger
+                    //debugger
                     var temp = '';
                     var tc = '';
                     temp = dataToSet.normalValue;
+                    if (temp === null)
+                        return '';
                     var abt = temp.split('|');
                     if (abt.length>1) {
                         for (var i = 0; i < abt.length; i++) {

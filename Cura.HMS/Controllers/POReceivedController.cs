@@ -149,7 +149,7 @@ namespace Cura.HMS.Controllers
                     model.DeliveryDate = data.DeliveryDate;
                     model.Description = data.Description;
                     model.GrandTotal = 0;
-                    model.GrandTotal = 0;
+                    model.GSTAmount = 0;
                     model.TotalAmount = 0;
 
                     //obj.CreatedDate = DateTime.Now.ToShortDateString(); 
@@ -260,9 +260,9 @@ namespace Cura.HMS.Controllers
                                  Amount = m.Amount ?? 0,
                                  FreeQuantity = m.FreeQuantity ?? 0,
                                  DiscountAmount = m.DiscountAmount ?? 0,
-                                 GST = string.IsNullOrEmpty(p.Tax) ? 0 : Convert.ToDecimal(p.Tax.Replace("%", "")),
-                                 SGST = string.IsNullOrEmpty(p.Sgst) ? 0 : Convert.ToDecimal(p.Sgst.Replace("%", "")),
-                                 CGST = string.IsNullOrEmpty(p.Cgst) ? 0 : Convert.ToDecimal(p.Cgst.Replace("%", "")),
+                                 GST = string.IsNullOrEmpty(p.Tax) ? 0 : Convert.ToDouble(p.Tax.Replace("%", "")),
+                                 SGST = string.IsNullOrEmpty(p.Sgst) ? 0 : Convert.ToDouble(p.Sgst.Replace("%", "")),
+                                 CGST = string.IsNullOrEmpty(p.Cgst) ? 0 : Convert.ToDouble(p.Cgst.Replace("%", "")),
                                  BatchNo = m.BatchNo,
                                  ExpiryDate = m.Expiry,
                                  MRP = string.IsNullOrEmpty(m.MRP.ToString()) ? 0 : Convert.ToDecimal(m.MRP),
@@ -456,16 +456,16 @@ namespace Cura.HMS.Controllers
                         ProductQtyId = model.PurchaseOrderItem[i].ProductQtyId,
                         ManufactureId = model.PurchaseOrderItem[i].ManufactureId,
                         ItemCode = model.PurchaseOrderItem[i].ProductCode,
-                        Quantity = model.PurchaseOrderItem[i].Quantity.HasValue ? model.PurchaseOrderItem[i].Quantity.Value : 0,
-                        UnitPrice = model.PurchaseOrderItem[i].UnitPrice.HasValue ? model.PurchaseOrderItem[i].UnitPrice.Value : 0,
-                        Amount = model.PurchaseOrderItem[i].Amount.HasValue ? model.PurchaseOrderItem[i].Amount.Value : 0,
-                        DiscountAmount = model.PurchaseOrderItem[i].DiscountAmount.HasValue ? model.PurchaseOrderItem[i].DiscountAmount.Value : 0,
+                        Quantity = model.PurchaseOrderItem[i].Quantity ?? 0,
+                        UnitPrice = model.PurchaseOrderItem[i].UnitPrice ?? 0,
+                        Amount = model.PurchaseOrderItem[i].Amount ?? 0,
+                        DiscountAmount = model.PurchaseOrderItem[i].DiscountAmount ?? 0,
                         FreeQuantity = model.PurchaseOrderItem[i].FreeQuantity.HasValue ? model.PurchaseOrderItem[i].FreeQuantity : 0,
-                        GST = model.PurchaseOrderItem[i].GST.HasValue ? model.PurchaseOrderItem[i].GST.Value : 0,
-                        SGST = model.PurchaseOrderItem[i].SGST.HasValue ? model.PurchaseOrderItem[i].SGST.Value : 0,
-                        CGST = model.PurchaseOrderItem[i].CGST.HasValue ? model.PurchaseOrderItem[i].CGST.Value : 0,
+                        GST = model.PurchaseOrderItem[i].GST ?? 0,
+                        SGST = model.PurchaseOrderItem[i].SGST ?? 0,
+                        CGST = model.PurchaseOrderItem[i].CGST ?? 0,
 
-                        MRP = model.PurchaseOrderItem[i].MRP.HasValue ? model.PurchaseOrderItem[i].MRP.Value : 0,
+                        MRP = model.PurchaseOrderItem[i].MRP ?? 0,
                         BatchNo = model.PurchaseOrderItem[i].BatchNo,
                         Expiry = model.PurchaseOrderItem[i].ExpiryDate
                     };
@@ -487,19 +487,19 @@ namespace Cura.HMS.Controllers
                         var sgst = p.Sgst?.Replace("%", "") ?? "0";
                         var IsChanging = false;
 
-                        if (model.PurchaseOrderItem[i].GST.HasValue && gst == model.PurchaseOrderItem[i].GST.Value.ToString())
+                        if (model.PurchaseOrderItem[i].GST.HasValue && gst.Trim() == model.PurchaseOrderItem[i].GST.Value.ToString())
                         {
                             IsChanging = true;
                             p.Tax = model.PurchaseOrderItem[i].GST.Value.ToString() + "%";
                         }
 
-                        if (model.PurchaseOrderItem[i].CGST.HasValue && cgst == model.PurchaseOrderItem[i].CGST.Value.ToString())
+                        if (model.PurchaseOrderItem[i].CGST.HasValue && cgst.Trim() == model.PurchaseOrderItem[i].CGST.Value.ToString())
                         {
                             IsChanging = true;
                             p.Cgst = model.PurchaseOrderItem[i].CGST.Value.ToString() + "%";
                         }
 
-                        if (model.PurchaseOrderItem[i].SGST.HasValue && sgst == model.PurchaseOrderItem[i].SGST.Value.ToString())
+                        if (model.PurchaseOrderItem[i].SGST.HasValue && sgst.Trim() == model.PurchaseOrderItem[i].SGST.Value.ToString())
                         {
                             IsChanging = true;
                             p.Sgst = model.PurchaseOrderItem[i].SGST.Value.ToString() + "%";
@@ -691,7 +691,7 @@ namespace Cura.HMS.Controllers
                 model.Address = SupplyInfo.Address;
                 model.AadharNumber = "";
                 model.BillNo = String.IsNullOrEmpty(data.BillNo) ? "" : "";
-                model.CGST = data.GSTAmount;
+                model.CGST = (double)data.GSTAmount;
                 model.CreatedBy = data.CreatedBy;
                 model.CreatedDate = data.CreatedDate;
 
@@ -1155,9 +1155,9 @@ namespace Cura.HMS.Controllers
                               BillNo = P.BillNo == null ? "" : P.BillNo,
                               GrandTotal = P.GrandTotal == null ? 0 : (Decimal)P.GrandTotal,
                               DiscountAmount = Po.DiscountAmount == null ? 0 : (Decimal)Po.DiscountAmount,
-                              GSTAmount = Po.GST == null ? 0 : (Decimal)Po.GST,
-                              CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                              SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                              GSTAmount = Po.GST == null ? 0 : (double)Po.GST,
+                              CGST = Po.CGST == null ? 0 : (Double)Po.CGST,
+                              SGST = Po.SGST == null ? 0 : (Double)Po.SGST,
                               TotalAmount = P.TotalAmount,
                           }).ToList();
             }
@@ -1173,9 +1173,9 @@ namespace Cura.HMS.Controllers
                               BillNo = P.BillNo == null ? "" : P.BillNo,
                               GrandTotal = P.GrandTotal == null ? 0 : (Decimal)P.GrandTotal,
                               DiscountAmount = Po.DiscountAmount == null ? 0 : (Decimal)Po.DiscountAmount,
-                              GSTAmount = Po.GST == null ? 0 : (Decimal)Po.GST,
-                              CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                              SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                              GSTAmount = Po.GST == null ? 0 : (double)Po.GST,
+                              CGST = Po.CGST == null ? 0 : (Double)Po.CGST,
+                              SGST = Po.SGST == null ? 0 : (Double)Po.SGST,
                               TotalAmount = P.TotalAmount,
                           }).ToList();
             }
@@ -1191,9 +1191,9 @@ namespace Cura.HMS.Controllers
                               BillNo = P.BillNo == null ? "" : P.BillNo,
                               GrandTotal = P.GrandTotal == null ? 0 : (Decimal)P.GrandTotal,
                               DiscountAmount = Po.DiscountAmount == null ? 0 : (Decimal)Po.DiscountAmount,
-                              GSTAmount = Po.GST == null ? 0 : (Decimal)Po.GST,
-                              CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                              SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                              GSTAmount = Po.GST == null ? 0 : (double)Po.GST,
+                              CGST = Po.CGST == null ? 0 : (Double)Po.CGST,
+                              SGST = Po.SGST == null ? 0 : (Double)Po.SGST,
                               TotalAmount = P.TotalAmount,
                           }).ToList();
             }
@@ -1208,25 +1208,25 @@ namespace Cura.HMS.Controllers
                               BillNo = P.BillNo,
                               GrandTotal = P.GrandTotal == null ? 0 : P.GrandTotal,
                               DiscountAmount = Po.DiscountAmount == null ? 0 : (Decimal)Po.DiscountAmount,
-                              GSTAmount = Po.GST == null ? 0 : (Decimal)Po.GST,
-                              CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                              SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                              GSTAmount = Po.GST == null ? 0 : (double)Po.GST,
+                              CGST = Po.CGST == null ? 0 : (Double)Po.CGST,
+                              SGST = Po.SGST == null ? 0 : (Double)Po.SGST,
                               TotalAmount = P.TotalAmount == null ? 0 : (Decimal)P.TotalAmount,
 
                           }).ToList();
             }
 
 
-            decimal? gst = 0;
-            decimal? cgst = 0;
-            decimal? sgst = 0;
+            double? gst = 0;
+            double? cgst = 0;
+            double? sgst = 0;
             decimal? total = 0;
             decimal? grandtotal = 0;
             decimal? DiscountAmount = 0;
 
             for (int i = 0; i < result.Count(); i++)
             {
-                gst = gst + result[i].GSTAmount;
+                gst = gst + (Double)result[i].GSTAmount;
                 cgst = cgst + result[i].CGST;
                 sgst = sgst + result[i].SGST;
                 total = total + result[i].TotalAmount;
@@ -1261,9 +1261,9 @@ namespace Cura.HMS.Controllers
 
         public IActionResult PharmacyPOExcel(DateTime FromDate, DateTime ToDate, string ReportType)
         {
-            decimal? gst = 0;
-            decimal? cgst = 0;
-            decimal? sgst = 0;
+            double? gst = 0;
+            double? cgst = 0;
+            double? sgst = 0;
             decimal? total = 0;
             decimal? grandtotal = 0;
             decimal? DiscountAmount = 0;
@@ -1291,7 +1291,7 @@ namespace Cura.HMS.Controllers
                                       BillNo = P.BillNo,
                                       GrandTotal = P.GrandTotal,
                                       DiscountAmount = (Decimal)Po.DiscountAmount,
-                                      GSTAmount = (Decimal)Po.GST,
+                                      GSTAmount = (double)Po.GST,
                                       CGST = Po.CGST,
                                       SGST = Po.SGST,
                                       TotalAmount = P.TotalAmount,
@@ -1308,9 +1308,9 @@ namespace Cura.HMS.Controllers
                                       BillNo = P.BillNo,
                                       GrandTotal = P.GrandTotal == null ? 0 : P.GrandTotal,
                                       DiscountAmount = Po.DiscountAmount == null ? 0 : (Decimal)Po.DiscountAmount,
-                                      GSTAmount = Po.GST == null ? 0 : (Decimal)Po.GST,
-                                      CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                                      SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                                      GSTAmount = Po.GST == null ? 0 : (double)Po.GST,
+                                      CGST = Po.CGST == null ? 0 : (double)Po.CGST,
+                                      SGST = Po.SGST == null ? 0 : (double)Po.SGST,
                                       TotalAmount = P.TotalAmount == null ? 0 : (Decimal)P.TotalAmount,
                                   }).ToList();
                     }
@@ -1359,9 +1359,9 @@ namespace Cura.HMS.Controllers
                                   {
                                       GrandTotal = P.GrandTotal,
                                       DiscountAmount = (Decimal)Po.DiscountAmount,
-                                      GSTAmount = (Decimal)(Po.GST == null ? 0 : Po.GST),
-                                      CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                                      SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                                      GSTAmount = (double)(Po.GST == null ? 0 : Po.GST),
+                                      CGST = Po.CGST == null ? 0 : (double)Po.CGST,
+                                      SGST = Po.SGST == null ? 0 : (double)Po.SGST,
                                       TotalAmount = P.TotalAmount,
                                   }).ToList();
                     }
@@ -1374,9 +1374,9 @@ namespace Cura.HMS.Controllers
                                   {
                                       GrandTotal = P.GrandTotal == null ? 0 : P.GrandTotal,
                                       DiscountAmount = Po.DiscountAmount == null ? 0 : (Decimal)Po.DiscountAmount,
-                                      GSTAmount = Po.GST == null ? 0 : (Decimal)Po.GST,
-                                      CGST = Po.CGST == null ? 0 : (Decimal)Po.CGST,
-                                      SGST = Po.SGST == null ? 0 : (Decimal)Po.SGST,
+                                      GSTAmount = Po.GST == null ? 0 : (double)Po.GST,
+                                      CGST = Po.CGST == null ? 0 : (double)Po.CGST,
+                                      SGST = Po.SGST == null ? 0 : (double)Po.SGST,
                                       TotalAmount = P.TotalAmount == null ? 0 : (Decimal)P.TotalAmount,
                                   }).ToList();
                     }

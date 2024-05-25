@@ -47,7 +47,7 @@ namespace Cura.HMS.Controllers.Reception
 
                 //get Employee
                 ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
-                int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+                int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower() || x.DataListName.ToLower() == "Patient Type".ToLower()).Select(x => x.DataListId).FirstOrDefault();
                 ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "general").OrderBy(x => x.DataListItem).ToList();
                 var patientTyp = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() == "general").FirstOrDefault();
 
@@ -200,32 +200,39 @@ namespace Cura.HMS.Controllers.Reception
             var cardnos = (from r in _context.Tb_PatientRegistration.Where(x => x.CardNo.StartsWith(Prefix))
                            join hv in _context.Tb_HospitalVisit.Where(x => x.IsActive)
                            on r.PatientRegistrationId equals hv.PatientRegistrationId
-                           select r.CardNo).ToList();
+                           select r.CardNo).Distinct().ToList();
             return Json(cardnos);
         }
         [HttpPost]
         [HttpPost]
         public async Task<JsonResult> PatientDetailsNew(string cardno)
         {
-            string mode = null;
-            var patientData = await GetPatientDataGridData(mode);
-            Dictionary<int, string> titleLookup = new Dictionary<int, string>();
-            foreach (Tb_DataListItem item in _context.Tb_DataListItem.Where(x => x.DataListId == 15))
-            {
-                titleLookup.Add(item.DataListItemId, item.DataListItem);
-            }
 
-            foreach (PatientDataGrid reg in patientData)
-            {
-                if (!string.IsNullOrWhiteSpace(reg.Title))
-                {
-                    if (titleLookup.ContainsKey(Convert.ToInt32(reg.Title)))
-                        reg.Title = titleLookup[Convert.ToInt32(reg.Title)];
-                }
-            }
-            var patientdetails = (from r in patientData.Where(x => x.CardNo.StartsWith(cardno))
-                                  select r).ToList();
-            return Json(patientdetails);
+            //string mode = null;
+            //var patientData = await GetPatientDataGridData(mode, cardno);
+            //Dictionary<int, string> titleLookup = new Dictionary<int, string>();
+            //foreach (Tb_DataListItem item in _context.Tb_DataListItem.Where(x => x.DataListId == 15))
+            //{
+            //    titleLookup.Add(item.DataListItemId, item.DataListItem);
+            //}
+
+            //foreach (PatientDataGrid reg in patientData)
+            //{
+            //    if (!string.IsNullOrWhiteSpace(reg.Title))
+            //    {
+            //        if (titleLookup.ContainsKey(Convert.ToInt32(reg.Title)))
+            //            reg.Title = titleLookup[Convert.ToInt32(reg.Title)];
+            //    }
+            //}
+            ////var patientdetails = (from r in patientData.Where(x => x.CardNo.StartsWith(cardno))
+            ////                      select r).ToList();   ///-xrnik
+            //var patientdetails = (from r in patientData.Where(x => x.CardNo==(cardno))
+            //                      select r).ToList();
+            //return Json(patientdetails);
+
+
+            var patientData = await GetPatientDataGridData(null, cardno);
+            return Json(patientData);
         }
         public async Task<IActionResult> PatientDetailsGrid([FromForm]DtParameters dtParameters, string mode)
         {
@@ -245,7 +252,7 @@ namespace Cura.HMS.Controllers.Reception
                     return RedirectToAction("LogIn", "Account");
                 }
 
-                var patientData = await GetPatientDataGridData(mode);
+                var patientData = await GetPatientDataGridData(mode,string.Empty);
                 Dictionary<int, string> titleLookup = new Dictionary<int, string>();
                 foreach (Tb_DataListItem item in _context.Tb_DataListItem.Where(x => x.DataListId == 15))
                 {
@@ -322,8 +329,9 @@ namespace Cura.HMS.Controllers.Reception
             }
 
         }
-        private async Task<List<PatientDataGrid>> GetPatientDataGridData(string mode)
+        private async Task<List<PatientDataGrid>> GetPatientDataGridData(string mode, string cardNo)
         {
+            List<PatientDataGrid> patientDataGrids = new List<PatientDataGrid>();
             var result = new List<PatientDataGrid>();
             if (!string.IsNullOrWhiteSpace(mode) && mode.Equals("bed"))
             {
@@ -356,33 +364,110 @@ namespace Cura.HMS.Controllers.Reception
             }
             else
             {
-                result = await (from d in _context.Tb_PatientRegistration
-                                join ap in _context.Tb_HospitalVisit on d.PatientRegistrationId equals ap.PatientRegistrationId
-                                select new PatientDataGrid
-                                {
-                                    PatientRegistrationId = d.PatientRegistrationId,
-                                    Title = d.Title,
-                                    CareOf = d.CareOf,
-                                    CardNo = d.CardNo,
-                                    Name = d.Name,
-                                    Surname = d.Surname ?? string.Empty,
-                                    Age = d.Age,
-                                    ContactNumber = d.ContactNumber ?? string.Empty,
-                                    Sex = d.Sex,
-                                    Address = d.Address,
-                                    AadhaarNumber = d.AadhaarNumber,
-                                    PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == d.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
-                                    PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == d.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
-                                    Company = d.CompanyName,
-                                    InsuranceProvider = d.Institution,
-                                    PolicyNumber = d.PolicyNumber,
-                                    AdvAmount = string.IsNullOrEmpty(d.AdvanceAmountBalance.ToString()) ? "0" : d.AdvanceAmountBalance.ToString(),
-                                    DoctorId = ap.DoctorId,
-                                    DepartmentId = ap.DepartmentId,
-                                }).ToListAsync();
+                //result = await (from d in _context.Tb_PatientRegistration
+                //                join ap in _context.Tb_HospitalVisit on d.PatientRegistrationId equals ap.PatientRegistrationId
+                //                select new PatientDataGrid
+                //                {
+                //                    PatientRegistrationId = d.PatientRegistrationId,
+                //                    Title = d.Title,
+                //                    CareOf = d.CareOf,
+                //                    CardNo = d.CardNo,
+                //                    Name = d.Name,
+                //                    Surname = d.Surname ?? string.Empty,
+                //                    Age = d.Age,
+                //                    ContactNumber = d.ContactNumber ?? string.Empty,
+                //                    Sex = d.Sex,
+                //                    Address = d.Address,
+                //                    AadhaarNumber = d.AadhaarNumber,
+                //                    PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == d.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
+                //                    PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == d.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
+                //                    Company = d.CompanyName,
+                //                    InsuranceProvider = d.Institution,
+                //                    PolicyNumber = d.PolicyNumber,
+                //                    AdvAmount = string.IsNullOrEmpty(d.AdvanceAmountBalance.ToString()) ? "0" : d.AdvanceAmountBalance.ToString(),
+                //                    DoctorId = ap.DoctorId,
+                //                    DepartmentId = ap.DepartmentId,
+                //                }).Where(x => x.CardNo==(cardNo)).ToListAsync();
+
+                ////}).Where(x => x.CardNo.StartsWith(cardNo)).ToListAsync();
+
+                //---xrnik
+
+                var PatientRegistrationRecord = _context.Tb_PatientRegistration.Where(x => x.CardNo == cardNo).FirstOrDefault();
+
+                var dHV = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == PatientRegistrationRecord.PatientRegistrationId);
+
+                patientDataGrids = await (from d in dHV
+                                          select new PatientDataGrid()
+                             {
+                                 PatientRegistrationId = PatientRegistrationRecord.PatientRegistrationId,
+                                 Title ="",
+                                 CareOf = "",
+                                 CardNo = "",
+                                 Name = "",
+                                 Surname = string.Empty,
+                                 Age = "",
+                                 ContactNumber = string.Empty,
+                                 Sex = "",
+                                 Address = "",
+                                 AadhaarNumber = "",
+                                 PatientType = "",
+                                 PatientCategory = "",
+                                 Company = "",
+                                 InsuranceProvider = "",
+                                 PolicyNumber = "",
+                                 AdvAmount = "",
+                                 DoctorId = d.DoctorId,
+                                 DepartmentId = d.DepartmentId,
+                             }
+                            ).Where(x => x.PatientRegistrationId == (PatientRegistrationRecord.PatientRegistrationId)).ToListAsync();
+
+
+                var PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == PatientRegistrationRecord.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient";
+                string PatientCatagory = "";
+                if (PatientRegistrationRecord.PatientType != null)
+                {
+                    PatientCatagory=_context.Tb_DataListItem.Where(x => x.DataListItemId ==PatientRegistrationRecord.PatientType).Select(x => x.DataListItem).FirstOrDefault();
+                }
+
+                Dictionary<int, string> titleLookup = new Dictionary<int, string>();
+                foreach (Tb_DataListItem item in _context.Tb_DataListItem.Where(x => x.DataListId == 15))
+                {
+                    titleLookup.Add(item.DataListItemId, item.DataListItem);
+                }
+               
+                for (int i=0;i<patientDataGrids.Count;i++)
+                {
+
+                    if (!string.IsNullOrWhiteSpace(patientDataGrids[i].Title))
+                    {
+                        if (titleLookup.ContainsKey(Convert.ToInt32(patientDataGrids[i].Title)))
+                            patientDataGrids[i].Title = titleLookup[Convert.ToInt32(patientDataGrids[i].Title)];
+                    }
+                    //patientDataGrids[i].Title = PatientRegistrationRecord.Title;
+                    patientDataGrids[i].CareOf = PatientRegistrationRecord.CareOf;
+
+                    patientDataGrids[i].CardNo = PatientRegistrationRecord.CardNo;
+                    patientDataGrids[i].Name = PatientRegistrationRecord.Name;
+                    patientDataGrids[i].Surname = PatientRegistrationRecord.Surname ?? string.Empty;
+                    patientDataGrids[i].Age = PatientRegistrationRecord.Age;
+                    patientDataGrids[i].ContactNumber = PatientRegistrationRecord.ContactNumber ?? string.Empty;
+                    patientDataGrids[i].Sex = PatientRegistrationRecord.Sex;
+                    patientDataGrids[i].Address = PatientRegistrationRecord.Address;
+                    patientDataGrids[i].AadhaarNumber = PatientRegistrationRecord.AadhaarNumber;
+                    patientDataGrids[i].PatientType = PatientType;
+                    patientDataGrids[i].PatientCategory = PatientCatagory;
+                    patientDataGrids[i].Company = PatientRegistrationRecord.CompanyName;
+                    patientDataGrids[i].InsuranceProvider = PatientRegistrationRecord.Institution;
+                    patientDataGrids[i].PolicyNumber = PatientRegistrationRecord.PolicyNumber;
+                    patientDataGrids[i].AdvAmount = string.IsNullOrEmpty(PatientRegistrationRecord.AdvanceAmountBalance.ToString()) ? "0" : PatientRegistrationRecord.AdvanceAmountBalance.ToString();
+                }
+
+                //---
 
             }
-            return result;
+            return patientDataGrids;
+            //return result;
         }
 
 

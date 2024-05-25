@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
+using CuraHMS.Data.Models.ViewModels;
 
 namespace CuraHMS.Data.Models.Tables
 {
@@ -38,6 +39,11 @@ namespace CuraHMS.Data.Models.Tables
         public virtual Tb_HospitalVisit Tb_HospitalVisit { get; set; }
         public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }
         public virtual Tb_ConsultancyBillData Tb_ConsultancyBillData { get; set; }
+
+        public static implicit operator Tb_ConsultancyBill(ConsultancyBillModel v)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     

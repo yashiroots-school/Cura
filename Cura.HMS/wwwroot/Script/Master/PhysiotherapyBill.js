@@ -96,7 +96,8 @@ function SaveBilling() {
         "AdvanceSummary": AdvanceSummary,
         "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
         //"DepartmentId": dept,
-        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked')
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        PhysiotherapyBillId: $('#hdnPhysiotherapyId').val()
     }
 
     $.ajax({
@@ -106,7 +107,7 @@ function SaveBilling() {
         dataType: "json",
         success: function (data) {
             alert(data.message);
-            window.location.href = "/PhysiotherapyBillData/PrintBillReport?id=" + data.id;
+            window.location.href = "/PhysiotherapyBillData/PrintBillReport?id=" + data.physiotherapyBillId + "&createdBy=" + $("#useName").val();
         },
         error: function (errormessage) {
             //alert(errormessage.responseText);
@@ -193,6 +194,7 @@ function addEchoBillItems() {
                 $('#txtGrandTotal').val(grndTotal);
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
+                calculateDiscountAndReceivedAmountsPhysiotherapy();
             }
 
         },
@@ -231,11 +233,13 @@ function sumTableColumn(selector, index) {
     });
     return sum;
 }
-function calculateDiscountAndReceivedAmounts() {
-    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
-        alert("Recived amount should not be greater then Due amount");
-        $("#txtReceivedAmount").val(0);
+function calculateDiscountAndReceivedAmountsPhysiotherapy() {
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
 
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
+        $("#txtReceivedAmount").val(0);
         return;
     }
     var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());

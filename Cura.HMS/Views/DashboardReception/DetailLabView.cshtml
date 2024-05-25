@@ -265,11 +265,11 @@
                                                                 string[] temp;
                                                                 if (!string.IsNullOrEmpty(item1.EditedNormalValue) && @ViewBag.IsEdited)
                                                                 {
-                                                                    temp = item1.EditedNormalValue.Split("|");
+                                                                    temp = item1?.EditedNormalValue?.Split("|") ?? new string[0];
                                                                 }
                                                                 else
                                                                 {
-                                                                    temp = item1.NormalValue.Split("|");
+                                                                    temp = item1?.NormalValue?.Split("|") ?? new string[0];
                                                                 }
 
                                                                 foreach (var test in temp)

@@ -9,11 +9,13 @@ using CuraHMS.Data.Models.ViewModels.Views;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using static Dapper.SqlMapper;
 
@@ -266,7 +268,7 @@ namespace Cura.HMS.Controllers.Master
                     draw = dtParameters.Draw,
                     recordsTotal = count,
                     recordsFiltered = count,
-                    data = result.OrderByDescending(x=>x.BillDate)
+                    data = result.OrderByDescending(x => x.BillDate)
                 });
             }
             catch (Exception ex)
@@ -410,6 +412,7 @@ namespace Cura.HMS.Controllers.Master
                             DeptName = m.Department
                         }).ToList();
             ViewBag.Department = dept;
+            ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
             return View();
         }
 
@@ -427,6 +430,65 @@ namespace Cura.HMS.Controllers.Master
             return Json(result);
 
         }
+        public ActionResult GetXrayEditBills(int id)
+        {
+            var xrayBillData = _context.Tb_XrayBill
+                  .Where(a => a.XrayBillId == id).Select(e =>
+               new
+               {
+                   e.PatientRegistrationId,
+                   e.HospitalVisitId,
+                   e.XrayBillId,
+                   totalAmount = e.TotalAmount,
+                   discountAmount = e.DiscountAmount,
+                   //advanceAmount=e.Ad
+                   grandTotalAmount = e.GrandTotalAmount,
+                   receivedAmount = e.ReceivedAmount,
+                   paymentMode = e.PaymentMode,
+                   dueAmount = e.DueAmount
+
+               }
+            ).FirstOrDefault();
+            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+               new
+               {
+                   name = e.Name,
+                   companyName = e.CompanyName,
+                   cardNo = e.CardNo,
+                   age = e.Age,
+                   sex = e.Sex,
+                   address = e.Address,
+                   company = e.CompanyName,
+                   policyNumber = e.PolicyNumber,
+                   advanceAmount = e.AdvanceAmountBalance,
+                   inPatient = e.InPatient,
+                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
+                   e.PatientRegistrationId
+
+
+               }
+            ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == xrayBillData.HospitalVisitId);
+
+            var xrayBillDataList = _context.Tb_XrayBill_Items
+                .Where(b => b.XrayBillId == id).Select(i =>
+                new
+                {
+                    value = i.Amount,
+                    quantity = i.Quantity,
+                    discount = i.DiscountAmount,
+                    totalAmout = i.Amount * i.Quantity,
+                    receviedAmount = i.ReceivedAmount,
+                    dueAmount = i.DueAmount,
+                    dataListItem = _context.Tb_XrayBillData.FirstOrDefault(e => e.XrayDataId == i.XrayDataId).XrayDataName,
+                    id = i.XrayDataId
+                }
+                )
+                .ToList();
+
+            return Json(new { xrayBillData, xrayBillDataList, patientRegistration, hospitalvisit });
+        }
+
 
         public JsonResult EditXrayBilling(XrayBillItemModel xrayBillItemModel)
         {
@@ -851,36 +913,70 @@ namespace Cura.HMS.Controllers.Master
                 var loginUserId = GetCurrentUserId(_userManager);
                 if (echoBillModel != null)
                 {
-
                     var obj = new Tb_XrayBill();
-                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
-                    obj.BillDate = DateTime.Now;
-                    obj.BillNo = "";
-                    obj.DueAmount = echoBillModel.DueAmount;
-                    obj.TotalAmount = echoBillModel.TotalAmount;
-                    obj.DiscountAmount = echoBillModel.DiscountAmount;
-                    obj.GrandTotalAmount = echoBillModel.GrandTotal;
-                    obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                    obj.UserId = loginUserId;
-                    obj.EditedUserId = loginUserId;
-                    obj.ReceivedAmount = echoBillModel.ReceivedAmount;
-                    obj.PaymentMode = echoBillModel.PaymentMode;
-                    obj.Tb_XrayBill_Items = new List<Tb_XrayBill_Items>();
-                    var item = (from m in echoBillModel.XrayBillItems
-                                select new Tb_XrayBill_Items
-                                {
-                                    XrayDataId = m.XrayDataId,
-                                    Amount = m.Amount,
-                                    DiscountAmount = m.DiscountAmount,
-                                    ReceivedAmount = m.ReceivedAmount,
-                                    DueAmount = m.DueAmount,
-                                    Quantity = m.Quantity,
-                                    CreatedDate = DateTime.Now
-                                }).ToList();
-                    obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
-                    obj.Tb_XrayBill_Items.AddRange(item);
-                    _context.Tb_XrayBill.Add(obj);
+                    if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    {
+
+                        obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                        obj.BillDate = DateTime.Now;
+                        obj.BillNo = "";
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.Tb_XrayBill_Items = new List<Tb_XrayBill_Items>();
+                        obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+                        var item = (from m in echoBillModel.XrayBillItems
+                                    select new Tb_XrayBill_Items
+                                    {
+                                        XrayDataId = m.XrayDataId,
+                                        Amount = m.Amount,
+                                        DiscountAmount = m.DiscountAmount,
+                                        ReceivedAmount = m.ReceivedAmount,
+                                        DueAmount = m.DueAmount,
+                                        Quantity = m.Quantity,
+                                        CreatedDate = DateTime.Now
+                                    }).ToList();
+
+                        obj.Tb_XrayBill_Items.AddRange(item);
+                        _context.Tb_XrayBill.Add(obj);
+                    }
+                    else
+                    {
+                        obj = _context.Tb_XrayBill.FirstOrDefault(e => e.XrayBillId == echoBillModel.XrayBillId);
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                        var itsem = _context.Tb_XrayBill_Items.Where(e => e.XrayBillId == echoBillModel.XrayBillId).ToList();
+                        _context.Tb_XrayBill_Items.RemoveRange(itsem);
+                        var item = (from m in echoBillModel.XrayBillItems
+                                    select new Tb_XrayBill_Items
+                                    {
+                                        XrayDataId = m.XrayDataId,
+                                        Amount = m.Amount,
+                                        DiscountAmount = m.DiscountAmount,
+                                        ReceivedAmount = m.ReceivedAmount,
+                                        DueAmount = m.DueAmount,
+                                        Quantity = m.Quantity,
+                                        CreatedDate = DateTime.Now
+                                    }).ToList();
+
+                        obj.Tb_XrayBill_Items.AddRange(item);
+                        _context.Tb_XrayBill.Update(obj);
+                    }
+
                     _context.SaveChanges();
 
                     obj.BillNo = "XR-" + obj.XrayBillId;
@@ -912,7 +1008,7 @@ namespace Cura.HMS.Controllers.Master
             return Json("");
 
         }
-        public IActionResult  PrintBillReport(int id, string createdBy)
+        public IActionResult PrintBillReport(int id, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);
 
@@ -920,31 +1016,31 @@ namespace Cura.HMS.Controllers.Master
 
             var patientDetails = _context.Tb_XrayBill.Where(x => x.XrayBillId == id).SingleOrDefault();
 
-            var hospitalVisit =( from  a in _context.Tb_HospitalVisit
-                                 join b in  _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                where a.UserId == loginUserId  && a.Id == patientDetails.HospitalVisitId
-                select( new HospitalVisitModel
-                {
-                    TokenNo = Convert.ToInt32(a.TokenNo),
-                    Department = a.Department,
-                    Id = a.Id,
-                    Doctor = a.Doctor,
-                    PatientName = b.Name,
-                    PatientRegistrationId = b.PatientRegistrationId,
-                    Date = a.Date,
-                    CardNo = b.CardNo
-                })).FirstOrDefault();
+            var hospitalVisit = (from a in _context.Tb_HospitalVisit
+                                 join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                                 where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
+                                 select (new HospitalVisitModel
+                                 {
+                                     TokenNo = Convert.ToInt32(a.TokenNo),
+                                     Department = a.Department,
+                                     Id = a.Id,
+                                     Doctor = a.Doctor,
+                                     PatientName = b.Name,
+                                     PatientRegistrationId = b.PatientRegistrationId,
+                                     Date = a.Date,
+                                     CardNo = b.CardNo
+                                 })).FirstOrDefault();
 
             var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
-           
-                summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
-                summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
-                summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
-                summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
-                summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
-                summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
-                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
-       
+
+            summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
+            summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+            summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
+            summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
+            summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
+            summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
+            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+
 
             var result = (from a in _context.Tb_XrayBill
                           join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
@@ -980,7 +1076,7 @@ namespace Cura.HMS.Controllers.Master
 
             summaryAll.ReturnItemTotalAmount = "00.00";
             summaryAll.CreatedBy = createdBy;
-            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount-(decimal)patientDetails.DiscountAmount).ToString("N");         
+            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
             summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
             summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
             summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
@@ -1007,7 +1103,7 @@ namespace Cura.HMS.Controllers.Master
 
             return iout;
         }
-        
+
         public static string NToW(string ParaNum)
         {
 
@@ -1198,7 +1294,7 @@ namespace Cura.HMS.Controllers.Master
                 }
             }
         }
-        
+
         private static string three(Int64 x)
         {
             if (x != 0)
@@ -1212,7 +1308,7 @@ namespace Cura.HMS.Controllers.Master
                 return "";
             }
         }
-        
+
         private static string two(Int64 x, Int64 y)
         {
             switch (x)
@@ -1264,7 +1360,7 @@ namespace Cura.HMS.Controllers.Master
                     return "";
             }
         }
-        
+
         private static string One(Int64 x)
         {
             switch (x)

@@ -6,7 +6,7 @@
         return false;
     }
 
-    
+
     $.ajax({
         url: "/Home/CheckLogin?username=" + username + "&password=" + password,
         type: "GET",
@@ -31,7 +31,7 @@
 
 // login code
 $("#loginBtn").on("click", function () {
-    
+
     // Checking whether FormData is available in browser
     if (window.FormData !== undefined) {
 

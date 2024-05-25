@@ -109,7 +109,7 @@ namespace Cura.HMS.Controllers.DashBoard
                         _context.SaveChanges();
                         var bill = _context.Tb_LabBills.Where(x => x.BillNumber == BillNo).First();
                         oldInvestigaation = bill.LabInvestigationId;
-                        bill.LabInvestigationId = Convert.ToInt16(labInvestigation.LabInvestigationId);
+                        bill.LabInvestigationId = (int)(labInvestigation.LabInvestigationId);
                         bill.ReportStatus = "Completed";
                         bill.EditedUserId = loginUserId;
                         _context.SaveChanges();
@@ -183,7 +183,8 @@ namespace Cura.HMS.Controllers.DashBoard
 
                     foreach (var item in data.Tb_LabInvestigationDetails)
                     {
-                        var temp = _context.Tb_LabInvestigationDetails.Where(x => x.InvestigationDataId == item.InvestigationDataId && x.LabInvestigationId == OldId).FirstOrDefault();
+                        var temp = _context.Tb_LabInvestigationDetails.Where(x => x.InvestigationDataId == item.InvestigationDataId 
+                        || x.LabInvestigationId == OldId).FirstOrDefault();
                         if (temp != null)
                         {
                             if (item.Result != temp.Result)
@@ -875,6 +876,10 @@ namespace Cura.HMS.Controllers.DashBoard
                     };
                     billSearches.Add(temp);
                 }
+                if(add == 0)
+                {
+                    add = 20;
+                }
 
                 List<Paginations> pages = new List<Paginations>();
                 var com = Listdata.Count() / add;
@@ -971,7 +976,7 @@ namespace Cura.HMS.Controllers.DashBoard
                 ViewBag.PageStartFrom = Configuration["Pagination:PageStartFrom"];
                 ViewBag.RowsAddition = Configuration["Pagination:RowsAddition"];
                 ViewBag.PagesCount = Configuration["Pagination:PagesCount"];
-                ViewBag.RowPerPage = string.IsNullOrEmpty(RowPerPage) ? Convert.ToInt16(Configuration.GetConnectionString("PageStartFrom")) : Convert.ToInt16(RowPerPage);
+                ViewBag.RowPerPage = string.IsNullOrEmpty(RowPerPage) ? Convert.ToInt16(Configuration["Pagination:PageStartFrom"]) : Convert.ToInt16(RowPerPage);
                 ViewBag.IsLanIn = IsLabIn;
 
                 HttpContext.Session.SetString("IsTopMenu", "false");
@@ -1448,7 +1453,7 @@ namespace Cura.HMS.Controllers.DashBoard
         }
         public JsonResult SearchLabBills(string frmDate, string todate, string searchName, string IsInvestigation, string Searchtext, string Rows)
         {
-            List<BillSearchModel> result = new List<BillSearchModel>();
+           List<BillSearchModel> result = new List<BillSearchModel>();
             try
             {
                 //
@@ -1554,7 +1559,7 @@ namespace Cura.HMS.Controllers.DashBoard
                 var RowperPage = 0;
                 if (string.IsNullOrEmpty(Rows))
                 {
-                    RowperPage = 20;//Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+                    RowperPage = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
                 }
                 else
                 {
@@ -1793,18 +1798,18 @@ namespace Cura.HMS.Controllers.DashBoard
                                      CardNo = b.CardNo
                                  })).FirstOrDefault();
 
-            var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
+            var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).FirstOrDefault();
 
             summaryAll.ReturnAmount = patientDetails.ReturnAmount.ToString();
-            summaryAll.CardNo = hospitalVisit.CardNo;
-            summaryAll.BillNo = patientDetails.BillNumber;
-            summaryAll.PatientName = patientRegDetails.Name;
-            summaryAll.ContactNumber = patientRegDetails.ContactNumber;
-            summaryAll.DoctorName = hospitalVisit.Doctor;
+            summaryAll.CardNo = patientRegDetails?.CardNo ?? string.Empty;
+            summaryAll.BillNo = patientDetails?.BillNumber;
+            summaryAll.PatientName = patientRegDetails?.Name;
+            summaryAll.ContactNumber = patientRegDetails?.ContactNumber;
+            summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
             summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
-            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
-            summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
-            summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N");
+            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N") ?? string.Empty;
+            summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N") ?? string.Empty;
+            summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N") ?? string.Empty;
 
             List<LabBillingModels> t_LabBillItem = (from a in _context.Tb_LabBillItem
                                                     join b in _context.Tb_InvestigationData on a.TestId equals b.InvestigationListId

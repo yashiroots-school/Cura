@@ -880,25 +880,37 @@ namespace Cura.HMS.Controllers
 
         public ActionResult AddAdvance(string patientRegId, string amount, string PaymentMode)
         {
-            Tb_AdvanceAmount advance = new Tb_AdvanceAmount();
-            advance.PatientRegistrationId = Convert.ToInt64(patientRegId);
-            advance.Amount = Convert.ToDecimal(amount);
-            advance.PaidOn = DateTime.Now;
-            advance.PaymentMode = PaymentMode;
-            Tb_PatientRegistration reg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == advance.PatientRegistrationId).First();
-            if (reg != null)
+            try
             {
-                reg.AdvanceAmountBalance = reg.AdvanceAmountBalance.HasValue ? reg.AdvanceAmountBalance.Value + advance.Amount : advance.Amount;
+                Tb_AdvanceAmount advance = new Tb_AdvanceAmount();
+                advance.PatientRegistrationId = Convert.ToInt64(patientRegId);
+                advance.Amount = Convert.ToDecimal(amount);
+                advance.PaidOn = DateTime.Now;
+                advance.PaymentMode = PaymentMode;
+
+                Tb_PatientRegistration reg = _context.Tb_PatientRegistration
+                    .FirstOrDefault(x => x.PatientRegistrationId == advance.PatientRegistrationId);
+
+                if (reg != null)
+                {
+                    reg.AdvanceAmountBalance = reg.AdvanceAmountBalance.HasValue
+                        ? reg.AdvanceAmountBalance.Value + advance.Amount
+                        : advance.Amount;
+                }
+                else
+                {
+                    return Json("Patient registration not found.");
+                }
+
+                _context.Tb_AdvanceAmount.Add(advance);
+                _context.SaveChanges();
+
+                return Json("Data saved successfully!");
             }
-            else
+            catch (Exception ex)
             {
-
+                return Json($"Error: {ex.Message}");
             }
-
-            _context.Tb_AdvanceAmount.Add(advance);
-            _context.SaveChanges();
-
-            return Json("Data saved successfully!");
         }
 
         #region Data List

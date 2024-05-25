@@ -20,7 +20,7 @@
         padding-top: 50px;
     }
 
-    </
+    /*</*/
 </style>
 
 <div class="border" style="padding-bottom:20px; padding-top:10px;">
@@ -364,6 +364,12 @@
         });
     </script>
     <script>
+        function EditBill(id) {
+            var url = "/BloodBankBillData/Create?id=" + id;
+            location.replace(url);
+        }
+
+
         function GetReport() {
             var dataclear = document.getElementById('tblbloodbankReport_div');
             dataclear.innerHTML = '&nbsp;';
@@ -422,6 +428,7 @@
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.bloodBankBillId + ', \'Tb_BloodBankBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
 
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.bloodBankBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
                             }
                             return htm;
                         }

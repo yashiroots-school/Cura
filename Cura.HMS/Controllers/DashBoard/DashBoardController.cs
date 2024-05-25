@@ -39,6 +39,16 @@ namespace Cura.HMS.Controllers.DashBoard
                 ViewBag.DepartmentList = _context.Tb_DataListItem.Where(x => x.Tb_DataList.DataListName.Trim().ToLower() == "Department".Trim().ToLower()).ToList();
                 dash.InPatientCount = _context.Tb_AdmitPatient.Where(x => x.Date.ToString("dd-MM-yyyy") == DateTime.Now.Date.ToString("dd-MM-yyyy")).ToList().Count;
                 dash.OutPatientCount = _context.Tb_HospitalVisit.Where(x => x.Date.ToString("dd-MM-yyyy") == DateTime.Now.Date.ToString("dd-MM-yyyy")).ToList().Count;
+                //----x-rnik--
+                dash.PatientHospitalVisitCount = _context.Tb_HospitalVisit.Where(x => x.Date.ToString("dd-MM-yyyy") == DateTime.Now.Date.ToString("dd-MM-yyyy")).ToList().Count;
+                dash.PatientRegCount = _context.Tb_PatientRegistration.Where(x => x.AdmissionDate.ToString("dd-MM-yyyy") == DateTime.Now.Date.ToString("dd-MM-yyyy")).ToList().Count;
+
+                var lstVisit = _context.Tb_HospitalVisit.Where(x => x.Date.ToString("dd-MM-yyyy") == DateTime.Now.Date.ToString("dd-MM-yyyy")).ToList();
+                var lstReg = _context.Tb_PatientRegistration.Where(x => x.AdmissionDate.ToString("dd-MM-yyyy") == DateTime.Now.Date.ToString("dd-MM-yyyy")).ToList();
+                var excludedIDs = new HashSet<long>(lstReg.Select(p => (long)p.PatientRegistrationId));
+                var result = lstVisit.Where(p => !excludedIDs.Contains((long)p.PatientRegistrationId));
+                dash.PatientHospitalVisitCount = result.ToList().Count;
+                //---
                 return View(dash);
             }
             catch (Exception ex)
@@ -96,7 +106,7 @@ namespace Cura.HMS.Controllers.DashBoard
         {
             return View();
         }
-    }  
+    }
 
 
 }

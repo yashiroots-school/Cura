@@ -10,21 +10,37 @@
             <h3>Patient Registration</h3>
         </div>
         <div class="col-md-6 col-sm-6">
+
             <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
         </div>
     </div>
 </div>
+
+
+@*x-rnik---start---*@
+<div class="container">
+
+    <div class="modal-footer2">
+        <button class="btn btn-new" type="button" style="display: none" onclick="saveHistoryVisit()" data-dismiss="modal">Save</button>
+    </div>
+</div>
+@*x-rnik---end---*@
+
 <div class="container">
     <div class="row">
         <div class="col-md-12 col-sm-12">
             <div class="sub-menu">
                 <ul class="nav nav-tabs">
-                    <li><a href="~/PatientRegistration/HospitalVisit">New Patient Token</a></li>
+                    @*<li><a href="~/PatientRegistration/HospitalVisit">New Patient Token</a></li>*@
                     <li class="active"><a data-toggle="tab" href="#patient-registration.cshtml">Patient Registration</a></li>
                     @*<li><a href="#" onclick="ShowBillingTab();">Billing</a></li>
                         <li><a href="/PatientRegistration/Billing">Billing Old</a></li>*@
                     <li><a href="/ManagePatient/ManagePatient">Manage Patient</a></li>
-
+                    <li>
+                        <div style="margin-left:270px;text-align:right;display:none" id="txtDoctorCount" class="pull-right">
+                            <h4>Active Token :<span style="padding-left:10px;padding-right:10px" id="countToken">0</span> Inactive Token : <span style="padding-left:10px" id="inactiveCountToken">0</span></h4>
+                        </div>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -35,50 +51,109 @@
     <div class="border">
         <div id="patient-registration.html" class="container">
             <div class="row" style="padding-top: 15px;">
-                <!-- col-sm-12 started -->
-                <div class="col-md-3 col-sm-3">
-                    <div class="form-group">
-                        <label class="">Batch No</label><label style="color:red">*</label>
-                        @*<input type="hidden" id="Batch1" name="" />*@
-                        @*<select class="form-control"  onblur="AssignCardNo();">
-                                <option value="">Select Batch</option>
-                                <option value=""> 2019-2020</option>
-                                <option value="">2020-2021</option>
+                <div class="col-md-10 col-sm-10" style="margin-top:0px; padding-top:0px;">
 
-
-                            </select>*@
-                        <select id="BatchNo" disabled class="form-control">
-                            @*onchange="AssignCardNo();"*@
-                            @*<option   value="2021-2022">2021-2022</option>*@
-                            @foreach (var item in ViewBag.BatchNo as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
-                            {
-                                <option disabled selected value="@item.DataListItemId">@item.DataListItem</option>
-                            }
-                        </select>
-
+                    <div class="row" style="padding-top: 15px;">
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label class="">UHID</label>
+                                <input type="text" id="CardNo" readonly class="form-control" value="@Model.CardNo">
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <label class="">Patient Registration Id</label>
+                            <input type="text" id="PatientRegistrationId" readonly class="form-control" value="@Model.PatientRegistrationId">
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label class="">UHID</label><label style="color:red">*</label>
-                        <input type="text" id="CardNo" readonly class="form-control" value="@Model.CardNo">
-                        <input type="text" id="PatientRegistrationId" readonly class="form-control" value="@Model.PatientRegistrationId">
+                    <div class="row" style="padding-top: 5px;">
+                        <div class="col-md-4 col-sm-4">
+                            @*<label class="">Batch No</label><label style="color:red">*</label>
+                                <select id="BatchNo" disabled class="form-control">
+                                    @foreach (var item in ViewBag.BatchNo as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                    {
+                                        <option disabled selected value="@item.DataListItemId">@item.DataListItem</option>
+                                    }
+                                </select>*@
 
+                            @*x-rnik  s*@
+                            <div class="form-group">
+                                <label>Batch No</label>
+                                <select id="BatchNo" disabled class="form-control">
+                                    @foreach (var item in ViewBag.BatchNo as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                    {
+                                        <option disabled selected value="@item.DataListItemId">@item.DataListItem</option>
+                                    }
+                                </select>
+                            </div>
+                            @*x-rnik e*@
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label>Registaration Date</label>
+                                @* <input type="date" readonly class="form-control" id="Date" name="Date" />*@
+                                @Html.TextBoxFor(model => model.AdmissionDate, "{0:yyyy-MM-dd}", new { Class = "form-control", type = "date", Style = "background:#cccccc;" })
+                                @*<input type="date" id="Date1" readonly value="" class="form-control" onload="GetDate();">*@
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group" style="padding-top: 20px;">
+                                <div class="sexbox">
+                                    <label style="margin-left:0px">In Patient</label>
+                                    <input type="checkbox" id="chkInPatient" onclick="btnInPatient();" class="form-control">
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Registaration Date</label>
-                        @* <input type="date" readonly class="form-control" id="Date" name="Date" />*@
-                        @Html.TextBoxFor(model => model.AdmissionDate, "{0:yyyy-MM-dd}", new { Class = "form-control", type = "date", Style = "background:#cccccc;" })
-                        @*<input type="date" id="Date1" readonly value="" class="form-control" onload="GetDate();">*@
+                    <div class="row" style="padding-top: 15px;">
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label>Department</label><label style="color:red">*</label>
+                                <select class="form-control" id="ddlDepartment" onchange="onDepartmentChange()">
+                                    <option disabled selected value="">Select Department</option>
+                                    @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                    {
+                                        <option value="@item.DataListItemId">@item.DataListItem</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label>Doctor</label><label style="color:red">*</label>
+                                <select class="form-control js-example-basic-single" onchange="LoadPatientCount()" id="ddlDoctor">
+                                    <option disabled selected value="">Select Doctor</option>
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label>Patient Type</label><label style="color:red">*</label>
+                                <select id="PatientType" class="form-control" onchange="LoadPatientCount()">
+                                    <option value="@ViewBag.PatientTypeId">@ViewBag.PatientTypeName</option>
+                                    @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                    {
+                                        <option value="@item.DataListItemId">@item.DataListItem</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
                     </div>
+
                 </div>
-                <div class="col-md-3 col-sm-3"></div>
-                <div class="col-md-4 col-sm-4"></div>
-                <div class="col-md-2 col-sm-2">
+                <div class="col-md-2 col-sm-2" style="margin-top:0px; padding-top:0px;">
+                    <div style="margin-top:0px; padding-top:0px;text-align:right;" class="pull-right">
+                        <a href="javascript:window.location.href=window.location.href">Clear</a>
+                    </div>
                     <img src="~/Cura/img/user.png" alt="No file" style="width:100%;margin-bottom:10px;" class="img-thumbnail" />
                     <input type="file" id="ImgPatient" name="std_pic" />
+
                 </div>
-                <!-- col-sm-12 closed -->
             </div>
+
         </div>
         <div id="tab-content">
             <div id="tab1">
@@ -89,10 +164,32 @@
                                 <h5 class="title-of-h5">Patient Primary Details</h5>
                             </div>
                             <div class="col-md-6 col-sm-6">
-                                <div class="form-group">
-                                    <label>Name</label><label style="color:red">*</label>
-                                    <input type="text" tabindex="-1" name="Name" id="Name" placeholder="" value="@Model.Name" class="form-control">
+
+
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-4">
+
+                                        <div class="form-group">
+                                            @*<label>Name</label><label style="color:red;display: none">*</label>*@
+                                            <input type="text" tabindex="-1" name="Name" id="Name" placeholder="" value="@Model.Name" class="form-control" style="display: none">
+                                            <div class=" form-group" id="Title3">
+                                                <label>Title</label><label style="color:red">*</label>
+                                                <select id="NameTitle" name="NameTitle" class="form-control" onchange="NameTitleChange()">
+                                                    <option value="">--Select Title--</option>
+                                                    @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                    {
+                                                        <option value="@item.DataListItemId">@item.DataListItem</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8 col-sm-8">
+                                        <label>Name</label><label style="color:red">*</label>
+                                        <input type="text" name="txtPatientName" id="txtPatientName" class="form-control txtPatientName">
+                                    </div>
                                 </div>
+
                                 <div class="form-group">
                                     <label>DOB</label>
                                     @* <input type="date" name="DOB" id="DOB" onchange="CalculateAge();" placeholder="" class="form-control">*@
@@ -449,10 +546,51 @@
                 </form>
             </div>
         </div>
+
+        @*x-rnik---s*@
+        <div class="container">
+            <div class="col-md-12" style="padding-left:0px">
+                <h5 class="title-of-h5">Fees</h5>
+            </div>
+            <div class="row">
+                <div class="col-md-3 col-sm-3">
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="hidden" id="ConsultancyDataId" readonly class="form-control">
+                        <input type="text" id="txtAmount" readonly class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-3">
+                    <div class="form-group">
+                        <label>Received Amount</label>
+                        <input type="number" id="txtReceivedAmount" onblur="DueAmountCalculation();" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-3">
+                    <div class="form-group">
+                        <label>Due Amount</label>
+                        <input type="number" readonly id="txtDueAmount" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-3">
+                    <div class="form-group">
+                        <label>Payment Mode</label>
+                        <select class="form-control" id="ddlPaymentMode">
+                            <option selected value="Cash">Cash</option>
+                            <option value="Online">Online</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @*x-rnik---e*@
+
     </div>
 
-    <div class="modal-footer2">
-        <button class="btn btn-new" id="SaveBtnId" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
+    <div class="modal-footer2" style="padding-bottom:2px;padding-top:2px;">
+        @*<button class="btn btn-new" id="SaveBtnId" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>*@
+        <button class="btn btn-new" id="SaveBtnId" onclick="SaveDataCombinedForm();" type="button" data-dismiss="modal">Save</button>@*x-rnik*@
+
         <a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a>
         <button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>
         <button class="btn btn-new" type="button" id="btnTokenPrint1"> <a href="/Billing/PrintLastBillReport" target="_blank"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a></button>
@@ -954,6 +1092,83 @@
 
 <script src="~/Script/Master/PatientRegistration.js"></script>
 @section Scripts{
+
+
+    @*x-rnik---start---*@
+
+    <script src="@Url.Content("~/Script/Master/HospitalVisitPatientRegistration.js")"></script>
+    <script>
+
+        $("#txtPatientName").focus();
+        //$("#txtPatientName").change(function () {
+        //    $('#ddlDepartment').select2('focus');
+        //    $('#ddlDepartment').select2('open');
+        //});
+
+
+        ////ctl+ s  for save
+        //$(document).on('keydown', function (e) {
+        //    if (e.ctrlKey && e.which === 83) {
+        //        saveHistoryVisit();
+        //        e.preventDefault();
+        //        return false;
+        //    }
+        //});
+
+        //ctl+ p  for new  entry
+        $(document).on('keydown', function (e) {
+            if (e.ctrlKey && e.which === 76) {
+                window.location.reload();
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        //ctl+ p  for token  print
+        $(document).on('keydown', function (e) {
+            if (e.ctrlKey && e.which === 80) {
+                if ($('#PatientRegistrationId').val() == 0) {
+                    alert('Data not saved yet. Please save and try again.');
+                }
+                else {
+                    btnTokenPrint();
+                    e.preventDefault();
+                }
+                return false;
+            }
+        });
+
+        //ctl+ b  for bill print
+        $(document).on('keydown', function (e) {
+            if (e.ctrlKey && e.which === 66) {
+                if ($('#PatientRegistrationId').val() == 0) {
+                    alert('Data not saved yet. Please save and try again.');
+                }
+                else {
+                    Print();
+                    e.preventDefault();
+                }
+                return false;
+            }
+        });
+    </script>
+
+    <script type="text/javascript">
+    var url_SaveHospitalVisit = "@Url.Content("~/PatientRegistration/AddHospitalVisit")";
+        var url_getPatientDetails = "@Url.Content("~/HospitalVisit/GetPatientDetails")";
+        var patientCountAll = (@Html.Raw(ViewBag.Count));
+        LoadCurrentDate() //cura.js
+        $(document).ready(function () {
+            $('#tblPatientReg').DataTable({
+                "autoWidth": false,
+            });
+        });
+    @*var totalRecords = '@Model.Count()';*@
+            AssignCardNo();
+    </script>
+
+    @*x-rnik---end*@
+
     <script>
         var url_Home = '@Url.Content("~/DashboardReception/Index?page=Reception")';
     </script>
@@ -968,17 +1183,35 @@
     // clien Enter Button to load data using keycode 13
     $('html').keyup(function (e) {
         if (e.keyCode == 13)
-            SaveData();
+            SaveDataCombinedForm();
     });
 
         document.addEventListener('keydown', function (event) {
             if (event.ctrlKey && event.key === 's') {
                 event.preventDefault(); // Prevent the default browser save action
-                document.getElementById('SaveBtnId').click(); // Simulate button click
+               // document.getElementById('SaveBtnId').click(); // Simulate button click
+                SaveDataCombinedForm();
             }
         });
     </script>
 
+    <script type="text/javascript">
+        function NameTitleChange() {
+            let radios = document.getElementsByName("Sex");
+            radios[0].checked = false;
+            radios[1].checked = false;
+            radios[2].checked = false;
+            if (document.getElementById("NameTitle").value == "80") {
+                radios[0].checked = true;
+            }
+            if (document.getElementById("NameTitle").value == "92" || document.getElementById("NameTitle").value == "93") {
+                radios[1].checked = true;
+            }
+
+            var sel = document.getElementById("NameTitle");
+            var text = sel.options[sel.selectedIndex].text;
+        }
+    </script>
 
 }
 

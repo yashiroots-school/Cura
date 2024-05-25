@@ -15,7 +15,7 @@
 
 <div class="border" style="padding-bottom:20px; padding-top:50px;">
 
-    
+
 
     <div class="container">
         <div class="container">
@@ -376,6 +376,8 @@
             }
         }
 
+
+       
     </script>
 
     <script src="@Url.Content("~/Script/Master/XrayBill.js")"></script>
@@ -404,6 +406,10 @@
         });
     </script>
     <script>
+        function EditBill(id) {
+            var url = "/XrayBillData/Create?id=" + id;
+            location.replace(url);
+        }
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
@@ -451,7 +457,6 @@
                     {
                         data: "xrayBillId",
                         render: function (data, type, row) {
-                            console.log('row', row);
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
                                 htm += '<span class="print-icon" onclick="GetPrint(' + row.xrayBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
@@ -462,6 +467,7 @@
 
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.xrayBillId + ', \'Tb_XrayBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.xrayBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
                             }
                             return htm
                         }

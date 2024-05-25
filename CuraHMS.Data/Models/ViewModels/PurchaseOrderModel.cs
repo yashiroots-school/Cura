@@ -25,9 +25,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public string BillNo { get; set; }
         public decimal TotalAmount { get; set; }
         public decimal DiscountAmount { get; set; }
-        public decimal GSTAmount { get; set; }
-        public decimal? SGST { get; set; }
-        public decimal? CGST { get; set; }
+        public double? GSTAmount { get; set; }
+        public double? SGST { get; set; }
+        public double? CGST { get; set; }
         public decimal GrandTotal { get; set; }
         public string Description { get; set; }
         public string CreatedBy { get; set; }
@@ -60,9 +60,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public decimal? UnitPrice { get; set; }
         public decimal? DiscountAmount { get; set; }
         public decimal? Amount { get; set; }
-        public decimal? GST { get; set; }
-        public decimal? SGST { get; set; }
-        public decimal? CGST { get; set; }
+        public double? GST { get; set; }
+        public double? SGST { get; set; }
+        public double? CGST { get; set; }
         public int ActualQuantity { get; set; }
         public string BatchNo { get; set; }
         public DateTime? Expiry { get; set; }
@@ -82,9 +82,9 @@ namespace CuraHMS.Data.Models.ViewModels
     {
         public decimal? TotalAmount { get; set; }
         public decimal? DiscountAmount { get; set; }
-        public decimal? GSTAmount { get; set; }
-        public decimal? CGST { get; set; }
-        public decimal? SGST { get; set; }
+        public double? GSTAmount { get; set; }
+        public double? CGST { get; set; }
+        public double? SGST { get; set; }
         public decimal? GrandTotal { get; set; }
         public string FromDate { get; set; }
         public string ToDate { get; set; }
@@ -96,9 +96,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public string PartyName { get; set; }
         public string BillNo { get; set; }
         public decimal? DiscountAmount { get; set; }
-        public decimal? GST { get; set; }
-        public decimal? CGST { get; set; }
-        public decimal? SGST { get; set; }
+        public double? GST { get; set; }
+        public double? CGST { get; set; }
+        public double? SGST { get; set; }
         public decimal? Gross { get; set; }
         public DateTime CreatedDate { get; set; }
         public decimal? TotalAmount { get; set; }
@@ -115,9 +115,9 @@ namespace CuraHMS.Data.Models.ViewModels
         public string ProductName { get; set; }
         public string SupplierName { get; set; }
         public string BatchNo { get; set; }
-        public decimal? GST { get; set; }
-        public decimal? CGST { get; set; }
-        public decimal? SGST { get; set; }
+        public double? GST { get; set; }
+        public double? CGST { get; set; }
+        public double? SGST { get; set; }
         public decimal? Gross { get; set; }
         public string ExpiryDate { get; set; }
         public decimal? Quantity { get; set; }

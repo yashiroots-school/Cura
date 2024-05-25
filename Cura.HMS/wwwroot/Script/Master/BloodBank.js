@@ -93,7 +93,8 @@ function SaveBilling() {
             "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
             "DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-            PaymentMode: $('#ddlPaymentMode option:selected').val()
+            PaymentMode: $('#ddlPaymentMode option:selected').val(),
+            BloodBankBillId: $('#hdnBloodBankId').val()
         }
 
         $.ajax({
@@ -103,7 +104,7 @@ function SaveBilling() {
             dataType: "json",
             success: function (data) {
                 alert(data.message);
-                window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.id;
+                window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.bloodBankBillId + "&createdBy=" + $("#useName").val();
             },
             error: function (errormessage) {
                 //alert(errormessage.responseText);

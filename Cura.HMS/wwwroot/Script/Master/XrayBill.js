@@ -96,7 +96,8 @@ function SaveBilling() {
             "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-            PaymentMode: $('#ddlPaymentMode option:selected').val()
+            PaymentMode: $('#ddlPaymentMode option:selected').val(),
+            XrayBillId: $('#hdnXrayId').val()
         }
 
         $.ajax({
@@ -107,7 +108,7 @@ function SaveBilling() {
             success: function (data) {
 
                 alert(data.message);
-                window.location.href = "/XrayBillData/PrintBillReport?id=" + data.xrayBillId;
+                window.location.href = "/XrayBillData/PrintBillReport?id=" + data.xrayBillId + "&createdBy=" + $("#useName").val();
                 //   window.location.href = url_ManageEcho;
             },
             error: function (errormessage) {
@@ -214,8 +215,11 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmounts() {
-    if ($("#txtReceivedAmount").val() > $("#txtTotalDue").val()) {
-        alert("Recived amount should not be greater then Due amount");
+    var receivedAmount = parseFloat($("#txtReceivedAmount").val());
+    var totalDue = parseFloat($("#txtTotalDue").val());
+
+    if (receivedAmount > totalDue) {
+        alert("Received amount should not be greater than due amount.");
         $("#txtReceivedAmount").val(0);
         return;
     }

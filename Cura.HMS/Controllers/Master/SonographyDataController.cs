@@ -16,6 +16,7 @@ using System.IO;
 using CuraHMS.Data.Models;
 using CuraHMS.DAL.Interface;
 using static Dapper.SqlMapper;
+using System.Security.Claims;
 
 namespace Cura.HMS.Controllers
 {
@@ -149,7 +150,7 @@ namespace Cura.HMS.Controllers
             var result = (from a in _context.Tb_SonographyBill
                           join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
                           join c in _context.Tb_SonographyBill_Items on a.SonographyBillId equals c.SonographyBillId
-                          join d in _context.Tb_XrayBillData on c.SonographyDataId equals d.XrayDataId
+                          join d in _context.Tb_SonographyData on c.SonographyDataId equals d.SonographyDataId
                           where a.SonographyBillId == id
                           select new EchoBIllItemModel()
                           {
@@ -157,7 +158,7 @@ namespace Cura.HMS.Controllers
                               EchoBillItemId = c.SonographyBillItemId,
                               EchoBillId = a.SonographyBillId,
                               PatientName = b.Name,
-                              Item = d.XrayDataName,
+                              Item = d.SonographyDataName,
                               BillNo = a.BillNo,
                               BillDate = a.BillDate,
                               Quantity = c.Quantity,
@@ -545,24 +546,24 @@ namespace Cura.HMS.Controllers
             {
                 if (id == "")
                 {
-                    rsult=(from a in _context.Tb_SonographyBill
-                            join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                           where a.BillDate >= frmDate && a.BillDate <= toDate
-                           select new XrayBillItems()
-                            {
-                                XrayBillId = a.SonographyBillId,
-                                PatientName = b.Name,
-                                BillNo = a.BillNo,
-                                BillDate = a.BillDate,
-                                Amount = a.ReceivedAmount,
-                                ReturnAmount = a.ReturnAmount,
-                                ReturnBillDate = a.ReturnDate,
-                                CardNo = b.CardNo,
-                                TotalAmount = a.TotalAmount,
-                                Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-                                Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
-                                DueAmount = a.DueAmount
-                            }).ToList();
+                    rsult = (from a in _context.Tb_SonographyBill
+                             join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                             where a.BillDate >= frmDate && a.BillDate <= toDate
+                             select new XrayBillItems()
+                             {
+                                 XrayBillId = a.SonographyBillId,
+                                 PatientName = b.Name,
+                                 BillNo = a.BillNo,
+                                 BillDate = a.BillDate,
+                                 Amount = a.ReceivedAmount,
+                                 ReturnAmount = a.ReturnAmount,
+                                 ReturnBillDate = a.ReturnDate,
+                                 CardNo = b.CardNo,
+                                 TotalAmount = a.TotalAmount,
+                                 Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
+                                 Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
+                                 DueAmount = a.DueAmount
+                             }).ToList();
                 }
                 else
                 {
@@ -585,7 +586,7 @@ namespace Cura.HMS.Controllers
                                  DueAmount = a.DueAmount
                              }).ToList();
                 }
-                
+
             }
             catch (Exception ex)
             {
@@ -601,7 +602,7 @@ namespace Cura.HMS.Controllers
             }
             if (fromDates == null && todates == null)
             {
-                fromDates= DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+                fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
                 todates = DateTime.Now.ToString("yyyy-MM-dd");
             }
             var searchBy = dtParameters.Search?.Value;
@@ -656,7 +657,7 @@ namespace Cura.HMS.Controllers
             {
 
                 throw;
-            }           
+            }
 
         }
         // GET: DataList/Create
@@ -679,6 +680,7 @@ namespace Cura.HMS.Controllers
                             DeptName = m.Department
                         }).ToList();
             ViewBag.Department = dept;
+            ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
             return View();
         }
         public JsonResult GetValues(string id, int Billid)
@@ -841,58 +843,111 @@ namespace Cura.HMS.Controllers
         {
             try
             {
+
                 var loginUserId = GetCurrentUserId(_userManager);
                 if (echoBillModel != null)
                 {
-                    echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
                     var obj = new Tb_SonographyBill();
-                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
-                    obj.BillDate = DateTime.Now;
-                    obj.BillNo = "";
-                    obj.DueAmount = echoBillModel.DueAmount;
-                    obj.TotalAmount = echoBillModel.TotalAmount;
-                    obj.DiscountAmount = echoBillModel.DiscountAmount;
-                    obj.GrandTotalAmount = echoBillModel.GrandTotal;
-                    obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                    obj.UserId = loginUserId;
-                    obj.EditedUserId = loginUserId;
-                    obj.ReceivedAmount = echoBillModel.ReceivedAmount;
-                    obj.PaymentMode = echoBillModel.PaymentMode;
-                    obj.Tb_SonographyBill_Items = new List<Tb_SonographyBill_Items>();
-                    var item = (from m in echoBillModel.XrayBillItems
-                                select new Tb_SonographyBill_Items
-                                {
-                                    SonographyDataId = m.XrayDataId,
-                                    Amount = m.Amount,
-                                    DiscountAmount = m.DiscountAmount,
-                                    ReceivedAmount = m.ReceivedAmount,
-                                    DueAmount = m.DueAmount,
-                                    Quantity = m.Quantity,
-                                    CreatedDate = DateTime.Now
-                                }).ToList();
-                    obj.DepartmentId = echoBillModel.DepartmentId;
-                    obj.Tb_SonographyBill_Items.AddRange(item);
-                    _context.Tb_SonographyBill.Add(obj);
+                    if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    {
+                        echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+
+                        obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                        obj.BillDate = DateTime.Now;
+                        obj.BillNo = "";
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.Tb_SonographyBill_Items = new List<Tb_SonographyBill_Items>();
+                        var item = (from m in echoBillModel.XrayBillItems
+                                    select new Tb_SonographyBill_Items
+                                    {
+                                        SonographyDataId = m.XrayDataId,
+                                        Amount = m.Amount,
+                                        DiscountAmount = m.DiscountAmount,
+                                        ReceivedAmount = m.ReceivedAmount,
+                                        DueAmount = m.DueAmount,
+                                        Quantity = m.Quantity,
+                                        CreatedDate = DateTime.Now
+                                    }).ToList();
+                        obj.DepartmentId = echoBillModel.DepartmentId;
+                        obj.Tb_SonographyBill_Items.AddRange(item);
+                        _context.Tb_SonographyBill.Add(obj);
+                      
+                    }
+                    else
+                    {
+                        obj = _context.Tb_SonographyBill.FirstOrDefault(e => e.SonographyBillId == echoBillModel.XrayBillId);
+                        if (obj == null)
+                        {
+                            return Json(new { Success = false, Message = "Sonography Bill not found" });
+                        }
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                     
+
+                        // Remove existing Sonography bill items
+                        var existingItems = _context.Tb_SonographyBill_Items
+                            .Where(e => e.SonographyBillId == echoBillModel.XrayBillId)
+                            .ToList();
+                        _context.Tb_SonographyBill_Items.RemoveRange(existingItems);
+
+                        // Add new Sonography bill items
+                        var newItems = echoBillModel.XrayBillItems
+                            .Select(m => new Tb_SonographyBill_Items
+                            {
+                                SonographyDataId = m.XrayDataId,
+                                Amount = m.Amount,
+                                DiscountAmount = m.DiscountAmount,
+                                ReceivedAmount = m.ReceivedAmount,
+                                DueAmount = m.DueAmount,
+                                Quantity = m.Quantity,
+                                CreatedDate = DateTime.Now
+                            }).ToList();
+                        obj.Tb_SonographyBill_Items.AddRange(newItems);
+
+                        _context.Tb_SonographyBill.Update(obj);
+                    }
                     _context.SaveChanges();
 
                     obj.BillNo = "SN-" + obj.SonographyBillId;
                     _context.SaveChanges();
 
-                    var objAdv = new Tb_AdvanceSummary();
-                    objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
-                    objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
-                    objAdv.CreatedDate = DateTime.Now;
-                    objAdv.CreatedBy = loginUserId;
+                    var objAdv = new Tb_AdvanceSummary
+                    {
+                        PatientRegistrationId = echoBillModel.PatientRegistrationId,
+                        AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount,
+                        PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount,
+                        CreatedDate = DateTime.Now,
+                        CreatedBy = loginUserId
+                    };
                     _context.Tb_AdvanceSummary.Add(objAdv);
                     _context.SaveChanges();
 
-                    var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
-                    patientreg.InPatient = echoBillModel.InPatient;
-                    _context.Tb_PatientRegistration.Update(patientreg);
-                    _context.SaveChanges();
-                    return Json(new { Id = obj.SonographyBillId, Message = "Records Successfully saved!!" });
+                    var patientreg = _context.Tb_PatientRegistration
+                        .FirstOrDefault(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId);
+                    if (patientreg != null)
+                    {
+                        patientreg.InPatient = echoBillModel.InPatient;
+                        _context.Tb_PatientRegistration.Update(patientreg);
+                        _context.SaveChanges();
+                    }
+
+                    return Json(new { SonographyBillId = obj.SonographyBillId, Message = "Records Successfully saved!!" });
                 }
             }
             catch (Exception ex)
@@ -903,6 +958,129 @@ namespace Cura.HMS.Controllers
             return Json("");
 
         }
+
+        //public JsonResult SaveData(XrayBillItemModel echoBillModel)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
+        //        if (echoBillModel != null)
+        //        {
+        //            var obj = new Tb_SonographyBill();
+        //            if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+        //            {
+        //                // Create new Sonography bill
+        //                obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //                obj.HospitalVisitId = _context.Tb_HospitalVisit
+        //                    .Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId)
+        //                    .Select(x => x.Id)
+        //                    .First();
+        //                obj.BillDate = DateTime.Now;
+        //                obj.BillNo = "";
+        //                obj.DueAmount = echoBillModel.DueAmount;
+        //                obj.TotalAmount = echoBillModel.TotalAmount;
+        //                obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //                obj.PaymentMode = echoBillModel.PaymentMode;
+        //                obj.DepartmentId = echoBillModel.DepartmentId;
+        //                obj.Tb_SonographyBill_Items = echoBillModel.XrayBillItems
+        //                    .Select(m => new Tb_SonographyBill_Items
+        //                    {
+        //                        SonographyDataId = m.XrayDataId,
+        //                        Amount = m.Amount,
+        //                        DiscountAmount = m.DiscountAmount,
+        //                        ReceivedAmount = m.ReceivedAmount,
+        //                        DueAmount = m.DueAmount,
+        //                        Quantity = m.Quantity,
+        //                        CreatedDate = DateTime.Now
+        //                    }).ToList();
+
+        //                _context.Tb_SonographyBill.Add(obj);
+        //            }
+        //            else
+        //            {
+        //                // Update existing Sonography bill
+        //                obj = _context.Tb_SonographyBill.FirstOrDefault(e => e.SonographyBillId == echoBillModel.XrayBillId);
+        //                if (obj == null)
+        //                {
+        //                    return Json(new { Success = false, Message = "Sonography Bill not found" });
+        //                }
+
+        //                obj.DueAmount = echoBillModel.DueAmount;
+        //                obj.TotalAmount = echoBillModel.TotalAmount;
+        //                obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //                obj.PaymentMode = echoBillModel.PaymentMode;
+        //                obj.DepartmentId = echoBillModel.DepartmentId;
+
+        //                // Remove existing Sonography bill items
+        //                var existingItems = _context.Tb_SonographyBill_Items
+        //                    .Where(e => e.SonographyBillId == echoBillModel.XrayBillId)
+        //                    .ToList();
+        //                _context.Tb_SonographyBill_Items.RemoveRange(existingItems);
+
+        //                // Add new Sonography bill items
+        //                var newItems = echoBillModel.XrayBillItems
+        //                    .Select(m => new Tb_SonographyBill_Items
+        //                    {
+        //                        SonographyDataId = m.XrayDataId,
+        //                        Amount = m.Amount,
+        //                        DiscountAmount = m.DiscountAmount,
+        //                        ReceivedAmount = m.ReceivedAmount,
+        //                        DueAmount = m.DueAmount,
+        //                        Quantity = m.Quantity,
+        //                        CreatedDate = DateTime.Now
+        //                    }).ToList();
+        //                obj.Tb_SonographyBill_Items.AddRange(newItems);
+
+        //                _context.Tb_SonographyBill.Update(obj);
+        //            }
+
+        //            _context.SaveChanges();
+
+        //            obj.BillNo = "SN-" + obj.SonographyBillId;
+        //            _context.SaveChanges();
+
+        //            var objAdv = new Tb_AdvanceSummary
+        //            {
+        //                PatientRegistrationId = echoBillModel.PatientRegistrationId,
+        //                AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount,
+        //                PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount,
+        //                CreatedDate = DateTime.Now,
+        //                CreatedBy = loginUserId
+        //            };
+        //            _context.Tb_AdvanceSummary.Add(objAdv);
+        //            _context.SaveChanges();
+
+        //            var patientreg = _context.Tb_PatientRegistration
+        //                .FirstOrDefault(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId);
+        //            if (patientreg != null)
+        //            {
+        //                patientreg.InPatient = echoBillModel.InPatient;
+        //                _context.Tb_PatientRegistration.Update(patientreg);
+        //                _context.SaveChanges();
+        //            }
+
+        //            return Json(new { SonographyBillId = obj.SonographyBillId, Message = "Records Successfully saved!!" });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log the exception (ex) here using your preferred logging framework
+        //        return Json(new { Success = false, Message = "Something went wrong..." });
+        //    }
+
+        //    return Json(new { Success = false, Message = "Invalid model data." });
+        //}
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("SonographyDataId,SonographyDataName")] Tb_SonographyData tb_SonographyData)
@@ -1132,17 +1310,77 @@ namespace Cura.HMS.Controllers
         public JsonResult GetEchoBills(int id)
         {
             var result = (from a in _context.Tb_SonographyData.OrderBy(x => x.SonographyDataName)
-                         join b in _context.Tb_SonographyDataList on a.SonographyDataId equals b.SonographyDataId
-                         where a.SonographyDataId == id
-                         select new
-                         {
-                             Id = a.SonographyDataId,
-                             Name = a.SonographyDataName,
-                             Value = Convert.ToDecimal(b.SonographyListName)
-                         }).FirstOrDefault();
+                          join b in _context.Tb_SonographyDataList on a.SonographyDataId equals b.SonographyDataId
+                          where a.SonographyDataId == id
+                          select new
+                          {
+                              Id = a.SonographyDataId,
+                              Name = a.SonographyDataName,
+                              Value = Convert.ToDecimal(b.SonographyListName)
+                          }).FirstOrDefault();
             return Json(result);
 
         }
+
+        public ActionResult GetSonographyEditBills(int id)
+        {
+            var sonographyBillData = _context.Tb_SonographyBill
+                  .Where(a => a.SonographyBillId == id).Select(e =>
+               new
+               {
+                   e.PatientRegistrationId,
+                   e.HospitalVisitId,
+                   e.SonographyBillId,
+                   totalAmount = e.TotalAmount,
+                   discountAmount = e.DiscountAmount,
+                   //advanceAmount=e.Ad
+                   grandTotalAmount = e.GrandTotalAmount,
+                   receivedAmount = e.ReceivedAmount,
+                   paymentMode = e.PaymentMode,
+                   dueAmount = e.DueAmount
+
+               }
+            ).FirstOrDefault();
+            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+               new
+               {
+                   name = e.Name,
+                   companyName = e.CompanyName,
+                   cardNo = e.CardNo,
+                   age = e.Age,
+                   sex = e.Sex,
+                   address = e.Address,
+                   company = e.CompanyName,
+                   policyNumber = e.PolicyNumber,
+                   advanceAmount = e.AdvanceAmountBalance,
+                   inPatient = e.InPatient,
+                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
+                   e.PatientRegistrationId
+
+
+               }
+            ).FirstOrDefault(e => e.PatientRegistrationId == sonographyBillData.PatientRegistrationId);
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == sonographyBillData.HospitalVisitId);
+
+            var sonographyBillDataList = _context.Tb_SonographyBill_Items
+                .Where(b => b.SonographyBillId == id).Select(i =>
+                new
+                {
+                    value = i.Amount,
+                    quantity = i.Quantity,
+                    discount = i.DiscountAmount,
+                    totalAmout = i.Amount * i.Quantity,
+                    receviedAmount = i.ReceivedAmount,
+                    dueAmount = i.DueAmount,
+                    dataListItem = _context.Tb_SonographyData.FirstOrDefault(e => e.SonographyDataId == i.SonographyDataId).SonographyDataName,
+                    id = i.SonographyDataId
+                }
+                )
+                .ToList();
+
+            return Json(new { sonographyBillData, sonographyBillDataList, hospitalvisit, patientRegistration });
+        }
+
         // POST: DataList/Edit/5
         // To protect from overposting attacks, please enable the specific properties you want to bind to, for 
         // more details see http://go.microsoft.com/fwlink/?LinkId=317598.

@@ -390,6 +390,12 @@
         });
     </script>
     <script>
+
+        function EditBill(id) {
+            var url = "/AmbulanceData/Create?id=" + id;
+            location.replace(url);
+        }
+
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
@@ -439,14 +445,19 @@
                             var htm = "";
                             if ($('#IsView').val() == 'value') {
                                 htm += '<span class="print-icon" onclick="GetPrint(' + row.ambulanceBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.ambulanceBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
+
                                 return htm;
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.amount != 0 && row.returnAmount == 0) {
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.ambulanceBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
                                     return htm;
+                                    htm += '<span class="print-icon" onclick="EditBill(' + row.ambulanceBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
+
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.ambulanceBillId + ', \'Tb_AmbulanceBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.ambulanceBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
 
                             }
                             return htm;

@@ -263,6 +263,8 @@ namespace Cura.HMS.Controllers
         public FileResult GetManagePatientExcelReport(string fromDate, string toDate,
             string age, string sex, string religion, string filterDistrict, string filterTehsil, string filterVillage)
         {
+           
+
             try
             {
                 using (MemoryStream stream = new MemoryStream())
@@ -283,11 +285,7 @@ namespace Cura.HMS.Controllers
                                   into z
                                   from village in z.DefaultIfEmpty()
                                   where p.AdmissionDate.Date >= startDate && p.AdmissionDate <= endDate
-                                  && (string.IsNullOrEmpty(age) || p.Age == age)
-                                  && (string.IsNullOrEmpty(sex) || p.Sex == sex)
-                                  && (string.IsNullOrEmpty(filterDistrict) || p.District == filterDistrict)
-                                  && (string.IsNullOrEmpty(filterTehsil) || p.Tehsil == filterTehsil)
-                                  && (string.IsNullOrEmpty(filterVillage) || p.Sex == filterVillage)
+                                  
                                   select new
                                   {
                                       Name = p.Name,

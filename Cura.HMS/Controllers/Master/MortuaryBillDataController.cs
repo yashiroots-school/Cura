@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using ClosedXML.Excel;
 using Cura.HMS.Models;
@@ -138,6 +139,68 @@ namespace Cura.HMS.Controllers.Master
             }
             return Json("Amount returned Successfully!!!");
         }
+
+        public ActionResult GetMortuaryEditBills(int id)
+        {
+            var mortuaryBillData = _context.Tb_MortuaryBill
+                  .Where(a => a.MortuaryBillId == id).Select(e =>
+               new
+               {
+                   e.PatientRegistrationId,
+                   e.HospitalVisitId,
+                   e.MortuaryBillId,
+                   totalAmount = e.TotalAmount,
+                   discountAmount = e.DiscountAmount,
+                   //advanceAmount=e.Ad
+                   grandTotalAmount = e.GrandTotalAmount,
+                   receivedAmount = e.ReceivedAmount,
+                   paymentMode = e.PaymentMode,
+                   dueAmount = e.DueAmount
+
+               }
+            ).FirstOrDefault();
+            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+               new
+               {
+                   name = e.Name,
+                   companyName = e.CompanyName,
+                   cardNo = e.CardNo,
+                   age = e.Age,
+                   sex = e.Sex,
+                   address = e.Address,
+                   company = e.CompanyName,
+                   policyNumber = e.PolicyNumber,
+                   advanceAmount = e.AdvanceAmountBalance,
+                   inPatient = e.InPatient,
+                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
+                   e.PatientRegistrationId
+
+
+               }
+
+            ).FirstOrDefault(e => e.PatientRegistrationId == mortuaryBillData.PatientRegistrationId);
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == mortuaryBillData.HospitalVisitId);
+
+            var mortuaryBillDataList = _context.Tb_MortuaryBill_Items
+                .Where(b => b.MortuaryBillId == id).Select(i =>
+                new
+                {
+                    value = i.Amount,
+                    quantity = i.Quantity,
+                    discount = i.DiscountAmount,
+                    totalAmout = i.Amount * i.Quantity,
+                    receviedAmount = i.ReceivedAmount,
+                    dueAmount = i.DueAmount,
+                    dataListItem = _context.Tb_MortuaryBillData.FirstOrDefault(e => e.MortuaryDataId == i.MortuaryDataId).MortuaryDataName,
+                    id = i.MortuaryDataId
+                }
+                )
+                .ToList();
+
+            return Json(new { mortuaryBillData, patientRegistration, hospitalvisit, mortuaryBillDataList });
+           
+        }
+
         public List<MortuaryBillItems> commonData(string id, string fromDates, string todates)
         {
             if (id == null)
@@ -284,6 +347,7 @@ namespace Cura.HMS.Controllers.Master
                             DeptName = m.Department
                         }).ToList();
             ViewBag.Department = dept;
+            ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
             return View();
         }
         public JsonResult GetMortuaryBills(int id)
@@ -644,6 +708,74 @@ namespace Cura.HMS.Controllers.Master
 
             return userId;
         }
+        //public JsonResult SaveData(MortuaryBillItemModel echoBillModel)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
+        //        if (echoBillModel != null)
+        //        {
+        //            echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+        //            var obj = new Tb_MortuaryBill();
+        //            obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //            obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+        //            obj.BillDate = DateTime.Now;
+        //            obj.BillNo = "";
+        //            obj.DueAmount = echoBillModel.DueAmount;
+        //            obj.TotalAmount = echoBillModel.TotalAmount;
+        //            obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //            obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //            obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //            obj.UserId = loginUserId;
+        //            obj.EditedUserId = loginUserId;
+        //            obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //            obj.PaymentMode = echoBillModel.PaymentMode;
+        //            obj.Tb_MortuaryBill_Items = new List<Tb_MortuaryBill_Items>();
+        //            var item = (from m in echoBillModel.MortuaryBillItems
+        //                        select new Tb_MortuaryBill_Items
+        //                        {
+        //                            MortuaryDataId = m.MortuaryDataId,
+        //                            Amount = m.Amount,
+        //                            DiscountAmount = m.DiscountAmount,
+        //                            ReceivedAmount = m.ReceivedAmount,
+        //                            DueAmount = m.DueAmount,
+        //                            Quantity = m.Quantity,
+        //                            CreatedDate = DateTime.Now
+        //                        }).ToList();
+        //            obj.DepartmentId = echoBillModel.DepartmentId;
+        //            obj.Tb_MortuaryBill_Items.AddRange(item);
+        //            _context.Tb_MortuaryBill.Add(obj);
+        //            _context.SaveChanges();
+
+        //            obj.BillNo = "Mortuary-" + obj.MortuaryBillId;
+        //            _context.SaveChanges();
+
+        //            var objAdv = new Tb_AdvanceSummary();
+        //            objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //            objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
+        //            objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
+        //            objAdv.CreatedDate = DateTime.Now;
+        //            objAdv.CreatedBy = loginUserId;
+        //            _context.Tb_AdvanceSummary.Add(objAdv);
+        //            _context.SaveChanges();
+
+        //            var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
+        //            patientreg.InPatient = echoBillModel.InPatient;
+        //            _context.Tb_PatientRegistration.Update(patientreg);
+        //            _context.SaveChanges();
+
+        //            return Json(new { Id = obj.MortuaryBillId, Message = "Records Successfully saved!!" });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json("Some thing went wrong...");
+        //    }
+
+        //    return Json("");
+
+        //}
+
         public JsonResult SaveData(MortuaryBillItemModel echoBillModel)
         {
             try
@@ -651,36 +783,67 @@ namespace Cura.HMS.Controllers.Master
                 var loginUserId = GetCurrentUserId(_userManager);
                 if (echoBillModel != null)
                 {
-                    echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
                     var obj = new Tb_MortuaryBill();
-                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
-                    obj.BillDate = DateTime.Now;
-                    obj.BillNo = "";
-                    obj.DueAmount = echoBillModel.DueAmount;
-                    obj.TotalAmount = echoBillModel.TotalAmount;
-                    obj.DiscountAmount = echoBillModel.DiscountAmount;
-                    obj.GrandTotalAmount = echoBillModel.GrandTotal;
-                    obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                    obj.UserId = loginUserId;
-                    obj.EditedUserId = loginUserId;
-                    obj.ReceivedAmount = echoBillModel.ReceivedAmount;
-                    obj.PaymentMode = echoBillModel.PaymentMode;
-                    obj.Tb_MortuaryBill_Items = new List<Tb_MortuaryBill_Items>();
-                    var item = (from m in echoBillModel.MortuaryBillItems
-                                select new Tb_MortuaryBill_Items
-                                {
-                                    MortuaryDataId = m.MortuaryDataId,
-                                    Amount = m.Amount,
-                                    DiscountAmount = m.DiscountAmount,
-                                    ReceivedAmount = m.ReceivedAmount,
-                                    DueAmount = m.DueAmount,
-                                    Quantity = m.Quantity,
-                                    CreatedDate = DateTime.Now
-                                }).ToList();
-                    obj.DepartmentId = echoBillModel.DepartmentId;
-                    obj.Tb_MortuaryBill_Items.AddRange(item);
-                    _context.Tb_MortuaryBill.Add(obj);
+                    if (echoBillModel.MortuaryBillId <= 0 || echoBillModel.MortuaryBillId == null)
+                    {
+                        obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                        obj.BillDate = DateTime.Now;
+                        obj.BillNo = "";
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.Tb_MortuaryBill_Items = new List<Tb_MortuaryBill_Items>();
+                        obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+                        var item = (from m in echoBillModel.MortuaryBillItems
+                                    select new Tb_MortuaryBill_Items
+                                    {
+                                        MortuaryDataId = m.MortuaryDataId,
+                                        Amount = m.Amount,
+                                        DiscountAmount = m.DiscountAmount,
+                                        ReceivedAmount = m.ReceivedAmount,
+                                        DueAmount = m.DueAmount,
+                                        Quantity = m.Quantity,
+                                        CreatedDate = DateTime.Now
+                                    }).ToList();
+                        obj.Tb_MortuaryBill_Items.AddRange(item);
+                        _context.Tb_MortuaryBill.Add(obj);
+                    }
+                    else
+                    {
+                        obj = _context.Tb_MortuaryBill.FirstOrDefault(e => e.MortuaryBillId == echoBillModel.MortuaryBillId);
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+                        var items = _context.Tb_MortuaryBill_Items.Where(e => e.MortuaryBillId == echoBillModel.MortuaryBillId).ToList();
+                        _context.Tb_MortuaryBill_Items.RemoveRange(items);
+                        var item = (from m in echoBillModel.MortuaryBillItems
+                                    select new Tb_MortuaryBill_Items
+                                    {
+                                        MortuaryDataId = m.MortuaryDataId,
+                                        Amount = m.Amount,
+                                        DiscountAmount = m.DiscountAmount,
+                                        ReceivedAmount = m.ReceivedAmount,
+                                        DueAmount = m.DueAmount,
+                                        Quantity = m.Quantity,
+                                        CreatedDate = DateTime.Now
+                                    }).ToList();
+                        obj.Tb_MortuaryBill_Items.AddRange(item);
+                        _context.Tb_MortuaryBill.Update(obj);
+                    }
+
                     _context.SaveChanges();
 
                     obj.BillNo = "Mortuary-" + obj.MortuaryBillId;
@@ -700,17 +863,18 @@ namespace Cura.HMS.Controllers.Master
                     _context.Tb_PatientRegistration.Update(patientreg);
                     _context.SaveChanges();
 
-                    return Json(new { Id = obj.MortuaryBillId, Message = "Records Successfully saved!!" });
+                    return Json(new { MortuaryBillId = obj.MortuaryBillId, Message = "Records Successfully saved!!" });
                 }
             }
             catch (Exception ex)
             {
-                return Json("Some thing went wrong...");
+                return Json("Something went wrong...");
             }
 
             return Json("");
-
         }
+
+
         public IActionResult PrintBillReport(int id, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);

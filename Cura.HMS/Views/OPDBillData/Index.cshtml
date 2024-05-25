@@ -324,6 +324,7 @@
 
 @section Scripts{
     <script type="text/javascript">
+
         function GetReport() {
 
             $.ajax({
@@ -354,6 +355,8 @@
                                     htm += '<span class="print-icon" onclick="PayReturn(' + data[i].OPDBillId + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + data[i].OPDBillId + ', \'Tb_OPDBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.OPDBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
 
                             }
                             htm += '</td>';
@@ -395,7 +398,7 @@
             }
         }
     </script>
-
+   
     <script src="@Url.Content("~/Script/Master/OPDBill.js")"></script>
     <script type="text/javascript">
         var url_CreateNew = '@Url.Content("~/OPDBillData/Create/")';
@@ -422,6 +425,13 @@
         });
     </script>
     <script>
+
+        function EditBill(id) {
+            var url = "/OPDBillData/Create?id=" + id;
+            location.replace(url);
+        }
+
+
         function GetReport() {
             var dataclear = document.getElementById('tblPOReport_div');
             dataclear.innerHTML = '&nbsp;';
@@ -477,6 +487,7 @@
                                     htm += '<span class="print-icon" onclick="PayReturn(' + row.opdBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
                                 }
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.opdBillId + ', \'Tb_OPDBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.opdBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
                             }
                             return htm
                         }

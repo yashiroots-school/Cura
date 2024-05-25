@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using static Dapper.SqlMapper;
 
@@ -141,6 +142,7 @@ namespace Cura.HMS.Controllers.Master
                                 DeptName = m.Department
                             }).ToList();
                 ViewBag.Department = dept;
+                ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
             }
             catch (Exception ex)
             {
@@ -372,6 +374,73 @@ namespace Cura.HMS.Controllers.Master
 
             return userId;
         }
+        //public JsonResult SaveData(AmbulanceBillModel echoBillModel)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
+        //        if (echoBillModel != null)
+        //        {
+
+        //            var obj = new Tb_AmbulanceBill();
+        //            obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //            obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+        //            obj.BillDate = DateTime.Now;
+        //            obj.BillNo = "";
+        //            obj.DueAmount = echoBillModel.DueAmount;
+        //            obj.TotalAmount = echoBillModel.TotalAmount;
+        //            obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //            obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //            obj.UserId = loginUserId;
+        //            obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //            obj.EditedUserId = loginUserId;
+        //            obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //            obj.PaymentMode = echoBillModel.PaymentMode;
+        //            obj.Tb_AmbulanceBill_Items = new List<Tb_AmbulanceBill_Items>();
+        //            var item = (from m in echoBillModel.AmbulanceBillItems
+        //                        select new Tb_AmbulanceBill_Items
+        //                        {
+        //                            AmbulanceDataId = m.EchoDataId,
+        //                            Amount = m.Amount,
+        //                            DiscountAmount = m.DiscountAmount,
+        //                            ReceivedAmount = m.ReceivedAmount,
+        //                            DueAmount = m.DueAmount,
+        //                            Quantity = m.Quantity,
+        //                            CreatedDate= DateTime.Now
+        //                        }).ToList();
+        //            obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+        //            obj.Tb_AmbulanceBill_Items.AddRange(item);
+        //            _context.Tb_AmbulanceBill.Add(obj);
+        //            _context.SaveChanges();
+
+        //            obj.BillNo = "AMB-" + obj.AmbulanceBillId;
+        //            _context.SaveChanges();
+
+        //            var objAdv = new Tb_AdvanceSummary();
+        //            objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //            objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
+        //            objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
+        //            objAdv.CreatedDate = DateTime.Now;
+        //            objAdv.CreatedBy = loginUserId;
+        //            _context.Tb_AdvanceSummary.Add(objAdv);
+        //            _context.SaveChanges();
+
+        //            var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
+        //            patientreg.InPatient = echoBillModel.InPatient;
+        //            _context.Tb_PatientRegistration.Update(patientreg);
+        //            _context.SaveChanges();
+
+        //            return Json(new { Id = obj.AmbulanceBillId, Message = "Records Successfully saved!!" });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json("Some thing went wrong...");
+        //    }
+
+        //    return Json("");
+        //}
+
         public JsonResult SaveData(AmbulanceBillModel echoBillModel)
         {
             try
@@ -379,65 +448,119 @@ namespace Cura.HMS.Controllers.Master
                 var loginUserId = GetCurrentUserId(_userManager);
                 if (echoBillModel != null)
                 {
+                    Tb_AmbulanceBill obj;
+                    if (echoBillModel.AmbulanceBillId <= 0 || echoBillModel.AmbulanceBillId == null)
+                    {
+                        // Create new Ambulance bill
+                        obj = new Tb_AmbulanceBill
+                        {
+                            PatientRegistrationId = echoBillModel.PatientRegistrationId,
+                            HospitalVisitId = _context.Tb_HospitalVisit
+                                .Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId)
+                                .Select(x => x.Id).First(),
+                            BillDate = DateTime.Now,
+                            BillNo = "",
+                            DueAmount = echoBillModel.DueAmount,
+                            TotalAmount = echoBillModel.TotalAmount,
+                            DiscountAmount = echoBillModel.DiscountAmount,
+                            GrandTotalAmount = echoBillModel.GrandTotal,
+                            UserId = loginUserId,
+                            IsAdvancePayment = echoBillModel.IsAdvancePayment,
+                            EditedUserId = loginUserId,
+                            ReceivedAmount = echoBillModel.ReceivedAmount,
+                            PaymentMode = echoBillModel.PaymentMode,
+                            DepartmentId = (int)_context.Tb_HospitalVisit
+                                .Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId)
+                                .Select(x => x.DepartmentId).First(),
+                            Tb_AmbulanceBill_Items = echoBillModel.AmbulanceBillItems.Select(m => new Tb_AmbulanceBill_Items
+                            {
+                                AmbulanceDataId = m.EchoDataId, // Ensure this matches the property name in the model
+                                Amount = m.Amount,
+                                DiscountAmount = m.DiscountAmount,
+                                ReceivedAmount = m.ReceivedAmount,
+                                DueAmount = m.DueAmount,
+                                Quantity = m.Quantity,
+                                CreatedDate = DateTime.Now
+                            }).ToList()
+                        };
 
-                    var obj = new Tb_AmbulanceBill();
-                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
-                    obj.BillDate = DateTime.Now;
-                    obj.BillNo = "";
-                    obj.DueAmount = echoBillModel.DueAmount;
-                    obj.TotalAmount = echoBillModel.TotalAmount;
-                    obj.DiscountAmount = echoBillModel.DiscountAmount;
-                    obj.GrandTotalAmount = echoBillModel.GrandTotal;
-                    obj.UserId = loginUserId;
-                    obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                    obj.EditedUserId = loginUserId;
-                    obj.ReceivedAmount = echoBillModel.ReceivedAmount;
-                    obj.PaymentMode = echoBillModel.PaymentMode;
-                    obj.Tb_AmbulanceBill_Items = new List<Tb_AmbulanceBill_Items>();
-                    var item = (from m in echoBillModel.AmbulanceBillItems
-                                select new Tb_AmbulanceBill_Items
-                                {
-                                    AmbulanceDataId = m.EchoDataId,
-                                    Amount = m.Amount,
-                                    DiscountAmount = m.DiscountAmount,
-                                    ReceivedAmount = m.ReceivedAmount,
-                                    DueAmount = m.DueAmount,
-                                    Quantity = m.Quantity,
-                                    CreatedDate= DateTime.Now
-                                }).ToList();
-                    obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
-                    obj.Tb_AmbulanceBill_Items.AddRange(item);
-                    _context.Tb_AmbulanceBill.Add(obj);
+                        _context.Tb_AmbulanceBill.Add(obj);
+                    }
+                    else
+                    {
+                        // Update existing Ambulance bill
+                        obj = _context.Tb_AmbulanceBill.FirstOrDefault(e => e.AmbulanceBillId == echoBillModel.AmbulanceBillId);
+                        if (obj == null)
+                        {
+                            return Json(new { Success = false, Message = "Ambulance Bill not found" });
+                        }
+
+                        obj.DueAmount = echoBillModel.DueAmount;
+                        obj.TotalAmount = echoBillModel.TotalAmount;
+                        obj.DiscountAmount = echoBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                        obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                        obj.PaymentMode = echoBillModel.PaymentMode;
+
+                        var existingItems = _context.Tb_AmbulanceBill_Items.Where(e => e.AmbulanceBillId == echoBillModel.AmbulanceBillId).ToList();
+                        _context.Tb_AmbulanceBill_Items.RemoveRange(existingItems);
+
+                        var newItems = echoBillModel.AmbulanceBillItems.Select(m => new Tb_AmbulanceBill_Items
+                        {
+                            AmbulanceDataId = m.EchoDataId, // Ensure this matches the property name in the model
+                            Amount = m.Amount,
+                            DiscountAmount = m.DiscountAmount,
+                            ReceivedAmount = m.ReceivedAmount,
+                            DueAmount = m.DueAmount,
+                            Quantity = m.Quantity,
+                            CreatedDate = DateTime.Now
+                        }).ToList();
+
+                        obj.Tb_AmbulanceBill_Items.AddRange(newItems);
+                        _context.Tb_AmbulanceBill.Update(obj);
+                    }
+
                     _context.SaveChanges();
 
                     obj.BillNo = "AMB-" + obj.AmbulanceBillId;
                     _context.SaveChanges();
 
-                    var objAdv = new Tb_AdvanceSummary();
-                    objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
-                    objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
-                    objAdv.CreatedDate = DateTime.Now;
-                    objAdv.CreatedBy = loginUserId;
+                    var objAdv = new Tb_AdvanceSummary
+                    {
+                        PatientRegistrationId = echoBillModel.PatientRegistrationId,
+                        AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount,
+                        PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount,
+                        CreatedDate = DateTime.Now,
+                        CreatedBy = loginUserId
+                    };
                     _context.Tb_AdvanceSummary.Add(objAdv);
                     _context.SaveChanges();
 
-                    var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
-                    patientreg.InPatient = echoBillModel.InPatient;
-                    _context.Tb_PatientRegistration.Update(patientreg);
-                    _context.SaveChanges();
+                    var patientReg = _context.Tb_PatientRegistration.FirstOrDefault(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId);
+                    if (patientReg != null)
+                    {
+                        patientReg.InPatient = echoBillModel.InPatient;
+                        _context.Tb_PatientRegistration.Update(patientReg);
+                        _context.SaveChanges();
+                    }
 
-                    return Json(new { Id = obj.AmbulanceBillId, Message = "Records Successfully saved!!" });
+                    return Json(new { AmbulanceBillId = obj.AmbulanceBillId, Message = "Records Successfully saved!!" });
                 }
             }
             catch (Exception ex)
             {
-                return Json("Some thing went wrong...");
+                // Log the exception (ex) here using your preferred logging framework
+                return Json(new { Success = false, Message = "Something went wrong..." });
             }
 
-            return Json("");
+            return Json(new { Success = false, Message = "Invalid model data." });
         }
+
+
+
         public JsonResult GetEchoBills(int id, int quantity)
         {
             var result = from a in _context.Tb_AmbulanceData.OrderBy(x => x.AmbulanceDataName)
@@ -1130,6 +1253,66 @@ namespace Cura.HMS.Controllers.Master
             }
             return View(tb_EchoBillData);
         }
+
+        public ActionResult GetAmbulanceEditBills(int id)
+        {
+            var ambulanceBillData = _context.Tb_AmbulanceBill
+                  .Where(a => a.AmbulanceBillId == id).Select(e =>
+               new
+               {
+                   e.PatientRegistrationId,
+                   e.HospitalVisitId,
+                   e.AmbulanceBillId,
+                   totalAmount = e.TotalAmount,
+                   discountAmount = e.DiscountAmount,
+                   //advanceAmount=e.Ad
+                   grandTotalAmount = e.GrandTotalAmount,
+                   receivedAmount = e.ReceivedAmount,
+                   paymentMode = e.PaymentMode,
+                   dueAmount = e.DueAmount
+
+               }
+            ).FirstOrDefault();
+            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+               new
+               {
+                   name = e.Name,
+                   companyName = e.CompanyName,
+                   cardNo = e.CardNo,
+                   age = e.Age,
+                   sex = e.Sex,
+                   address = e.Address,
+                   company = e.CompanyName,
+                   policyNumber = e.PolicyNumber,
+                   advanceAmount = e.AdvanceAmountBalance,
+                   inPatient = e.InPatient,
+                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
+                   e.PatientRegistrationId
+
+
+               }
+            ).FirstOrDefault(e => e.PatientRegistrationId == ambulanceBillData.PatientRegistrationId);
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == ambulanceBillData.HospitalVisitId);
+
+            var ambulanceBillDataList = _context.Tb_AmbulanceBill_Items
+                .Where(b => b.AmbulanceBillId == id).Select(i =>
+                new
+                {
+                    value = i.Amount,
+                    quantity = i.Quantity,
+                    discount = i.DiscountAmount,
+                    totalAmout = i.Amount * i.Quantity,
+                    receviedAmount = i.ReceivedAmount,
+                    dueAmount = i.DueAmount,
+                    dataListItem = _context.Tb_AmbulanceData.FirstOrDefault(e => e.AmbulanceDataId == i.AmbulanceDataId).AmbulanceDataName,
+                    id = i.AmbulanceDataId
+                }
+                )
+                .ToList();
+
+            return Json(new { ambulanceBillData, ambulanceBillDataList, hospitalvisit, patientRegistration });
+        }
+
 
         // POST: DataList/Edit/5
         // To protect from overposting attacks, please enable the specific properties you want to bind to, for 
