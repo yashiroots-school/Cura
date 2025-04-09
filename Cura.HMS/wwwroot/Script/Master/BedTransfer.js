@@ -60,6 +60,8 @@ function saveTransfer() {
     let patientTrackingId = $('#hdnPatientTrackingId').val();
     let admitPatientId = $('#hdnAdmitPatientId').val();
     let TransferDate = $('#txtTransferDate').val();
+    let selectBed = $('#selectBed').val();
+    let roomNo = $('#RoomNo').val();
     if (TransferDate == null || TransferDate == '') {
         alert("Transfer Date is required!");
         return;
@@ -73,7 +75,7 @@ function saveTransfer() {
         url: '/AdmitPatient/AddBedTransfer',
         data: {
             PatientRegId: patientRegistrationId, PatientTrackingId: patientTrackingId, AdmitPatientId: admitPatientId,
-            TransferDate: TransferDate, InsertNewBed: insertNewBed, NewBedId: newBedId
+            TransferDate: TransferDate, InsertNewBed: insertNewBed, SelectBed: selectBed, RoomNo: roomNo
         },
         type: "POST",
         dataType: "json",

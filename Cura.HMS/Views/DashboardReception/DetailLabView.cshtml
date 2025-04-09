@@ -61,19 +61,19 @@
                             <label>Sex</label>
                             <div class="sexbox">
                                 @{
-                                    if (ViewBag.Sex == "MALE")
+                                    if (ViewBag.Sex == "MALE"||ViewBag.Sex=="male")
                                     {
-                                        <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" checked disabled />
-                                        <label for="Male">Male</label>
-                                        <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" />
-                                        <label for="Female">Female</label>
+                                                <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" checked disabled />
+                                                <label for="Male">Male</label>
+                                                <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" />
+                                                <label for="Female">Female</label>
                                     }
                                     else
                                     {
-                                        <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" />
-                                        <label for="Male">Male</label>
-                                        <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" checked disabled />
-                                        <label for="Female">Female</label>
+                                                <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" />
+                                                <label for="Male">Male</label>
+                                                <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" checked disabled />
+                                                <label for="Female">Female</label>
                                     }
                                 }
 
@@ -165,7 +165,7 @@
                     <div class="form-group">
                         <div class="sexbox">
                             <input type="checkbox" id="btnNonPMHPatient" data-listid="" class="form-control" name="" onclick="btnNonPMHPatient();">
-                            <label for="">Non-PMH Patient</label>
+                            <label for="">Non-Hospital  Patient</label>
                         </div>
                     </div>
                 </div>
@@ -181,15 +181,15 @@
                 {
                     if (i == 0)
                     {
-                        <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#@item.InvestigationListName.Replace(" ","")">@item.InvestigationListName</a>
-                        </li>
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#@item.InvestigationListName.Replace(" ","")">@item.InvestigationListName</a>
+                                </li>
                     }
                     else
                     {
-                        <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#@item.InvestigationListName.ToString().Replace(" ","")">@item.InvestigationListName</a>
-                        </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#@item.InvestigationListName.ToString().Replace(" ","")">@item.InvestigationListName</a>
+                                </li>
                     }
 
                     i++;
@@ -206,62 +206,62 @@
                     {
                         activeCls = "active";
                     }
-                    <div class="tab-pane fade show @activeCls" id="@item.InvestigationListName.Replace(" ","")" role="tabpanel" aria-labelledby="home-tab">
+                            <div class="tab-pane fade show @activeCls" id="@item.InvestigationListName.Replace(" ","")" role="tabpanel" aria-labelledby="home-tab">
 
-                        <div class="row">
-                            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
-                                <table class="table table-bordered" id="InvestigationDetails">
-                                    <thead style="background-color: #3c6b9a; color: white;">
-                                        <tr>
-                                            <th style="display:none">InvestigationSubListId</th>
-                                            <th style="text-align:center;width:300px;">Test</th>
-                                            <th style="text-align:center;width:300px;">Result</th>
-                                            <th style="text-align:center;width:300px;">Normal-Value</th>
-                                            <th>IsEdited</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @{
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                                        <table class="table table-bordered" id="InvestigationDetails">
+                                            <thead style="background-color: #3c6b9a; color: white;">
+                                                <tr>
+                                                    <th style="display:none">InvestigationSubListId</th>
+                                                    <th style="text-align:center;width:300px;">Test</th>
+                                                    <th style="text-align:center;width:300px;">Result</th>
+                                                    <th style="text-align:center;width:300px;">Normal-Value</th>
+                                                    <th>IsEdited</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
                                             var temp5 ="";
                                             foreach (var item1 in item.InvestigationSubLists)
                                             {
                                                 var IsResltNUll = @item1.Result == null ? (@item1.NegativeValue == "null" ? "" : @item1.NegativeValue) : @item1.Result;
-                                        <tr>
+                                                        <tr>
 
-                                            @if(@temp5 == @item1.InvestigationSubListName)
+                                                            @if(@temp5 == @item1.InvestigationSubListName)
                                             {
-                                            <td></td>
+                                                            <td></td>
                                             }
                                             else
                                             {
-                                                <td>@item1.InvestigationSubListName</td>
+                                                                <td>@item1.InvestigationSubListName</td>
                                                 temp5 = @item1.InvestigationSubListName;
                                             }
 
 
-                                            <td><input type="text" id="@item1.InvestigationSubListId" class="form-control" value="@IsResltNUll" /></td>
-                                            <td>
-                                                <center>
-                                                    <select style="width:300px;" id="ddlNormalValue_@item1.InvestigationSubListId" >
+                                                            <td><input type="text" id="@item1.InvestigationSubListId" class="form-control" value="@IsResltNUll" /></td>
+                                                            <td>
+                                                                <center>
+                                                                    <select style="width:300px;" id="ddlNormalValue_@item1.InvestigationSubListId" >
 
-                                                        @{
+                                                                        @{
 
 
                                                             if (item1.IsMultiValue == null)
                                                             {
                                                                 if (@item1.EditedNormalValue != null)
                                                                 {
-                                                                    <option selected value="@item1.InvestigationListId">@item1.EditedNormalValue</option>
+                                                                                            <option selected value="@item1.InvestigationListId">@item1.EditedNormalValue</option>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <option selected value="@item1.InvestigationListId">@item1.NormalValue</option>
+                                                                                            <option selected value="@item1.InvestigationListId">@item1.NormalValue</option>
                                                                 }
 
                                                             }
                                                             if (item1.IsMultiValue == true)
                                                             {
-                                                                <option value="0">Select</option>
+                                                                                        <option value="0">Select</option>
                                                                 string[] temp;
                                                                 if (!string.IsNullOrEmpty(item1.EditedNormalValue) && @ViewBag.IsEdited)
                                                                 {
@@ -282,11 +282,11 @@
                                                                         {
                                                                             if (id == item1.NormalValue.Trim())
                                                                             {
-                                                                                <option selected value="@id">@name[1]</option>
+                                                                                                        <option selected value="@id">@name[1]</option>
                                                                             }
                                                                             else
                                                                             {
-                                                                                <option value="@id">@name[1]</option>
+                                                                                                        <option value="@id">@name[1]</option>
                                                                             }
 
                                                                         }
@@ -295,27 +295,27 @@
                                                                     {
                                                                         if (name[0].ToString() != "")
                                                                         {
-                                                                            <option value="@id">@name[0]</option>
+                                                                                                    <option value="@id">@name[0]</option>
                                                                         }
                                                                     }
                                                                 }
                                                             }
 
 
-                                                        }
-                                                    </select>
-                                                </center>
-                                            </td>
-                                        </tr>
+                                                                        }
+                                                                    </select>
+                                                                </center>
+                                                            </td>
+                                                        </tr>
                                             }
-                                        }
+                                                }
 
-                                    </tbody>
-                                </table>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
                             </div>
-                        </div>
-
-                    </div>
                     j++;
                 }
             }
@@ -358,11 +358,12 @@
             labInvestigation.department = "";
 
             if (isNonPmhPatient) {
-                nonPMHPatient.name = $('#nonPmhPatientName').val();
-                nonPMHPatient.age = $('#nonPmhAge').val();
-                nonPMHPatient.sex = $('#NonPmhMale').is(":checked") ? "Male" : "Female";
-                nonPMHPatient.contactNumber = $('#nonPmhContactNo').val();
+                // nonPMHPatient.name = $('#nonPmhPatientName').val();
+                // nonPMHPatient.age = $('#nonPmhAge').val();
+                // nonPMHPatient.sex = $('#NonPmhMale').is(":checked") ? "Male" : "Female";
+                // nonPMHPatient.contactNumber = $('#nonPmhContactNo').val();
                 nonPMHPatient.doctor = $('#nonPmhDoctor').val();
+                labInvestigation.NonPMHPatientId = $('#txtPatientRegistrationId').val();
                 //nonPMHPatient.department = $('#nonPmhDepartment').val();
             }
             else {
@@ -420,6 +421,15 @@
                 });
             }
         }
+        $(document).ready(function () { 
+           
+            if ($("#CardNo").val().startsWith("NHP")) {
+                $("#btnNonPMHPatient").prop("checked", true);
+            } else {
+                $("#btnNonPMHPatient").prop("checked", false);
+            }
+        
+        });
     </script>
 }
 

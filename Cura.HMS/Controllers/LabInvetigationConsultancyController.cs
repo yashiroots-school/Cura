@@ -93,7 +93,7 @@ namespace Cura.HMS.Controllers
             }
         }
         [HttpPost]
-        public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters)
+        public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters,string fromdate=null,string todate=null)
         {
             try
             {
@@ -118,14 +118,14 @@ namespace Cura.HMS.Controllers
                                 {
                                     type = "Echo",
                                     id = m.LabBillId,
-                                    patientName = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == m.PatientRegistrationId).Select(x => x.Name).FirstOrDefault(),
-                                    DoctorName = _context.Tb_DepartmentConfigure.Where(x => x.StaffId == (long)m.DoctorId).Select(x => x.Name).FirstOrDefault(),
-                                    Department = _context.Tb_DepartmentConfigure.Where(x => x.StaffId == (long)m.DoctorId).Select(x => x.Department).FirstOrDefault(),
-                                    BillDate = m.BillDate,
+                                    patientName = _context.Tb_PatientRegistration.Where(x => x.CardNo == m.cardNo).Select(x => x.Name).FirstOrDefault()?? _context.Tb_NonHospitalPatient.Where(x => x.UHID == m.cardNo).Select(x => x.Name).FirstOrDefault(),
+                                    DoctorName = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == (long)m.DepartmentId).Select(x => x.Name).FirstOrDefault(),
+                                    Department = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == (long)m.DepartmentId).Select(x => x.Department).FirstOrDefault(),
+                                    BillDate = m.BillDate.ToString("dd/MM/yyyy"),
                                     TotalReceived = m.ReceivedAmount,
                                     TotalBill = m.TotalAmount,
-                                    UserName = _userManager.FindByIdAsync(m.UserId.ToString()),
-                                    //ReturnBy = m.DueAmount,
+                                    UserName = _context.Users.Where(x=>x.Id==m.UserId).Select(x=>x.UserName).FirstOrDefault(),//_userManager.FindByIdAsync(m.UserId.ToString()),
+                                    due = m.DueAmount,
                                 }).ToList();
 
                 if (!string.IsNullOrEmpty(searchBy))

@@ -38,8 +38,8 @@
                         <input type="button" id="" class="form-control btn btn-primary" onclick="PharmacySaleExcel('PSC')" style="width:70px;" value="Excel" />
                     }
                 </div>
-                </div>
             </div>
+        </div>
         <div class="row">
             <div class="row col-md-12" style="padding-top: 30px;">
 
@@ -120,8 +120,6 @@
                             <th style="text-align:center;">Gross</th>
                             <th style="text-align:center;">Discount Amount</th>
                             <th style="text-align:center;">IGST</th>
-                            <th style="text-align:center;">CGST</th>
-                            <th style="text-align:center;">SGST</th>
                             <th style="text-align:center;">Advance Received</th>
                             <th style="text-align:center;">Advance Adj</th>
                             <th style="text-align:center;">Due Amount</th>
@@ -134,8 +132,6 @@
                             decimal? TotalAmount = 0;
                             decimal? DiscountAmount = 0;
                             decimal? GSTAmount = 0;
-                            decimal? CGST = 0;
-                            decimal? SGST = 0;
                             decimal? ReceivedAmount = 0;
                             decimal? Adjustamount = 0;
                             decimal? DueAmount = 0;
@@ -144,24 +140,20 @@
                             foreach (var item in @Model.PharmacyBillingModel)
                             {
                                 i = i + 1;
-                        <tr>
-                            <td style="padding-left:10px;">@i</td>
-                            <td style="padding-left:10px;">@item.TotalAmount?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.DiscountAmount?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.GSTAmount?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.CGST?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.SGST?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.ReceivedAmount?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.Adjustamount?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.DueAmount?.ToString("N2")</td>
-                            <td style="padding-left:10px;">@item.GrandTotal?.ToString("N2")</td>
-                        </tr>
+                                <tr>
+                                    <td style="padding-left:10px;">@i</td>
+                                    <td style="padding-left:10px;">@item.TotalAmount?.ToString("N2")</td>
+                                    <td style="padding-left:10px;">@item.DiscountAmount?.ToString("N2")</td>
+                                    <td style="padding-left:10px;">@item.GSTAmount?.ToString("N2")</td>
+                                    <td style="padding-left:10px;">@item.ReceivedAmount?.ToString("N2")</td>
+                                    <td style="padding-left:10px;">@item.Adjustamount?.ToString("N2")</td>
+                                    <td style="padding-left:10px;">@item.DueAmount?.ToString("N2")</td>
+                                    <td style="padding-left:10px;">@item.GrandTotal?.ToString("N2")</td>
+                                </tr>
 
                                 TotalAmount = TotalAmount + item.TotalAmount;
                                 DiscountAmount = DiscountAmount + item.DiscountAmount;
                                 GSTAmount = GSTAmount + item.GSTAmount;
-                                CGST = CGST + item.CGST;
-                                SGST = SGST + item.SGST;
                                 ReceivedAmount = ReceivedAmount + item.ReceivedAmount;
                                 Adjustamount = Adjustamount + item.Adjustamount;
                                 DueAmount = DueAmount + item.DueAmount;
@@ -173,8 +165,6 @@
                             <th style="padding-left:10px;">@TotalAmount?.ToString("N2")</th>
                             <th style="padding-left:10px;">@DiscountAmount?.ToString("N2")</th>
                             <th style="padding-left:10px;">@GSTAmount?.ToString("N2")</th>
-                            <th style="padding-left:10px;">@CGST?.ToString("N2")</th>
-                            <th style="padding-left:10px;">@SGST?.ToString("N2")</th>
                             <th style="padding-left:10px;">@ReceivedAmount?.ToString("N2")</th>
                             <th style="padding-left:10px;">@Adjustamount?.ToString("N2")</th>
                             <th style="padding-left:10px;">@DueAmount?.ToString("N2")</th>
@@ -203,7 +193,7 @@
         var ReportType = "CS";
 
         function ChangeOn() {
-            
+
             $('#on').addClass('btn-primary');
             $('#off').removeClass('btn-primary');
             $('#aayushman').val(1);
@@ -211,7 +201,7 @@
             SearchPCReportDetails(1);
         }
         function ChangeOff() {
-            
+
             $('#off').addClass('btn-primary');
             $('#on').removeClass('btn-primary');
             $('#aayushman').val(0);

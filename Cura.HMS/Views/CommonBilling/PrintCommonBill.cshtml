@@ -36,18 +36,18 @@
                 <h4 style="text-align:center">AGHANPUR, JAGDALAPUR - 494001</h4>
             </div>
         </div>
-        <div class="row">
-            <div class="col-md-6 col-sm-6 col-xs-6">
-                <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11716</h4>
-                <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11717</h4>
-            </div>
-            <div class="col-md-6 col-sm-6 col-xs-6">
-                <h4 style="text-align:right">Tele No.  07782-229030</h4>
-                <h4 style="text-align: right; font-weight: bold;">
-                    GSTIN No: 22AACTS3989E1ZD
-                </h4>
-            </div>
-        </div>
+        @*<div class="row">
+                <div class="col-md-6 col-sm-6 col-xs-6">
+                    <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11716</h4>
+                    <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11717</h4>
+                </div>
+                <div class="col-md-6 col-sm-6 col-xs-6">
+                    <h4 style="text-align:right">Tele No.  07782-229030</h4>
+                    <h4 style="text-align: right; font-weight: bold;">
+                        GSTIN No: 22AACTS3989E1ZD
+                    </h4>
+                </div>
+            </div>*@
         <div>
             <h4 style="text-align: center; font-weight: bold; font-size:20px;">
                 Issue Receipt
@@ -59,7 +59,7 @@
             <div class="col-md-6 col-sm-6 col-xs-6">
                 <h4 style="text-align:left"> <span style="margin-right:24px">UHID </span> <span style="margin-left: 65px; margin-right: 10px;">:</span>@Model.CardNo</h4>
                 <h4 style="text-align:left"><span style="margin-right:25px">Pat Name </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.Name</h4>
-                <h4 style="text-align:left"><span style="margin-right:20px">Phone No. </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.ContactNumber</h4>
+                @*<h4 style="text-align:left"><span style="margin-right:20px">Phone No. </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.ContactNumber</h4>*@
                 <h4 style="text-align:left"><span style="margin-right:32px">Pat Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.PatientType</h4>
                 <h4 style="text-align:left"><span style="margin-right:36px">Address </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.addressFull</h4>
             </div>
@@ -72,7 +72,7 @@
                 <table style="font-size: 17px;">
                     <thead>
                         <tr style="border-bottom:1.5px solid;border-color:gray;">
-                            <th>#</th>
+                            <th>Sr.No</th>
                             <th>Bill Number</th>
                             <th>Bill Date</th>
                             <th>Visit Number</th>
@@ -85,11 +85,15 @@
                         @{
                             var total = 0.00;
                             int sno = 0;
+                            double discount = 0.0;
+                            double recivedAmount = 0.0;
                             foreach (var data in billDetails)
                             {
 
                                 sno++;
                                 total = total + data.TotalAmount.GetValueOrDefault(0);
+                                discount = discount + data.DiscountAmount.GetValueOrDefault(0);
+                                recivedAmount = recivedAmount + data.ReceivedAmount.GetValueOrDefault(0);
                                 <tr>
                                     <td style="text-align:left;">@sno</td>
                                     <td style="text-align:left;padding-left:50px;">@data.BillNo</td>
@@ -109,13 +113,63 @@
                                 <td colspan="6" style=" text-align:right;"> <b>Total :</b></td>
                                 <td style=" text-align:right;"><b>@total.ToString("0.00")</b></td>
                             </tr>
+                            <tr>
+                                <table style="font-size: 15px;">
+                                    <tbody>
+                                        @{
+                                            <tr>
+                                                <td style="width:200px;text-align:left;"><b>Net Amt : <span id="NetAmount">  @total.ToString("0.00")</span> </b></td>
+                                                <td style="width:150px;text-align:right;">
+                                                    <b>
+                                                        Net Payable :<span id="NetPayable">
+                                                            @{
+                                                                var getNetPayable = (total - recivedAmount - discount).ToString("0.00");
 
+                                                            }
+                                                            @getNetPayable
+                                                        </span>
+                                                    </b>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="width:200px;text-align:left;"><b>Discount Amt :<span id="DiscountAmount"> @discount.ToString("0.00")</span></b></td>
+                                                <td style="width:120px;text-align:right;"><b>Paid Amt :<span id="RecAmount"> @recivedAmount.ToString("0.00")</span> </b></td>
+
+                                            </tr>
+                                            <tr>
+                                                
+                                                @*<td style="width:200px;text-align:left;"><b>Net Return :<span id="ReturnAmt"></span> </b></td>*@
+                                                <td style="width:200px;text-align:left;">
+                                                    <b>
+                                                        Due Amt :<span id="DueAmount">
+                                                            @{
+                                                                var getDueAmount = (total - recivedAmount).ToString("0.00");
+
+                                                            }
+                                                            @getDueAmount
+                                                        </span>
+                                                    </b>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                            @*<tr>
+                                                <td style=" width:200px;text-align:left;" colspan="3"><b>Amount in words : <label id="lblAmtInWords"></label></b></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="width:200px;text-align:right;" colspan="3"><b>Settled By :<span id="Craetedby"></span></b></td>
+                                            </tr>*@
+                                        }
+                                    </tbody>
+
+                                </table>
+                            </tr>
                         }
                     </tbody>
 
                 </table>
                 <hr style="height:4px;border-color:gray;" />
-               
+
+
             </div>
         </div>
     </div>

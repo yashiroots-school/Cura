@@ -114,41 +114,30 @@ namespace Cura.HMS.Controllers
                 //return Json("");
             }
         }
-        public IActionResult PrintBillReport(int id, string createdBy)
+        public JsonResult PrintBillReport(int id, bool NonHospiatalPatient, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);
 
             var summaryAll = new PrintBillReportModel();
 
             var patientDetails = _context.Tb_SonographyBill.Where(x => x.SonographyBillId == id).SingleOrDefault();
+            var result = new List<EchoBIllItemModel>();
 
-            var hospitalVisit = (from a in _context.Tb_HospitalVisit
-                                 join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                                 where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
-                                 select (new HospitalVisitModel
-                                 {
-                                     TokenNo = Convert.ToInt32(a.TokenNo),
-                                     Department = a.Department,
-                                     Id = a.Id,
-                                     Doctor = a.Doctor,
-                                     PatientName = b.Name,
-                                     PatientRegistrationId = b.PatientRegistrationId,
-                                     Date = a.Date,
-                                     CardNo = b.CardNo
-                                 })).FirstOrDefault();
+            if (NonHospiatalPatient)
+            {
+                var nonPatient = _context.Tb_NonHospitalPatient.Where(x => x.NonPatientId == patientDetails.PatientRegistrationId).FirstOrDefault();
+                summaryAll.CardNo = nonPatient?.UHID ?? string.Empty;
+                summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+                summaryAll.PatientName = nonPatient?.Name ?? string.Empty;
+                summaryAll.ContactNumber = nonPatient?.ContactNumber ?? string.Empty;
+                summaryAll.DoctorName = nonPatient?.Doctor ?? string.Empty;
+                summaryAll.PatientRegDate = nonPatient.Date;
+                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
 
-            var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
 
-            summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
-            summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
-            summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
-            summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
-            summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
-            summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
-            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
 
-            var result = (from a in _context.Tb_SonographyBill
-                          join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                result = (from a in _context.Tb_SonographyBill
+                          join b in _context.Tb_NonHospitalPatient on a.PatientRegistrationId equals b.NonPatientId
                           join c in _context.Tb_SonographyBill_Items on a.SonographyBillId equals c.SonographyBillId
                           join d in _context.Tb_SonographyData on c.SonographyDataId equals d.SonographyDataId
                           where a.SonographyBillId == id
@@ -161,14 +150,66 @@ namespace Cura.HMS.Controllers
                               Item = d.SonographyDataName,
                               BillNo = a.BillNo,
                               BillDate = a.BillDate,
-                              Quantity = c.Quantity,
                               Amount = ((decimal)c.Amount).ToString("N"),
                               ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
                               DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
                               ReturnAmount = a.ReturnAmount.ToString(),
-                              DueAmount = ((decimal)c.DueAmount).ToString("N")
+                              DueAmount = ((decimal)c.DueAmount).ToString("N"),
+                              Quantity = c.Quantity
+
                           }).ToList();
 
+
+            }
+            else
+            {
+                var hospitalVisit = (from a in _context.Tb_HospitalVisit
+                                     join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                                     where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
+                                     select (new HospitalVisitModel
+                                     {
+                                         TokenNo = Convert.ToInt32(a.TokenNo),
+                                         Department = a.Department,
+                                         Id = a.Id,
+                                         Doctor = a.Doctor,
+                                         PatientName = b.Name,
+                                         PatientRegistrationId = b.PatientRegistrationId,
+                                         Date = a.Date,
+                                         CardNo = b.CardNo
+                                     })).FirstOrDefault();
+
+                var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
+
+                summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
+                summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+                summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
+                summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
+                summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
+                summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
+                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+
+                 result = (from a in _context.Tb_SonographyBill
+                              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                              join c in _context.Tb_SonographyBill_Items on a.SonographyBillId equals c.SonographyBillId
+                              join d in _context.Tb_SonographyData on c.SonographyDataId equals d.SonographyDataId
+                              where a.SonographyBillId == id
+                              select new EchoBIllItemModel()
+                              {
+                                  EchoDataId = c.SonographyDataId,
+                                  EchoBillItemId = c.SonographyBillItemId,
+                                  EchoBillId = a.SonographyBillId,
+                                  PatientName = b.Name,
+                                  Item = d.SonographyDataName,
+                                  BillNo = a.BillNo,
+                                  BillDate = a.BillDate,
+                                  Quantity = c.Quantity,
+                                  Amount = ((decimal)c.Amount).ToString("N"),
+                                  ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
+                                  DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
+                                  ReturnAmount = a.ReturnAmount.ToString(),
+                                  DueAmount = ((decimal)c.DueAmount).ToString("N")
+                              }).ToList();
+            }
             var ReturnItemTotalAmount = _context.Tb_PharmacySaleReturnDetails.Where(x => x.BillNo == patientDetails.BillNo).ToList();
 
             decimal? totalamount = 0;
@@ -179,14 +220,15 @@ namespace Cura.HMS.Controllers
             }
 
             summaryAll.ReturnItemTotalAmount = "00.00";
-            summaryAll.CreatedBy = createdBy;
+            summaryAll.CreatedBy = (from u in _context.Users where u.Id == patientDetails.UserId select u.UserName).FirstOrDefault() ?? "";
+            summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
             summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
             summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
             summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
             summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
-
+            summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N");
             summaryAll.EchoBIllItemModel = result;
-            return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
+            return Json(summaryAll);
             //return View(summaryAll);
         }
 
@@ -626,11 +668,11 @@ namespace Cura.HMS.Controllers
             var count = 0;
             var userParam = new Dictionary<string, string>();
             userParam.Add("@id", id?.ToString());
-            userParam.Add("@fromDates", frmDate.ToString("MM/dd/yyyy"));
-            userParam.Add("@toDates", toDate.ToString("MM/dd/yyyy"));
-            userParam.Add("@pageindex", dtParameters.Start.ToString());
-            userParam.Add("@pagesize", dtParameters.Length.ToString());
-            userParam.Add("@search", dtParameters.Search.Value.ToString());
+            userParam.Add("@fromDates", frmDate.ToString("yyyy-MM-dd"));
+            userParam.Add("@toDates", toDate.ToString("yyyy-MM-dd"));
+            //userParam.Add("@pageindex", dtParameters.Start.ToString());
+            //userParam.Add("@pagesize", dtParameters.Length.ToString());
+            userParam.Add("@search", dtParameters.Search.Value.ToString());//
             userParam.Add("@userId", loginUserId.ToString());
             try
             {
@@ -640,11 +682,11 @@ namespace Cura.HMS.Controllers
                     if (multiResult is GridReader multiResultReader)
                     {
                         result = multiResultReader.Read<SonographyBillItem>().ToList();
-                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                       // count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
                     }
                 });
-                var filteredResultsCount = result.Count();
-                var totalResultsCount = result.Count();
+                //var filteredResultsCount = result.Count();
+                //var totalResultsCount = result.Count();
                 return Json(new
                 {
                     draw = dtParameters.Draw,
@@ -673,14 +715,42 @@ namespace Cura.HMS.Controllers
                           }).ToList();
             ViewBag.EchoList = result;
             ViewBag.EchoListName = _context.Tb_SonographyDataList.ToList();
-            var dept = (from m in _context.Tb_DepartmentConfigure
-                        select new Departments
-                        {
-                            DeptId = m.IdNumber,
-                            DeptName = m.Department
-                        }).ToList();
-            ViewBag.Department = dept;
+            //var dept = (from m in _context.Tb_DepartmentConfigure
+            //            select new Departments
+            //            {
+            //                DeptId = m.IdNumber,
+            //                DeptName = m.Department
+            //            }).ToList();
+            //ViewBag.Department = dept;
             ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
+
+
+            int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+            ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "general").OrderBy(x => x.DataListItem).ToList();
+
+
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+            // Retrieve department items from the database based on the departmentID
+            var departmentItems = (from dl in _context.Tb_DataListItem
+                                   join cbd in _context.Tb_ConsultancyBillDataList
+                                   on dl.DataListItemId equals cbd.DepartmentId
+                                   where dl.DataListId == departmentID
+                                   orderby dl.DataListItem
+                                   select new Tb_DataListItem
+                                   {
+                                       DataListItemId = dl.DataListItemId,
+                                       DataListItem = dl.DataListItem,
+
+                                   }).Distinct().ToList();
+
+
+            // Store the department items in the ViewBag.Department property
+            ViewBag.Department = departmentItems;
+
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.HospitalNames = hospitalNames;
             return View();
         }
         public JsonResult GetValues(string id, int Billid)
@@ -845,15 +915,41 @@ namespace Cura.HMS.Controllers
             {
 
                 var loginUserId = GetCurrentUserId(_userManager);
+
+               
+
                 if (echoBillModel != null)
                 {
                     var obj = new Tb_SonographyBill();
                     if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
                     {
-                        echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+                        if (echoBillModel.NonHospiatalPatient)
+                        {
+                            Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
+                            nonHospitalPatient.UHID = echoBillModel.CardNo;
+                            nonHospitalPatient.Name = echoBillModel.PatientName;
+                            nonHospitalPatient.Sex = echoBillModel.Sex;
+                            nonHospitalPatient.Age = echoBillModel.Age;
+                            nonHospitalPatient.Date = DateTime.Now;
+                            nonHospitalPatient.Doctor = echoBillModel.Doctor;
+                            nonHospitalPatient.ContactNumber = echoBillModel.PhoneNumber;
+                            _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+                            _context.SaveChanges();
+                            echoBillModel.PatientRegistrationId = nonHospitalPatient.NonPatientId;
 
+                        }
                         obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                        if (echoBillModel.NonHospiatalPatient)
+                        {
+                            obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                            obj.DepartmentId = echoBillModel.DepartmentId;
+                        }
+                        else
+                        {
+                            obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                            obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+                        }
+
                         obj.BillDate = DateTime.Now;
                         obj.BillNo = "";
                         obj.DueAmount = echoBillModel.DueAmount;
@@ -862,10 +958,16 @@ namespace Cura.HMS.Controllers
                         obj.GrandTotalAmount = echoBillModel.GrandTotal;
                         obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
                         obj.UserId = loginUserId;
-                        obj.EditedUserId = loginUserId;
+                        //obj.EditedUserId = loginUserId;
                         obj.ReceivedAmount = echoBillModel.ReceivedAmount;
                         obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.cardNo = echoBillModel.CardNo;
+                        if (echoBillModel.ReceivedAmount > 0)
+                        {
+                            obj.SettledBy = loginUserId;
+                        }
                         obj.Tb_SonographyBill_Items = new List<Tb_SonographyBill_Items>();
+
                         var item = (from m in echoBillModel.XrayBillItems
                                     select new Tb_SonographyBill_Items
                                     {
@@ -877,7 +979,8 @@ namespace Cura.HMS.Controllers
                                         Quantity = m.Quantity,
                                         CreatedDate = DateTime.Now
                                     }).ToList();
-                        obj.DepartmentId = echoBillModel.DepartmentId;
+
+                       // obj.DepartmentId = echoBillModel.DepartmentId;
                         obj.Tb_SonographyBill_Items.AddRange(item);
                         _context.Tb_SonographyBill.Add(obj);
                       
@@ -885,21 +988,21 @@ namespace Cura.HMS.Controllers
                     else
                     {
                         obj = _context.Tb_SonographyBill.FirstOrDefault(e => e.SonographyBillId == echoBillModel.XrayBillId);
-                        if (obj == null)
-                        {
-                            return Json(new { Success = false, Message = "Sonography Bill not found" });
-                        }
+                      
                         obj.DueAmount = echoBillModel.DueAmount;
                         obj.TotalAmount = echoBillModel.TotalAmount;
                         obj.DiscountAmount = echoBillModel.DiscountAmount;
                         obj.GrandTotalAmount = echoBillModel.GrandTotal;
                         obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                        obj.UserId = loginUserId;
+                        //obj.UserId = loginUserId;
                         obj.EditedUserId = loginUserId;
                         obj.ReceivedAmount = echoBillModel.ReceivedAmount;
                         obj.PaymentMode = echoBillModel.PaymentMode;
-                     
-
+                        obj.cardNo = echoBillModel.CardNo;
+                        if (echoBillModel.ReceivedAmount > 0)
+                        {
+                            obj.SettledBy = loginUserId;
+                        }
                         // Remove existing Sonography bill items
                         var existingItems = _context.Tb_SonographyBill_Items
                             .Where(e => e.SonographyBillId == echoBillModel.XrayBillId)
@@ -927,25 +1030,25 @@ namespace Cura.HMS.Controllers
                     obj.BillNo = "SN-" + obj.SonographyBillId;
                     _context.SaveChanges();
 
-                    var objAdv = new Tb_AdvanceSummary
+                    if (!echoBillModel.NonHospiatalPatient)
                     {
-                        PatientRegistrationId = echoBillModel.PatientRegistrationId,
-                        AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount,
-                        PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount,
-                        CreatedDate = DateTime.Now,
-                        CreatedBy = loginUserId
-                    };
-                    _context.Tb_AdvanceSummary.Add(objAdv);
-                    _context.SaveChanges();
 
-                    var patientreg = _context.Tb_PatientRegistration
-                        .FirstOrDefault(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId);
-                    if (patientreg != null)
-                    {
+                        var objAdv = new Tb_AdvanceSummary();
+                        objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                        objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
+                        objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
+                        objAdv.CreatedDate = DateTime.Now;
+                        objAdv.CreatedBy = loginUserId;
+                        _context.Tb_AdvanceSummary.Add(objAdv);
+                        _context.SaveChanges();
+
+
+                        var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
                         patientreg.InPatient = echoBillModel.InPatient;
                         _context.Tb_PatientRegistration.Update(patientreg);
                         _context.SaveChanges();
                     }
+
 
                     return Json(new { SonographyBillId = obj.SonographyBillId, Message = "Records Successfully saved!!" });
                 }
@@ -1337,29 +1440,57 @@ namespace Cura.HMS.Controllers
                    grandTotalAmount = e.GrandTotalAmount,
                    receivedAmount = e.ReceivedAmount,
                    paymentMode = e.PaymentMode,
-                   dueAmount = e.DueAmount
-
+                   dueAmount = e.DueAmount,
+                   cardNo=e.cardNo,
                }
             ).FirstOrDefault();
-            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
-               new
-               {
-                   name = e.Name,
-                   companyName = e.CompanyName,
-                   cardNo = e.CardNo,
-                   age = e.Age,
-                   sex = e.Sex,
-                   address = e.Address,
-                   company = e.CompanyName,
-                   policyNumber = e.PolicyNumber,
-                   advanceAmount = e.AdvanceAmountBalance,
-                   inPatient = e.InPatient,
-                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
-                   e.PatientRegistrationId
+            object patientRegistration = null;
+            patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+             new
+             {
+                 name = e.Name,
+                 companyName = e.CompanyName,
+                 cardNo = e.CardNo,
+                 age = e.Age,
+                 sex = e.Sex,
+                 address = e.Address,
+                 company = e.CompanyName,
+                 policyNumber = e.PolicyNumber,
+                 advanceAmount = e.AdvanceAmountBalance,
+                 inPatient = e.InPatient,
+                 patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                 e.PatientRegistrationId,
+                 contactNo = e.ContactNumber,
+
+             }
+          ).FirstOrDefault(e => e.PatientRegistrationId == sonographyBillData.PatientRegistrationId);
+            if (sonographyBillData.cardNo.StartsWith("NHP"))
+            {
+                patientRegistration = _context.Tb_NonHospitalPatient.Select(e =>
+                              new
+                              {
+                                  name = e.Name,
+                                  companyName = "",
+                                  cardNo = e.UHID,
+                                  age = e.Age,
+                                  sex = e.Sex,
+                                  address = "",
+                                  policyNumber = "",
+                                  company = "",
+                                  advanceAmount = (decimal?)0,
+                                  inPatient = true,
+                                  patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                                  PatientRegistrationId = (long)e.NonPatientId,
+                                  contactNo = e.ContactNumber
+
+                              }
+                           ).FirstOrDefault(e => e.PatientRegistrationId == sonographyBillData.PatientRegistrationId);
+
+            }
 
 
-               }
-            ).FirstOrDefault(e => e.PatientRegistrationId == sonographyBillData.PatientRegistrationId);
+
+
             var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == sonographyBillData.HospitalVisitId);
 
             var sonographyBillDataList = _context.Tb_SonographyBill_Items

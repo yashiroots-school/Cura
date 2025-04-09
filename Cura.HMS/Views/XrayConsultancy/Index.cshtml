@@ -117,10 +117,11 @@
 
             $.ajax({
                 url: "/XrayConsultancy/SearchRecored",
-                data: { fromDate: $('#fromDate').val(), Todate: $('#toDate').val() },
+                data: { fromDate: $('#fromDate').val(), Todate: $('#toDate').val(), ReportType: "Xray" },
                 type: "POST",
                 dataType: "json",
                 success: function (data) {
+                    console.log(data)
                     if (data != null) {
                         r = 0;
                         $('#tbodyXrayConReport').html('');
@@ -147,6 +148,7 @@
                 },
                 error: function (errormessage) {
                     alert(errormessage);
+                    console.log(errormessage)
                 }
             });
         }

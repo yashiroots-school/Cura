@@ -50,7 +50,7 @@ namespace CuraHMS.Data.Models.DTO
         public string UserName { get; set; }
         public string dept { get; set; }
         public string AmountInWords { get; set; }
-        //public string CreatedBy { get; set; }
+        public string UHID { get; set; } = string.Empty;
         public string TotalAmountString
         {
             get

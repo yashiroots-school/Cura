@@ -1,12 +1,12 @@
-﻿
+﻿@using CuraHMS.Data.Models.Tables
+@model List<Tb_PatientRegistration>
 @{
     ViewData["Title"] = "GetToken";
-    //Layout = "~/Views/Shared/_Layout.cshtml";
-
     var url = (!string.IsNullOrWhiteSpace(ViewBag.Mode) && Convert.ToString(ViewBag.Mode).Equals("bed"))
         ? "/HospitalVisit/PatientDetailsGrid?mode=bed" : "/HospitalVisit/PatientDetailsGrid";
-
+    int serialNumber = 1;
 }
+
 <div class="border">
     <div class="container">
         <div class="row">
@@ -27,71 +27,140 @@
                             <th>Age</th>
                             <th>Aadhaar Number</th>
                             <th>Patient Type</th>
-                            <th>Patient Category</th>
+                            @* <th>Patient Category</th> *@
                             <th>Company</th>
-                            <th>Insurance Provider</th>
+                           @*  <th>Insurance Provider</th> *@
                             <th>PolicyNumber</th>
                             <th>AdvAmount</th>
                         </tr>
                     </thead>
-
+                    <tbody>
+                        @foreach (var patient in Model)
+                        {
+                            <tr>
+                                <td>@serialNumber</td>
+                                <td>@patient.Name</td>
+                                <td>@patient.Surname</td>
+                                <td>@patient.Title</td>
+                                <td>@patient.CareOf</td>
+                                <td>@patient.CardNo</td>
+                                <td>@patient.Address</td>
+                                <td>@patient.ContactNumber</td>
+                                <td>@patient.Sex</td>
+                                <td>@patient.Age</td>
+                                <td>@patient.AadhaarNumber</td>
+                                <td>@patient.PatientType</td>
+                                @* <td>@patient.Pat</td> *@
+                                <td>@patient.CompanyName</td>
+                                @* <td>@patient.CompanyName</td> *@
+                                <td>@patient.PolicyNumber</td>
+                                <td>@(patient.AdvanceAmountBalance.HasValue ? patient.AdvanceAmountBalance.Value.ToString("N2") : "0.00")</td>
+                            </tr>
+                            serialNumber++;
+                        }
+                    </tbody>
                 </table>
-            </div><!-- col-msx-12  closed -->
+            </div>
         </div>
     </div>
 </div>
 
-@section Scripts{
+@section Scripts {
     <script type="text/javascript">
-        
-        $(".navbar").hide();
-        $(".sidebar").hide();
+        var url = "@url";
 
-
-        $(document).ready(function () {
-            bindDatatable();
-        });
-
-        function bindDatatable() {          
+        function bindDatatable() {
             $("#tblPatientReg").DataTable({
                 "processing": true,
                 "serverSide": true,
-                "filter": true,
                 "ajax": {
-                    "url": "@url",
+                    "url": url,
                     "type": "POST",
-                    "datatype": "json"
+                    "dataType": "json",
+                    "data": function(d) {
+                        return $.extend({}, d, {
+                            mode: "@ViewBag.Mode"
+                        });
+                    },
+                    "error": function(xhr, error, thrown) {
+                        console.error("AJAX error:", error);
+                        console.error("Response text:", xhr.responseText);
+                    }
                 },
                 "columns": [
-                    { "data": "patientRegistrationId", "name": "PatientRegistrationId", "autoWidth": true},
+                    { "data": "patientRegistrationId", "name": "PatientRegistrationId", "autoWidth": true },
                     { "data": "name", "name": "Name", "autoWidth": true },
                     { "data": "surname", "name": "Surname", "autoWidth": true },
                     { "data": "title", "name": "Title", "autoWidth": true },
                     { "data": "careOf", "name": "CareOf", "autoWidth": true },
-                    { "data": "cardNo", "name": "UHID", "autoWidth": true },
-                    { "data": "address", "name": "address", "autoWidth": true },
-                    { "data": "contactNumber", "name": "contactNumber", "autoWidth": true },
+                    { "data": "cardNo", "name": "CardNo", "autoWidth": true },
+                    { "data": "address", "name": "Address", "autoWidth": true },
+                    { "data": "contactNumber", "name": "ContactNumber", "autoWidth": true },
                     { "data": "sex", "name": "Sex", "autoWidth": true },
                     { "data": "age", "name": "Age", "autoWidth": true },
                     { "data": "aadhaarNumber", "name": "AadhaarNumber", "autoWidth": true, "visible": false },
-                    { "data": "patientType", "name": "PatientType", "autoWidth": true, "visible": true },
-                    { "data": "patientCategory", "name": "PatientCategory", "autoWidth": true, "visible": true },
-                    { "data": "company", "name": "Company", "autoWidth": true, "visible": true },
-                    { "data": "insuranceProvider", "name": "InsuranceProvider", "autoWidth": true, "visible": true },
-                    { "data": "policyNumber", "name": "PolicyNumber", "autoWidth": true, "visible": true },
-                    { "data": "advAmount", "name": "AdvAmount", "autoWidth": true, "visible": true },
-
+                    { "data": "patientType", "name": "PatientType", "autoWidth": true },
+                    { "data": "patientCategory", "name": "PatientCategory", "autoWidth": true },
+                    { "data": "company", "name": "Company", "autoWidth": true },
+                    { "data": "insuranceProvider", "name": "InsuranceProvider", "autoWidth": true },
+                    { "data": "policyNumber", "name": "PolicyNumber", "autoWidth": true },
+                    { "data": "advAmount", "name": "AdvAmount", "autoWidth": true }
                 ],
-                createdRow: function (row, data, dataIndex) {                 
-                    // Set the data-status attribute, and add a class
+                "createdRow": function(row, data, dataIndex) {
                     $(row).addClass('test1');
                 }
             });
         }
-    </script>
-    <script src="~/Script/Master/PatientDetails.js">
-        
+
+        $('#tblPatientReg tbody').on('click', 'tr', function () {
+            var $row = $(this).closest("tr");
+            
+                var bedCode = $row.find("td:nth-child(7)").text();
+                var BedNo = $row.find("td:nth-child(6)").text();
+                var roomType = $row.find("td:nth-child(1)").text();
+                var roomNo = $row.find("td:nth-child(4)").text();
+                var bedId = $row.find("td.hdnId").text();
+                var building = $row.find(".hdnBuilding").text();
+                var building = $row.find("td:nth-child(2)").text()
+
+                if (window.opener != null && !window.opener.closed) {
+                    window.opener.document.getElementById("selectBed").value = bedCode;
+                    window.opener.document.getElementById("BedNo").value = BedNo;
+                    window.opener.document.getElementById("RoomType").value = roomType;
+                    window.opener.document.getElementById("RoomNo").value = roomNo;
+                    window.opener.document.getElementById("hdnBedId").value = bedId;
+
+                    if (window.opener.document.getElementById("BuildingName") != null) {
+                        window.opener.document.getElementById("BuildingName").value = building;
+                    }
+
+                    if (window.opener.document.getElementById("txtNewAdmittedOn") != null) {
+                        var date = new Date();
+                        var hours = date.getHours();
+                        var ampm = "AM";
+                        if (hours > 12) {
+                            hours = hours - 12
+                            ampm = "PM";
+                        }
+                        else if (hours == 12) {
+                            ampm = "PM";
+                        }
+
+                        var Str =
+                            ("00" + (date.getMonth() + 1)).slice(-2)
+                            + "/" + ("00" + date.getDate()).slice(-2)
+                            + "/" + date.getFullYear() + " "
+                            + ("00" + hours).slice(-2) + ":"
+                            + ("00" + date.getMinutes()).slice(-2)
+                            + ":" + ("00" + date.getSeconds()).slice(-2)
+                            + " " + ampm;
+
+                        window.opener.document.getElementById("txtNewAdmittedOn").value = Str;
+                    }
+               
+                window.close();
+            }
+        });
+
     </script>
 }
-
-

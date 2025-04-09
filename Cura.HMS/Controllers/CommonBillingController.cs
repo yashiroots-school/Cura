@@ -167,7 +167,13 @@ namespace Cura.HMS.Controllers
                                 {"isAdvanceAmount", postData.isAdvanceCheck?.ToString() },
                                 {"advanceAmount", postData.advanceAmount?.ToString() },
                                 {"userid", loginUserId.ToString() },
-                                {"paymentMode", postData.paymentMode == 0 ? "Cash" : "Online" },
+                                {"paymentMode", postData.paymentMode.ToString()},
+                                {"TransactionNo", postData.TransactionNo.ToString()},
+                                {"BankName", postData.BankName.ToString() },
+                               {"PayeeName", postData.PayeeName.ToString() },
+                               {"TransactionDate", postData.TransactionDate.ToString() },
+                               {"TransactionAmount", postData.TransactionAmount?.ToString() ?? "0"  },
+
                             },
                                 "udtCommonBilling", "@udtBillingData", postData.billItem).FirstOrDefault();
 
@@ -179,13 +185,19 @@ namespace Cura.HMS.Controllers
             }
         }
 
-        public async Task<IActionResult> Edititems(Int64 Id)
+        public async Task<IActionResult> Edititems(Int64 Id, string CardNo)
         {
             ViewBag.IsTopMenu = "false";
             var spRepo = _uow.GetSpRepository<CommonBillDataDTO>();
             var result = new CommonBillDataDTO();
             var userParam = new Dictionary<string, string>();
             userParam.Add("@patientRegistrationId", Id.ToString());
+            userParam.Add("@CardNo", CardNo.Replace("/", "//"));
+            // var userParam = new Dictionary<string, string>
+            //{
+            //    { "@patientRegistrationId", Id.ToString() },
+            //    { "@CardNo", CardNo.ToString() }
+            //};
             spRepo.GetMultiResultSetData("SP_GetCommonBilingPatientWithVisit",
              userParam,
              (multiResulset) =>
@@ -202,13 +214,18 @@ namespace Cura.HMS.Controllers
             return View(result);
         }
 
-        public IActionResult GetCommonBillingItems(Int64 Id, long visitId = 0, long billType = 0)
+        public IActionResult GetCommonBillingItems(Int64 Id, string cardNo, long visitId = 0, long billType = 0)
         {
             ViewBag.role = User.FindFirst(ClaimTypes.Role).Value; ;
             var spRepo = _uow.GetSpRepository<CommonBillDataEdit>();
             var result = spRepo.ExecuteProcedure("SP_GetCommonBilingDataItemsByPatient", new Dictionary<string, string>
-            { { "patientRegistrationId", Id.ToString() }, {"visitId", visitId.ToString() }, {"billType", billType.ToString() } }).ToList();
-
+            { { "patientRegistrationId", Id.ToString() }, {"visitId", visitId.ToString() }, {"billType", billType.ToString() },{"cardNo", cardNo.ToString() } }).ToList();
+            if (result.Count > 0)
+            {
+                result[0].PatientId = Id;
+            }
+            var paymentmode=_context.Tb_DataList.Where(x=>x.DataListName== "PaymentMode").Select(x=>x.DataListId).FirstOrDefault();
+            ViewBag.PaymentMode=_context.Tb_DataListItem.Where(x=>x.DataListId==paymentmode).ToList();
             return PartialView("_BillDetailsList", result);
         }
         public JsonResult CancelBill(string name, string billid)
@@ -219,6 +236,7 @@ namespace Cura.HMS.Controllers
 
             return Json("Bill Canceled Sucessfully");
         }
+
 
         public JsonResult SaveFinalSettelment(int HospitalVistId, double Amt, int Dis, int Id)
         {
@@ -1516,6 +1534,18 @@ namespace Cura.HMS.Controllers
                     orderCriteria = "Id";
                     orderAscendingDirection = true;
                 }
+                string aayshman = string.Empty;
+                if (dtParameters.bAayushman != null)
+                {
+                    if (dtParameters.bAayushman == true)
+                        aayshman = "1";
+                    else
+                        aayshman = "0";
+                }
+                else
+                {
+                    aayshman = "0";
+                }
 
                 var currentPage = (dtParameters.Start / dtParameters.Length) + 1;
                 var spRepo = _uow.GetSpRepository<CommonBillListModel>();
@@ -1524,13 +1554,16 @@ namespace Cura.HMS.Controllers
                     {"CurrentPageNo",  currentPage.ToString()},
                     {"PageSize", dtParameters.Length.ToString() },
                     {"Search", searchBy },
+                    {"SearchType", "0" },
+
                     {"sortType", orderAscendingDirection ? "1" : "0" },
                     {"SortColumn", "" },
-                    {"startDate", dtParameters.startDate != null? dtParameters.startDate.ToString():null},
-                    {"endDate", dtParameters.endDate != null? dtParameters.endDate.ToString():null},
+                    {"startDate", dtParameters.startDate != null? dtParameters.startDate?.ToString("MM/dd/yyyy"):null},
+                    {"endDate", dtParameters.endDate != null? dtParameters.endDate?.ToString("MM/dd/yyyy"):null},
                     {"departId", dtParameters.Deptid != null? dtParameters.Deptid.ToString():null},
                     {"patientType", dtParameters.patientType != null? dtParameters.patientType.ToString():null},
-                    {"categoryId", dtParameters.categoryId != null? dtParameters.categoryId.ToString():null}
+                    {"categoryId", dtParameters.categoryId != null? dtParameters.categoryId.ToString():null},
+                    {"bAayushman", aayshman}
                 });
 
                 var totalResultsCount = output.Count() > 0 ? output.FirstOrDefault().TotalRowCount : 0;
@@ -1600,12 +1633,12 @@ namespace Cura.HMS.Controllers
             }
         }
 
-        public IActionResult PrintCommonBillReport(long PatientId)
+        public IActionResult PrintCommonBillReport(long PatientId,string cardNo)
         {
             var pateintRepo = _uow.GetSpRepository<CommonBillPatientWithBill>();
             var billRepo = _uow.GetSpRepository<CommonBillDataEdit>();
             var result = new CommonBillPatientWithBill();
-            var patient = pateintRepo.ExecuteProcedure("SP_GetCommonBilingPatientInfo", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() } }).FirstOrDefault();
+            var patient = pateintRepo.ExecuteProcedure("SP_GetCommonBilingPatientInfo", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() }, { "cardNo", cardNo.ToString() } }).FirstOrDefault();
             if (patient != null)
             {
                 result.CardNo = patient.CardNo;
@@ -1618,7 +1651,36 @@ namespace Cura.HMS.Controllers
                 result.State = patient.State;
                 result.Country = patient.Country;
 
-                var report = billRepo.ExecuteProcedure("SP_GetCommonBilingReport", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() } }).ToList();
+                var report = billRepo.ExecuteProcedure("SP_GetCommonBilingReport", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() }, { "cardNo", cardNo.ToString() } }).ToList();
+                if (report.Count > 0)
+                {
+                    result.CommonBillDataEdit = report;
+                }
+                return new Rotativa.AspNetCore.ViewAsPdf("PrintCommonBill", result);
+            }
+            return new Rotativa.AspNetCore.ViewAsPdf("PrintCommonBill", new CommonBillPatientWithBill());
+        }
+
+        public IActionResult PrintCommonBillReportAll(long PatientId, List<string> billIds,string cardNo)
+        {
+            var pateintRepo = _uow.GetSpRepository<CommonBillPatientWithBill>();
+            var billRepo = _uow.GetSpRepository<CommonBillDataEdit>();
+            var result = new CommonBillPatientWithBill();
+            var patient = pateintRepo.ExecuteProcedure("SP_GetCommonBilingPatientInfo", new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() }, { "cardNo", cardNo.ToString() } }).FirstOrDefault();
+            if (patient != null)
+            {
+                result.CardNo = patient.CardNo;
+                result.Name = patient.Name;
+                result.ContactNumber = patient.ContactNumber;
+                result.PatientType = patient.PatientType;
+                result.Address = patient.Address;
+                result.City = patient.City;
+                result.Village = patient.Village;
+                result.State = patient.State;
+                result.Country = patient.Country;
+
+                var report = billRepo.ExecuteProcedure("GetPatientBillingSummaryPrintAll",
+                    new Dictionary<string, string> { { "patientRegistrationId", PatientId.ToString() }, { "InvoiceNo", String.Join(",", billIds) }, { "cardNo", cardNo.ToString() } }).ToList();
                 if (report.Count > 0)
                 {
                     result.CommonBillDataEdit = report;

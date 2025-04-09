@@ -104,8 +104,8 @@
                             <th style="text-align:center;">Gross</th>
                             <th style="text-align:center;">Discount Amount</th>
                             <th style="text-align:center;">IGST</th>
-                            <th style="text-align:center;">CGST</th>
-                            <th style="text-align:center;">SGST</th>
+                            @*<th style="text-align:center;">CGST</th>
+                            <th style="text-align:center;">SGST</th>*@
                             <th style="text-align:center;">Total</th>
                         </tr>
                     </thead>
@@ -130,8 +130,8 @@
                                     <td style="padding-left:10px;">@data.Gross</td>
                                     <td style="padding-left:10px;">@data.DiscountAmount</td>
                                     <td style="padding-left:10px;">@data.GST</td>
-                                    <td style="padding-left:10px;">@data.CGST</td>
-                                    <td style="padding-left:10px;">@data.SGST</td>
+                                    @*<td style="padding-left:10px;">@data.CGST</td>
+                                    <td style="padding-left:10px;">@data.SGST</td>*@
                                     <td style="padding-left:10px;">@data.TotalAmount</td>
                                 </tr>
 
@@ -148,9 +148,10 @@
                                 <td>Total</td>
                                 <td>@totalGross</td>
                                 <td>@totalDisAmt</td>
-                                <td>@totalGST</td>
-                                <td>@totalCGST</td>
-                                <td>@totalSGST</td>
+                                @*<td>@totalGST</td>*@
+                                @*<td>@totalCGST</td>
+                                <td>@totalSGST</td>*@
+                                <td></td>
                                 <td>@totalAmt</td>
                             </tr>
                         }

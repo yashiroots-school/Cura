@@ -239,7 +239,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group" style="display:none;">
                                     <label>Contact Person Name</label>
                                     <input type="text" name="Name" id="txtContactPerson" tabindex="-1" placeholder="" class="form-control">
                                 </div>
@@ -250,7 +250,7 @@
                             </div>
 
                             <div class="col-md-6 col-sm-6">
-                                <div class="form-group">
+                                <div class="form-group" style="display:none;">
                                     <label>Religion</label>
                                     @*<input type="text" name="Religion" id="Religion" placeholder="" value="" class="form-control">*@
                                     <select class="form-control" tabindex="-1" name="Religion" id="Religion">
@@ -296,7 +296,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group" style="display:none;">
                                     <label>Profession</label>
                                     <input type="text" name="date" id="txtProfession" tabindex="-1" placeholder="" class="form-control">
                                 </div>
@@ -328,18 +328,22 @@
                                         </div>*@
                                 </div>
                                 <div class="form-group">
+                                    <label>Address</label><label style="color:red">*</label>
+                                    <input type="text" name="" id="Address" placeholder="" class="form-control" style="height: 50px;">
+                                </div>
+                                <div class="form-group" style="display:none;">
                                     <label>Alternative Number</label>
                                     <input type="number" class="form-control" tabindex="-1" id="Numb">
                                 </div>
 
-                                <div class="form-group">
+                                <div class="form-group" style="display:none;">
                                     <label>Email Id</label>
                                     <input type="text" name="" id="txtEmail" tabindex="-1" placeholder="" class="form-control">
                                 </div>
 
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row" style="display:none;">
                             <div class="col-md-12 col-sm-12">
                                 <h5 class="title-of-h5">Address Details</h5>
                             </div>
@@ -389,10 +393,10 @@
                                         </i>
                                     </div>
                                 </div>
-                                <div class="form-group">
+                               @*  <div class="form-group">
                                     <label>Address</label><label style="color:red">*</label>
                                     <input type="text" name="" id="Address" placeholder="" class="form-control" style="height: 50px;">
-                                </div>
+                                </div> *@
 
                             </div>
 
@@ -442,20 +446,23 @@
                                         </i>
                                     </div>
                                 </div>
-                                <!-- <div class="form-group">
-                                    <label>Pincode</label>
-                                    <div class="form-group registrartinnotext">
-                                        <select class="form-control">
-                                            <option value="">Select</option>
-                                            <option value="">600001</option>
-                                            <option value="">600002</option>
-                                            <option value="">600003</option>
+                                <div class="form-group">
+                                    <label>Reason</label>
+                                    <div class="registrartinnotext">
+                                        <select tabindex="-1" class="villagebox form-control" id="Reason">
+                                            <option value="">--Select Reason--</option>
+                                            @foreach (var item in ViewBag.Reason as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                            {
+                                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                                            }
                                         </select>
+                                        <i class="fas fa-plus pointer" data-toggle="modal" data-target="#statename" data-dismiss="modal">
+                                        </i>
                                     </div>
-                                </div> -->
+                                </div>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row" style="display:none;">
                             <div class="col-md-12 col-sm-12">
                                 <h5 class="title-of-h5">Officials Details and Document</h5>
                             </div>
@@ -592,8 +599,13 @@
         <button class="btn btn-new" id="SaveBtnId" onclick="SaveDataCombinedForm();" type="button" data-dismiss="modal">Save</button>@*x-rnik*@
 
         <a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a>
-        <button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>
-        <button class="btn btn-new" type="button" id="btnTokenPrint1"> <a href="/Billing/PrintLastBillReport" target="_blank"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a></button>
+        @*<button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>*@
+        <button class="btn btn-new" type="button" onclick="GetDataToPrintTokenReport()" id="btnTokenPrintTP">Token Print</button>
+
+        @*<button class="btn btn-new" type="button" id="btnTokenPrint1"> <a href="/Billing/PrintLastBillReport" target="_blank"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></a></button>*@
+        <button class="btn btn-new" type="button" id="btnTokenPrint1" onclick="GetDataToPrintBillReport()"> <img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></button>
+        <a href="javascript:window.location.href=window.location.href"><button class="btn btn-new" type="button">Clear</button></a>
+
     </div>
 
     @*Model sectoin started*@
@@ -1077,6 +1089,213 @@
         </div>*@
 </div>
 
+@*xrnik -------------------------- print*@
+
+<div class="print" style="display:none">
+
+    <div class="search-items token-print-outer-div" style="padding-top: 170px;">
+   @*  <div class="search-items" style="padding-top: 50px;"> *@
+        <div class="container" style="display:none">
+            <div class="row">
+                <div class="col-md-4">
+                </div>
+                <div class="col-md-4">
+                    <h3 class="title-of-print">PUSHPA MISSION HOSPITAL & MATERNITY HOME</h3>
+                    <h4 class="title-of-print" style="text-transform:uppercase">dewas road ujjain,m.p.456016</h4>
+                    <h5 class="title-of-print" style="text-transform:uppercase">Reg.No.NH/2515/AUG-16</h5>
+                </div>
+                <div class="col-md-4">
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="container">
+                <div class="row" style="padding-top: 10px;">
+                    <div class="col-md-12" style="border:solid;border-radius:10px">
+                        <table>
+                            <tr>
+                                <th><h5>Visit Id: <span id="HV_Id"></span></h5></th>
+                                <th><h5>UHID: <span id="HV_CardNo"></span></h5></th>
+                                <th style="text-align:right;"><h5>Date: <span id="HV_Date"></span></h5></th>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <h5><span id="HV_GenerateTokenDoctor"></span></h5>
+                                </th>
+
+
+                                <th id="HV_PatientName"><h5>Name: </h5></th>
+                            </tr>
+
+                            <tr>
+                                @*<th><h5>Religion : @Model.Religion</h5></th>*@
+                                <th><h5>Sex: <span id="HV_Sex"></span></h5></th>
+                                <th><h5>Age :<span id="HV_AgeYMD"></span></h5></th>
+                                <th><h5>Guardian : <span id="HV_Title_CareOf"></span> </h5></th>
+                            </tr>
+
+                            <tr>
+                                <th colspan="2"><h5>Address: <span id="HV_Address"></span></h5></th>
+                                <th><h5>Contact No :  <span id="HV_ContactNo"></span></h5></th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align:left;"><h5>Department : <span id="HV_Department"></span></h5></th>
+                                <th></th>
+                                <th style="text-align:right;"><h5>Doctor Name:<span id="HV_Doctor"></span> </h5></th>
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div style="border-left: 2px solid #000;">
+                <div class="container" style="padding-top: 10px;">
+                    <div class="row" style="height:130px;">
+                        <h5><b>Complaints and Diagnosis</b></h5>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row" style="height:130px;">
+                        <h5><b>Investigation/Procedures Suggested</b></h5>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row" style="height:130px;">
+                        <h5><b>Prescription Suggested</b></h5>
+                    </div>
+                </div>
+                <div class="container mt-0">
+                    <div class="row mt-0">
+                        <h5 class="mt-0"><span style="float: right;">Signature & Stamp of the Doctor</span></h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="printBill" style="display:none">
+    <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="invoice-logo" style="text-align:center;padding:10px;">
+                    <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
+                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
+                    <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
+
+                </div>
+            </div>
+        </div>
+
+        <h4 style="text-align:center;"><b>Consultancy Receipt</b></h4>
+        <hr style="height:4px;border-color:gray;margin:0px" />
+
+        <div class="row p-0">
+            <div class="row p-0">
+                <div class="col-sm-6" style="float: left; width: 50%;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 25px;">
+                        Invoice No : <span id="BR_ConsultancyBillId"></span>
+                    </div>
+                </div>
+                <div class="col-sm-6" style="float: right; width: 50%;">
+                    <span class="date" style="text-align: right; padding: 3px 0px;">
+                        Visit Date : <span id="BR_BillDate"></span>@*@Model.BillDate.ToString("dd-MM-yyyy")*@
+                    </span>
+                </div>
+            </div>
+            <div class="row p-0">
+                <div class="col-sm-6" style="float: left; width: 50%;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 25px;">
+                        Patient Name :<span id="BR_Name"></span>
+                    </div>
+                </div>
+                <div class="col-sm-6" style="float: right; width: 50%;">
+                    <span class="date" style="text-align: right; padding:3px 0px;">
+                        Contact No : <span id="BR_ContactNumber"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="row p-0">
+                <div class="col-sm-6" style="float: left; width: 50%;">
+                    <span class="date" style="text-align: right;padding:3px 0px 3px 25px;">
+                        UHID :<span id="BR_CardNo"></span>
+                    </span>
+                </div>
+                <div class="col-sm-6" style="float: right; width: 50%;">
+                    <span class="date" style="text-align: right; padding: 3px 0px;">
+                        Doctor Name : <span id="BR_Doctor"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6" style="float: left; width: 50%;">
+                    <span class="date" style="text-align: right;padding:3px 0px 3px 25px;">
+                        Department :<span id="BR_Department"></span>
+                    </span>
+                </div>
+                <div class="col-sm-6" style="float: right; width: 50%;">
+
+                </div>
+            </div>
+
+        </div>
+        <hr style="height:4px;border-color:gray;margin:0px" />
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table style="font-size: 15px">
+                    <thead>
+                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                            <th style="width:50px;text-align:left;">#</th>
+                            <th style="width:150px;text-align:left;">Bill Type</th>
+                            <th style="width:100px;text-align:left;">Total</th>
+                            <th style="width:150px;text-align:left;">Amount Recieved</th>
+                            <th style="width:150px;text-align:left;">Return Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="width:50px;text-align:left;">1</td>
+                            <td style="width:150px;text-align:left;"> <span id="BR_ConsultancyDataName"></span> </tdstyle="width:50px;text-align:left;">
+                            <td style="width:100px;text-align:left;"><span id="BR_TotalAmount"></span> Rs.</td>
+                            <td style="width:150px;text-align:left;"><span id="BR_ReceivedAmount"></span> Rs.</td>
+                            <td style="width:150px;text-align:left;"><span id="BR_ReturnAmount"></span> Rs.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <hr style="height:4px;border-color:gray;margin:0px;" />
+        <table style="font-size: 15px;">
+            <tbody>
+
+                <tr>
+                    <td style="width:400px;text-align:left;"><b>Net Payable : <span id="BR_TotalAmountFooter"></span> </b></td>
+                    <td style="width:400px;text-align:left;"><b>Received Amount : <span id="BR_ReceivedAmountFooter"></span></b></td>
+                </tr>
+                <tr>
+                    <td style="width:400px;text-align:left;"><b>Settled By : <span id="BR_CreatedBy"></span></b></td>
+                    <td style="width:400px;text-align:left;"><b>"<label id="lblAmtInWords"><span id="BR_AmountInWords"></span></label>"</b></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+
+@*xrnik -------------------------- print*@
+
+
+
+
+
 
 @*<script>
         $(document).ready(function () {
@@ -1127,11 +1346,13 @@
         //ctl+ p  for token  print
         $(document).on('keydown', function (e) {
             if (e.ctrlKey && e.which === 80) {
+                debugger;
                 if ($('#PatientRegistrationId').val() == 0) {
                     alert('Data not saved yet. Please save and try again.');
                 }
                 else {
-                    btnTokenPrint();
+                    //btnTokenPrint();
+                    GetDataToPrintTokenReport();
                     e.preventDefault();
                 }
                 return false;
@@ -1145,12 +1366,179 @@
                     alert('Data not saved yet. Please save and try again.');
                 }
                 else {
-                    Print();
+                    //Print();
+                    GetDataToPrintBillReport();
                     e.preventDefault();
                 }
                 return false;
             }
         });
+
+        $("#ContNum").keyup(function () {
+            if ($(this).val().length == 10) {
+                $.ajax({
+                    url: "/PatientRegistration/GetStaffByContactNo",
+                    data: { ContactNo: $(this).val() },
+                    type: "GET",
+                    dataType: "json",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (result) {
+
+                        if (result != null) {
+                            ChangePatientType("STAFF(MPM)");
+                        }
+                    },
+                    error: function (errormessage) {
+                        alert(errormessage.responseText);
+                    }
+                });
+
+            }
+        });
+
+
+        function printDiv() {
+            var divToPrint = document.getElementsByClassName('print')[0];
+            var anotherWindow = window.open('', 'Print-Window');
+            anotherWindow.document.open();
+            var head = '<meta charset="utf-8">';
+            head += '<meta http-equiv="X-UA-Compatible" content="IE=edge">';
+            head += '<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">';
+            head += '<meta name="description" content="">';
+            head += '<meta name="author" content="">';
+            // head += '<title>Cura Sof - Print Report</title>';
+            head += '<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">';
+            head += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">';
+            head += '<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">';
+            head += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">';
+            head += '<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">';
+            anotherWindow.document.write('<html><head>' + head + '</head><body style="width: 80%; height: 90vh; overflow: hidden;  margin-left: 20px;" onload="window.print()">' + divToPrint.innerHTML + '</body></html>');
+            anotherWindow.document.close();
+            setTimeout(function () {
+                anotherWindow.close();
+            }, 10);
+        }
+
+
+        function GetDataToPrintTokenReport() {
+            if ($('#PatientRegistrationId').val() != 0) {
+                $.ajax({
+                    url: "/PatientRegistration/GetDataToPrintHospitalVisit",
+                    data: {
+                        Id: $('#PatientRegistrationId').val()
+                    },
+                    type: "GET",
+                    dataType: "json",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (hospitalVisit) {
+
+                        if (hospitalVisit != "") {
+                            $('#HV_Id').text(hospitalVisit.id);
+                            $('#HV_CardNo').text(hospitalVisit.cardNo);
+                            //$('#HV_Date').text(hospitalVisit.date);
+                            let billDate = hospitalVisit.date;
+                           if (billDate) {
+                                    let formattedDate = new Date(billDate).toLocaleString('en-GB', {
+                                        day: '2-digit', month: '2-digit', year: 'numeric',
+                                        hour: '2-digit', minute: '2-digit', second: '2-digit'
+                                    }).replace(/\//g, '-').replace(',', '').replace(':', ';');
+                                $('#HV_Date').text(formattedDate);
+                            }
+                            if (hospitalVisit.generateTokenDoctor == "" || hospitalVisit.generateTokenDoctor == undefined) {
+                                $('#HV_GenerateTokenDoctor').text("Inpatient");
+                            }
+                            else {
+                                $('#HV_GenerateTokenDoctor').text("Token No: " + hospitalVisit.generateTokenDoctor);
+                            }
+                            $('#HV_PatientName').html("<h5>Name: " + hospitalVisit.patientName + "</h5>");
+                            $('#HV_Sex').text(hospitalVisit.sex);
+                            $('#HV_AgeYMD').text(hospitalVisit.ageYMD);
+                            $('#HV_Title_CareOf').text(hospitalVisit.title_CareOf);
+                            $('#HV_Address').text(hospitalVisit.address);
+                            $('#HV_ContactNo').text(hospitalVisit.contactNo);
+                            $('#HV_Department').text(hospitalVisit.department);
+                            $('#HV_Doctor').text(hospitalVisit.doctor);
+                            printDiv();
+                        }
+                    },
+                    error: function (errormessage) {
+                        alert(errormessage.responseText);
+                    }
+                });
+            }
+            else {
+                alert('Data not saved yet. Please save and try again.');
+            }
+        }
+
+        function printBillReportDiv() {
+            var divToPrint = document.getElementsByClassName('printBill')[0];
+            var anotherWindow = window.open('', 'Print-Window');
+            anotherWindow.document.open();
+            var head = '<meta charset="utf-8">';
+            head += '<meta http-equiv="X-UA-Compatible" content="IE=edge">';
+            head += '<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">';
+            head += '<meta name="description" content="">';
+            head += '<meta name="author" content="">';
+            //head += '<title>Cura Sof - Print Report Summary</title>';
+            head += '<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">';
+            head += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">';
+            head += '<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">';
+            head += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">';
+            head += '<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">';
+            var styel = '<style> th, td { height: 30px;  text-align: center; }  ';
+            styel += ' body {  padding: 20px;  }  </style>';
+            anotherWindow.document.write('<html><head>' + head + styel + '</head><body style="width: 100%; height: 100vh; overflow: hidden;  margin-left: 20px;" onload="window.print()">' + divToPrint.innerHTML + '</body></html>');
+            anotherWindow.document.close();
+            setTimeout(function () {
+                anotherWindow.close();
+            }, 10);
+        }
+        function GetDataToPrintBillReport() {
+            if ($('#PatientRegistrationId').val() != 0) {
+                $.ajax({
+                    url: "/Billing/GetDataToPrintLastBillReport",
+                    type: "GET",
+                    dataType: "json",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (consultancyBillModel) {
+                        var d = String(consultancyBillModel.billDate);
+                        d = d.split('T')[0];
+                        if (d.includes("-")) {
+                            d = d.split('-')[2] + '/' + d.split('-')[1] + '/' + d.split('-')[0];
+                        }
+                        else if (d.includes("/")) {
+                            d = d.split('/')[2] + '/' + d.split('/')[1] + '/' + d.split('/')[0];
+                        }
+                        debugger;
+                        if (consultancyBillModel != "") {
+                            $('#BR_ConsultancyBillId').text(consultancyBillModel.consultancyBillId);
+                            $('#BR_BillDate').text(d);
+                            $('#BR_Name').text(consultancyBillModel.name);
+                            $('#BR_ContactNumber').text(consultancyBillModel.contactNumber);
+                            $('#BR_CardNo').text(consultancyBillModel.cardNo);
+                            $('#BR_Doctor').text(consultancyBillModel.doctor);
+                            $('#BR_Department').text(consultancyBillModel.department);
+                            $('#BR_ConsultancyDataName').text(consultancyBillModel.consultancyDataName);
+                            $('#BR_TotalAmount').text(consultancyBillModel.totalAmount);
+                            $('#BR_ReceivedAmount').text(consultancyBillModel.receivedAmount);
+                            $('#BR_TotalAmountFooter').text(consultancyBillModel.totalAmount);
+                            $('#BR_ReceivedAmountFooter').text(consultancyBillModel.receivedAmount);
+                            $('#BR_ReturnAmount').text(consultancyBillModel.returnAmount);
+                            $('#BR_CreatedBy').text(consultancyBillModel.createdBy);
+                            $('#BR_AmountInWords').text(consultancyBillModel.amountInWords);
+                            printBillReportDiv();
+                        }
+                    },
+                    error: function (errormessage) {
+                        alert(errormessage.responseText);
+                    }
+                });
+            }
+            else {
+                alert('Data not saved yet. Please save and try again.');
+            }
+        }
     </script>
 
     <script type="text/javascript">
@@ -1180,11 +1568,13 @@
         //    $('#company').hide();
         //    $('#policy').hide();
         //});
+
+
     // clien Enter Button to load data using keycode 13
-    $('html').keyup(function (e) {
-        if (e.keyCode == 13)
-            SaveDataCombinedForm();
-    });
+    // $('html').keyup(function (e) {
+    //     if (e.keyCode == 13)
+    //         SaveDataCombinedForm();
+    // });
 
         document.addEventListener('keydown', function (event) {
             if (event.ctrlKey && event.key === 's') {
@@ -1197,19 +1587,56 @@
 
     <script type="text/javascript">
         function NameTitleChange() {
+
             let radios = document.getElementsByName("Sex");
             radios[0].checked = false;
             radios[1].checked = false;
             radios[2].checked = false;
             if (document.getElementById("NameTitle").value == "80") {
                 radios[0].checked = true;
+                var patType = document.getElementById("PatientType");
+                for (var i = 0; i < patType.options.length; i++) {
+                    if (patType.options[i].text == "General") {
+                        $('#PatientType').val(patType.options[i].value).trigger('change');
+                        return;
+                    }
+                }
             }
             if (document.getElementById("NameTitle").value == "92" || document.getElementById("NameTitle").value == "93") {
                 radios[1].checked = true;
-            }
 
+                var patType = document.getElementById("PatientType");
+                for (var i = 0; i < patType.options.length; i++) {
+                    if (patType.options[i].text == "General") {
+                        $('#PatientType').val(patType.options[i].value).trigger('change');
+                        return;
+                    }
+                }
+            }
+            if (document.getElementById("NameTitle").value == "343" || document.getElementById("NameTitle").value == "344") {
+                radios[0].checked = true;
+                var patType = document.getElementById("PatientType");
+                for (var i = 0; i < patType.options.length; i++) {
+                    if (patType.options[i].text == "RELIGIOUS") {
+                        $('#PatientType').val(patType.options[i].value).trigger('change');
+                        return;
+                    }
+
+                }
+            }
             var sel = document.getElementById("NameTitle");
             var text = sel.options[sel.selectedIndex].text;
+        }
+
+        function ChangePatientType(title) {
+            var patType = document.getElementById("PatientType");
+            for (var i = 0; i < patType.options.length; i++) {
+                if (patType.options[i].text == title) {
+                    $('#PatientType').val(patType.options[i].value).trigger('change');
+                    return;
+                }
+
+            }
         }
     </script>
 

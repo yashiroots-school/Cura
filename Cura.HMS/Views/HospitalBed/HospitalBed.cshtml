@@ -68,7 +68,7 @@
                                 <td>@data.BuildingBlockName</td>
                                 <td>@data.FloorNo</td>
                                 <td>@data.RoomNo</td>
-                                <td>@data.RoomCode</td>
+                                <td >@data.RoomCode</td>
                                 <td>@data.BedNo</td>
                                 <td>@data.BedCode</td>
                                 <td class="hdnId" style="display:none">@data.Id</td>
@@ -201,7 +201,7 @@
                 var BedNo = $row.find("td:nth-child(6)").text();
                 var roomType = $row.find("td:nth-child(1)").text();
                 var roomNo = $row.find("td:nth-child(4)").text();
-                var bedId = $row.find(".hdnId").text();
+                var bedId = $row.find("td.hdnId").text();
                 var building = $row.find(".hdnBuilding").text();
                 var building = $row.find("td:nth-child(2)").text()
 

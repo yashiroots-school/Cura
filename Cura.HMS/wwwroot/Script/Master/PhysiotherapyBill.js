@@ -43,20 +43,22 @@ function UpdatePhysiotherapyBillData() {
 function SaveBilling() {
 
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
-    }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        //var dept = $('#ddlDeptId').val();
-        //if (dept == 0) {
-        //    alert("Please select department!!");
-        //    return;
-    }
-    if (inPatient == 0) {
+
+
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
+        }
+    }  
+
+    var inPatient = $('#txtPatientType').val();
+    if (inPatient == 0 && !istrue) {
         alert("Please select patient type!");
         return;
     }
+
     var obj = {};
     var EchoBillItems = [];
     for (var i = 1; i <= r; i++) {
@@ -78,6 +80,7 @@ function SaveBilling() {
     }
     var model = {
         "PatientRegistrationId": patientRegistrationId,
+        "PhysiotherapyBillId": $('#hdnEcgId').val(),
         "PatientName": $('#txtPatientName').val(),
         "CardNo": $('#CardNo').val(),
         "Age": $('#txtAge').val(),
@@ -97,9 +100,42 @@ function SaveBilling() {
         "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
         //"DepartmentId": dept,
         "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-        PhysiotherapyBillId: $('#hdnPhysiotherapyId').val()
+       
     }
 
+    if (istrue) {
+        model = {
+
+            "PatientRegistrationId": patientRegistrationId,
+            "PatientName": $('#txtPatientName').val(),
+            "PhysiotherapyBillId": $('#hdnEcgId').val(),
+            "CardNo": $('#CardNo').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
+            "Address": $('#txtAddress').val(),
+            "Company": $('#txtCompany').val(),
+            "Insurance": $('#txtInsuranceProvider').val(),
+            "PolicyNumber": $('#txtPolicyNumber').val(),
+            //"BillNo": $('#txtBillNo').val(),
+            "TotalAmount": $('#txtTAmount').val(),
+            "DiscountAmount": $('#txtDiscountAmount').val(),
+            "GrandTotal": $('#txtGrandTotal').val(),
+            "ReceivedAmount": $('#txtReceivedAmount').val(),
+            "DueAmount": $('#txtTotalDue').val(),
+            "PhysiotherapyBillItems": EchoBillItems,
+            "AdvanceSummary": AdvanceSummary,
+            "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+            //"DepartmentId": dept,
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+           // PhysiotherapyBillId: $('#hdnPhysiotherapyId').val(),
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
+        }
+    }
+    console.log(model)
     $.ajax({
         url: "/PhysiotherapyBillData/SaveData",
         data: model,
@@ -107,12 +143,14 @@ function SaveBilling() {
         dataType: "json",
         success: function (data) {
             alert(data.message);
-            window.location.href = "/PhysiotherapyBillData/PrintBillReport?id=" + data.physiotherapyBillId + "&createdBy=" + $("#useName").val();
+            $("#txtecgBillId").val(data.physiotherapyBillId);
+            //window.location.href = "/PhysiotherapyBillData/PrintBillReport?id=" + data.physiotherapyBillId + "&createdBy=" + $("#useName").val();
         },
         error: function (errormessage) {
             //alert(errormessage.responseText);
         }
     });
+   
 }
 
 function UpdateValues() {
@@ -195,6 +233,9 @@ function addEchoBillItems() {
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
                 calculateDiscountAndReceivedAmountsPhysiotherapy();
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
             }
 
         },
@@ -234,6 +275,7 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmountsPhysiotherapy() {
+    debugger
     var receivedAmount = parseFloat($("#txtReceivedAmount").val());
     var totalDue = parseFloat($("#txtTotalDue").val());
 
@@ -334,10 +376,16 @@ function PayReturn(id, amount) {
     $('#EchTotalAmt').val(amount);
     $('#EchoBillID_').val(id);
 }
-function GetPrint(id, createdBy) {
+//function GetPrint(id, createdBy) {
+//    if (id != 0) {
+//        //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
+//        window.open("/PhysiotherapyBillData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
+//    }
+//}
+function GetPrint(id, createdBy, ishospital) {
     if (id != 0) {
         //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
-        window.open("/PhysiotherapyBillData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
+        window.open("/XrayBillData/PrintBillReport?id=" + id + "&NonHospiatalPatient=" + ishospital + "&createdBy=" + createdBy);
     }
 }
 function SeletedRow(id) {

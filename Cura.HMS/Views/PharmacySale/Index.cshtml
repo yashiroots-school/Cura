@@ -204,7 +204,8 @@
 
                     <div class="row" style="float:right; padding-bottom: 15px;">
                         <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
-                        <input type="text" style="padding-left:5px;" onkeyup="updatedue()" value="0" id="txtReceivedAmount_" />
+                        @* <input type="text" style="padding-left:5px;" onkeyup="updatedue()" value="0" id="txtReceivedAmount_" /> *@
+                        <input type="text" style="padding-left:5px;" onfocusout="updatedue()" value="0" id="txtReceivedAmount_" />
                     </div>
                     <div class="row" style="float:right; padding-bottom: 15px;">
                         <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>

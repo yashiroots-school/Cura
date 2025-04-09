@@ -108,6 +108,7 @@ namespace Cura.HMS.Controllers.Master
                     obj.PatiebtType = tb_ConsultancyBillDataList.PatiebtType;
                     obj.DoctorId = tb_ConsultancyBillDataList.DoctorId;
                     obj.DepartmentId = tb_ConsultancyBillDataList.DepartmentId;
+                    obj.AfterDaysValue = tb_ConsultancyBillDataList.AfterDaysValue;
                     _context.SaveChanges();
                     return Json("Updated Successfully!");
                 }

@@ -273,7 +273,7 @@ namespace Cura.HMS.Controllers
                     draw = dtParameters.Draw,
                     recordsTotal = totalResultsCount,
                     recordsFiltered = totalResultsCount,
-                    data = output.ToList()
+                    data = output.ToList().OrderByDescending(x=>x.billno)
                 });
             }
             catch (Exception ex)
@@ -1483,6 +1483,7 @@ namespace Cura.HMS.Controllers
                     var obj = new Tb_PharmacySaleDetails();
                     if (model.PharmacySaleId == 0)
                     {
+                       
                         //obj.PharmacySaleId = model.PharmacySaleId;
                         obj.PatientRegistrationId = model.PatientRegistrationId;
                         obj.PatientName = model.PatientName;
@@ -2134,8 +2135,12 @@ namespace Cura.HMS.Controllers
 
                 var psid = _context.Tb_PharmacySaleItemDetails.Where(x => x.PharmacySaleId == id).ToList();
 
-                var advanceAmount = _context.Tb_AdvanceSummary.Where(x => x.TypeId == psd.PharmacySaleId).Select(x => x.AdvanceAmount).SingleOrDefault();
+                decimal? advanceAmount = 0; //_context.Tb_AdvanceSummary.Where(x => x.TypeId == psd.PharmacySaleId).Select(x => x.AdvanceAmount).SingleOrDefault();
+                if (!psd.CardNo.StartsWith("NHP"))
+                {
+                     advanceAmount =_context.Tb_AdvanceSummary.Where(x => x.TypeId == psd.PharmacySaleId).Select(x => x.AdvanceAmount).SingleOrDefault();
 
+                }
                 var advanceSummary = new AdvanceSummary();
                 advanceSummary.AdvanceAmount = advanceAmount;
 
@@ -2171,22 +2176,41 @@ namespace Cura.HMS.Controllers
                         }).FirstOrDefault();
                     store.Add(tempstore);
                 }
-
-                //Patient details
-                var data = (from x in _context.Tb_PatientRegistration
-                            where (x.PatientRegistrationId == psd.PatientRegistrationId)
+                PatientRegistration data;
+                if (psd.CardNo.StartsWith("NHP"))
+                {
+                    data = (from x in _context.Tb_NonHospitalPatient
+                            where x.UHID == psd.CardNo
                             select new PatientRegistration()
                             {
                                 Name = x.Name,
-                                CardNo = x.CardNo,
+                                CardNo = x.UHID,
                                 Age = x.Age,
                                 Sex = x.Sex,
-                                Address = x.Address,
-                                CompanyName = x.CompanyName,
-                                PolicyNumber = x.PolicyNumber,
-                                Institution = x.Institution
-                            }).Single();
+                                Address = "",
+                                CompanyName = "",
+                                PolicyNumber = "",
+                                Institution = ""
+                            }).FirstOrDefault();
+                }
 
+                //Patient details
+                else
+                {
+                     data = (from x in _context.Tb_PatientRegistration
+                                where (x.CardNo == psd.CardNo)
+                                select new PatientRegistration()
+                                {
+                                    Name = x.Name,
+                                    CardNo = x.CardNo,
+                                    Age = x.Age,
+                                    Sex = x.Sex,
+                                    Address = x.Address,
+                                    CompanyName = x.CompanyName,
+                                    PolicyNumber = x.PolicyNumber,
+                                    Institution = x.Institution
+                                }).FirstOrDefault();
+                }
                 viewModel.PharmacySaleId = psd.PharmacySaleId;
                 viewModel.PatientName = data.Name;
                 viewModel.CardNo = data.CardNo;
@@ -2459,7 +2483,7 @@ namespace Cura.HMS.Controllers
                     data = output
                         .Skip(dtParameters.Start)
                         .Take(dtParameters.Length)
-                        .ToList()
+                        .ToList().OrderByDescending(x=>x.Id)
                 });
             }
             catch (Exception ex)
@@ -3354,7 +3378,13 @@ namespace Cura.HMS.Controllers
                                 {"receivedAmount", billPayment.patientBill?.receivedAmount?.ToString() },
                                 {"userid", loginUserId.ToString() },
                                 {"paymentMode", billPayment.patientBill?.paymentMode == (int)PaymentModeEnum.Cash ? PaymentModeEnum.Cash.ToString() : PaymentModeEnum.Online.ToString() },
-                                {"dueAmount", billPayment.patientBill?.dueAmount?.ToString() }
+                                {"dueAmount", billPayment.patientBill?.dueAmount?.ToString() },
+                                {"CardNo",billPayment.patientBill?.CardNo?.ToString() },
+                                {"PatientName",billPayment.patientBill?.Name?.ToString() },
+                                { "Sex",billPayment.patientBill?.Sex?.ToString()},
+                                {"Age",billPayment.patientBill?.Age?.ToString() },
+                                {"PhoneNumber", billPayment.patientBill?.ContactNumber?.ToString() },
+                                { "Address", billPayment.patientBill?.Address?.ToString() },
                             },
                             "udtBilling", "@udtBillingData", billPayment.billProductItem).FirstOrDefault();
 

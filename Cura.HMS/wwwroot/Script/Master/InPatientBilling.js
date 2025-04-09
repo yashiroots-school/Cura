@@ -41,7 +41,7 @@ function PrintPreview(url) {
 }
 
 function LoadAdvanceTransactions(patientRegistrationId) {
-    
+    debugger
     $.ajax({
         url: "/AdmitPatient/GetAdvanceByPatientRegistrationId",
         data: { patientRegistrationId: patientRegistrationId },
@@ -165,6 +165,7 @@ function CalculatePayment() {
 }
 
 function SaveBilling() {
+    debugger
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
     if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
         alert("Please select a patient!");
@@ -212,6 +213,7 @@ function SaveBilling() {
                 dataList.push(item);
             }
         });
+        console.log(advanceInfo, bedInfo)
         $.ajax({
             url: "/AdmitPatient/SaveBilling",
             data: {

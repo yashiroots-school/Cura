@@ -18,7 +18,18 @@
 
         <div class="row">
             <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
-
+                <div class="col-md-3">
+                    <div class="form-group">
+                        Status
+                        <select class="form-control" id="ddlStatus">
+                            <option value="0">---Select Status List ---</option>
+                            <option value="1">Created</option>
+                            <option value="2">Created and Processed</option>
+                            <option value="3">Created and Completed</option>
+                            <option value="4">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         <label style="padding-right: 15px;" for="">From Date:</label>
@@ -73,8 +84,8 @@
                             <th>Gross</th>
                             <th>Discount Amount</th>
                             <th>IGST</th>
-                            <th>CGST</th>
-                            <th>SGST</th>
+                            @*<th>CGST</th>
+                            <th>SGST</th>*@
                             <th>Total</th>
                         </tr>
                     </thead>
@@ -96,8 +107,8 @@
                                 <td>@sub.Gross</td>
                                 <td>@sub.DiscountAmount</td>
                                 <td>@sub.GST</td>
-                                <td>@sub.CGST</td>
-                                <td>@sub.SGST</td>
+                                @*<td>@sub.CGST</td>
+                                <td>@sub.SGST</td>*@
                                 <td>@sub.TotalAmount</td>
                             </tr>
                             totalGross = totalGross + (@sub.Gross != null ? @sub.Gross : 0);
@@ -108,12 +119,13 @@
                             totalAmt = totalAmt + (@sub.TotalAmount != null ? @sub.TotalAmount : 0);
                         }
                         <tr>
-                            <td></td>
+                           
                             <td>Total</td>
                             <td>@totalGross</td>
                             <td>@totalDisAmt</td>
-                            <td>@totalCGST</td>
-                            <td>@totalSGST</td>
+                            <td></td>
+                            @*<td>@totalCGST</td>
+                            <td>@totalSGST</td>*@
                             <td>@totalAmt</td>
                         </tr>
                     </tbody>

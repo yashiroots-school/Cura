@@ -116,8 +116,8 @@
         function GetReport() {
             
             $.ajax({
-                url: "/EchoConsultancy/SearchRecored",
-                data: { fromDate: $('#fromDate').val(), Todate: $('#toDate').val() },
+                url: "/XrayConsultancy/SearchRecored",
+                data: { fromDate: $('#fromDate').val(), Todate: $('#toDate').val(), ReportType:"Echo"},
                 type: "POST",
                 dataType: "json",
                 success: function (data) {

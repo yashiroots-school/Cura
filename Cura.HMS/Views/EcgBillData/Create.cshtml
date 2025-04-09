@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Create";
     Layout = "_Layout-billing";
+    var hospitalNames = ViewBag.HospitalNames as List<CuraHMS.Data.Models.Tables.Tb_HospitalName>;
+    var hospital = hospitalNames?.FirstOrDefault();
 }
 <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
     <input type="hidden" id="useName" value="@ViewBag.UserName" />
@@ -16,8 +18,18 @@
         <div class="row">
             <div class="col-md-4">
                 <div class="form-group">
+                    <label>Non Hospital Patient</label>
+                    <input type="checkbox" id="NonHospiatalPatient" onchange="NonHospitalPatient()" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
                     <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
                     <input type="hidden" value="" id="txtNoOfDays" class="form-control">
+                    <input type="hidden" value="" id="txtNoOfDays" class="form-control">
+                    <input type="hidden" value="" id="txtecgBillId" class="form-control">
                     <label>Card No</label>
                     <input type="text" id="CardNo" class="form-control">
                     <input type="button" style="display:none;" id="btnDummy" />
@@ -30,25 +42,6 @@
                     <input type="text" readonly="readonly" id="txtPatientName" class="form-control">
                 </div>
             </div>
-            @*<div class="col-md-4">
-            <div class="form-group">
-                <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
-                <input type="hidden" value="" id="txtNoOfDays" class="form-control">
-                <label>Name</label>
-                <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
-                                'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                    <input type="text" id="txtPatientName" class="form-control" onkeypress="return false;">
-                </a>
-                <input type="button" style="display:none;" id="btnDummy" />
-                <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="form-group">
-                <label>Card No</label>
-                <input type="text" readonly="readonly" id="CardNo" class="form-control" onchange="udate()">
-            </div>
-        </div>*@
             <input type="hidden" id="hdnEcgId" />
             <div class="col-md-4">
                 <div class="form-group">
@@ -92,18 +85,53 @@
             </div>
             <div class="col-md-4">
                 @*<div class="form-group">
-                        <label>Discharged On</label>
-                        <input type="text" readonly="readonly" id="txtDischargedOn" class="form-control">
-                    </div>*@
+            <label>Discharged On</label>
+            <input type="text" readonly="readonly" id="txtDischargedOn" class="form-control">
+        </div>*@
                 <label>Patient Type</label>
                 <input type="text" readonly="readonly" id="ddlPatientCalegory" class="form-control">
-                @*<select id="ddlPatientCalegory" class="form-control" onchange="LoadPatientCount()">
-                        <option value="0">  Select  </option>
-                        @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
-                        {
-                            <option value="@item.DataListItemId">@item.DataListItem</option>
-                        }
-                    </select>*@
+
+                <select id="NonPatientCalegory" class="form-control">
+                    <option value="0">--Select PatientType--</option>
+                    @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                    {
+                        <option value="@item.DataListItemId">@item.DataListItem</option>
+                    }
+                </select>
+                @*<select id="NonPatientCalegory" class="form-control">
+            <option value="0">--Select PatientType--</option>
+            @foreach (var item in ViewBag.PatientType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+            {
+                <option value="@item.DataListItemId">@item.DataListItem</option>
+            }
+        </select>*@
+            </div>
+        </div>
+        <div class="row" id="NonPatientDiv">
+            <div class="col-md-4">
+                <label>Department</label>
+                <select class="form-control" id="ddlDepartment" onchange="onDepartmentChange()">
+                    <option disabled selected value="">Select Department</option>
+                    @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                    {
+                        <option value="@item.DataListItemId">@item.DataListItem</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label>Doctor Name</label>
+                <select class="form-control js-example-basic-single" id="ddlDoctor">
+                    <option selected value="">Select Doctor</option>
+
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="txtPhoneNumber" readonly="readonly" class="form-control">
+                </div>
             </div>
         </div>
         <div class="row" style="border-top: 1px solid #CFC8C8; padding-top: 10px;">
@@ -130,20 +158,20 @@
                 </div>
             </div>
             @*<div class="col-md-2">
-                    <label>Department</label>
-                    <select id="ddlDeptId" class="form-control" onchange="getdoctorName();">
-                        <option value="0">Select Dpartment</option>
-                        @foreach (CuraHMS.Data.Models.ViewModels.Departments
-                    listItem in ViewBag.Department)
-                        {
-                            <option value="@listItem.DeptId">@listItem.DeptName</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label>Doctor Name</label>
-                    <input type="text" readonly class="form-control" id="txtDoctor" />
-                </div>*@
+                <label>Department</label>
+                <select id="ddlDeptId" class="form-control" onchange="getdoctorName();">
+                    <option value="0">Select Dpartment</option>
+                    @foreach (CuraHMS.Data.Models.ViewModels.Departments
+                listItem in ViewBag.Department)
+                    {
+                        <option value="@listItem.DeptId">@listItem.DeptName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Doctor Name</label>
+                <input type="text" readonly class="form-control" id="txtDoctor" />
+            </div>*@
 
             <div class="col-md-2">
                 <label>Add Item</label>
@@ -171,10 +199,10 @@
             </div>
 
             @*<div class="col-md-1">
-                <div class="form-group">
-                    <label>Quantity</label>
-                    <input type="text" maxlength="3" id="txtQuantity" value="" class="form-control" />
-                </div>*@
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="text" maxlength="3" id="txtQuantity" value="" class="form-control" />
+            </div>*@
         </div>
     </div>
     <hr />
@@ -294,13 +322,229 @@
 
 <div class="row col-md-12">
     <div style="margin-left: auto; margin-right: 0;">
-        <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
         <button class="btn btn-save" onclick="SaveBilling();" type="button" id="btnSave">Save</button>
+        <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
+       
+    </div>
+</div>
+@*xrnik -------------------------- print*@
+
+<div class="print" style="display:none">
+
+    <div class="search-items" style="padding-top: 50px;">
+        <div class="container" style="display:none">
+            <div class="row">
+                <div class="col-md-4">
+                </div>
+                <div class="col-md-4">
+                    <h3 class="title-of-print">M.P.M. HOSPITAL</h3>
+                    <h4 class="title-of-print" style="text-transform:uppercase">AGHANPUR, JAGDALAPUR(C.G)</h4>
+                    <h5 class="title-of-print" style="text-transform:uppercase">PH.NO - 07782-229030.  MOBILE NO - 81092-29030</h5>
+                </div>
+                <div class="col-md-4">
+                </div>
+            </div>
+        </div>
+        <div style="border-left: double">
+            <div class="container">
+                <div class="row" style="padding-top: 10px;">
+                    <div class="col-md-12" style="border:solid;border-radius:10px">
+                        <table>
+                            <tr>
+                                <th><h5>Visit Id: <span id="HV_Id"></span></h5></th>
+                                <th><h5>UHID: <span id="HV_CardNo"></span></h5></th>
+                                <th><h5>Date: <span id="HV_Date"></span></h5></th>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <h5><span id="HV_GenerateTokenDoctor"></span></h5>
+                                </th>
+
+
+                                <th id="HV_PatientName"><h5>Name: </h5></th>
+                            </tr>
+
+                            <tr>
+                                @*<th><h5>Religion : @Model.Religion</h5></th>*@
+                                <th><h5>Sex: <span id="HV_Sex"></span></h5></th>
+                                <th><h5>Age :<span id="HV_AgeYMD"></span></h5></th>
+                                <th><h5>Guardian : <span id="HV_Title_CareOf"></span> </h5></th>
+                            </tr>
+
+                            <tr>
+                                <th colspan="2"><h5>Address: <span id="HV_Address"></span></h5></th>
+                                <th><h5>Contact No :  <span id="HV_ContactNo"></span></h5></th>
+                            </tr>
+
+                            <tr>
+                                <th><h5>Department : <span id="HV_Department"></span></h5></th>
+                                <th><h5>Doctor Name:<span id="HV_Doctor"></span> </h5></th>
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="container" style="padding-top: 20px;">
+                <div class="row" style="height:130px;">
+                    <h5><b>Complaints and Diagnosis</b></h5>
+                </div>
+            </div>
+            <div class="container">
+                <div class="row" style="height:130px;">
+                    <h5><b>Investigation/Procedures Suggested</b></h5>
+                </div>
+            </div>
+            <div class="container">
+                <div class="row" style="height:130px;">
+                    <h5><b>Prescription Suggested</b></h5>
+                </div>
+            </div>
+            <div class="container mt-0">
+                <div class="row mt-0">
+                    <h5 class="mt-0"><span style="float: right;">Signature & Stamp of the Doctor</span></h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="printBill" style="display:none">
+    <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="invoice-logo" style="text-align:center;padding:10px;">
+                    <p style="font-size:larger;margin:0px;">
+                        <b>@hospital?.HospitalName</b>
+                    </p>
+                    <p style="margin:1px;">
+                        <b>@hospital?.AddressLine1</b>
+                    </p>
+                    @* <p style="margin:1px;">
+                        <b>@hospital?.AddressLine2</b>
+                    </p> *@
+                    <p style="margin:1px;">
+                        <b>PH.NO - @hospital?.PhoneNumber. MOBILE NO - @hospital?.MobileNumber</b>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <h4 style="text-align:center;"><b>ECG Receipt</b></h4>
+        <hr style="height:4px;border-color:gray;margin:0px" />
+
+        <div class="row p-0">
+            <div class="row p-0">
+                <div class="col-sm-5" style="float: left; width: 50%;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 25px;">
+                        UHID : <span id="BR_UHID"></span>
+                    </div>
+                </div>
+                <div class="col-sm-7" style="float: right; width: 50%;">
+                    <span class="date" style="text-align: right; padding: 3px 0px;">
+                        Doctor : <span id="BR_Doctor"></span>@*@Model.BillDate.ToString("dd-MM-yyyy")*@
+                    </span>
+                </div>
+            </div>
+            <div class="row p-0">
+                <div class="col-sm-5" style="float: left; width: 50%;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 25px;">
+                        Bill No :<span id="BR_BillNo"></span>
+                    </div>
+                </div>
+                <div class="col-sm-7" style="float: right; width: 50%;">
+                    <span class="date" style="text-align: right; padding:3px 0px;">
+                        Date : <span id="BR_Date"></span>
+                    </span>
+                </div>
+            </div>
+            <div class="row p-0">
+                <div class="col-sm-5" style="float: left; width: 50%;">
+                    <span class="date" style="padding:3px 0px 3px 25px;">
+                        Patient Name : <span id="BR_PatientName"></span>
+                    </span>
+                </div>
+                <div class="col-sm-7" style="float: right; width: 50%;">
+
+                    <span class="date" style="text-align: right;padding:3px 0px;">
+                        Phone No :<span id="BR_PhoneNo"></span>
+                    </span>
+                </div>
+            </div>
+
+
+        </div>
+        <hr style="height:4px;border-color:gray;margin:0px" />
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <table style="font-size: 15px" id="tblXrayRpt">
+                    <thead>
+                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                            <th style="width:50px;text-align:left;">#</th>
+                            <th style="width:150px;text-align:left;">Item Name</th>
+                            <th style="width:50px;text-align:left;">Qty</th>
+                            <th style="width:100px;text-align:left;">Total Amt</th>
+                            <th style="width:150px;text-align:left;">Discount Amt</th>
+                            <th style="width:100px;text-align:left;">Paid Amt</th>
+                            <th style="width:100px;text-align:left;">Due Amt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="srNo" style="text-align:left">1</td>
+                            <td id="Name" style="text-align:left"></td>
+                            <td id="QTY" style="text-align:left"></td>
+                            <td id="totalAMT" style="text-align:left"></td>
+                            <td id="DisAmt" style="text-align:left"></td>
+                            <td id="paidAMT" style="text-align:left"></td>
+                            <td id="DueAmt" style="text-align:left"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <hr style="height:4px;border-color:gray;margin:0px" />
+
+        <table style="font-size: 15px;">
+            <tbody>
+                @{
+                    <tr>
+                        <td style="width:200px;text-align:left;"><b>Net Amt : <span id="NetAmount"></span>@*@Model.TotalAmount*@ </b></td>
+                        <td style="width:150px;text-align:right;"><b>Net Payable :<span id="NetPayable"></span> @*@Model.NetPayable*@ </b></td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px;text-align:left;"><b>Discount Amt :<span id="DiscountAmount"></span> @*@Model.DiscountAmount*@</b></td>
+                        <td style="width:120px;text-align:right;"><b>Paid Amt :<span id="RecAmount"></span> @*@Model.ReceivedAmount*@</b></td>
+
+                    </tr>
+                    <tr>
+                        <td style="width:200px;text-align:left;"><b>Net Return :<span id="ReturnAmt"></span> @*@returnamount.ToString("N")*@</b></td>
+                        <td style="width:200px;text-align:right;"><b>Due Amt :<span id="DueAmount"></span> @*@Model.EchoBIllItemModel.Sum(item => double.Parse(item.DueAmount)).ToString("N")*@</b></td>
+                    </tr>
+                    <tr>
+                        <td style=" width:200px;text-align:left;" colspan="3"><b>Amount in words : <label id="lblAmtInWords">@*@Model.AmountInWords*@</label></b></td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px;text-align:left;"><b>Prepared By :<span id="Craetedby"></span> @*@returnamount.ToString("N")*@</b></td>
+                        <td style="width:200px;text-align:right;" colspan="3"><b>Settled By :<span id="SettledBy"></span> @*@Model.CreatedBy*@</b></td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
     </div>
 </div>
 
 
+@*xrnik -------------------------- print*@
+
 <script src="~/Script/Master/EcgBill.js"></script>
+<script src="~/Script/Common/BillingShortcut.js"></script>
 <script>
 
     var urlbillecho = '@Url.Content("~/EcgBillData/GetEcgBills/")';
@@ -313,29 +557,14 @@
 </script>
 <script type="text/javascript">
     $(document).ready(function () {
-        $("#CardNo").autocomplete({
-            source: function (request, response) {
-                $.ajax({
-                    url: "/HospitalVisit/PatientCardNo",
-                    type: "POST",
-                    dataType: "json",
-                    data: { Prefix: request.term },
-                    success: function (data) {
-                        response($.map(data, function (item) {
-                            return { label: item, value: item };
-                        }))
 
-                    }
-                })
-
-            },
-            autoFill: true,
-            select: function (event, ui) {
+        $("#CardNo").on('keydown', function (e) {
+            if (e.key == "Enter") {
                 $.ajax({
                     url: "/HospitalVisit/PatientDetailsNew",
                     type: "POST",
                     dataType: "json",
-                    data: { cardno: ui.item.value },
+                    data: { cardno: $(this).val() },
                     success: function (data) {
                         if (data.length > 0) {
                             if (data[0].advanceAmountBalance != null) {
@@ -361,10 +590,23 @@
                             }
                             if (data[0].aadhaarNumber != null) {
                                 $('#AadhaarNum').val(data[0].aadhaarNumber)
-                                //document.getElementById("AadhaarNum").value = data[0].aadhaarNumber;
                             }
                             if (data[0].patientCategory != null) {
                                 $('#ddlPatientCalegory').val(data[0].patientCategory);
+                                if (data[0].patientCategory.includes("STAFF")) {
+                                    $.ajax({
+                                        url: "/HospitalVisit/GetConcession",
+                                        type: "GET",
+                                        dataType: "json",
+                                        data: { type: data[0].patientCategory,module:"Ecg"},
+                                        success: function (data) {  
+                                            console.log(data);
+                                            if (data != null) {
+                                                $("#txtConcession").val(data);
+                                            }
+                                        }
+                                    });
+                                }
                             }
                             if (data[0].patientType != null) {
                                 $('#txtPatientType').val(data[0].patientType);
@@ -391,12 +633,108 @@
 
                     }
                 })
+
+                return false;
             }
         });
+        $("#txtQuantity").keypress(function (event) {
+        if (event.which === 13) { // 13 is Enter key code
+            event.preventDefault(); // Default form submit hone se rokta hai
+            addEchoBillItems(); // Function call karta hai
+        }
+    });
+
+
+
+
+
+
+        //$("#CardNo").autocomplete({
+        //    source: function (request, response) {
+        //        $.ajax({
+        //            url: "/HospitalVisit/PatientCardNo",
+        //            type: "POST",
+        //            dataType: "json",
+        //            data: { Prefix: request.term },
+        //            success: function (data) {
+        //                response($.map(data, function (item) {
+        //                    return { label: item, value: item };
+        //                }))
+
+        //            }
+        //        })
+
+        //    },
+        //    autoFill: false,
+        //    select: function (event, ui) {
+        //        $.ajax({
+        //            url: "/HospitalVisit/PatientDetailsNew",
+        //            type: "POST",
+        //            dataType: "json",
+        //            data: { cardno: ui.item.value },
+        //            success: function (data) {
+        //                if (data.length > 0) {
+        //                    if (data[0].advanceAmountBalance != null) {
+        //                        $('#txtAdvanceAmount').val(data[0].advanceAmountBalance);
+        //                    }
+        //                    if (data[0].companyName != null) {
+        //                        $('#Company').val(data[0].companyName);
+        //                    }
+        //                    if (data[0].address != null) {
+        //                        $('#InsuranceProvider').val(data[0].address);
+        //                    }
+        //                    if (data[0].policyNumber != null) {
+        //                        $('#txtPolicyNumber').val(data[0].policyNumber);
+        //                    }
+        //                    if (data[0].contactNumber != null) {
+        //                        $('#ContNum').val(data[0].contactNumber);
+        //                    }
+        //                    if (data[0].address != null) {
+        //                        $('#Address').val(data[0].address);
+        //                    }
+        //                    if (data[0].careOf != null) {
+        //                        $('#CareOf').val(data[0].careOf);
+        //                    }
+        //                    if (data[0].aadhaarNumber != null) {
+        //                        $('#AadhaarNum').val(data[0].aadhaarNumber)
+        //                        //document.getElementById("AadhaarNum").value = data[0].aadhaarNumber;
+        //                    }
+        //                    if (data[0].patientCategory != null) {
+        //                        $('#ddlPatientCalegory').val(data[0].patientCategory);
+        //                    }
+        //                    if (data[0].patientType != null) {
+        //                        $('#txtPatientType').val(data[0].patientType);
+        //                    }
+        //                    //if (data[0].patientType != null) {
+        //                    //    $('#txtPatientType').val(data[0].aadhaarNumber);
+        //                    //}
+        //                    if (data[0].patientRegistrationId != null) {
+        //                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+        //                    }
+        //                    if (data[0].name != null) {
+        //                        $('#txtPatientName').val(data[0].name);
+        //                    }
+        //                    if (data[0].age != null) {
+        //                        $('#age').val(data[0].age);
+        //                    }
+        //                    if (data[0].sex != null) {
+        //                        $('#Sex').val(data[0].sex);
+        //                    }
+        //                    //document.getElementById("ddlDeptId").focus();
+        //                    $('#ddlEchoDataId').select2('focus');
+        //                    $('#ddlEchoDataId').select2('open');
+        //                }
+
+        //            }
+        //        })
+        //    }
+        //});
     })
 </script>
 <script>
     window.onload = function () {
+        document.querySelector('span[aria-labelledby="select2-NonPatientCalegory-container"]').hidden = true;
+        $("#NonPatientDiv").hide();
         document.getElementById("CardNo").focus();
     }
 </script>
@@ -414,6 +752,12 @@
         document.getElementById("txtQuantity").value = 1;
         $(this).nextAll('select:first').select2('open');
         document.getElementById("btnAdd").focus();
+    });
+    document.getElementById("btnAdd").addEventListener("keydown", function (event) {
+        if (event.key === "Tab") {
+            event.preventDefault(); 
+            document.getElementById("txtReceivedAmount").focus(); // Focus txtReceivedAmount
+        }
     });
     $('#btnAdd').on("click", function (e) {
         document.getElementById("txtReceivedAmount").focus();
@@ -435,6 +779,87 @@
         if (!results[2]) return '';
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     }
+
+
+    function onDepartmentChange() {
+        var department = $("#ddlDepartment").select2('data');
+        $.ajax({
+            url: "/PatientRegistration/GetDoctorsByDepartment",
+            data: { DepartmentName: department[0].text },
+            type: "POST",
+            dataType: "json",
+            success: function (result) {
+                $('#ddlDoctor').empty();
+                if (result.success) {
+                    var data = [];
+                    data.push({ id: 0, text: 'Select Doctor' });
+                    $.each(result.data, function (idx, item) {
+                        data.push({ id: item.staffId, text: item.name })
+                    });
+                    $('#ddlDoctor').select2({
+                        data: data
+                    });
+                    if (searchDoctorId > 0) {
+                        $('#ddlDoctor').val(searchDoctorId).trigger('change');
+                        searchDoctorId = 0;
+                    } else {
+                        //$('#ddlDoctor').select2('focus');
+                        //$('#ddlDoctor').select2('open');
+                    }
+
+                } else {
+                    alert(result.message);
+                }
+            },
+            error: function (errormessage) {
+                //alert(errormessage.responseText);
+            }
+        });
+    }
+
+
+
+    function NonHospitalPatient() {
+
+        var istrue = $('#NonHospiatalPatient').is(':checked');
+        if (istrue) {
+            $.ajax({
+                url: "/EcgBillData/GetNonPatientUHID",
+                data: { Type: "ECG" },
+                type: "GET",
+                dataType: "json",
+                success: function (data) {
+                    $("#CardNo").val(data);
+
+                    $("#NonPatientDiv").hide();
+                    $("#ddlPatientCalegory").hide();
+                    document.querySelector('span[aria-labelledby="select2-NonPatientCalegory-container"]').hidden = true;
+
+                    $("#txtPatientName").removeAttr('readonly');
+                    $("#age").removeAttr('readonly');
+                    $("#Sex").removeAttr('readonly');
+                    $("#Address").removeAttr('readonly');
+                    $("#txtPolicyNumber").removeAttr('readonly');
+                    $("#ddlPatientCalegory").removeAttr('readonly');
+                    $("#txtAdvanceAmount").removeAttr('readonly');
+                    $("#txtTAmount").removeAttr('readonly');
+                    $("#txtPatientName").removeAttr('readonly');
+                    $("#txtPatientName").removeAttr('readonly');
+                    $("#txtPatientName").removeAttr('readonly');
+                    $("#txtPhoneNumber").removeAttr('readonly');
+                },
+                error: function (errormessage) {
+                    //alert(errormessage.responseText);
+                }
+            });
+
+
+        } else {
+            window.location.reload();
+        }
+    }
+
+
     var id = getParameterByName('id');
     if (id) {
         // Call the EditBill function with the 'id' parameter value
@@ -465,7 +890,7 @@
                 $("#txtPolicyNumber").val(response.patientRegistration.policyNumber || '')
                 $("#ddlPatientCalegory").val(response.patientRegistration.patientType || '')
                 $("#txtAdvanceAmount").val(response.patientRegistration.advanceAmount || '')
-                //$("#txtPatientType").val(response.patientRegistration.inPatient || '')
+                $("#txtPhoneNumber").val(response.patientRegistration.contactNo || '')
 
 
                 $("#txtTAmount").val(response.ecgBillData.totalAmount || 0)
@@ -477,7 +902,7 @@
                 $("#txtTotalDue").val(response.ecgBillData.dueAmount || 0)
 
                 if (response.patientRegistration.inPatient == true) {
-                    alert(inPatient);
+                   // alert(inPatient);
                     $("#txtPatientType").val("InPatient");
                 } else
                     $("#txtPatientType").val("OutPatient");
@@ -506,14 +931,154 @@
 
                     $('#tblEchoBill').append(htm);
                 }
-
+                if ($("#CardNo").val().startsWith("NHP")) {
+                    $("#NonHospiatalPatient").prop("checked", true);
+                } else {
+                    $("#NonHospiatalPatient").prop("checked", false);
+                }
                 r = response.ecgBillDataList.length;
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
             },
             error: function (xhr, status, error) {
                 console.log('Error editing bill:', error);
             }
         });
     }
+
+    $(document).on('keydown', function (e) {
+        if (e.ctrlKey && e.which === 80) {
+            
+            if ($('#txtecgBillId').val() == 0) {
+                alert('Data not saved yet. Please save and try again.');
+            }
+            else {
+                //var url = "/EcgBillData/PrintBillReport?id=" + $('#txtecgBillId').val() + "&createdBy=" + $("#useName").val();
+                //var mywindow = window.open(url);
+                ////mywindow.document.write('<p>' + document.getElementById('print').innerHTML + '</p>');
+                //mywindow.print();
+                ////mywindow.addEventListener("click");
+                //mywindow.addEventListener("click", function (e) {
+                //    console.log(this.className); // logs the className of my_element
+                //    console.log(e.currentTarget === this); // logs `true`
+                //});
+                GetDataToPrintTokenReport();
+                e.preventDefault();
+                //window.location.reload();
+              
+            }
+            return false;
+        }
+    });
+
+    function printDiv() {
+        var divToPrint = document.getElementsByClassName('printBill')[0];
+        var anotherWindow = window.open('', 'Print-Window');
+        anotherWindow.document.open();
+        var head = '<meta charset="utf-8">';
+        head += '<meta http-equiv="X-UA-Compatible" content="IE=edge">';
+        head += '<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">';
+        head += '<meta name="description" content="">';
+        head += '<meta name="author" content="">';
+        head += '<title>Cura Sof - Print Report</title>';
+        head += '<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">';
+        head += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/1.6.4/fullcalendar.css">';
+        head += '<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">';
+        head += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">';
+        head += '<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">';
+        anotherWindow.document.write('<html><head>' + head + '</head><body style="width: 100%; height: 100vh; overflow: hidden;  margin-left: 20px;" onload="window.print()">' + divToPrint.innerHTML + '</body></html>');
+        anotherWindow.document.close();
+        setTimeout(function () {
+            anotherWindow.close();
+            window.location.href = "/EcgBillData/Create";
+        }, 10);
+       // window.location.href = '/EcgBillData/Create';
+    }
+    function GetDataToPrintTokenReport() {
+        if ($('#PatientRegistrationId').val() != 0) {
+            $.ajax({
+                url: "/EcgBillData/PrintBillReport",
+                data: {
+                    id: $('#txtecgBillId').val(),
+                    NonHospiatalPatient: $('#NonHospiatalPatient').is(':checked'),
+                    createdBy: $("#useName").val()
+                },
+                type: "GET",
+                dataType: "json",
+                contentType: 'application/json; charset=utf-8',
+                success: function (hospitalVisit) {
+                    if (hospitalVisit != "") {
+                        $('#BR_UHID').text(hospitalVisit.cardNo);
+                        $('#BR_BillNo').text(hospitalVisit.echoBIllItemModel[0].billNo);
+                        let billDate = hospitalVisit.echoBIllItemModel[0].billDate;
+                        if (billDate) {
+                            let formattedDate = new Date(billDate).toLocaleString('en-GB', {
+                                day: '2-digit', month: '2-digit', year: 'numeric',
+                                hour: '2-digit', minute: '2-digit', second: '2-digit'
+                            }).replace(',', '');
+                            $('#BR_Date').text(formattedDate);
+                        }
+                       // $('#BR_Date').text(hospitalVisit.echoBIllItemModel[0].billDate);
+                        $('#BR_PatientName').text(hospitalVisit.patientName);
+                        $('#BR_PhoneNo').text(hospitalVisit.contactNumber);
+                        if (hospitalVisit.doctorName != "Select Doctor") {
+                            $('#BR_Doctor').text(hospitalVisit.doctorName);
+                        }
+                        else {
+                            $('#BR_Doctor').text('');
+                        }
+                        $('#NetAmount').text(hospitalVisit.totalAmount);
+                        $('#NetPayable').text(hospitalVisit.netPayable);
+                        $('#DiscountAmount').text(hospitalVisit.discountAmount);
+                        $('#RecAmount').text(hospitalVisit.receivedAmount);
+                        $('#ReturnAmt').text(hospitalVisit.returnItemTotalAmount);
+                        $('#DueAmount').text(hospitalVisit.dueAmount);
+                        $('#lblAmtInWords').text(hospitalVisit.amountInWords);
+                        $('#Craetedby').text(hospitalVisit.createdBy);
+                        $('#SettledBy').text(hospitalVisit.settledBy);
+                        var tableBody = $('#tblXrayRpt tbody');
+
+                        // Clear existing rows
+                        tableBody.empty();
+
+                        // Add rows dynamically
+                        hospitalVisit.echoBIllItemModel.forEach(function (item, index) {
+                            index = index + 1;
+                            var row = `
+                                    <tr>
+                                        <td id="srNo" style="text-align:left">${index}</td>
+                                            <td id="Name" style="text-align:left">${item.item}</td>
+                                        <td id="QTY" style="text-align:left">${item.quantity}</td>
+                                            <td id="totalAMT" style="text-align:left">${item.amount}</td>
+                                        <td id="DisAmt" style="text-align:left">${item.discountAmount}</td>
+                                        <td id="paidAMT" style="text-align:left">${item.receivedAmount}</td>
+                                        <td id="DueAmt" style="text-align:left">${item.dueAmount}</td>
+                                    </tr>
+                                `;
+                            tableBody.append(row);
+                        });
+
+
+                        printDiv();
+                    }
+                },
+                error: function (errormessage) {
+                    alert(errormessage.responseText);
+                }
+            });
+        }
+        else {
+            alert('Data not saved yet. Please save and try again.');
+        }
+    }
+
+
+
+
+    
+
+
 </script>
 
 

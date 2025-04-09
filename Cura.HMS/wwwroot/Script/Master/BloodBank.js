@@ -104,6 +104,7 @@ function SaveBilling() {
             dataType: "json",
             success: function (data) {
                 alert(data.message);
+                
                 window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.bloodBankBillId + "&createdBy=" + $("#useName").val();
             },
             error: function (errormessage) {

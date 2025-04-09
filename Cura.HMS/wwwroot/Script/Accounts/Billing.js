@@ -18,14 +18,11 @@ $("#ConsultancyType_1").on("change", function () {
     if (id > 0) {
         GetPersionById(id);
     } else {
-        //$("#sirName").val("");
         $("#memberId").val("");
     }
 });
 AddConsultancy();
 function AddConsultancy() {
-    //
-
     consultancyCnt++;
     var htm = "";
     htm += '<div id="RemoveDiv_' + consultancyCnt + '">';

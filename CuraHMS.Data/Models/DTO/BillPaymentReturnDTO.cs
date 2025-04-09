@@ -13,6 +13,7 @@ namespace CuraHMS.Data.Models.DTO
             this.patientBill = new PatientBillDTO();
             this.billProductItem = new List<BillProductItem>();
         }
+       
     }
     public class PatientBillDTO
     {
@@ -30,6 +31,13 @@ namespace CuraHMS.Data.Models.DTO
         public decimal? receivedAmount { get; set; } = 0;
         public int? paymentMode { get; set; }
         public float? dueAmount { get; set; }
+        public string Name { get; set; }
+        public string Age { get; set; }
+        public string ContactNumber { get; set; }
+        public string Sex { get; set; }
+        public string Doctor { get; set; }
+        public string CardNo { get; set; }
+        public string Address { get; set; }
     }
 
     public class BillProductItem

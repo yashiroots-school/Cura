@@ -57,7 +57,7 @@ namespace CuraHMS.Data.Models.ViewModels
         //publiobjAdv.TypeIdc int NoOfDays { get; set; }
 
         public List<PharmacySaleDetails> PharmacySaleDetails { get; set; }
- 
+        public bool NonHospiatalPatient { get; set; }
     }
 
 

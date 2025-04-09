@@ -336,7 +336,7 @@ namespace Cura.HMS.Controllers
                 HttpContext.Session.SetString("IsTopMenu", "false");
                 ViewBag.IsTopMenu = "false";
                 var data = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == id).FirstOrDefault();
-
+                
                 ViewBag.District = _context.Tb_DataListItem.Where(x => x.DataListItemId == Convert.ToInt32(data.District)).Select(x => x.DataListItem).FirstOrDefault();
                 ViewBag.State = _context.Tb_DataListItem.Where(x => x.DataListItemId == Convert.ToInt32(data.State)).Select(x => x.DataListItem).FirstOrDefault();
                 ViewBag.City = _context.Tb_DataListItem.Where(x => x.DataListItemId == Convert.ToInt32(data.City)).Select(x => x.DataListItem).FirstOrDefault();

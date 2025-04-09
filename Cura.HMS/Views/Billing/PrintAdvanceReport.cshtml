@@ -39,7 +39,7 @@
     <title>PrintBillReport</title>
 </head>
 <body>
-    <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+    <div class="container" style="height: 796px;width: 100%; margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
         <div class="row">
             <div class="col-sm-12">
                 <div class="invoice-logo" style="text-align:center;padding:10px;">
@@ -57,12 +57,12 @@
         <div class="row">
             <div class="col-sm-6" style="float: left; width: 50%;">
                 <div class="Receipt no." style="padding:3px 0px 3px 10px;">
-                    Reg No :- @Model.CardNo
+                   UHID :- @Model.CardNo
                 </div>
             </div>
-            <div class="col-sm-6" style="float: right; width: 50%;">
+            <div class="col-sm-6" style="float: right; width: 50%;"> 
                 <span class="date" style="text-align: right; padding: 3px 0px;">
-                    Date :- @DateTime.Now
+                    Date :- @DateTime.Now.ToString("dd/MM/yyyy :HH:mm:ss")
                 </span>
             </div>
             @*<div class="col-sm-6" style="float: right; width: 50%;">
@@ -110,7 +110,7 @@
                             @*<td>@sno</td>*@
                             <td>1</td>
                             <td>@Model.InvoiceNum </td>
-                            <td>@Model.PaidOn</td>
+                            <td>@Model.PaidOn.ToString("dd/MM/yyyy :HH:mm:ss")</td>
                             <td>@Model.Amount Rs.</td>
                             <td>@Model.TotalBalance Rs.</td>
                         </tr>

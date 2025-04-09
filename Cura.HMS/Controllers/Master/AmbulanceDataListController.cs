@@ -33,7 +33,7 @@ namespace Cura.HMS.Controllers.Master
                 return View();
             }
 
-            public JsonResult UpdateEcoData(int EchoListId, string EchoListName, string EchoDataName, int KiloMeter, int ChargesPerKM)
+            public JsonResult UpdateEcoData(int EchoListId, string EchoListName, string EchoDataName, int KiloMeter, int ChargesPerKM,decimal MinimumCharges)
             {
                 try
                 {
@@ -41,6 +41,7 @@ namespace Cura.HMS.Controllers.Master
                     rec.AmbulanceListName = EchoDataName;
                     rec.KiloMeter = KiloMeter;
                     rec.ChargesPerKM = ChargesPerKM;
+                    rec.MinimumCharges = MinimumCharges;
                     _context.Tb_AmbulanceDataLists.Update(rec);
 
                     var data = _context.Tb_AmbulanceData.Find(rec.AmbulanceDataId);
@@ -144,6 +145,7 @@ namespace Cura.HMS.Controllers.Master
                         obj.AmbulanceDataId = tb_EchoBillDataList.AmbulanceDataId;
                         obj.AmbulanceListName = tb_EchoBillDataList.AmbulanceListName;
                         obj.ChargesPerKM = tb_EchoBillDataList.ChargesPerKM;
+                        obj.MinimumCharges = tb_EchoBillDataList.MinimumCharges;
                         _context.SaveChanges();
                         return Json("Updated Successfully!");
                     }

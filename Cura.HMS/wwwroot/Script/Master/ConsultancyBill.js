@@ -70,7 +70,7 @@ function SaveConsultancyListItem() {
         url: "/ConsultancyBillDataList/SaveConsultancyListItem",
         data: {
             ConsultancyDataId: $('#ConsultancyDataId1').val(), ConsultancyListId: $('#ConsultancyListId').val(),
-            ConsultancyListName: $('#ConsultancyListName').val(), PatiebtType: $('#PatientType').val(), DepartmentId: $('#DepartmentId').val(), DoctorId: $('#DoctorId').val(), NoofDays: $('#NoofDays').val()
+            ConsultancyListName: $('#ConsultancyListName').val(), PatiebtType: $('#PatientType').val(), DepartmentId: $('#DepartmentId').val(), DoctorId: $('#DoctorId').val(), NoofDays: $('#NoofDays').val(), AfterDaysValue: $('#AfterDaysValue').val()
         },
         type: "POST",
         dataType: "json",
@@ -93,6 +93,7 @@ function ClearDataListItem() {
 
 }
 function GetConsultancyList(ConsultancyListId) {
+    debugger
     $.ajax({
         url: "/ConsultancyBillDataList/GetConsultancyListName",
         data: { ConsultancyListId: ConsultancyListId },
@@ -107,6 +108,7 @@ function GetConsultancyList(ConsultancyListId) {
                 $('#DoctorId').val(data.doctorId).trigger('change');
                 $('#ConsultancyListName').val(data.consultancyListName);
                 $('#NoofDays').val(data.noofDays);
+                $('#AfterDaysValue').val(data.AfterDaysValue);
                 $('#ItemSaveBtnId').text("Update");
             }
         },

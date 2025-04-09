@@ -205,194 +205,232 @@ namespace Cura.HMS.Controllers.Master
                     }).ToList();
         }
 
-        public async Task<JsonResult> CommonDataNew([FromBody]DtParameters dtParameters, string id, string fromDates, string todates)
-        {
-            if (id == null)
-            {
-                id = "";
-            }
-            if (fromDates == null && todates == null)
-            {
-                fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
-                todates = DateTime.Now.ToString("yyyy-MM-dd");
-            }
-            var searchBy = dtParameters.Search?.Value;
-            var orderCriteria = string.Empty;
-            var orderAscendingDirection = true;
-            if (dtParameters.Order != null)
-            {
-                orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
-                orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
-            }
-            else
-            {
-                orderCriteria = "Id";
-                orderAscendingDirection = true;
-            }
-            var loginUserId = GetCurrentUserId(_userManager);
-            var frmDate = (fromDates == string.Empty || fromDates == null) ? DateTime.Now : Convert.ToDateTime(fromDates);
-            var toDate = (todates == string.Empty || todates == null) ? DateTime.Now : Convert.ToDateTime(todates);
-            toDate = toDate.AddDays(1);
-            List<XrayBillItems> result = new List<XrayBillItems>();
-            var count = 0;
-            var userParam = new Dictionary<string, string>();
-            userParam.Add("@id", id?.ToString());
-            userParam.Add("@fromDates", frmDate.ToString("MM/dd/yyyy"));
-            userParam.Add("@toDates", toDate.ToString("MM/dd/yyyy"));
-            userParam.Add("@pageindex", dtParameters.Start.ToString());
-            userParam.Add("@pagesize", dtParameters.Length.ToString());
-            userParam.Add("@search", dtParameters.Search.Value.ToString());
-            userParam.Add("@userId", loginUserId.ToString());
-            //int loginUserId = GetCurrentUserId(_userManager);
-            //userParam.Add("@userId", GetCurrentUserId(_userManager).ToString());
-            //var loginUserRoles = (from ur in _context.UserRoles
-            //                                  join r in _context.Roles on ur.RoleId equals r.Id
-            //                      where ur.UserId == loginUserId
-            //                                  select new {  r.Name }).FirstOrDefault();
-            //userParam.Add("@userRole",loginUserRoles.Name);
-            try
-            {
-                var _xrayBill = _uow.GetSpRepository<XrayBillItems>();
-                await _xrayBill.GetMultiResultSetDataAsync("SP_GetXrayBill", userParam, (multiResult) =>
-                {
-                    if (multiResult is GridReader multiResultReader)
-                    {
-                        result = multiResultReader.Read<XrayBillItems>().ToList();
-                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
-                    }
-                });
-                var filteredResultsCount = result.Count();
-                var totalResultsCount = result.Count();
-                return Json(new
-                {
-                    draw = dtParameters.Draw,
-                    recordsTotal = count,
-                    recordsFiltered = count,
-                    data = result.OrderByDescending(x => x.BillDate)
-                });
-            }
-            catch (Exception ex)
-            {
+        //public async Task<JsonResult> CommonDataNew([FromBody]DtParameters dtParameters, string id, string fromDates, string todates)
+        //{
+        //    if (id == null)
+        //    {
+        //        id = "";
+        //    }
+        //    if (fromDates == null && todates == null)
+        //    {
+        //        fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+        //        todates = DateTime.Now.ToString("yyyy-MM-dd");
+        //    }
+        //    var searchBy = dtParameters.Search?.Value;
+        //    var orderCriteria = string.Empty;
+        //    var orderAscendingDirection = true;
+        //    if (dtParameters.Order != null)
+        //    {
+        //        orderCriteria = dtParameters.Columns[dtParameters.Order[0].Column].Data;
+        //        orderAscendingDirection = dtParameters.Order[0].Dir.ToString().ToLower() == "asc";
+        //    }
+        //    else
+        //    {
+        //        orderCriteria = "Id";
+        //        orderAscendingDirection = true;
+        //    }
+        //    var loginUserId = GetCurrentUserId(_userManager);
+        //    var frmDate = (fromDates == string.Empty || fromDates == null) ? DateTime.Now : Convert.ToDateTime(fromDates);
+        //    var toDate = (todates == string.Empty || todates == null) ? DateTime.Now : Convert.ToDateTime(todates);
+        //    toDate = toDate.AddDays(1);
+        //    List<XrayBillItems> result = new List<XrayBillItems>();
+        //    var count = 0;
+        //    var userParam = new Dictionary<string, string>();
+        //    userParam.Add("@id", id?.ToString());
+        //    userParam.Add("@fromDates", frmDate.ToString("MM/dd/yyyy"));
+        //    userParam.Add("@toDates", toDate.ToString("MM/dd/yyyy"));
+        //    userParam.Add("@pageindex", dtParameters.Start.ToString());
+        //    userParam.Add("@pagesize", dtParameters.Length.ToString());
+        //    userParam.Add("@search", dtParameters.Search.Value.ToString());
+        //    userParam.Add("@userId", loginUserId.ToString());
+        //    //int loginUserId = GetCurrentUserId(_userManager);
+        //    //userParam.Add("@userId", GetCurrentUserId(_userManager).ToString());
+        //    //var loginUserRoles = (from ur in _context.UserRoles
+        //    //                                  join r in _context.Roles on ur.RoleId equals r.Id
+        //    //                      where ur.UserId == loginUserId
+        //    //                                  select new {  r.Name }).FirstOrDefault();
+        //    //userParam.Add("@userRole",loginUserRoles.Name);
+        //    try
+        //    {
+        //        var _xrayBill = _uow.GetSpRepository<XrayBillItems>();
+        //        await _xrayBill.GetMultiResultSetDataAsync("SP_GetXrayBill", userParam, (multiResult) =>
+        //        {
+        //            if (multiResult is GridReader multiResultReader)
+        //            {
+        //                result = multiResultReader.Read<XrayBillItems>().ToList();
+        //                count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+        //            }
+        //        });
+        //        var filteredResultsCount = result.Count();
+        //        var totalResultsCount = result.Count();
+        //        return Json(new
+        //        {
+        //            draw = dtParameters.Draw,
+        //            recordsTotal = count,
+        //            recordsFiltered = count,
+        //            data = result.OrderByDescending(x => x.BillDate)
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
 
-                throw;
-            }
-            //if (id == "")
-            //{
+        //        throw;
+        //    }
+        //    //if (id == "")
+        //    //{
 
-            //    result = (from a in _context.Tb_XrayBill
-            //            join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-            //            //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
-            //            //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
-            //            where a.BillDate >= frmDate && a.BillDate <= toDate
-            //            select new XrayBillItems()
-            //            {
-            //                XrayBillId = a.XrayBillId,
-            //                PatientName = b.Name,
-            //                BillNo = a.BillNo,
-            //                BillDate = a.BillDate,
-            //                Amount = a.ReceivedAmount,
-            //                ReturnAmount = a.ReturnAmount,
-            //                ReturnBillDate = a.ReturnDate,
-            //                CardNo = b.CardNo,
-            //                TotalAmount = a.TotalAmount,
-            //                Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-            //                Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
-            //                DueAmount = a.DueAmount
-            //            }).ToList();                              
-            //}
-            //else
-            //{
-            //     result = (from a in _context.Tb_XrayBill
-            //                  join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-            //                  //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
-            //                  //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
-            //                  where a.XrayBillId == Convert.ToInt64(id) && a.BillDate >= frmDate && a.BillDate <= toDate
-            //                  select new XrayBillItems()
-            //                  {
-            //                      XrayBillId = a.XrayBillId,
-            //                      PatientName = b.Name,
-            //                      BillNo = a.BillNo,
-            //                      BillDate = a.BillDate,
-            //                      Amount = a.ReceivedAmount,
-            //                      ReturnAmount = a.ReturnAmount,
-            //                      ReturnBillDate = a.ReturnDate,
-            //                      CardNo = b.CardNo,
-            //                      TotalAmount = a.TotalAmount,
-            //                      Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-            //                      Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
-            //                      DueAmount = a.DueAmount
-            //                  }).ToList();
+        //    //    result = (from a in _context.Tb_XrayBill
+        //    //            join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+        //    //            //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
+        //    //            //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
+        //    //            where a.BillDate >= frmDate && a.BillDate <= toDate
+        //    //            select new XrayBillItems()
+        //    //            {
+        //    //                XrayBillId = a.XrayBillId,
+        //    //                PatientName = b.Name,
+        //    //                BillNo = a.BillNo,
+        //    //                BillDate = a.BillDate,
+        //    //                Amount = a.ReceivedAmount,
+        //    //                ReturnAmount = a.ReturnAmount,
+        //    //                ReturnBillDate = a.ReturnDate,
+        //    //                CardNo = b.CardNo,
+        //    //                TotalAmount = a.TotalAmount,
+        //    //                Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
+        //    //                Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
+        //    //                DueAmount = a.DueAmount
+        //    //            }).ToList();                              
+        //    //}
+        //    //else
+        //    //{
+        //    //     result = (from a in _context.Tb_XrayBill
+        //    //                  join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+        //    //                  //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
+        //    //                  //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
+        //    //                  where a.XrayBillId == Convert.ToInt64(id) && a.BillDate >= frmDate && a.BillDate <= toDate
+        //    //                  select new XrayBillItems()
+        //    //                  {
+        //    //                      XrayBillId = a.XrayBillId,
+        //    //                      PatientName = b.Name,
+        //    //                      BillNo = a.BillNo,
+        //    //                      BillDate = a.BillDate,
+        //    //                      Amount = a.ReceivedAmount,
+        //    //                      ReturnAmount = a.ReturnAmount,
+        //    //                      ReturnBillDate = a.ReturnDate,
+        //    //                      CardNo = b.CardNo,
+        //    //                      TotalAmount = a.TotalAmount,
+        //    //                      Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
+        //    //                      Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
+        //    //                      DueAmount = a.DueAmount
+        //    //                  }).ToList();
 
 
-            //}
-            //var filteredResultsCount = result.Count();
-            //var totalResultsCount = result.Count();
-            //var output = await Task.Run(() => (from m in result
-            //                                   select new
-            //                                   {
-            //                                       XrayBillId = m.XrayBillId,
-            //                                       PatientName = m.PatientName,
-            //                                       BillNo = m.BillNo,
-            //                                       BillDate = m.BillDate,
-            //                                       Amount = m.Amount,
-            //                                       ReturnAmount = m.ReturnAmount,
-            //                                       ReturnBillDate = m.ReturnBillDate,
-            //                                       CardNo = m.CardNo,
-            //                                       TotalAmount = m.TotalAmount,
-            //                                       Dept = m.Dept,
-            //                                       Doctor = m.Doctor,
-            //                                       DueAmount = m.DueAmount
-            //                                   }));
-            //return Json(new
-            //{
-            //    draw = dtParameters.Draw,
-            //    recordsTotal = totalResultsCount,
-            //    recordsFiltered = filteredResultsCount,
-            //    data = output.Skip(dtParameters.Start)
-            //        .Take(dtParameters.Length)
-            //        .ToList()
-            //});
-            //return (from a in _context.Tb_XrayBill
-            //        join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-            //        //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
-            //        //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
-            //        where a.XrayBillId == Convert.ToInt64(id) && a.BillDate >= frmDate && a.BillDate <= toDate
-            //        select new XrayBillItems()
-            //        {
-            //            XrayBillId = a.XrayBillId,
-            //            PatientName = b.Name,
-            //            //Item = d.EchoDataName,
-            //            BillNo = a.BillNo,
-            //            BillDate = a.BillDate,
-            //            TotalAmount = a.TotalAmount,
-            //            Amount = a.ReceivedAmount,
-            //            ReturnAmount = a.ReturnAmount,
-            //            ReturnBillDate = a.ReturnDate,
-            //            DueAmount = a.DueAmount
-            //        }).ToList();
-        }
-        //ViewBag.IsTopMenu = "false";
+        //    //}
+        //    //var filteredResultsCount = result.Count();
+        //    //var totalResultsCount = result.Count();
+        //    //var output = await Task.Run(() => (from m in result
+        //    //                                   select new
+        //    //                                   {
+        //    //                                       XrayBillId = m.XrayBillId,
+        //    //                                       PatientName = m.PatientName,
+        //    //                                       BillNo = m.BillNo,
+        //    //                                       BillDate = m.BillDate,
+        //    //                                       Amount = m.Amount,
+        //    //                                       ReturnAmount = m.ReturnAmount,
+        //    //                                       ReturnBillDate = m.ReturnBillDate,
+        //    //                                       CardNo = m.CardNo,
+        //    //                                       TotalAmount = m.TotalAmount,
+        //    //                                       Dept = m.Dept,
+        //    //                                       Doctor = m.Doctor,
+        //    //                                       DueAmount = m.DueAmount
+        //    //                                   }));
+        //    //return Json(new
+        //    //{
+        //    //    draw = dtParameters.Draw,
+        //    //    recordsTotal = totalResultsCount,
+        //    //    recordsFiltered = filteredResultsCount,
+        //    //    data = output.Skip(dtParameters.Start)
+        //    //        .Take(dtParameters.Length)
+        //    //        .ToList()
+        //    //});
+        //    //return (from a in _context.Tb_XrayBill
+        //    //        join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+        //    //        //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
+        //    //        //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
+        //    //        where a.XrayBillId == Convert.ToInt64(id) && a.BillDate >= frmDate && a.BillDate <= toDate
+        //    //        select new XrayBillItems()
+        //    //        {
+        //    //            XrayBillId = a.XrayBillId,
+        //    //            PatientName = b.Name,
+        //    //            //Item = d.EchoDataName,
+        //    //            BillNo = a.BillNo,
+        //    //            BillDate = a.BillDate,
+        //    //            TotalAmount = a.TotalAmount,
+        //    //            Amount = a.ReceivedAmount,
+        //    //            ReturnAmount = a.ReturnAmount,
+        //    //            ReturnBillDate = a.ReturnDate,
+        //    //            DueAmount = a.DueAmount
+        //    //        }).ToList();
+        //}
 
-        //var result = (from a in _context.Tb_EchoBill
-        //              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-        //              join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
-        //              join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
-        //              select new EchoBIllItemModel()
-        //              {
-        //                  EchoBillId = a.EchoBillId,
-        //                  PatientName = b.Name,
-        //                  Item = d.EchoDataName,
-        //                  BillNo = a.BillNo,
-        //                  BillDate = a.BillDate,
-        //                  Amount = c.Amount
-        //              }).ToList();
-
-        //return View(result);
 
 
 
 
         // GET: DataList/Create
+        public async Task<JsonResult> CommonDataNew([FromBody] DtParameters dtParameters, string id, string fromDates, string todates)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(id))
+                    id = "";
+
+                if (string.IsNullOrEmpty(fromDates) || string.IsNullOrEmpty(todates))
+                {
+                    fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+                    todates = DateTime.Now.ToString("yyyy-MM-dd");
+                }
+
+                var searchBy = dtParameters.Search?.Value ?? "";
+                var loginUserId = GetCurrentUserId(_userManager);
+
+                var frmDate = Convert.ToDateTime(fromDates);
+                var toDate = Convert.ToDateTime(todates).AddDays(1);
+
+                var userParam = new Dictionary<string, string>
+        {
+            { "@id", id },
+            { "@fromDates", frmDate.ToString("yyyy-MM-dd") },
+            { "@toDates", toDate.ToString("yyyy-MM-dd") },
+            { "@search", searchBy },
+            { "@userId", loginUserId.ToString() }
+        };
+
+                var _xrayBill = _uow.GetSpRepository<XrayBillItems>();
+                List<XrayBillItems> result = new List<XrayBillItems>();
+
+                await _xrayBill.GetMultiResultSetDataAsync("SP_GetXrayBill", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<XrayBillItems>().ToList();
+                    }
+                });
+
+                return Json(new
+                {
+                    draw = dtParameters.Draw,
+                    recordsTotal = result.Count(),
+                    recordsFiltered = result.Count(),
+                    data = result.OrderByDescending(x => x.BillNo)
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = "An error occurred while fetching data.", details = ex.Message });
+            }
+        }
+
+
         public IActionResult Create()
         {
             ViewBag.IsTopMenu = "false";
@@ -405,16 +443,162 @@ namespace Cura.HMS.Controllers.Master
                           }).ToList();
             ViewBag.EchoList = result;
             ViewBag.EchoListName = _context.Tb_XrayBillDataList.ToList();
-            var dept = (from m in _context.Tb_DepartmentConfigure
-                        select new Departments
-                        {
-                            DeptId = m.IdNumber,
-                            DeptName = m.Department
-                        }).ToList();
-            ViewBag.Department = dept;
+            //var dept = (from m in _context.Tb_DepartmentConfigure
+            //            select new Departments
+            //            {
+            //                DeptId = m.IdNumber,
+            //                DeptName = m.Department
+            //            }).ToList();
+            // ViewBag.Department = dept;
             ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
+
+            int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+            ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "general").OrderBy(x => x.DataListItem).ToList();
+
+
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+            // Retrieve department items from the database based on the departmentID
+            var departmentItems = (from dl in _context.Tb_DataListItem
+                                   join cbd in _context.Tb_ConsultancyBillDataList
+                                   on dl.DataListItemId equals cbd.DepartmentId
+                                   where dl.DataListId == departmentID
+                                   orderby dl.DataListItem
+                                   select new Tb_DataListItem
+                                   {
+                                       DataListItemId = dl.DataListItemId,
+                                       DataListItem = dl.DataListItem,
+
+                                   }).Distinct().ToList();
+
+
+            // Store the department items in the ViewBag.Department property
+            ViewBag.Department = departmentItems;
+
+            // Retrieve hospital names
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.HospitalNames = hospitalNames;
+
+
             return View();
         }
+        //public JsonResult BindEditData(long id)
+        //{
+        //    var model = new EditXrayBillModules();
+        //    try
+        //    {
+
+        //        var EchoList = (from a in _context.Tb_XrayBillData.OrderBy(x => x.XrayDataName)
+        //                        join b in _context.Tb_XrayBillDataList on a.XrayDataId equals b.XrayDataId
+        //                        select new Tb_XrayBillData
+        //                        {
+        //                            XrayDataId = a.XrayDataId,
+        //                            XrayDataName = a.XrayDataName
+        //                        }).ToList();
+
+        //        var EchoBill = _context.Tb_XrayBill.Where(a => a.XrayBillId == id).First();
+
+        //        var dept = (from m in _context.Tb_DepartmentConfigure
+        //                    join b in _context.Tb_XrayBill on m.IdNumber equals b.DepartmentId
+        //                    select new Departments
+        //                    {
+        //                        DeptId = m.IdNumber,
+        //                        DeptName = m.Department,
+        //                        DoctorName = m.Name
+
+        //                    }).First();
+
+        //        //var PatientRegistrationDetails = (from a in _context.Tb_EchoBill
+        //        //                                  join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+        //        //                                  where a.EchoBillId == id
+        //        //                                  select new PatientRegistration
+        //        //                                  {
+        //        //                                      Name = b.Name,
+        //        //                                      Address = b.Address,
+        //        //                                      Sex = b.Sex,
+        //        //                                      CardNo = b.CardNo,
+        //        //                                      CompanyName = b.CompanyName,
+        //        //                                      PolicyNumber = b.PolicyNumber,
+        //        //                                      Age = b.Age,
+        //        //                                      ContactNumber = b.ContactNumber,
+        //        //                                      InPatient = b.InPatient,
+        //        //                                      Institution = b.Institution,
+
+        //        //                                  }).First();
+        //        var PatientRegistrationDetails = (from a in _context.Tb_XrayBill
+        //                                          join pr in _context.Tb_PatientRegistration on a.PatientRegistrationId equals pr.PatientRegistrationId
+        //                                          where a.XrayBillId == id
+        //                                          select new PatientRegistration()
+        //                                          {
+        //                                              PatientRegistrationId = pr.PatientRegistrationId,
+        //                                              Title = pr.Title,
+        //                                              CardNo = pr.CardNo,
+        //                                              Name = pr.Name,
+        //                                              Surname = pr.Surname ?? string.Empty,
+        //                                              Age = pr.Age,
+        //                                              ContactNumber = pr.ContactNumber ?? string.Empty,
+        //                                              Sex = pr.Sex,
+        //                                              Address = pr.Address,
+        //                                              PatientType = (_context.Tb_AdmitPatient.Where(x => x.PatientRegistrationId == pr.PatientRegistrationId).Select(x => x.isActive).FirstOrDefault()) == true ? "InPatient" : "OutPatient",
+        //                                              PatientCategory = _context.Tb_DataListItem.Where(x => x.DataListItemId == pr.PatientType).Select(x => x.DataListItem).FirstOrDefault(),
+        //                                              CompanyName = pr.CompanyName,
+        //                                              Institution = pr.Institution,
+        //                                              PolicyNumber = pr.PolicyNumber,
+        //                                              AdvanceAmount = pr.AdvanceAmountBalance
+        //                                          }).FirstOrDefault();
+
+        //        //var result = (from a in _context.Tb_XrayBill
+        //        //              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+        //        //              join c in _context.Tb_XrayBill_Items on a.XrayBillId equals c.XrayBillId
+        //        //              join d in _context.Tb_XrayBillData on c.XrayDataId equals d.XrayDataId
+        //        //              where a.XrayBillId == id
+        //        //              select new XrayBillItemModel()
+        //        //              {
+        //        //                  xra = c.XrayDataId,
+        //        //                  EchoBillItemId = c.XrayBillItemId,
+        //        //                  XrayBillId = a.XrayBillId,
+        //        //                  PatientName = b.Name,
+        //        //                  Item = d.XrayDataName,
+        //        //                  BillNo = a.BillNo,
+        //        //                  BillDate = a.BillDate,
+        //        //                  DueAmount = ((decimal)c.Amount).ToString("N"),
+        //        //                  ReceivedAmount = ((decimal)a.ReceivedAmount).ToString("N"),
+        //        //              }).ToList();
+
+        //        var AdvanceSummary = (from m in _context.Tb_AdvanceSummary
+        //                              join b in _context.Tb_EchoBill on m.PatientRegistrationId equals b.PatientRegistrationId
+        //                              select new Tb_AdvanceSummary
+        //                              {
+        //                                  AdvanceAmount = m.AdvanceAmount
+
+        //                              }).First();
+
+        //        var ddl = (from a in _context.Tb_EchoBillData.OrderBy(x => x.EchoDataName)
+        //                   join b in _context.Tb_EchoBillDataList on a.EchoDataId equals b.EchoDataId
+        //                   select new Tb_XrayBillData
+        //                   {
+        //                       XrayDataId = a.EchoDataId,
+        //                       XrayDataName = a.EchoDataName
+        //                   }).ToList();
+
+        //        model.XrayList = EchoList;
+        //        model.Department = dept;
+        //        //model.XrayBIllItem = result;
+        //        model.PatientRegistration = PatientRegistrationDetails;
+        //        model.AdvanceSummary = AdvanceSummary;
+        //        model.ddlCEcho = ddl;
+        //        model.XrayBill = EchoBill;
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        return Json(ex.Message); ;
+        //    }
+
+
+        //    return Json(model);
+        //}
 
         public JsonResult GetXrayBills(int id)
         {
@@ -445,29 +629,54 @@ namespace Cura.HMS.Controllers.Master
                    grandTotalAmount = e.GrandTotalAmount,
                    receivedAmount = e.ReceivedAmount,
                    paymentMode = e.PaymentMode,
-                   dueAmount = e.DueAmount
-
+                   dueAmount = e.DueAmount,
+                   cardno=e.cardno
                }
             ).FirstOrDefault();
-            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
-               new
-               {
-                   name = e.Name,
-                   companyName = e.CompanyName,
-                   cardNo = e.CardNo,
-                   age = e.Age,
-                   sex = e.Sex,
-                   address = e.Address,
-                   company = e.CompanyName,
-                   policyNumber = e.PolicyNumber,
-                   advanceAmount = e.AdvanceAmountBalance,
-                   inPatient = e.InPatient,
-                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
-                   e.PatientRegistrationId
+            object patientRegistration = null;
+             patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+              new
+              {
+                  name = e.Name,
+                  companyName = e.CompanyName,
+                  cardNo = e.CardNo,
+                  age = e.Age,
+                  sex = e.Sex,
+                  address = e.Address,
+                  company = e.CompanyName,
+                  policyNumber = e.PolicyNumber,
+                  advanceAmount = e.AdvanceAmountBalance,
+                  inPatient = e.InPatient,
+                  patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                  e.PatientRegistrationId,
+                  contactNo=e.ContactNumber
 
+              }
+           ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
+            if (xrayBillData.cardno.StartsWith("NHP"))
+            {
+                patientRegistration = _context.Tb_NonHospitalPatient.Select(e =>
+                              new
+                              {
+                                  name = e.Name,
+                                  companyName = "",
+                                  cardNo = e.UHID,
+                                  age = e.Age,
+                                  sex = e.Sex,
+                                  address = "",
+                                  policyNumber ="",
+                                  company = "",
+                                  advanceAmount = (decimal?)0,
+                                  inPatient = true,
+                                  patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                                  PatientRegistrationId = (long)e.NonPatientId,
+                                  contactNo = e.ContactNumber
 
-               }
-            ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
+                              }
+                           ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
+
+            }
+
             var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == xrayBillData.HospitalVisitId);
 
             var xrayBillDataList = _context.Tb_XrayBill_Items
@@ -899,6 +1108,33 @@ namespace Cura.HMS.Controllers.Master
             return View(tb_XrayBillData);
         }
 
+        public JsonResult GetNonPatientUHID(string Type)
+        {
+            var lastSavedCardNo = _context.Tb_NonHospitalPatient.OrderByDescending(x => x.NonPatientId).Select(x => x.UHID).FirstOrDefault();
+            // var tokenNo = _context.Tb_HospitalVisit.Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Count();
+            long cardId = 0;
+            if (lastSavedCardNo != null && lastSavedCardNo != "")
+            {
+
+                string[] cardNos = lastSavedCardNo.Trim().Split('/');
+                long number;
+                bool isParsable = Int64.TryParse(cardNos[2], out number);
+
+
+                if (isParsable)
+                    cardId = number;
+                else
+                    throw new Exception();
+            }
+
+            cardId = cardId + 1;
+            /*  obj1.CardNo = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), obj1.BatchNo.Substring(data.BatchNo.Length - 2), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId)); */
+
+            var CardNo = string.Concat("NHP", Type.ToUpper(), "/", DateTime.Now.Year.ToString().Substring(2), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId));
+
+
+            return Json(CardNo);
+        }
         public int GetCurrentUserId(UserManager<ApplicationUser> _userManager)
         {
             int userId = int.Parse(_userManager.GetUserId(User));
@@ -911,14 +1147,41 @@ namespace Cura.HMS.Controllers.Master
             try
             {
                 var loginUserId = GetCurrentUserId(_userManager);
+
+               
+
                 if (echoBillModel != null)
                 {
                     var obj = new Tb_XrayBill();
                     if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
                     {
+                        if (echoBillModel.NonHospiatalPatient)
+                        {
+                            Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
+                            nonHospitalPatient.UHID = echoBillModel.CardNo;
+                            nonHospitalPatient.Name = echoBillModel.PatientName;
+                            nonHospitalPatient.Sex = echoBillModel.Sex;
+                            nonHospitalPatient.Age = echoBillModel.Age;
+                            nonHospitalPatient.Date = DateTime.Now;
+                            nonHospitalPatient.Doctor = echoBillModel.Doctor;
+                            nonHospitalPatient.ContactNumber = echoBillModel.PhoneNumber;
+                            _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+                            _context.SaveChanges();
+                            echoBillModel.PatientRegistrationId = nonHospitalPatient.NonPatientId;
+
+                        }
 
                         obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                        if (echoBillModel.NonHospiatalPatient)
+                        {
+                            obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                            obj.DepartmentId = echoBillModel.DepartmentId;
+                        }
+                        else
+                        {
+                            obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                            obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+                        }
                         obj.BillDate = DateTime.Now;
                         obj.BillNo = "";
                         obj.DueAmount = echoBillModel.DueAmount;
@@ -930,8 +1193,13 @@ namespace Cura.HMS.Controllers.Master
                         obj.EditedUserId = loginUserId;
                         obj.ReceivedAmount = echoBillModel.ReceivedAmount;
                         obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.cardno=echoBillModel.CardNo;
+                        if (echoBillModel.ReceivedAmount > 0)
+                        {
+                            obj.SettledBy = loginUserId;
+                        }
                         obj.Tb_XrayBill_Items = new List<Tb_XrayBill_Items>();
-                        obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+                       
                         var item = (from m in echoBillModel.XrayBillItems
                                     select new Tb_XrayBill_Items
                                     {
@@ -955,10 +1223,16 @@ namespace Cura.HMS.Controllers.Master
                         obj.DiscountAmount = echoBillModel.DiscountAmount;
                         obj.GrandTotalAmount = echoBillModel.GrandTotal;
                         obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-                        obj.UserId = loginUserId;
+                        //obj.UserId = loginUserId;
                         obj.EditedUserId = loginUserId;
                         obj.ReceivedAmount = echoBillModel.ReceivedAmount;
                         obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.cardno = echoBillModel.CardNo;
+                        if (echoBillModel.ReceivedAmount > 0)
+                        {
+                            obj.SettledBy = loginUserId;
+                        }
+                        
                         var itsem = _context.Tb_XrayBill_Items.Where(e => e.XrayBillId == echoBillModel.XrayBillId).ToList();
                         _context.Tb_XrayBill_Items.RemoveRange(itsem);
                         var item = (from m in echoBillModel.XrayBillItems
@@ -982,19 +1256,26 @@ namespace Cura.HMS.Controllers.Master
                     obj.BillNo = "XR-" + obj.XrayBillId;
                     _context.SaveChanges();
 
-                    var objAdv = new Tb_AdvanceSummary();
-                    objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-                    objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
-                    objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
-                    objAdv.CreatedDate = DateTime.Now;
-                    objAdv.CreatedBy = loginUserId;
-                    _context.Tb_AdvanceSummary.Add(objAdv);
-                    _context.SaveChanges();
+               
 
-                    var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
-                    patientreg.InPatient = echoBillModel.InPatient;
-                    _context.Tb_PatientRegistration.Update(patientreg);
-                    _context.SaveChanges();
+                    if (!echoBillModel.NonHospiatalPatient)
+                    {
+
+                        var objAdv = new Tb_AdvanceSummary();
+                        objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                        objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
+                        objAdv.PharmacyAmount =  echoBillModel.AdvanceSummary.PharmacyAmount;
+                        objAdv.CreatedDate = DateTime.Now;
+                        objAdv.CreatedBy = loginUserId;
+                        _context.Tb_AdvanceSummary.Add(objAdv);
+                        _context.SaveChanges();
+
+
+                        var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
+                        patientreg.InPatient = echoBillModel.InPatient;
+                        _context.Tb_PatientRegistration.Update(patientreg);
+                        _context.SaveChanges();
+                    }
 
                     return Json(new { XrayBillId = obj.XrayBillId, Message = "Records Successfully saved!!" });
 
@@ -1008,81 +1289,143 @@ namespace Cura.HMS.Controllers.Master
             return Json("");
 
         }
-        public IActionResult PrintBillReport(int id, string createdBy)
+        public JsonResult PrintBillReport(int id,bool NonHospiatalPatient, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);
 
             var summaryAll = new PrintBillReportModel();
-
-            var patientDetails = _context.Tb_XrayBill.Where(x => x.XrayBillId == id).SingleOrDefault();
-
-            var hospitalVisit = (from a in _context.Tb_HospitalVisit
-                                 join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                                 where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
-                                 select (new HospitalVisitModel
-                                 {
-                                     TokenNo = Convert.ToInt32(a.TokenNo),
-                                     Department = a.Department,
-                                     Id = a.Id,
-                                     Doctor = a.Doctor,
-                                     PatientName = b.Name,
-                                     PatientRegistrationId = b.PatientRegistrationId,
-                                     Date = a.Date,
-                                     CardNo = b.CardNo
-                                 })).FirstOrDefault();
-
-            var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
-
-            summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
-            summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
-            summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
-            summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
-            summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
-            summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
-            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
-
-
-            var result = (from a in _context.Tb_XrayBill
-                          join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                          join c in _context.Tb_XrayBill_Items on a.XrayBillId equals c.XrayBillId
-                          join d in _context.Tb_XrayBillData on c.XrayDataId equals d.XrayDataId
-                          where a.XrayBillId == id
-                          select new EchoBIllItemModel()
-                          {
-                              EchoDataId = c.XrayDataId,
-                              EchoBillItemId = c.XrayBillItemId,
-                              EchoBillId = a.XrayBillId,
-                              PatientName = b.Name,
-                              Item = d.XrayDataName,
-                              BillNo = a.BillNo,
-                              BillDate = a.BillDate,
-                              Amount = ((decimal)c.Amount).ToString("N"),
-                              ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
-                              DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
-                              ReturnAmount = a.ReturnAmount.ToString(),
-                              DueAmount = ((decimal)c.DueAmount).ToString("N"),
-                              Quantity = c.Quantity
-
-                          }).ToList();
-
-            var ReturnItemTotalAmount = _context.Tb_PharmacySaleReturnDetails.Where(x => x.BillNo == patientDetails.BillNo).ToList();
-
-            decimal? totalamount = 0;
-
-            for (int i = 0; i < ReturnItemTotalAmount.Count() - 1; i++)
-            {
-                totalamount = totalamount + ReturnItemTotalAmount[i].TotalAmount;
+            var patientDetails = _context.Tb_XrayBill.Where(x => x.XrayBillId == id).FirstOrDefault();
+            if (patientDetails.cardno.StartsWith("NHP"))
+            { 
+            NonHospiatalPatient=true;
             }
+            var result =new List<EchoBIllItemModel>();
+            try
+            {
+                if (NonHospiatalPatient)
+                {
+                    var nonPatient = _context.Tb_NonHospitalPatient.Where(x => x.NonPatientId == patientDetails.PatientRegistrationId).FirstOrDefault();
+                    summaryAll.CardNo = nonPatient?.UHID ?? string.Empty;
+                    summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+                    summaryAll.PatientName = nonPatient?.Name ?? string.Empty;
+                    summaryAll.ContactNumber = nonPatient?.ContactNumber ?? string.Empty;
+                    summaryAll.DoctorName = nonPatient?.Doctor ?? string.Empty;
+                    summaryAll.PatientRegDate = nonPatient.Date;
+                    summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+                    summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
 
-            summaryAll.ReturnItemTotalAmount = "00.00";
-            summaryAll.CreatedBy = createdBy;
-            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
-            summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
-            summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
-            summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
 
-            summaryAll.EchoBIllItemModel = result;
-            return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
+                    result = (from a in _context.Tb_XrayBill
+                              join b in _context.Tb_NonHospitalPatient on a.PatientRegistrationId equals b.NonPatientId
+                              join c in _context.Tb_XrayBill_Items on a.XrayBillId equals c.XrayBillId
+                              join d in _context.Tb_XrayBillData on c.XrayDataId equals d.XrayDataId
+                              where a.XrayBillId == id
+                              select new EchoBIllItemModel()
+                              {
+                                  EchoDataId = c.XrayDataId,
+                                  EchoBillItemId = c.XrayBillItemId,
+                                  EchoBillId = a.XrayBillId,
+                                  PatientName = b.Name,
+                                  Item = d.XrayDataName,
+                                  BillNo = a.BillNo,
+                                  BillDate = a.BillDate,
+                                  Amount = ((decimal)c.Amount).ToString("N"),
+                                  ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
+                                  DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
+                                  ReturnAmount = a.ReturnAmount.ToString(),
+                                  DueAmount = ((decimal)c.DueAmount).ToString("N"),
+                                  Quantity = c.Quantity,
+                                  
+
+                              }).ToList();
+
+
+                }
+                else
+                {
+                    var hospitalVisit = (from a in _context.Tb_HospitalVisit
+                                         join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                                         where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
+                                         select (new HospitalVisitModel
+                                         {
+                                             TokenNo = Convert.ToInt32(a.TokenNo),
+                                             Department = a.Department,
+                                             Id = a.Id,
+                                             Doctor = a.Doctor,
+                                             PatientName = b.Name,
+                                             PatientRegistrationId = b.PatientRegistrationId,
+                                             Date = a.Date,
+                                             CardNo = b.CardNo
+                                         })).FirstOrDefault();
+
+                    var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
+
+                    summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
+                    summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+                    summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
+                    summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
+                    summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
+                    summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
+                    summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+
+
+                    result = (from a in _context.Tb_XrayBill
+                              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                              join c in _context.Tb_XrayBill_Items on a.XrayBillId equals c.XrayBillId
+                              join d in _context.Tb_XrayBillData on c.XrayDataId equals d.XrayDataId
+                              where a.XrayBillId == id
+                              select new EchoBIllItemModel()
+                              {
+                                  EchoDataId = c.XrayDataId,
+                                  EchoBillItemId = c.XrayBillItemId,
+                                  EchoBillId = a.XrayBillId,
+                                  PatientName = b.Name,
+                                  Item = d.XrayDataName,
+                                  BillNo = a.BillNo,
+                                  BillDate = a.BillDate,
+                                  Amount = ((decimal)c.Amount).ToString("N"),
+                                  ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
+                                  DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
+                                  ReturnAmount = a.ReturnAmount.ToString(),
+                                  DueAmount = ((decimal)c.DueAmount).ToString("N"),
+                                  Quantity = c.Quantity,
+                                 
+                              }).ToList();
+
+
+
+                }
+
+                var ReturnItemTotalAmount = _context.Tb_PharmacySaleReturnDetails.Where(x => x.BillNo == patientDetails.BillNo).ToList();
+
+                decimal? totalamount = 0;
+
+                for (int i = 0; i < ReturnItemTotalAmount.Count() - 1; i++)
+                {
+                    totalamount = totalamount + ReturnItemTotalAmount[i].TotalAmount;
+                }
+
+                summaryAll.ReturnItemTotalAmount = "00.00";
+                summaryAll.CreatedBy = (from u in _context.Users where u.Id == patientDetails.UserId select u.UserName).FirstOrDefault() ?? ""; 
+                summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
+                summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
+                summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
+                summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
+                summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N");
+                summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
+                summaryAll.EchoBIllItemModel = result;
+                return Json(summaryAll);
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine("Error: " + ex.Message);
+                Console.WriteLine("Stack Trace: " + ex.StackTrace);
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine("Inner Exception: " + ex.InnerException.Message);
+                }
+                throw;
+            }
             //return View(summaryAll);
         }
         // Convert Amount in words

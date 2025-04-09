@@ -34,11 +34,11 @@
 
                             if (r == selected)
                             {
-                                <option selected value="@r">@r</option>
+                                        <option selected value="@r">@r</option>
                             }
                             else
                             {
-                                <option value="@r">@r</option>
+                                        <option value="@r">@r</option>
                             }
                             r = (r + rowAdd);
                         }
@@ -102,7 +102,7 @@
                         <tr>
                             <th style="text-align:center;width:50px;">S.No</th>
                             <th style="text-align:center;width:150px;">Patient Name</th>
-                            <th style="text-align:center;width:150px;">Surname</th>
+                            @* <th style="text-align:center;width:150px;">Surname</th> *@
                             <th style="text-align:center;width:150px;">UH Id</th>
                             <th style="text-align:center;width:150px;">BillNo</th>
                             <th style="text-align:center;width:150px;">Billdate</th>
@@ -121,7 +121,7 @@
                             <tr>
                                 <td style="padding-left:15px;width:50px;">@Icnt</td>
                                 <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Name</td>
-                                <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Surname</td>
+                                @* <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.Surname</td> *@
                                 <td style="padding-left:15px;width:150px;">@item.Tb_PatientRegistration.CardNo</td>
                                 <td style="padding-left:15px;width:170px;">@item.Tb_LabBills.BillNumber</td>
                                 <td style="padding-left:15px;width:160px;">@item.Tb_LabBills.BillDate.ToShortDateString()</td>
@@ -172,6 +172,7 @@
         }
 
         function print(billno) {
+            debugger
             window.open('/DashboardReception/PrintLabReport?BillNo=' + billno + '&Id=0', '_blank')
         }
 
@@ -189,7 +190,7 @@
                 type: "POST",
                 dataType: "json",
                 success: function (result) {
-                    
+                    console.log(result)
                     if (result != null) {
                         $('#tblIssuedLabBill_').html('');
                         var htm = '';
@@ -200,14 +201,20 @@
                             htm += '<tr>';
                             htm += '<td style="padding-left:15px;">' + p + '</td>';
                             htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.name + '</td>';
-                            htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.surname + '</td>';
+                            // htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.surname + '</td>';
                             htm += '<td style="padding-left:15px;">' + result[i].tb_PatientRegistration.cardNo + '</td>';
                             htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.billNumber + '</td>';
                             htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.billDate + '</td>';
-                            htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.returnDatetime + '</td>';
+                            if (result[i].tb_LabBills.returnDatetime!=null) {
+                                htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.returnDatetime + '</td>';
+                            }
+                            else {
+
+                                htm += '<td style="padding-left:15px;"></td>';
+                            }
                             htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.totalAmount + '</td>';
                             htm += '<td style="padding-left:15px;">' + result[i].tb_LabBills.returnAmount + '</td>';
-                            htm += '<td style="text-align:center;width:160px;"> <span class="print-icon" onclick=""><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span></td>';
+                            htm += '<td style="text-align:center;width:160px;"> <span class="print-icon" onclick="print(\'' + result[i].tb_LabBills.billNumber + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span></td>';
                             htm += '</tr>';
                             $('#tblIssuedLabBill_').append(htm);
                         }

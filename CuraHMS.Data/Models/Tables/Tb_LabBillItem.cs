@@ -18,7 +18,7 @@ namespace CuraHMS.Data.Models.Tables
         public double DiscountAmount { get; set; }
         public double ReceivedAmount { get; set; }
         public double DueAmount { get; set; }
-        public DateTime CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; }
     }
 
 

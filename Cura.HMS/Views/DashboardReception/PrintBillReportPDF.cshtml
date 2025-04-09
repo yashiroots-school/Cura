@@ -73,7 +73,7 @@
             </div>
             <div class="col-sm-6" style="float: right; width: 50%;">
                 <span class="date" style="text-align: right; padding: 2px; padding: 5px;">
-                    Date :- @DateTime.Now
+                    Date :- @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")
                 </span>
             </div>
         </div>
@@ -148,7 +148,9 @@
                                 <td style="text-align:left;" colspan="3"><b>Amount in words : <label id="lblAmtInWords">@Model.AmountInWords</label></b></td>
                             </tr>
                             <tr>
-                                <td style="text-align:right;" colspan="3"><b>Settled By : @Model.CreatedBy</b></td>
+                                
+                                <td style="text-align:left;"><b>Prepared By : @Model.CreatedBy</b></td>
+                                <td style="text-align:right;" colspan="3"><b>Settled By : @Model.SettledBy</b></td>
                             </tr>
                         }
                     </tbody>

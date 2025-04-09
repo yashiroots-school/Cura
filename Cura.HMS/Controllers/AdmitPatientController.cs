@@ -6,6 +6,7 @@ using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -95,7 +96,7 @@ namespace Cura.HMS.Controllers
 
             //get Employee
             ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
-
+            
             ViewBag.IsTopMenu = "false";
             return View(data);
         }
@@ -134,6 +135,104 @@ namespace Cura.HMS.Controllers
                     patientReg.Address = inPatientDetail.Address;
                     _context.Entry(patientReg).State = EntityState.Modified;
                 }
+
+                _context.SaveChanges();
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+            return Json("Data Updated Successfully");
+        }
+        [HttpPost]
+        public JsonResult SaveUpdateSurgery(string inPatient)
+        {
+            try
+            {
+                var inPatientDetail = JsonConvert.DeserializeObject<Tb_SurgeryUpdate>(inPatient);
+
+                var surgery = _context.Tb_SurgeryUpdate.Where(x => x.SurgeryId == inPatientDetail.SurgeryId).Select(x => x).FirstOrDefault();
+
+                var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == inPatientDetail.PatientRegistrationId).Select(x => x).FirstOrDefault();
+                var loginUserId = GetCurrentUserId(_userManager);
+                if (surgery != null)
+                {
+                    //admitPatient.Date = inPatientDetail.AdmitDate;
+                    surgery.SurgeryDate = inPatientDetail.SurgeryDate;
+                    surgery.SurgeryTime = inPatientDetail.SurgeryTime;
+                    surgery.Delivery = inPatientDetail.Delivery;
+                    surgery.PostOperationDiagnosis = inPatientDetail.PostOperationDiagnosis;
+                    surgery.Para = inPatientDetail.Para;
+                    surgery.DepartmentId = inPatientDetail.DepartmentId;
+                    surgery.DoctorId = inPatientDetail.DoctorId;
+
+                    surgery.PeriodOfGestation = inPatientDetail.PeriodOfGestation;
+                    surgery.Presentation = inPatientDetail.Presentation;
+                    surgery.PresentationTime = inPatientDetail.PresentationTime;
+                    surgery.Sex = inPatientDetail.Sex;
+                    surgery.Weight = inPatientDetail.Weight;
+                    surgery.ConductedBy = inPatientDetail.ConductedBy;
+                    surgery.Remarks = inPatientDetail.Remarks;
+                    surgery.PatientRegistrationId = inPatientDetail.PatientRegistrationId;
+                    surgery.Surgery = inPatientDetail.Surgery;
+                    surgery.PostofSurgery = inPatientDetail.PostofSurgery;
+                    surgery.NameofAnesthetist = inPatientDetail.NameofAnesthetist;
+                    surgery.FirstAssistant = inPatientDetail.FirstAssistant;
+                    surgery.SecondAssistant = inPatientDetail.SecondAssistant;
+                    surgery.OperationNotes = inPatientDetail.OperationNotes;
+                    surgery.PostofRecovery = inPatientDetail.PostofRecovery;
+                    surgery.EditedBy = loginUserId.ToString();
+                    surgery.EditedDate= DateTime.Now;
+
+                    _context.Entry(surgery).State = EntityState.Modified;
+                }
+
+                else { 
+                Tb_SurgeryUpdate newSurgery = new Tb_SurgeryUpdate
+                {
+                    IpNo = inPatientDetail.IpNo,
+                    DepartmentId = inPatientDetail.DepartmentId,
+                    DoctorId = inPatientDetail.DoctorId,
+                    SurgeryDate = inPatientDetail.SurgeryDate,
+                    SurgeryTime = inPatientDetail.SurgeryTime,
+                    Delivery = inPatientDetail.Delivery,
+                    PostOperationDiagnosis = inPatientDetail.PostOperationDiagnosis,
+                    Para = inPatientDetail.Para,
+                    PeriodOfGestation = inPatientDetail.PeriodOfGestation,
+                    Presentation = inPatientDetail.Presentation,
+                    PresentationTime = inPatientDetail.PresentationTime,
+                    Sex = inPatientDetail.Sex,
+                    ConductedBy = inPatientDetail.ConductedBy,
+                    Remarks = inPatientDetail.Remarks,
+                    Surgery = inPatientDetail.Surgery,
+                    PostofSurgery = inPatientDetail.PostofSurgery,
+                    NameofAnesthetist = inPatientDetail.NameofAnesthetist,
+                    FirstAssistant = inPatientDetail.FirstAssistant,
+                    SecondAssistant = inPatientDetail.SecondAssistant,
+                    OperationNotes = inPatientDetail.OperationNotes,
+                    PostofRecovery = inPatientDetail.PostofRecovery,
+                    CreatedBy = loginUserId.ToString(),
+                    CreatedDate = DateTime.Now,
+                    Weight = inPatientDetail.Weight,
+                    //EditedDate = DateTime.Now,
+                    PatientRegistrationId= inPatientDetail.PatientRegistrationId
+                };
+
+                _context.Tb_SurgeryUpdate.Add(newSurgery);
+            }
+                //if (patientReg != null)
+                //{
+                //    patientReg.Name = inPatientDetail.PatientName;
+                //    patientReg.ContactNumber = inPatientDetail.ContactNum;
+                //    patientReg.Sex = inPatientDetail.Gender;
+                //    patientReg.CareOf = inPatientDetail.CareOf;
+                //    patientReg.Age = inPatientDetail.Age;
+                //    patientReg.AadhaarNumber = inPatientDetail.Aadhaar;
+                //    patientReg.Address = inPatientDetail.Address;
+                //    _context.Entry(patientReg).State = EntityState.Modified;
+                //}
 
                 _context.SaveChanges();
 
@@ -438,11 +537,68 @@ namespace Cura.HMS.Controllers
         }
 
 
-        public IActionResult SurgeryUpdates()
+        public IActionResult SurgeryUpdates( int PatientRegId,string CardNo, long IPNO=0)
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
+            var data = _context.Tb_AdmitPatient.Include(x => x.Tb_PatientRegistration).Where(x => x.PatientRegistrationId == PatientRegId).Select(x => x).FirstOrDefault();
+            var surgeryData = _context.Tb_SurgeryUpdate
+    .Include(x => x.Tb_PatientRegistration)
+    .FirstOrDefault(x => x.PatientRegistrationId == PatientRegId);
+
+            if (surgeryData == null && data != null)
+            {
+                var patientData = _context.Tb_PatientRegistration
+                    .FirstOrDefault(x => x.PatientRegistrationId == PatientRegId); // Adjust condition based on actual relation
+
+                surgeryData = new Tb_SurgeryUpdate
+                {
+                    SurgeryId = 0, // Default value
+                    IpNo = IPNO,
+                    SurgeryDate = DateTime.Now, // Default today's date
+                    SurgeryTime = DateTime.Now.TimeOfDay, // Default current time
+                    Delivery = 0,
+                    PostOperationDiagnosis = string.Empty,
+                    Para = string.Empty,
+                    PeriodOfGestation = string.Empty,
+                    NameofAnesthetist = string.Empty,
+                    FirstAssistant = string.Empty,
+                    SecondAssistant = string.Empty,
+                    Presentation = string.Empty,
+                    PresentationTime = null,
+                    Sex = string.Empty,
+                    ConductedBy = string.Empty,
+                    Remarks = string.Empty,
+                    OperationNotes = string.Empty,
+                    Surgery = string.Empty,
+                    PostofRecovery = string.Empty,
+                    PostofSurgery = 0,
+                    CreatedBy = string.Empty,
+                    CreatedDate = DateTime.Now, // Default today's date
+                    EditedBy = string.Empty,
+                    EditedDate = DateTime.Now,  // Default today's date
+                    DepartmentId = data.DepartmentId,
+                    DoctorId = data.DoctorId,
+                };
+                surgeryData.Tb_PatientRegistration = patientData;
+            }
+            else {
+                surgeryData = new Tb_SurgeryUpdate();
+                surgeryData.Tb_PatientRegistration=new Tb_PatientRegistration();
+            }
+
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Department = _context.Tb_DataListItem.Where(x => x.DataListId == departmentID).OrderBy(x => x.DataListItem).ToList();
+            //get Employee
+            ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
+           
+            int SurgeryId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "surgery".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Surgery = _context.Tb_DataListItem.Where(x => x.DataListId == SurgeryId).OrderBy(x => x.DataListItem).ToList();
+            int deliveryId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "delivery".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Delivery = _context.Tb_DataListItem.Where(x => x.DataListId == deliveryId).OrderBy(x => x.DataListItem).ToList();
+            int postofsurgery = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "postofsurgery".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.Postofsurgery = _context.Tb_DataListItem.Where(x => x.DataListId == postofsurgery).OrderBy(x => x.DataListItem).ToList();
             ViewBag.IsTopMenu = "false";
-            return View();
+            return View(surgeryData);
         }
 
         public IActionResult DischargeSummary()
@@ -1127,6 +1283,15 @@ namespace Cura.HMS.Controllers
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
             ViewBag.IsTopMenu = "false";
+            if (_configuration.GetValue<string>("Prefix-CardNo") == "MPM")
+            {
+                cardNo = cardNo.Replace(_configuration.GetValue<string>("Prefix-CardNo"), "");
+            }
+            else
+            {
+                cardNo = cardNo.Replace(_configuration.GetValue<string>("Prefix-CardNo") + "/", "");
+            }
+
             ViewBag.cardNo = cardNo;
             ViewBag.id = id;
             ViewBag.bedId = bedId;
@@ -1176,11 +1341,11 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        public JsonResult AddBedTransfer(long PatientRegId, long PatientTrackingId, long AdmitPatientId, string TransferDate, int InsertNewBed, long NewBedId)
+        public JsonResult AddBedTransfer(long PatientRegId, long PatientTrackingId, long AdmitPatientId, string TransferDate, int InsertNewBed, string SelectBed, string RoomNo)
         {
             if (InsertNewBed == 1)
             {
-                Tb_PatientBedMovementTracking oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.Id == PatientTrackingId && x.TransferOn == null).FirstOrDefault();
+                Tb_PatientBedMovementTracking oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.Id == PatientTrackingId /*&& x.TransferOn == null*/).FirstOrDefault();
                 oldTracking.TransferOn = Convert.ToDateTime(TransferDate);
                 oldTracking.DischargedOn = null;
                 oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.TransferOn.Value);
@@ -1188,7 +1353,12 @@ namespace Cura.HMS.Controllers
 
 
                 Tb_PatientBedMovementTracking oldTracking2 = new Tb_PatientBedMovementTracking();
-                oldTracking2.BedID = NewBedId;
+                var bed = _context.Tb_HospitalBed.Where(x => x.BedCode == SelectBed && x.RoomNo == RoomNo).FirstOrDefault();
+                if (bed != null)
+                {
+                    oldTracking2.BedID = bed.Id;
+
+                }
                 oldTracking2.PatientRegistrationId = PatientRegId;
                 oldTracking2.AdmittedOn = Convert.ToDateTime(TransferDate);
                 oldTracking2.DischargedOn = null;
@@ -1201,7 +1371,7 @@ namespace Cura.HMS.Controllers
                 _context.SaveChanges();
 
 
-                var Newbed = _context.Tb_HospitalBed.FirstOrDefault(e => e.Id == NewBedId);
+                var Newbed = _context.Tb_HospitalBed.FirstOrDefault(e => e.Id == bed.Id);
                 Newbed.Active = false;
                 _context.SaveChanges();
 
@@ -1525,6 +1695,10 @@ namespace Cura.HMS.Controllers
                 billing.IsCanceled = false;
                 billing.DepartmentId = DepartmentId;
                 billing.DoctorId = DoctorId;
+                if (ReceiveAmount > 0)
+                {
+                    billing.SettledBy = loginUserId;
+                }
                 _context.Tb_InPatientBilling.Add(billing);
                 _context.SaveChanges();
                 var oldTracking = _context.Tb_PatientBedMovementTracking.Where(x => x.PatientRegistrationId == PatientRegistrationId && x.TransferOn == null).FirstOrDefault();
@@ -1799,12 +1973,19 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             PharmacySaleReportModel pharmacySaleReportModel = new PharmacySaleReportModel();
 
-            var dept = (from m in _context.Tb_DepartmentConfigure
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+            var dept = (from dl in _context.Tb_DataListItem
+                        join cbd in _context.Tb_ConsultancyBillDataList
+                        on dl.DataListItemId equals cbd.DepartmentId
+                        where dl.DataListId == departmentID
+                        orderby dl.DataListItem
                         select new Departments
                         {
-                            DeptId = m.IdNumber,
-                            DeptName = m.Department
-                        }).ToList();
+                            DeptId = dl.DataListItemId,
+                            DeptName = dl.DataListItem,
+                        }).Distinct().ToList();
+            
 
             List<AspNetUser> result = new List<AspNetUser>();
 
@@ -1823,7 +2004,7 @@ namespace Cura.HMS.Controllers
             pharmacySaleReportModel.DataUserList = result;
             return View(pharmacySaleReportModel);
         }
-        public async Task<JsonResult> DailyCollectionReportData(int? userId, int? departmentId, DateTime? fromDate, DateTime? toDate)
+        public async Task<JsonResult> DailyCollectionReportData(int? userId, int? departmentId, int? doctorId, DateTime? fromDate, DateTime? toDate)
         {
             List<dynamic> result = new List<dynamic>();
 
@@ -1832,8 +2013,16 @@ namespace Cura.HMS.Controllers
                 userParams.Add("@UserID", userId.ToString());
             if (departmentId != null)
                 userParams.Add("@DepartmentID", departmentId.ToString());
-            userParams.Add("@FromDate", fromDate?.ToString("yyyyMMdd"));
-            userParams.Add("@ToDate", toDate?.ToString("yyyyMMdd"));
+            if (doctorId != null)
+                userParams.Add("@DoctorId", doctorId.ToString());
+            if (fromDate != null)
+                userParams.Add("@FromDate", fromDate?.ToString("MM/dd/yyyy") + ' ' + fromDate?.ToShortTimeString());
+            else
+                userParams.Add("@FromDate", DateTime.Now.ToString("MM/dd/yyyy"));
+            if (toDate != null)
+                userParams.Add("@ToDate", toDate?.ToString("MM/dd/yyyy") + ' ' + toDate?.ToShortTimeString());
+            else
+                userParams.Add("@ToDate", DateTime.Now.AddDays(1).ToString("MM/dd/yyyy"));
 
             try
             {

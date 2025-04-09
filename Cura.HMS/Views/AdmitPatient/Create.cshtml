@@ -284,29 +284,14 @@
     </script>
     <script type="text/javascript">
         $(document).ready(function () {
-            $("#CardNo").autocomplete({
-                source: function (request, response) {
-                    $.ajax({
-                        url: "/AdmitPatient/PatientCardNoIP",
-                        type: "POST",
-                        dataType: "json",
-                        data: { Prefix: request.term },
-                        success: function (data) {
-                            response($.map(data, function (item) {
-                                return { label: item, value: item };
-                            }))
 
-                        }
-                    })
-
-                },
-                autoFill: true,
-                select: function (event, ui) {
+            $("#CardNo").on('keydown', function (e) {
+                if (e.key == "Enter") {
                     $.ajax({
                         url: "/HospitalVisit/PatientDetailsNew",
                         type: "POST",
                         dataType: "json",
-                        data: { cardno: ui.item.value },
+                        data: { cardno: $(this).val() },
                         success: function (data) {
                             if (data.length > 0) {
                                 if (data[0].patientRegistrationId != null) {
@@ -354,8 +339,85 @@
 
                         }
                     })
+
+                    return false;
                 }
             });
+
+
+
+            //$("#CardNo").autocomplete({
+            //    source: function (request, response) {
+            //        $.ajax({
+            //            url: "/AdmitPatient/PatientCardNoIP",
+            //            type: "POST",
+            //            dataType: "json",
+            //            data: { Prefix: request.term },
+            //            success: function (data) {
+            //                response($.map(data, function (item) {
+            //                    return { label: item, value: item };
+            //                }))
+
+            //            }
+            //        })
+
+            //    },
+            //    autoFill: true,
+            //    select: function (event, ui) {
+            //        $.ajax({
+            //            url: "/HospitalVisit/PatientDetailsNew",
+            //            type: "POST",
+            //            dataType: "json",
+            //            data: { cardno: ui.item.value },
+            //            success: function (data) {
+            //                if (data.length > 0) {
+            //                    if (data[0].patientRegistrationId != null) {
+            //                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+            //                    }
+            //                    if (data[0].name != null) {
+            //                        $('#txtPatientName').val(data[0].name);
+            //                    }
+            //                    if (data[0].age != null) {
+            //                        $('#age').val(data[0].age);
+            //                    }
+            //                    if (data[0].address != null) {
+            //                        $('#Address').val(data[0].address);
+            //                    }
+            //                    if (data[0].aadhaarNumber != null) {
+            //                        $('#AadhaarNum').val(data[0].aadhaarNumber)
+            //                    }
+            //                    if (data[0].sex != null) {
+            //                        if (data[0].sex == "MALE") {
+            //                            $("#Male").prop("checked", true);
+            //                        } else if (data[0].sex == "FEMALE") {
+            //                            $("#Female").prop("checked", true);
+            //                        } else {
+            //                            $("#Other").prop("checked", true);
+            //                        }
+            //                    }
+
+            //                    if (data[0].contactNumber != null) {
+            //                        $('#ContNum').val(data[0].contactNumber);
+            //                    }
+            //                    if (data[0].careOf != null) {
+            //                        $('#CareOf').val(data[0].careOf);
+            //                    }
+            //                    if (data[0].title != null) {
+            //                        $('#Title').val(data[0].title);
+            //                    } if (data[0].departmentId != null) {
+            //                        $('#Department').val(data[0].departmentId);
+            //                        $('#Department').trigger('change');
+            //                    }
+            //                    if (data[0].doctorId != null) {
+            //                        $('#Doctor').val(data[0].doctorId);
+            //                        $('#Doctor').trigger('change');
+            //                    }
+            //                }
+
+            //            }
+            //        })
+            //    }
+            //});
         })
     </script>
 }

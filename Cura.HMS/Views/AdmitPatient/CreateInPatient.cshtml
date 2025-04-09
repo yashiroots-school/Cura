@@ -343,6 +343,7 @@
 
 @section Scripts{
     <script src="~/Script/Master/InPatientBilling.js"></script>
+    <script src="~/Script/Common/BillingShortcut.js"></script>
     <script>
         var url_CreateNew = '@Url.Content("~/AdmitPatient/CreateInPatient/")';
         function InPatientBill() {
@@ -351,113 +352,76 @@
     </script>
     <script type="text/javascript">
         $(document).ready(function () {
-            $("#CardNo").autocomplete({
-                source: function (request, response) {
+            $("#CardNo").on('keydown', function (e) {
+                if (e.key == "Enter") {
                     $.ajax({
-                        url: "/HospitalVisit/PatientCardNo",
+                        url: "/HospitalVisit/PatientDetailsNew",
                         type: "POST",
                         dataType: "json",
-                        data: { Prefix: request.term },
+                        data: { cardno: $(this).val() },
                         success: function (data) {
-                            response($.map(data, function (item) {
-                                return { label: item, value: item };
-                            }))
-
-                        }
-                    })
-
-                },
-                autoFill: true,
-                select: function (event, ui) {
-                    $.ajax({
-                        url: "/PharmacySale/GetPatientDetailsByCardNo",
-                        type: "POST",
-                        dataType: "json",
-                        data: { cardno: ui.item.value },
-                        success: function (e) {
-
-                            var data = e.patientInfo;
-
-                            if (Object.keys(data).length > 0) {
-
-                                if (data.advAmount != null) {
-                                    $('#txtAdvanceAmount').val(data.advAmount);
+                            console.log(data)
+                            if (data.length > 0) {
+                                if (data[0].advanceAmountBalance != null) {
+                                    $('#txtAdvanceAmount').val(data[0].advanceAmountBalance);
                                 }
-                                if (data.company != null) {
-                                    $('#txtCompany').val(data.company);
+                                if (data[0].companyName != null) {
+                                    $('#Company').val(data[0].companyName);
                                 }
-                                if (data.address != null) {
-                                    $('#txtInsuranceProvider').val(data.address);
+                                if (data[0].address != null) {
+                                    $('#InsuranceProvider').val(data[0].address);
                                 }
-                                if (data.policyNumber != null) {
-                                    $('#txtPolicyNumber').val(data.policyNumber);
+                                if (data[0].policyNumber != null) {
+                                    $('#txtPolicyNumber').val(data[0].policyNumber);
                                 }
-                                //if (data.contactNumber != null) {
-                                //    $('#ContNum').val(data.contactNumber);
+                                if (data[0].contactNumber != null) {
+                                    $('#ContNum').val(data[0].contactNumber);
+                                }
+                                if (data[0].address != null) {
+                                    $('#Address').val(data[0].address);
+                                }
+                                if (data[0].careOf != null) {
+                                    $('#CareOf').val(data[0].careOf);
+                                }
+                                if (data[0].aadhaarNumber != null) {
+                                    $('#AadhaarNum').val(data[0].aadhaarNumber)
+                                    //document.getElementById("AadhaarNum").value = data[0].aadhaarNumber;
+                                }
+                                if (data[0].patientCategory != null) {
+                                    $('#ddlPatientCalegory').val(data[0].patientCategory);
+                                }
+                                if (data[0].patientType != null) {
+                                    $('#txtPatientType').val(data[0].patientType);
+                                }
+                                //if (data[0].patientType != null) {
+                                //    $('#txtPatientType').val(data[0].aadhaarNumber);
                                 //}
-                                if (data.address != null) {
-                                    $('#txtAddress').val(data.address);
+                                if (data[0].patientRegistrationId != null) {
+                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
                                 }
-                                //if (data.careOf != null) {
-                                //    $('#CareOf').val(data.careOf);
-                                //}
-                                //if (data.aadhaarNumber != null) {
-                                //    $('#AadhaarNum').val(data.aadhaarNumber)
-                                //    //document.getElementById("AadhaarNum").value = data.aadhaarNumber;
-                                //}
-                                //if (data.patientCategory != null) {
-                                //    $('#ddlPatientCalegory').val(data.patientCategory);
-                                //}
-                                if (data.patientType != null) {
-                                    $('#txtPatientType').val(data.patientType);
+                                if (data[0].name != null) {
+                                    $('#txtPatientName').val(data[0].name);
                                 }
-                                //if (data.patientType != null) {
-                                //    $('#txtPatientType').val(data.aadhaarNumber);
-                                //}
-                                if (data.patientRegistrationId != null) {
-                                    $('#txtPatientRegistrationId').val(data.patientRegistrationId);
+                                if (data[0].age != null) {
+                                    $('#txtAge').val(data[0].age);
                                 }
-                                if (data.name != null) {
-                                    $('#txtPatientName').val(data.name);
+                                if (data[0].sex != null) {
+                                    $('#txtSex').val(data[0].sex);
                                 }
-                                if (data.age != null) {
-                                    $('#txtAge').val(data.age);
+                                if (data[0].departmentId != null) {
+                                    $('#ddlDeptId').val(data[0].departmentId).trigger('change');
                                 }
-                                if (data.sex != null) {
-                                    $('#txtSex').val(data.sex);
-                                }
-                                if (data.doctor != null) {
-                                    $('#ddlDoctor').val(data.doctor);
-                                }
-                                if (data.doctorId != null) {
-                                    $('#ddlDoctorid').val(data.doctorId);
-                                }
-                                if (data.departmentId != undefined && data.departmentId != null) {
-                                    $("#ddlDeptId").val(data.departmentId).select2();
-                                }
-                                $('#ddlDeptId').select2('focus')
-                                $('#ddlDeptId').select2('open');
-
-                                $("#chkdischarge").prop("checked", false);
-                                $(".tblDataListCharges").html("");
-                                let today = new Date();
-                                let yyyy = today.getFullYear();
-                                let mm = today.getMonth() + 1; // Months start at 0!
-                                let dd = today.getDate();
-
-                                if (dd < 10) dd = '0' + dd;
-                                if (mm < 10) mm = '0' + mm;
-
-                                let formattedToday = yyyy + '-' + mm + '-' + dd + ' ' + today.getHours().toString().padStart(2, '0') + ":" +
-                                    today.getMinutes().toString().padStart(2, '0') + ":" + today.getSeconds().toString().padStart(2, '0');
-                                $('#txtDischargedOn').val(formattedToday);
-                                document.getElementById("ddlDataListItem").focus();
-                                GetReport();
+                                LoadAdvanceTransactions(data[0].patientRegistrationId)
+                                //document.getElementById("ddlDeptId").focus();
+                                $('#ddlEchoDataId').select2('focus');
+                                $('#ddlEchoDataId').select2('open');
 
                             }
 
                         }
                     })
+
+                    return false;
                 }
             });
         })
@@ -484,6 +448,23 @@
             }
         });
     </script>
+    <script>
+        $(document).on('keydown', function (e) {
+            if (e.ctrlKey && e.which === 80) {
+                debugger;
+                if ($('#txtecgBillId').val() == 0) {
+                    alert('Data not saved yet. Please save and try again.');
+                }
+                else {
+
+                    GetDataToPrintTokenReport();
+                    e.preventDefault();
+                }
+                return false;
+            }
+        });
+    </script>
+    
     <script>
         $(document).ready(function () {
             GetReport();
@@ -663,11 +644,21 @@
                 if (!$(this).is(":checked")) {
                     $('#chkAdvancedBilling').prop('checked', false);
                     $('#chkdischarge').prop('readonly', true);
-
+                    $('#txtDischargedOn').val('');
 
                 } else {
+                    var now = new Date();
+                    var formattedDateTime = now.getFullYear() + '-' +
+                        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(now.getDate()).padStart(2, '0') + ' ' +
+                        String(now.getHours()).padStart(2, '0') + ':' +
+                        String(now.getMinutes()).padStart(2, '0') + ':' +
+                        String(now.getSeconds()).padStart(2, '0');
+
+                    $('#txtDischargedOn').val(formattedDateTime);
                     $('#txtDischargedOn').prop('readonly', false);
                     $('#chkAdvancedBilling').prop('checked', true);
+
                 }
                 CaculateBedCost();
 
@@ -717,6 +708,7 @@
                                     // Update cost and transferOn properties for the matching row
                                     rowData.cost = cost;
                                     rowData.transferOn = $('#txtDischargedOn').val();
+                                    rowData.dischargedOn = $('#txtDischargedOn').val();
                                     rowData.totalHours = response.totalHours;
                                     rowData.totalDays = response.totalDays;
                                     console.log('Updated row data:', rowData);

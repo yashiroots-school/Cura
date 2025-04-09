@@ -12,6 +12,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public long? XrayDataId { get; set; }
         public long XrayBillId { get; set; }
         public string PatientName { get; set; }
+        public string PatientRegistrationId { get; set; }
         public string CardNo{ get; set; }
         public string Dept { get; set; }
         public string Doctor { get; set; }

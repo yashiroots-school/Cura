@@ -1,4 +1,6 @@
-﻿function updateDueamount() {
+﻿const { debug } = require("console");
+
+function updateDueamount() {
 
     var R = $("#ReceivedAmount").val() == '' ? 0 : $("#ReceivedAmount").val();
     var A = $("#txtAmount").val() == '' ? 0 : $("#txtAmount").val();
@@ -106,6 +108,7 @@ function saveHistoryVisit(patientId = "") {
         var isFreeConsultation = $('#chkFreeConsultation').is(":checked");
         var ReferedDoctor = "";
         var ReferedDoctorId = "";
+        var IsWithoutfile = $('#chkWithoutFile').is(":checked");
         //alert(2);
         //alert(url_SaveHospitalVisit);
         if ($('#chkReferTo').is(":checked")) {
@@ -121,7 +124,7 @@ function saveHistoryVisit(patientId = "") {
                     Date: Date, GenerateTokenDoctor: DoctorId, CardNo: CardNo,
                     FreeConsultation: isFreeConsultation, ReferedDoctor: ReferedDoctor,
                     DoctorId: DoctorId, DepartmentId: DepartmentId, ReferedDoctorId: ReferedDoctorId,
-                    PatientRegistrationId: PatientRegistrationId,
+                    PatientRegistrationId: PatientRegistrationId, IsWithoutFile: IsWithoutfile,
                     PaymentMode: $('#ddlPaymentMode option:selected').val()
                 },
                 type: "POST",
@@ -149,6 +152,9 @@ function saveHistoryVisit(patientId = "") {
         alert('Data already Saved.');
     }
 }
+$("#ddlWithoutFile").on('change', function () {
+    alert('done');
+})
 //$(".test1").click(function (e) {
 //    var $row = $(this).closest("tr");        // Finds the closest row <tr> 
 //    var name = $row.find("td:nth-child(2)").text();
@@ -212,6 +218,7 @@ function getPatientDetails() {
 
 
 function GetConsultancyBillData() {
+    debugger
     var DoctorId = $("#ddlDoctor").val();
     var DepartmentId = $("#ddlDepartment").val();
     var txtPatientRegistrationId = $("#txtPatientRegistrationId").val();
@@ -223,10 +230,27 @@ function GetConsultancyBillData() {
             type: "POST",
             dataType: "json",
             success: function (result) {
-                //$("#PatientType").val(result.patientType);
+                debugger
+                $("#txtAmount").val(result.consultancyListName);
                 $("#txtAmount").val(result.consultancyListName);
                 $("#DueAmount").val(result.dueAmount);
-                //$("#ReceivedAmount").val(result.receivedAmount);
+                $("#ReceivedAmount").val(result.receivedAmount);
+                $("#txtAmountHidden").val(result.consultancyListName);
+                $("#ReceivedAmountHidden").val(result.receivedAmount);
+                if (result.receivedAmount==0)
+                {
+                    $('#chkFreeConsultation').attr('checked', true);
+                }
+                //var patType = document.getElementById("PatientType");
+                //for (var i = 0; i < patType.options.length; i++) {
+                //    if (patType.options[i].text == result.patientType) {
+                //        $('#PatientType').val(patType.options[i].value).trigger('change');
+                //        return;
+                //    }
+
+                //}
+                //$("#PatientType").val(result.patientType);
+              
                 //----------------------------commented ---x-rnik
                 //if (result.noofDays <= 7) {
                 //    $("#btnTokenPrint").focus();
@@ -264,7 +288,7 @@ function GetConsultancyBillData() {
                 else {
                     //alert('paid');
 
-                    $("#ReceivedAmount").focus();
+                    //$("#ReceivedAmount").focus();
                     $('#chkFreeConsultation').attr('disabled', true);
                     $('#chkFreeConsultation').attr('checked', false);
                     $('#btnSaveHistoryVisit').css('display', '');
@@ -322,10 +346,17 @@ function btnFreeConsultation() {
     if ($('#chkFreeConsultation').is(":checked")) {
         $('#btnTokenPrint').css('display', '');
         $('#btnSaveHistoryVisit').css('display', 'none');
+        
+        $("#txtAmount").val(0);
+        $("#ReceivedAmount").val(0);
+
     }
     else {
         $('#btnTokenPrint').css('display', 'none');
         $('#btnSaveHistoryVisit').css('display', '');
+       
+        $("#txtAmount").val($("#txtAmountHidden").val());
+        $("#ReceivedAmount").val($("#ReceivedAmountHidden").val());
     }
 }
 
@@ -356,11 +387,26 @@ function btnReferTo() {
         $('#divReferTo').css('display', '');
         //$('#btnSaveHistoryVisit').css('display', 'none');
         document.getElementById('labToDoctor').innerHTML = "To Doctor";
+        var Consultancy=$("#")
+        
     }
     else {
         $('#divReferTo').css('display', 'none');
         //$('#btnSaveHistoryVisit').css('display', '');
         document.getElementById('labToDoctor').innerHTML = "Doctor";
+    }
+}
+
+function btnWithoutFile() {
+    if ($('#chkWithoutFile').is(":checked")) {
+        //$('#divReferTo').css('display', '');
+        //$('#btnSaveHistoryVisit').css('display', 'none');
+        //document.getElementById('labToDoctor').innerHTML = "To Doctor";
+    }
+    else {
+        //$('#divReferTo').css('display', 'none');
+        //$('#btnSaveHistoryVisit').css('display', '');
+        //document.getElementById('labToDoctor').innerHTML = "Doctor";
     }
 }
 
@@ -425,6 +471,11 @@ function loadtblPatientVisits(cardNo) {
     });
 }
 
+
+function onPatientTypeChange() {
+    GetConsultancyBillData();
+}
+
 function onDepartmentChange() {
     var department = $("#ddlDepartment").select2('data');
     $.ajax({
@@ -447,8 +498,8 @@ function onDepartmentChange() {
                     $('#ddlDoctor').val(searchDoctorId).trigger('change');
                     searchDoctorId = 0;
                 } else {
-                    $('#ddlDoctor').select2('focus');
-                    $('#ddlDoctor').select2('open');
+                    //$('#ddlDoctor').select2('focus');
+                    //$('#ddlDoctor').select2('open');
                 }
 
             } else {
@@ -461,6 +512,6 @@ function onDepartmentChange() {
     });
 }
 
-function onPatientTypeChange() {
-    GetConsultancyBillData();
-}
+
+
+

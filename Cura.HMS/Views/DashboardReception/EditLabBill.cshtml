@@ -334,14 +334,16 @@
                     if ($('#Row_' + i).val() != undefined) {
                         obj = {};
                         obj.LabBillItemId = $('#BillItemId_'+i).val();
-                            obj.TestId = $('#ddlTest_' + i).val();
-                        obj.TestAmount = $('#Amount_' + i).val();
-                        obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                        obj.DueAmount = parseFloat($('#Due_' + i).val());
-                        obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+                            obj.TestId = $('#ddlTest_'+i).val();
+                            console.log(obj.TestId);
+                        obj.TestAmount = $('#Amount_'+i).val();
+                        obj.DiscountAmount = parseFloat($('#Discount_'+i).val());
+                        obj.DueAmount = parseFloat($('#Due_'+i).val());
+                        obj.ReceivedAmount = parseFloat($('#TotalRecived_'+i).val());
                         BillItem.push(obj);
                     }
                 }
+console.log(BillItem);
             var Lab = {
                     "LabBillId": $('#EditLabBillId').val(),
                     "TotalAmount": $("#EdittxtTAmount").val(),

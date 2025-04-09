@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
-    <title>Cura Sof - Print Report</title>
+    @* <title>Cura Sof - Print Report</title> *@
     <!-- Custom fonts for this template-->
     @*<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet" type="text/css">*@
     <link href="~/Files/all.min.css" rel="stylesheet" />
@@ -55,7 +55,7 @@
                                 <tr>
                                     <th><h5>Visit Id: @Model.Id</h5></th>
                                     <th><h5>UHID: @Model.CardNo</h5></th>
-                                    <th><h5>Date: @Model.Date</h5></th>
+                                    <th><h5>Date: @Model.Date.ToString("dd/MM/yyyy :HH:mm:ss")</h5></th>
                                 </tr>
 
                                 <tr>
@@ -83,36 +83,44 @@
                                 </tr>
 
                                 <tr>
-                                    <th><h5>Department : @Model.Department</h5></th>
-                                    <th><h5>Doctor Name: @Model.Doctor</h5></th>
+                                    <td colspan="3"> 
+                                        <table>
+                                            <tr>
+                                                <th style="padding-right: 30px;"><h5>Department : @Model.Department</h5></th>
+                                                <th><h5>Doctor Name: @Model.Doctor</h5></th>
+                                            </tr>
+                                        </table>
+                                    </td>
                                 </tr>
 
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="container" style="padding-top: 40px;">
-                    <div class="row" style="height:275px;">
-                        <h5><b>Complaints and Diagnosis</b></h5>
+                <div style="border-left: 2px solid #000; padding: 10px;">
+                    <div class="container" style="padding-top: 40px;">
+                        <div class="row" style="height:275px;">
+                            <h5><b>Complaints and Diagnosis</b></h5>
+                        </div>
                     </div>
-                </div>
-                <div class="container">
-                    <div class="row" style="height:275px;">
-                        <h5><b>Investigation/Procedures Suggested</b></h5>
+                    <div class="container">
+                        <div class="row" style="height:275px;">
+                            <h5><b>Investigation/Procedures Suggested</b></h5>
+                        </div>
                     </div>
-                </div>
-                <div class="container">
-                    <div class="row" style="height:275px;">
-                        <h5><b>Prescription Suggested</b></h5>
+                    <div class="container">
+                        <div class="row" style="height:275px;">
+                            <h5><b>Prescription Suggested</b></h5>
+                        </div>
                     </div>
-                </div>
-                <div class="container mt-0">
-                    <div class="row mt-0">
-                        <h5 class="mt-0"><span style="float: right;">Signature & Stamp of the Doctor</span></h5>
+                    <div class="container mt-0">
+                        <div class="row mt-0">
+                            <h5 class="mt-0"><span style="float: right;">Signature & Stamp of the Doctor</span></h5>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        </div>
+    </div>
 </body>
 </html>

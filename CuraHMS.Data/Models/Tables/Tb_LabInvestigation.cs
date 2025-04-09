@@ -38,6 +38,6 @@ namespace CuraHMS.Data.Models.Tables
         public virtual ICollection<Tb_LabInvestigationDetails> Tb_LabInvestigationDetails { get; set; }
 
         public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }
-        public virtual Tb_NonPMHPatient Tb_NonPMHPatient { get; set; }
+        public virtual Tb_NonHospitalPatient Tb_NonPMHPatient { get; set; }
     }
 }

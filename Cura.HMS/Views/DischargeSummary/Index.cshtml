@@ -1,0 +1,65 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Discharge Summery";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="border" style="margin-top: 110px;">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-md-3">
+               @*  <label>Data List Name</label> *@
+                <div class="form-group">
+                    <input type="hidden" id="DatalistItemId" class="form-control" />
+                    <input type="hidden" id="DatalistId" class="form-control" />
+                    <label>Data List Name</label><label style="color:red">*</label>
+                    <select class="form-control" id="DataList">
+                        <option disabled selected value="">Data List Name</option>
+                        @foreach (var item in ViewBag.Datalist as IEnumerable<CuraHMS.Data.Models.Tables.DichargeSummeryDataList>)
+                        {
+                           @*  @if (Model.DoctorId == item.StaffId)
+                            {
+                                <option selected value="@item.StaffId">@item.Name</option>
+                            }
+                            else
+                            { *@
+                                <option value="@item.DataListId">@item.DataListName</option>
+                            @* } *@
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label>Data List item  Name</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" id="DataListName" />
+                </div>
+            </div>
+            <div class="col-md-3" style="padding-top: 20px;">
+                <input class="btn btn-new" type="button" value="save" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <table class="table table-bordered" id="tblDischarge">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>Data List Item</th>
+                            <th>Data List</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/Script/Master/DischargeSummeryList.js")"></script>
+    <script type="text/javascript">
+    </script>
+}

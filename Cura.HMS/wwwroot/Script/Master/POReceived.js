@@ -75,7 +75,8 @@ function CaluclationTotlAmount() {
 function CalculateDiscountAmount() {
     var totalAmount = parseFloat($('#TotalAmount').val());
     var discountAmount = parseFloat($('#DiscountAmount').val());
-    $('#GrandTotal').val(totalAmount - discountAmount);
+    var grandTotal = totalAmount - discountAmount;
+    $('#GrandTotal').val(grandTotal.toFixed(2));
 }
 
 function ItemTableEdit(i) {
@@ -923,8 +924,6 @@ function GetPOReportDetails() {
         gstAmount = gstAmount + ReportData[i].gst;
         dueAmount = dueAmount + ReportData[i].dueAmount;
         grandTotal = grandTotal + ReportData[i].totalAmount;
-        sgst = sgst + ReportData[i].sgst;
-        cgst = cgst + ReportData[i].cgst;
         if (ReportType == "") {
             cnt++;
             htm = '<tr>';
@@ -934,8 +933,6 @@ function GetPOReportDetails() {
             htm += '<td style="padding-left:10px;">' + ReportData[i].gross + '</td>';
             htm += '<td style="padding-left:10px;">' + ReportData[i].discountAmount + '</td>';
             htm += '<td style="padding-left:10px;">' + ReportData[i].gst + '</td>';
-            htm += '<td style="padding-left:10px;">' + ReportData[i].cgst + '</td>';
-            htm += '<td style="padding-left:10px;">' + ReportData[i].sgst + '</td>';
             htm += '<td style="padding-left:10px;">' + ReportData[i].totalAmount + '</td>';
             htm += '</tr>';
             $('#tbodyPhPOReport').append(htm);
@@ -946,8 +943,7 @@ function GetPOReportDetails() {
             htm += '<td style="padding-left:10px;">' + ReportData[i].gross + '</td>';
             htm += '<td style="padding-left:10px;">' + ReportData[i].discountAmount + '</td>';
             htm += '<td style="padding-left:10px;">' + ReportData[i].gst + '</td>';
-            htm += '<td style="padding-left:10px;">' + ReportData[i].cgst + '</td>';
-            htm += '<td style="padding-left:10px;">' + ReportData[i].sgst + '</td>';
+            
             htm += '<td style="padding-left:10px;">' + ReportData[i].totalAmount + '</td>';
             htm += '</tr > ';
             $('#tbodyPhPOReport').append(htm);
@@ -962,8 +958,6 @@ function GetPOReportDetails() {
         htm += '<td>' + totalAmount + '</td>';
         htm += '<td>' + discountAmount + '</td>';
         htm += '<td>' + gstAmount + '</td>';
-        htm += '<td>' + cgst + '</td>';
-        htm += '<td>' + sgst + '</td>';
         htm += '<td>' + grandTotal + '</td>';
         htm += '</tr > ';
         $('#tbodyPhPOReport').append(htm);
@@ -972,10 +966,9 @@ function GetPOReportDetails() {
         htm += '<td>Total</td>';
         htm += '<td>' + totalAmount + '</td>';
         htm += '<td>' + discountAmount + '</td>';
-        htm += '<td>' + gstAmount + '</td>';
+        htm += '<td>'+''+ '</td>';
         //htm += '<td>' + sgst + '</td>';
-        htm += '<td>' + cgst + '</td>';
-        htm += '<td>' + sgst + '</td>';
+       
         htm += '<td>' + grandTotal + '</td>';
         htm += '</tr > ';
         $('#tbodyPhPOReport').append(htm);

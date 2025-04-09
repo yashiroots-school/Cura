@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using ClosedXML.Excel;
 using Cura.HMS.Models;
@@ -10,6 +12,9 @@ using Cura.HMS.Models.Context;
 using CuraHMS.Data.Models;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -54,22 +59,24 @@ namespace Cura.HMS.Controllers.DashBoard
 
                 var labInvestigation = new Tb_LabInvestigation();
                 var labInvestigationDetails = new List<Tb_LabInvestigationDetails>();
-                var nonPmhPatient = new Tb_NonPMHPatient();
+                var nonPmhPatient = new Tb_NonHospitalPatient();
 
                 labInvestigationDetails = JsonConvert.DeserializeObject<List<Tb_LabInvestigationDetails>>(strLabInvestigationDetails);
 
                 if (isNonPmhPatient)
                 {
-                    nonPmhPatient = JsonConvert.DeserializeObject<Tb_NonPMHPatient>(strNonPmhPatient);
-                    nonPmhPatient.Date = currentDate;
-                    _context.Tb_NonPMHPatient.Add(nonPmhPatient);
-                    _context.SaveChanges();
+                    labInvestigation = JsonConvert.DeserializeObject<Tb_LabInvestigation>(strLabInvestigation);
+                    //nonPmhPatient = _context.Tb_NonHospitalPatient.FirstOrDefault();
+                    //nonPmhPatient = JsonConvert.DeserializeObject<Tb_NonHospitalPatient>(strNonPmhPatient);
+                    //nonPmhPatient.Date = currentDate;
+                    //_context.Tb_NonHospitalPatient.Add(nonPmhPatient);
+                    //_context.SaveChanges();
 
                     labInvestigation.Date = currentDate;
                     labInvestigation.UserId = loginUserId;
-                    labInvestigation.Doctor = nonPmhPatient.Doctor;
+                    labInvestigation.Doctor = labInvestigation.Doctor;
                     labInvestigation.IsActive = true;
-                    labInvestigation.NonPMHPatientId = nonPmhPatient.NonPMHPatientId;
+                    labInvestigation.NonPMHPatientId = Convert.ToInt32(labInvestigation.NonPMHPatientId);
 
                     _context.Tb_LabInvestigation.Add(labInvestigation);
                     _context.SaveChanges();
@@ -140,7 +147,7 @@ namespace Cura.HMS.Controllers.DashBoard
 
         public string GetText(string index, string normalvalue)
         {
-            if (index != "0")
+            if (index != "0" && normalvalue!=null)
             {
                 var list = normalvalue.Split("|");
                 if (list.Length > 1)
@@ -170,81 +177,81 @@ namespace Cura.HMS.Controllers.DashBoard
                     }
                     Id = Convert.ToInt32(id);
                 }
-
-                var data = _context.Tb_LabInvestigation
-                    .Include(x => x.Tb_LabInvestigationDetails)
-                    .Include(x => x.Tb_PatientRegistration)
-                    .Include(x => x.Tb_NonPMHPatient)
-                    .Where(x => x.LabInvestigationId == Id)
-                    .Select(x => x).FirstOrDefault();
-                var abd = new List<Tb_LabInvestigationDetails>();
-                try
-                {
-
-                    foreach (var item in data.Tb_LabInvestigationDetails)
+               
+                    var data = _context.Tb_LabInvestigation
+                        .Include(x => x.Tb_LabInvestigationDetails)
+                        .Include(x => x.Tb_PatientRegistration)
+                        .Include(x => x.Tb_NonPMHPatient)
+                        .Where(x => x.LabInvestigationId == Id)
+                        .Select(x => x).FirstOrDefault();
+                    var abd = new List<Tb_LabInvestigationDetails>();
+                    try
                     {
-                        var temp = _context.Tb_LabInvestigationDetails.Where(x => x.InvestigationDataId == item.InvestigationDataId 
-                        || x.LabInvestigationId == OldId).FirstOrDefault();
-                        if (temp != null)
+
+                        foreach (var item in data.Tb_LabInvestigationDetails)
                         {
-                            if (item.Result != temp.Result)
+                            var temp = _context.Tb_LabInvestigationDetails.Where(x => (x.InvestigationDataId == item.InvestigationDataId && x.LabInvestigationId == item.LabInvestigationId)
+                            || x.LabInvestigationId == OldId).FirstOrDefault();
+                            if (temp != null)
                             {
-                                abd.Add(item);
-                                continue;
+                                if (item.Result == temp.Result)
+                                {
+                                    abd.Add(item);
+                                    continue;
+                                }
                             }
-                        }
-                        else
-                        {
-                            var temp1 = _context.Tb_InvestigationDataList.Where(x => x.InvestigationDataId == item.InvestigationDataId && x.NegativeValue != item.Result).FirstOrDefault();
-                            if (temp1 != null)
+                            else
                             {
-                                abd.Add(item);
+                                var temp1 = _context.Tb_InvestigationDataList.Where(x => x.InvestigationDataId == item.InvestigationDataId && x.NegativeValue != item.Result).FirstOrDefault();
+                                if (temp1 != null)
+                                {
+                                    abd.Add(item);
+                                }
+
                             }
 
                         }
-
                     }
-                }
-                catch (Exception ex)
-                {
+                    catch (Exception ex)
+                    {
 
-                    //throw;
-                }
-
-
-                var result = new PatientLabDetails();
-                result.Tb_PatientRegistration = data.Tb_PatientRegistration;
-                result.Tb_NonPMHPatient = data.Tb_NonPMHPatient;
-                result.Doctor = data.Doctor;
-                result.Department = data.Department;
-                result.Date = data.Date.ToString("dd/MM/yyyy");
+                        //throw;
+                    }
 
 
-                var labResult = (from l in abd
-                                 join d in _context.Tb_InvestigationDataList.Include(x => x.Tb_InvestigationCategory) on l.InvestigationDataId equals d.InvestigationDataId
-                                 select new InvestigationSubList()
-                                 {
-                                     InvestigationSubListId = d.InvestigationDataId,
-                                     InvestigationSubListName = d.InvestigationListItem,
-                                     NormalValue = d.NormalValue,
-                                     Result = l.Result,
-                                     Unit = d.Unit,
-                                     InvestigationListId = d.InvestigationListId,
-                                     CategoryName = d.Tb_InvestigationCategory.InvestigationCategoryName,
-                                     EditedNormalValue = GetText(l.NormalValue, d.NormalValue),
-                                 }).GroupBy(x => x.InvestigationListId).ToList();
+                    var result = new PatientLabDetails();
+                    result.Tb_PatientRegistration = data.Tb_PatientRegistration;
+                    result.Tb_NonPMHPatient = data.Tb_NonPMHPatient;
+                    result.Doctor = data.Doctor;
+                    result.Department = data.Department;
+                    result.Date = data.Date.ToString("dd/MM/yyyy");
 
-                var investigationList = new List<InvestigationList>();
-                string remark = "";
-                string Desc = "";
-                foreach (var item in labResult)
-                {
-                    var obj = new InvestigationList();
-                    obj.InvestigationListName = _context.Tb_InvestigationData
-                        .Where(x => x.InvestigationListId == item.Key)
-                        .Select(x => x.InvestigationListName).FirstOrDefault();
-                    obj.InvestigationListId = item.Key;
-                    if (!string.IsNullOrEmpty(remark))
+
+                    var labResult = (from l in abd
+                                     join d in _context.Tb_InvestigationDataList.Include(x => x.Tb_InvestigationCategory) on l.InvestigationDataId equals d.InvestigationDataId
+                                     select new InvestigationSubList()
+                                     {
+                                         InvestigationSubListId = d.InvestigationDataId,
+                                         InvestigationSubListName = d.InvestigationListItem,
+                                         NormalValue = d.NormalValue ?? "",
+                                         Result = l.Result,
+                                         Unit = d.Unit,
+                                         InvestigationListId = d.InvestigationListId,
+                                         CategoryName = d.Tb_InvestigationCategory.InvestigationCategoryName,
+                                         EditedNormalValue = GetText(l.NormalValue, d.NormalValue),
+                                     }).GroupBy(x => x.InvestigationListId).ToList();
+
+                    var investigationList = new List<InvestigationList>();
+                    string remark = string.Empty;
+                    string Desc = string.Empty;
+                    foreach (var item in labResult)
+                    {
+                        var obj = new InvestigationList();
+                        obj.InvestigationListName = _context.Tb_InvestigationData
+                            .Where(x => x.InvestigationListId == item.Key)
+                            .Select(x => x.InvestigationListName).FirstOrDefault();
+                        obj.InvestigationListId = item.Key;
+                    if (string.IsNullOrEmpty(remark))
                     {
                         var ret = (from a in _context.Tb_InvestigationDataRemark
                                    where a.InvestigationListId == item.Key
@@ -253,54 +260,59 @@ namespace Cura.HMS.Controllers.DashBoard
                                        a.InvestigationTestRemark,
                                        a.Description
                                    }).FirstOrDefault();
-                        remark = ret.InvestigationTestRemark;
-                        Desc = ret.Description;
+                        if (ret != null)
+                        {
+                            remark = ret.InvestigationTestRemark;
+                            Desc = ret.Description;
+                        }
                     }
-                    obj.InvestigationSubLists = item
-                       .Select(x => new InvestigationSubList()
-                       {
-                           InvestigationSubListId = x.InvestigationSubListId,
-                           InvestigationSubListName = x.InvestigationSubListName,
-                           NormalValue = x.EditedNormalValue,
-                           Result = x.Result,
-                           Unit = x.Unit,
-                           CategoryName = x.CategoryName
-                       }).OrderBy(x => x.CategoryName).OrderBy(x => x.InvestigationSubListId).ToList();
+                        obj.InvestigationSubLists = item
+                           .Select(x => new InvestigationSubList()
+                           {
+                               InvestigationSubListId = x.InvestigationSubListId,
+                               InvestigationSubListName = x.InvestigationSubListName,
+                               NormalValue = x.EditedNormalValue,
+                               Result = x.Result,
+                               Unit = x.Unit,
+                               CategoryName = x.CategoryName
+                           }).OrderBy(x => x.CategoryName).OrderBy(x => x.InvestigationSubListId).ToList();
 
-                    investigationList.Add(obj);
-                }
-                result.InvestigationLists = investigationList;
+                        investigationList.Add(obj);
+                    }
+                    result.InvestigationLists = investigationList;
 
-                var data1 = _context.Tb_LabInvestigation
-                   .Include(x => x.Tb_LabInvestigationDetails)
-                   .Include(x => x.Tb_PatientRegistration)
-                   .Include(x => x.Tb_NonPMHPatient)
-                   .Where(x => x.LabInvestigationId == Id)
-                   .Select(x => x).FirstOrDefault();
+                    var data1 = _context.Tb_LabInvestigation
+                       .Include(x => x.Tb_LabInvestigationDetails)
+                       .Include(x => x.Tb_PatientRegistration)
+                       .Include(x => x.Tb_NonPMHPatient)
+                       .Where(x => x.LabInvestigationId == Id)
+                       .Select(x => x).FirstOrDefault();
 
-                var result1 = new PatientLabDetails();
-                result1.Tb_PatientRegistration = data1.Tb_PatientRegistration;
-                result1.Tb_NonPMHPatient = data1.Tb_NonPMHPatient;
-                result1.Doctor = data1.Doctor;
-                result1.Department = data1.Department;
-                result1.Date = data1.Date.ToString("dd/MM/yyyy");
+                    var result1 = new PatientLabDetails();
+                    result1.Tb_PatientRegistration = data1.Tb_PatientRegistration;
+                    result1.Tb_NonPMHPatient = data1.Tb_NonPMHPatient;
+                    result1.Doctor = data1.Doctor;
+                    result1.Department = data1.Department;
+                    result1.Date = data1.Date.ToString("dd/MM/yyyy");
 
-                result.PatientLabDetail = result1;
+                    result.PatientLabDetail = result1;
 
-                string patientName = result.Tb_PatientRegistration != null ? "\"" + result.Tb_PatientRegistration.Name + "\"" : "\"" + result.Tb_NonPMHPatient.Name + "\"";
-                string patientId = result.Tb_PatientRegistration != null ? "\"" + result.Tb_PatientRegistration.CardNo + "\"" : "";
-                string header = "Uhid:" + patientId;
-                //var CustomSwitches = $" --header-spacing 10 --header-html \"{Url.Action("PrintHeader", "DashboardReception", new { Id = Id }, "https")}\" --footer-html \"{Url.Action("PrintFooter", "DashboardReception", new { area = "" }, "https")}\"";
-                result.Remark = remark;
+                    string patientName = result.Tb_PatientRegistration != null ? "\"" + result.Tb_PatientRegistration.Name + "\"" : "\"" + result.Tb_NonPMHPatient.Name + "\"";
+                    string patientId = result.Tb_PatientRegistration != null ? "\"" + result.Tb_PatientRegistration.CardNo + "\"" : "\"" + result.Tb_NonPMHPatient.UHID + "\"";
+                    string header = "Uhid:" + patientId;
+                    //var CustomSwitches = $" --header-spacing 10 --header-html \"{Url.Action("PrintHeader", "DashboardReception", new { Id = Id }, "https")}\" --footer-html \"{Url.Action("PrintFooter", "DashboardReception", new { area = "" }, "https")}\"";
+                    result.Remark = remark;
+                    result.Desc = Desc;
                 //string footer = $"  --footer-right \"Pathology\"";
                 //CustomSwitches = CustomSwitches + footer;
                 return new Rotativa.AspNetCore.ViewAsPdf("PrintLabReport", result)
-                {
-                    //CustomSwitches = CustomSwitches
-                };
+                    {
+                        //CustomSwitches = CustomSwitches
+                    };
 
 
-            }
+                }
+           
             catch (Exception ex)
             {
                 return Json(ex.InnerException);
@@ -526,13 +538,23 @@ namespace Cura.HMS.Controllers.DashBoard
                 //                   DoctorName = m.Name,
                 //                   DoctorId = m.StaffId
                 //               }).ToList();
-                var dept = (from m in _context.Tb_DepartmentConfigure
+
+                //var dept = (from m in _context.Tb_DepartmentConfigure
+                //            select new Departments
+                //            {
+                //                DeptId = m.IdNumber,
+                //                DeptName = m.Department
+                //            }).ToList();
+                //ViewBag.Dept = dept;       //Commented By SantoshB
+
+                var dept = (from m in _context.Tb_DataListItem
+                            where m.DataListId == 11
                             select new Departments
                             {
-                                DeptId = m.IdNumber,
-                                DeptName = m.Department
+                                DeptId = m.DataListItemId,
+                                DeptName = m.DataListItem
                             }).ToList();
-                ViewBag.Dept = dept;
+                ViewBag.Dept = dept;   //SantoshB 19/10/2024
 
                 var loginUserRole = GetCurrentUserRole(User);
                 var loginUserId = GetCurrentUserId(Usermanager);
@@ -548,6 +570,9 @@ namespace Cura.HMS.Controllers.DashBoard
                 ViewBag.IsTopMenu = "false";
                 ViewBag.LabListName = _context.Tb_LabBills.Include(x => x.Tb_HospitalVisit).Include(x => x.Tb_PatientRegistration).Include(x => x.Tb_InvestigationData).ToList();
                 ViewBag.InvestigationData = _context.Tb_InvestigationData.OrderBy(x => x.InvestigationListName).ToList();
+                int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+                ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "general").OrderBy(x => x.DataListItem).ToList();
 
                 ViewBag.PatientRegistration = _context.Tb_PatientRegistration.ToList();
                 ViewBag.Employee = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower()).OrderBy(x => x.Name).ToList();
@@ -734,8 +759,35 @@ namespace Cura.HMS.Controllers.DashBoard
             var LabBills = _context.Tb_LabBills.Where(p => p.LabBillId == LabBillId).First();
 
             //Tb_PatientRegistration patientData = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == LabBills.PatientRegistrationId).First();
+            object patientData = null;
+            if (LabBills.cardNo.StartsWith("NHP"))
+            {
+                patientData = _context.Tb_NonHospitalPatient.Select(e =>
+                   new
+                   {
+                       Title = "",
+                       Surname =  string.Empty,
+                       name = e.Name,
+                       companyName = "",
+                       cardNo = e.UHID,
+                       age = e.Age,
+                       sex = e.Sex,
+                       address = "",
+                       policyNumber = "",
+                       company = "",
+                       advanceAmount = (decimal?)0,
+                       inPatient = true,
+                       patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                       PatientRegistrationId = (long)e.NonPatientId,
+                       contactNo = e.ContactNumber
 
-            var patientData = (from pr in _context.Tb_PatientRegistration
+                   }
+                ).FirstOrDefault();
+
+            }
+            else
+            {
+                patientData = (from pr in _context.Tb_PatientRegistration
                                where pr.PatientRegistrationId == LabBills.PatientRegistrationId
                                select new PatientRegistration()
                                {
@@ -756,7 +808,7 @@ namespace Cura.HMS.Controllers.DashBoard
                                    AdvanceAmount = pr.AdvanceAmountBalance,
                                }).FirstOrDefault();
 
-
+            }
             List<LabBillingModels> LabBillItem = (from a in _context.Tb_LabBillItem
                                                   join b in _context.Tb_InvestigationData on a.TestId equals b.InvestigationListId
                                                   where a.LabBillId == LabBills.LabBillId
@@ -777,7 +829,7 @@ namespace Cura.HMS.Controllers.DashBoard
                                   where a.LabBillId == LabBills.LabBillId
                                   select new LabBillingModels
                                   {
-                                      Id = b.InvestigationListId,
+                                      Id = b.InvestigationDataId,
                                       Name = b.InvestigationListItem,
                                       Amount = ((decimal)a.TestAmount).ToString("N"),
                                       LabBillItemId = a.LabBillItemId,
@@ -821,96 +873,234 @@ namespace Cura.HMS.Controllers.DashBoard
             ViewBag.Tests = Tests;
             return View(tb_LabBillItem);
         }
-        public JsonResult PaginationsLabBills(int pageno, string frmdate, string toDate, string Searchtext, string RowperPage)
+        //public JsonResult PaginationsLabBills(int pageno, string frmdate, string toDate, string Searchtext, string RowperPage)
+        //{
+        //    List<LabBillingModel> Listdata = new List<LabBillingModel>();
+        //    List<BillSearchModel> billSearches = new List<BillSearchModel>();
+        //    try
+        //    {
+        //        var add = 0;
+        //        if (string.IsNullOrEmpty(RowperPage))
+        //        {
+        //            add = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+        //        }
+        //        else
+        //        {
+        //            add = Convert.ToInt16(RowperPage);
+        //        }
+        //        Listdata = GetAllBills();
+
+        //        if (!string.IsNullOrEmpty(frmdate))
+        //        {
+        //            Listdata = Listdata.Where(x => x.Tb_LabBills.BillDate >= Convert.ToDateTime(frmdate)).ToList();
+        //        }
+        //        if (!string.IsNullOrEmpty(toDate))
+        //        {
+        //            Listdata = Listdata.Where(x => x.Tb_LabBills.BillDate <= Convert.ToDateTime(toDate)).ToList();
+        //        }
+        //        if (!string.IsNullOrEmpty(Searchtext))
+        //        {
+        //            Listdata = Listdata.Where(x => x.Tb_LabBills.BillNumber.ToLower().StartsWith(Searchtext) || x.Tb_PatientRegistration.Name.ToLower().StartsWith(Searchtext) || x.Tb_PatientRegistration.Surname.ToLower().StartsWith(Searchtext) || x.Tb_PatientRegistration.CardNo.ToLower().StartsWith(Searchtext)).ToList();
+        //        }
+        //        //if (!string.IsNullOrEmpty(name))
+        //        //{
+        //        //    Listdata = Listdata.Where(x => x.Tb_LabBills.Tb_PatientRegistration.Name.ToLower().StartsWith(name)).ToList();
+        //        //}
+
+        //        int j = 0;
+        //        for (int i = 0; i < Listdata.Count(); i++)
+        //        {
+        //            j++;
+        //            var temp = new BillSearchModel()
+        //            {
+        //                id = j,
+        //                Name = Listdata[i].Tb_PatientRegistration.Name,
+        //                Surname = Listdata[i].Tb_PatientRegistration.Surname,
+        //                CardNo = Listdata[i].Tb_PatientRegistration.CardNo,
+        //                BillNumber = Listdata[i].Tb_LabBills.BillNumber,
+        //                BillDate = Listdata[i].Tb_LabBills.BillDate.ToShortDateString(),
+        //                ReturnDatetime = Listdata[i].Tb_LabBills.ReturnDatetime != null ? Listdata[i].Tb_LabBills.ReturnDatetime?.ToShortDateString() : "",
+        //                TotalAmount = Listdata[i].Tb_LabBills.TotalAmount,
+        //                ReturnAmount = Listdata[i].Tb_LabBills.ReturnAmount,
+        //                TestNames = Listdata[i].TestNames,
+        //                LabBillId = Listdata[i].Tb_LabBills.LabBillId.ToString(),
+        //                ReportStatus = Listdata[i].Tb_LabBills.ReportStatus
+        //            };
+        //            billSearches.Add(temp);
+        //        }
+        //        if(add == 0)
+        //        {
+        //            add = 20;
+        //        }
+
+        //        List<Paginations> pages = new List<Paginations>();
+        //        var com = Listdata.Count() / add;
+
+        //        for (int i = 1; i <= com + 1; i++)
+        //        {
+        //            if (i == 1)
+        //            {
+        //                Paginations pg = new Paginations();
+        //                pg.StartNumber = 1;
+        //                pg.EndNumber = add;
+        //                pages.Add(pg);
+        //            }
+        //            else
+        //            {
+        //                Paginations pg = new Paginations();
+        //                pg.StartNumber = pages[i - 2].EndNumber + 1;
+        //                pg.EndNumber = pg.StartNumber + add;
+        //                pages.Add(pg);
+        //            }
+        //        }
+        //        int strindex = pages[add - 1].StartNumber;
+        //        int endindex = pages[add - 1].EndNumber;
+        //        billSearches = billSearches.Where(x => x.id >= strindex && x.id <= endindex).ToList();
+        //    }
+        //    catch (Exception)
+        //    {
+        //        return Json("Something went wrong...");
+        //    }
+        //    return Json(billSearches);
+        //}
+        public JsonResult PaginationsLabBills(int pageno = 1, string frmdate = null, string toDate = null, string Searchtext = null, string RowperPage = "10")
         {
-            List<LabBillingModel> Listdata = new List<LabBillingModel>();
-            List<BillSearchModel> billSearches = new List<BillSearchModel>();
             try
             {
-                var add = 0;
-                if (string.IsNullOrEmpty(RowperPage))
-                {
-                    add = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
-                }
-                else
-                {
-                    add = Convert.ToInt16(RowperPage);
-                }
-                Listdata = GetAllBills();
+                int recordsPerPage = string.IsNullOrEmpty(RowperPage) ? 20 : Convert.ToInt32(RowperPage);
+                if (recordsPerPage == 0 || recordsPerPage == 1) recordsPerPage = 20;
+                // Ensure RowperPage is a valid integer, default to 10 if invalid
+               
+                
 
-                if (!string.IsNullOrEmpty(frmdate))
-                {
-                    Listdata = Listdata.Where(x => x.Tb_LabBills.BillDate >= Convert.ToDateTime(frmdate)).ToList();
-                }
-                if (!string.IsNullOrEmpty(toDate))
-                {
-                    Listdata = Listdata.Where(x => x.Tb_LabBills.BillDate <= Convert.ToDateTime(toDate)).ToList();
-                }
-                if (!string.IsNullOrEmpty(Searchtext))
-                {
-                    Listdata = Listdata.Where(x => x.Tb_LabBills.BillNumber.ToLower().StartsWith(Searchtext) || x.Tb_PatientRegistration.Name.ToLower().StartsWith(Searchtext) || x.Tb_PatientRegistration.Surname.ToLower().StartsWith(Searchtext) || x.Tb_PatientRegistration.CardNo.ToLower().StartsWith(Searchtext)).ToList();
-                }
-                //if (!string.IsNullOrEmpty(name))
-                //{
-                //    Listdata = Listdata.Where(x => x.Tb_LabBills.Tb_PatientRegistration.Name.ToLower().StartsWith(name)).ToList();
-                //}
+                DateTime? fromDateParsed = null, toDateParsed = null;
 
-                int j = 0;
-                for (int i = 0; i < Listdata.Count(); i++)
+                // Parse dates safely
+                if (!string.IsNullOrEmpty(frmdate) && DateTime.TryParseExact(frmdate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime tempFrom))
+                    fromDateParsed = tempFrom;
+
+                if (!string.IsNullOrEmpty(toDate) && DateTime.TryParseExact(toDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime tempTo))
+                    toDateParsed = tempTo;
+
+                // Base query
+                var query = _context.Tb_LabBills
+                    .Where(x => x.ReportStatus != "Issued")
+                    .Include(x => x.Tb_HospitalVisit)
+                    .Include(x => x.Tb_PatientRegistration)
+                    .AsQueryable();
+
+                // Apply date filters
+                if (fromDateParsed.HasValue)
+                    query = query.Where(x => x.BillDate >= fromDateParsed.Value);
+
+                if (toDateParsed.HasValue)
+                    query = query.Where(x => x.BillDate <= toDateParsed.Value);
+
+                // Apply sorting
+                query = query.OrderByDescending(x => x.LabBillId)
+                             .ThenByDescending(x => x.BillDate);
+
+                var Listdata = query.ToList(); // Execute query once
+                var labBillingModel = new List<LabBillingModel>();
+
+                foreach (var item in Listdata)
                 {
-                    j++;
-                    var temp = new BillSearchModel()
+                    string cardNo = item.cardNo ?? "";
+                    bool isNonHospitalPatient = cardNo.StartsWith("NHP");
+
+                    string patientName = "", patientSurname = "";
+
+                    if (isNonHospitalPatient)
                     {
-                        id = j,
-                        Name = Listdata[i].Tb_PatientRegistration.Name,
-                        Surname = Listdata[i].Tb_PatientRegistration.Surname,
-                        CardNo = Listdata[i].Tb_PatientRegistration.CardNo,
-                        BillNumber = Listdata[i].Tb_LabBills.BillNumber,
-                        BillDate = Listdata[i].Tb_LabBills.BillDate.ToShortDateString(),
-                        ReturnDatetime = Listdata[i].Tb_LabBills.ReturnDatetime != null ? Listdata[i].Tb_LabBills.ReturnDatetime?.ToShortDateString() : "",
-                        TotalAmount = Listdata[i].Tb_LabBills.TotalAmount,
-                        ReturnAmount = Listdata[i].Tb_LabBills.ReturnAmount,
-                        TestNames = Listdata[i].TestNames,
-                        LabBillId = Listdata[i].Tb_LabBills.LabBillId.ToString(),
-                        ReportStatus = Listdata[i].Tb_LabBills.ReportStatus
-                    };
-                    billSearches.Add(temp);
-                }
-                if(add == 0)
-                {
-                    add = 20;
-                }
-
-                List<Paginations> pages = new List<Paginations>();
-                var com = Listdata.Count() / add;
-
-                for (int i = 1; i <= com + 1; i++)
-                {
-                    if (i == 1)
-                    {
-                        Paginations pg = new Paginations();
-                        pg.StartNumber = 1;
-                        pg.EndNumber = add;
-                        pages.Add(pg);
+                        patientName = _context.Tb_NonHospitalPatient
+                                              .Where(nhp => nhp.UHID == cardNo)
+                                              .Select(nhp => nhp.Name)
+                                              .FirstOrDefault() ?? "";
                     }
                     else
                     {
-                        Paginations pg = new Paginations();
-                        pg.StartNumber = pages[i - 2].EndNumber + 1;
-                        pg.EndNumber = pg.StartNumber + add;
-                        pages.Add(pg);
+                        var patientInfo = _context.Tb_PatientRegistration
+                                                  .Where(pr => pr.CardNo == cardNo)
+                                                  .Select(pr => new { pr.Name, pr.Surname })
+                                                  .FirstOrDefault();
+                        patientName = patientInfo?.Name ?? "";
+                        patientSurname = patientInfo?.Surname ?? "";
                     }
+
+                    var lab = new LabBillingModel()
+                    {
+                        Tb_LabBills = new Tb_LabBills()
+                        {
+                            BillNumber = item.BillNumber ?? "",
+                            BillDate = item.BillDate,
+                            LabBillId = item.LabBillId,
+                            TotalAmount = item.TotalAmount,
+                            ReceivedAmount = item.ReceivedAmount,
+                            ReturnDatetime = item.ReturnDatetime,
+                            ReturnAmount = item.ReturnAmount,
+                            ReportStatus = item.ReportStatus
+                        },
+                        Tb_PatientRegistration = new Tb_PatientRegistration()
+                        {
+                            Name = patientName,
+                            Surname = isNonHospitalPatient ? "" : patientSurname,
+                            CardNo = cardNo
+                        },
+                        Tb_HospitalVisit = new Tb_HospitalVisit()
+                        {
+                            Doctor = item.Tb_HospitalVisit?.Doctor ?? ""
+                        }
+                    };
+
+                    // Fetch Test Names from different tables
+                    var testNamesList = _context.Tb_LabBillItem
+                                                .Where(a => a.LabBillId == item.LabBillId)
+                                                .Join(_context.Tb_InvestigationData,
+                                                      a => a.TestId, c => c.InvestigationListId,
+                                                      (a, c) => c.InvestigationListName)
+                                                .ToList();
+
+                    var generalTestNamesList = _context.Tb_LabBillItem
+                                                       .Where(a => a.LabBillId == item.LabBillId)
+                                                       .Join(_context.Tb_InvestigationDataList,
+                                                             a => a.TestId, c => c.InvestigationDataId,
+                                                             (a, c) => c.InvestigationListItem)
+                                                       .ToList();
+
+                    // Combine both test lists into a single string
+                    lab.TestNames = string.Join(", ", testNamesList.Concat(generalTestNamesList));
+                    labBillingModel.Add(lab);
                 }
-                int strindex = pages[pageno - 1].StartNumber;
-                int endindex = pages[pageno - 1].EndNumber;
-                billSearches = billSearches.Where(x => x.id >= strindex && x.id <= endindex).ToList();
+
+                // Apply search filter
+                if (!string.IsNullOrEmpty(Searchtext))
+                {
+                    labBillingModel = labBillingModel
+                                      .Where(x => x.Tb_PatientRegistration.Name.Contains(Searchtext))
+                                      .ToList();
+                }
+
+                // Pagination
+                int totalRecords = labBillingModel.Count();
+                int totalPages = (int)Math.Ceiling((double)totalRecords / recordsPerPage);
+
+                var paginatedList = labBillingModel.OrderByDescending(x => x.Tb_LabBills.BillDate)
+                                                   .ThenByDescending(x => x.Tb_LabBills.BillNumber)
+                                                   .Skip((pageno - 1) * recordsPerPage)
+                                                   .Take(recordsPerPage)
+                                                   .ToList();
+
+                return Json(new { TotalPages = totalPages, Data = paginatedList });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return Json("Something went wrong...");
+                // Log error
+                Console.WriteLine($"Error: {ex.Message}");
+                return Json(new { Error = "Something went wrong." });
             }
-            return Json(billSearches);
         }
+
+
         public JsonResult IssueReportS(string BillNo)
         {
             var pendingTests = 0;
@@ -926,8 +1116,8 @@ namespace Cura.HMS.Controllers.DashBoard
                 var Lists = new List<int>();
                 foreach (var testid in TestList)
                 {
-
-                    var dataid = _context.Tb_InvestigationDataList.Where(x => x.InvestigationListId == testid).Select(x => x.InvestigationDataId).ToList();
+                    var dataid = _context.Tb_InvestigationDataList.Where(x => x.InvestigationDataId == testid|| x.InvestigationListId == testid).Select(x => x.InvestigationDataId).ToList();
+                    //var dataid = _context.Tb_InvestigationDataList.Where(x => x.InvestigationListId == testid).Select(x => x.InvestigationDataId).ToList();
                     foreach (var sublist in dataid)
                     {
                         var result = _context.Tb_LabInvestigationDetails.Where(x => x.InvestigationDataId == sublist && x.LabInvestigationId == list.LabInvestigationId).FirstOrDefault();
@@ -966,7 +1156,7 @@ namespace Cura.HMS.Controllers.DashBoard
                 int row = 0;
                 if (string.IsNullOrEmpty(RowPerPage))
                 {
-                    row = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+                    row = Convert.ToInt16(Configuration["Pagination:PagesCount"]);
                 }
                 else
                 {
@@ -976,19 +1166,25 @@ namespace Cura.HMS.Controllers.DashBoard
                 ViewBag.PageStartFrom = Configuration["Pagination:PageStartFrom"];
                 ViewBag.RowsAddition = Configuration["Pagination:RowsAddition"];
                 ViewBag.PagesCount = Configuration["Pagination:PagesCount"];
-                ViewBag.RowPerPage = string.IsNullOrEmpty(RowPerPage) ? Convert.ToInt16(Configuration["Pagination:PageStartFrom"]) : Convert.ToInt16(RowPerPage);
+                ViewBag.RowPerPage = string.IsNullOrEmpty(RowPerPage) ? Convert.ToInt16(Configuration["Pagination:PagesCount"]) : Convert.ToInt16(RowPerPage);
                 ViewBag.IsLanIn = IsLabIn;
 
                 HttpContext.Session.SetString("IsTopMenu", "false");
                 ViewBag.IsTopMenu = "false";
 
                 var Listdata1 = _context.Tb_LabBills.Where(x => x.ReportStatus == "Issued").Include(x => x.Tb_HospitalVisit)
-                                                .Include(x => x.Tb_PatientRegistration).ToList();
+                                                .Include(x => x.Tb_PatientRegistration)
+                                                .ToList();
                 Listdata = IssueCommonCode(Listdata1);
-
+                //            var listdata1 = _context.Tb_LabBills
+                //.Where(lb => lb.ReportStatus == "Issued")
+                //.Include(lb => lb.Tb_HospitalVisit)  // Assuming navigation property name matches
+                //.Include(lb => lb.Tb_PatientRegistration) // Assuming navigation property name matches
+                //.Include(lb => lb.Tb_NonHospitalPatient) // Assuming navigation property name matches
+                //.ToList();
                 if (Listdata.Count() < row)
                 {
-                    ViewBag.ListCount = 0;
+                    ViewBag.ListCount = 1;
                 }
                 else
                 {
@@ -1022,6 +1218,23 @@ namespace Cura.HMS.Controllers.DashBoard
                     ReturnAmount = item.ReturnAmount,
                     ReportStatus = item.ReportStatus,
                 };
+                if (item.cardNo.StartsWith("NHP"))
+                {
+                    var nonHospitalPatient = _context.Tb_NonHospitalPatient
+                        .Where(nhp => nhp.UHID == item.cardNo)
+                        .Select(nhp => new Tb_PatientRegistration
+                        {
+                            Name = nhp.Name,
+                            Surname = "", // Non-hospital patients might not have a surname
+                            CardNo = nhp.UHID
+                        })
+                        .FirstOrDefault();
+
+                    if (nonHospitalPatient != null)
+                    {
+                        item.Tb_PatientRegistration = nonHospitalPatient;
+                    }
+                }
 
                 lab.Tb_PatientRegistration = new Tb_PatientRegistration()
                 {
@@ -1029,6 +1242,13 @@ namespace Cura.HMS.Controllers.DashBoard
                     Surname = item.Tb_PatientRegistration.Surname,
                     CardNo = item.Tb_PatientRegistration.CardNo
                 };
+                //lab.Tb_NonHospitalPatient = new Tb_NonHospitalPatient()
+                //{
+                //    Name = item.Tb_NonHospitalPatient.Name,
+                //   // Surname = item.Tb_PatientRegistration.Surname,
+                //    UHID = item.Tb_NonHospitalPatient.UHID,
+                //    Doctor=item.Tb_NonHospitalPatient.Doctor
+                //};
 
                 lab.Tb_HospitalVisit = new Tb_HospitalVisit()
                 {
@@ -1040,14 +1260,14 @@ namespace Cura.HMS.Controllers.DashBoard
             }
             return Listdata;
         }
-        public JsonResult SearchIussesBillData(string RowPerPage, string frmdate, string todate, string txtAllSearch)
+        public JsonResult SearchIussesBillData(string RowPerPage, string frmdate, string todate, string txtAllSearch,int pageno=1)
         {
             try
             {
                 int row = 0;
-                if (string.IsNullOrEmpty(RowPerPage))
+                if (string.IsNullOrEmpty(RowPerPage)|| RowPerPage==1.ToString())
                 {
-                    row = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+                    row = Convert.ToInt16(Configuration["Pagination:PagesCount"]);
                 }
                 else
                 {
@@ -1056,6 +1276,27 @@ namespace Cura.HMS.Controllers.DashBoard
 
                 var Listdata1 = _context.Tb_LabBills.Where(x => x.ReportStatus == "Issued").Include(x => x.Tb_HospitalVisit)
                                                .Include(x => x.Tb_PatientRegistration).ToList();
+                foreach (var bill in Listdata1)
+                {
+                    if (bill.cardNo.StartsWith("NHP"))
+                    {
+                        var nonHospitalPatient = _context.Tb_NonHospitalPatient
+                            .Where(nhp => nhp.UHID == bill.cardNo)
+                            .Select(nhp => new Tb_PatientRegistration
+                            {
+                                Name = nhp.Name,
+                                Surname = "", // Non-hospital patients might not have a surname
+                                CardNo = nhp.UHID
+                            })
+                            .FirstOrDefault();
+
+                        if (nonHospitalPatient != null)
+                        {
+                            bill.Tb_PatientRegistration = nonHospitalPatient;
+                        }
+                    }
+                }
+
 
                 if (frmdate != null)
                 {
@@ -1070,7 +1311,7 @@ namespace Cura.HMS.Controllers.DashBoard
                     Listdata1 = Listdata1.Where(
                        x => x.BillNumber.ToLower().StartsWith(txtAllSearch.ToLower())
                     || x.Tb_PatientRegistration.Name.ToLower().StartsWith(txtAllSearch.ToLower())
-                    || x.Tb_PatientRegistration.Surname.ToLower().StartsWith(txtAllSearch.ToLower())
+                    //|| x.Tb_PatientRegistration.Surname.ToLower().StartsWith(txtAllSearch.ToLower())
                     || x.Tb_PatientRegistration.CardNo.ToLower().StartsWith(txtAllSearch.ToLower())
                     ).ToList();
                 }
@@ -1282,113 +1523,347 @@ namespace Cura.HMS.Controllers.DashBoard
             }
             return Json("Amount returned Successfully!!!");
         }
-        public List<LabBillingModel> commanSeach(string fromdate, string todate, string searchName, string RowPerPage)
+        //public List<LabBillingModel> commanSeach(string fromdate, string todate, string searchName, string RowPerPage)
+        //{
+        //    int row = 0;
+        //    if (string.IsNullOrEmpty(RowPerPage))
+        //    {
+        //        row = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+        //    }
+        //    else
+        //    {
+        //        row = Convert.ToInt16(RowPerPage);
+        //    }
+
+        //    List<LabBillingModel> labBillingModel = new List<LabBillingModel>();
+        //    try
+        //    {
+
+
+        //        var Listdata = _context.Tb_LabBills.Where(x => x.ReportStatus != "Issued").Include(x => x.Tb_HospitalVisit).Include(x => x.Tb_PatientRegistration).OrderBy(x => x.LabBillId).ToList();
+        //        if (!string.IsNullOrEmpty(fromdate))
+        //        {
+        //            Listdata = Listdata.Where(x => x.BillDate >= Convert.ToDateTime(fromdate)).ToList();
+        //        }
+        //        if (!string.IsNullOrEmpty(todate))
+        //        {
+        //            Listdata = Listdata.Where(x => x.BillDate <= Convert.ToDateTime(todate)).ToList();
+        //        }
+
+
+
+        //        foreach (var item in Listdata)
+        //        {
+        //            LabBillingModel lab = new LabBillingModel();
+        //            lab.Tb_LabBills = new Tb_LabBills()
+        //            {
+        //                BillNumber = item.BillNumber == null ? "" : item.BillNumber,
+        //                BillDate = item.BillDate,
+        //                LabBillId = item.LabBillId,
+        //                TotalAmount = item.TotalAmount,
+        //                ReceivedAmount = item.ReceivedAmount,
+        //                ReturnDatetime = item.ReturnDatetime,
+        //                ReturnAmount = item.ReturnAmount,
+        //                ReportStatus = item.ReportStatus
+        //            };
+
+        //            lab.Tb_PatientRegistration = new Tb_PatientRegistration()
+        //            {
+        //                Name = item.Tb_PatientRegistration.Name,
+        //                Surname = item.Tb_PatientRegistration.Surname,
+        //                CardNo = item.Tb_PatientRegistration.CardNo
+        //            };
+
+        //            lab.Tb_HospitalVisit = new Tb_HospitalVisit()
+        //            {
+        //                Doctor = item.Tb_HospitalVisit.Doctor
+        //            };
+
+
+        //            string testNames = "";
+
+        //            var lists = (from a in _context.Tb_LabBillItem
+        //                         join b in _context.Tb_LabBills on a.LabBillId equals b.LabBillId
+        //                         join c in _context.Tb_InvestigationData on a.TestId equals c.InvestigationListId
+        //                         where b.LabBillId == item.LabBillId
+        //                         select c.InvestigationListName).ToList();
+
+        //            var Generallist = (from a in _context.Tb_LabBillItem
+        //                               join b in _context.Tb_LabBills on a.LabBillId equals b.LabBillId
+        //                               join c in _context.Tb_InvestigationDataList on a.TestId equals c.InvestigationDataId
+        //                               where b.LabBillId == item.LabBillId
+        //                               select c.InvestigationListItem).ToList();
+        //            foreach (var i in lists)
+        //            {
+        //                testNames += i + ", ";
+        //            }
+        //            foreach (var i in Generallist)
+        //            {
+        //                testNames += i + ", ";
+        //            }
+        //            if (!string.IsNullOrEmpty(testNames))
+        //            {
+        //                testNames = testNames.Remove(testNames.Length - 2);
+        //            }
+        //            lab.TestNames = testNames;
+        //            labBillingModel.Add(lab);
+
+        //            if (!string.IsNullOrEmpty(searchName))
+        //            {
+        //                labBillingModel = labBillingModel.Where(x => x.Tb_PatientRegistration.Name.Contains(searchName)).ToList();
+        //            }
+
+        //        }
+        //        if (labBillingModel.Count() < row)
+        //        {
+        //            ViewBag.ListCount = 0;
+        //        }
+        //        else
+        //        {
+        //            ViewBag.ListCount = (labBillingModel.Count() / row) + 1;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return labBillingModel;
+        //    }
+        //   return labBillingModel.Take(row).ToList();
+        //    //return labBillingModel;
+        //}
+
+
+
+
+        #region old
+        //    public List<LabBillingModel> commanSeach(string fromdate, string todate, string searchName, string RowPerPage, int pageno=1)
+        //{
+        //        int recordsPerPage = 20; //string.IsNullOrEmpty(RowPerPage) ? 20 : Convert.ToInt32(RowPerPage);
+        //        if (string.IsNullOrEmpty(RowPerPage) || RowPerPage == 1.ToString())
+        //        {
+        //            recordsPerPage = 20;
+
+        //        }
+        //        else {
+        //            recordsPerPage = Convert.ToInt32(RowPerPage);
+        //        }
+
+
+        //        if (recordsPerPage == 0) recordsPerPage = 20;
+
+        //        List<LabBillingModel> labBillingModel = new List<LabBillingModel>();
+        //        try
+        //        {
+        //            var Listdata = _context.Tb_LabBills.Where(x => x.ReportStatus != "Issued")
+        //                                              .Include(x => x.Tb_HospitalVisit)
+        //                                              .Include(x => x.Tb_PatientRegistration)
+        //                                              .OrderByDescending(x => x.LabBillId)
+        //                                             .ThenByDescending (x => x.BillDate)
+        //                                              .ToList();
+
+        //            if (!string.IsNullOrEmpty(fromdate))
+        //            {
+        //                Listdata = Listdata.Where(x => x.BillDate >= Convert.ToDateTime(fromdate)).ToList();
+        //            }
+        //            if (!string.IsNullOrEmpty(todate))
+        //            {
+        //                Listdata = Listdata.Where(x => x.BillDate <= Convert.ToDateTime(todate)).ToList();
+        //            }
+
+        //            foreach (var item in Listdata)
+        //            {
+        //                LabBillingModel lab = new LabBillingModel()
+        //                {
+        //                    Tb_LabBills = new Tb_LabBills()
+        //                    {
+        //                        BillNumber = item.BillNumber ?? "",
+        //                        BillDate = item.BillDate,
+        //                        LabBillId = item.LabBillId,
+        //                        TotalAmount = item.TotalAmount,
+        //                        ReceivedAmount = item.ReceivedAmount,
+        //                        ReturnDatetime = item.ReturnDatetime,
+        //                        ReturnAmount = item.ReturnAmount,
+        //                        ReportStatus = item.ReportStatus
+        //                    },
+        //                    Tb_PatientRegistration = new Tb_PatientRegistration()
+        //                    {
+        //                        Name = item.Tb_PatientRegistration.Name,
+        //                        Surname = item.Tb_PatientRegistration.Surname,
+        //                        CardNo = item.Tb_PatientRegistration.CardNo
+        //                    },
+        //                    Tb_HospitalVisit = new Tb_HospitalVisit()
+        //                    {
+        //                        Doctor = item.Tb_HospitalVisit.Doctor
+        //                    }
+        //                };
+
+        //                var testNamesList = (from a in _context.Tb_LabBillItem
+        //                                     join c in _context.Tb_InvestigationData on a.TestId equals c.InvestigationListId
+        //                                     where a.LabBillId == item.LabBillId
+        //                                     select c.InvestigationListName).ToList();
+
+        //                var generalTestNamesList = (from a in _context.Tb_LabBillItem
+        //                                            join c in _context.Tb_InvestigationDataList on a.TestId equals c.InvestigationDataId
+        //                                            where a.LabBillId == item.LabBillId
+        //                                            select c.InvestigationListItem).ToList();
+
+        //                lab.TestNames = string.Join(", ", testNamesList.Concat(generalTestNamesList));
+
+        //                labBillingModel.Add(lab);
+        //            }
+
+        //            if (!string.IsNullOrEmpty(searchName))
+        //            {
+        //                labBillingModel = labBillingModel.Where(x => x.Tb_PatientRegistration.Name.Contains(searchName)).OrderByDescending(x=>x.BillDate).ThenByDescending(x => x.BillNumber).ToList();
+        //            }
+
+        //            int totalRecords = labBillingModel.Count();
+        //            int totalPages = (int)Math.Ceiling((double)totalRecords / recordsPerPage);
+        //            ViewBag.ListCount = totalPages;
+        //            int startIndex = (pageno - 1) * recordsPerPage;
+        //            var paginatedData = labBillingModel.Skip(startIndex).Take(recordsPerPage).OrderByDescending(x => x.Tb_LabBills.BillDate).ThenByDescending(x => x.Tb_LabBills.BillNumber).ToList();
+
+        //           return paginatedData;
+        //        }
+        //        catch (Exception)
+        //        {
+        //            return new List<LabBillingModel>();
+        //        }
+        //    }
+        #endregion
+        public List<LabBillingModel> commanSeach(string fromdate, string todate, string searchName, string RowPerPage, int pageno = 1)
         {
-            int row = 0;
-            if (string.IsNullOrEmpty(RowPerPage))
-            {
-                row = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
-            }
-            else
-            {
-                row = Convert.ToInt16(RowPerPage);
-            }
+            int recordsPerPage = string.IsNullOrEmpty(RowPerPage) || RowPerPage == "1" ? 20 : Convert.ToInt32(RowPerPage);
+            if (recordsPerPage == 0) recordsPerPage = 20;
 
             List<LabBillingModel> labBillingModel = new List<LabBillingModel>();
+
             try
             {
+                DateTime? fromDateParsed = null, toDateParsed = null;
 
+                // Parse dates safely
+                if (!string.IsNullOrEmpty(fromdate) && DateTime.TryParseExact(fromdate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime tempFrom))
+                    fromDateParsed = tempFrom;
 
-                var Listdata = _context.Tb_LabBills.Where(x => x.ReportStatus != "Issued").Include(x => x.Tb_HospitalVisit).Include(x => x.Tb_PatientRegistration).OrderBy(x => x.LabBillId).ToList();
-                if (!string.IsNullOrEmpty(fromdate))
-                {
-                    Listdata = Listdata.Where(x => x.BillDate >= Convert.ToDateTime(fromdate)).ToList();
-                }
-                if (!string.IsNullOrEmpty(todate))
-                {
-                    Listdata = Listdata.Where(x => x.BillDate <= Convert.ToDateTime(todate)).ToList();
-                }
+                if (!string.IsNullOrEmpty(todate) && DateTime.TryParseExact(todate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime tempTo))
+                    toDateParsed = tempTo;
 
+                // Base query
+                var query = _context.Tb_LabBills
+                        .Where(x => x.ReportStatus != "Issued")
+                        .Include(x => x.Tb_HospitalVisit)
+                        .Include(x => x.Tb_PatientRegistration).AsQueryable();
+                //.ThenInclude(pr => pr.SomeNestedProperty);
+                // Apply date filters
+                if (fromDateParsed.HasValue)
+                    query = query.Where(x => x.BillDate >= fromDateParsed.Value);
 
+                if (toDateParsed.HasValue)
+                    query = query.Where(x => x.BillDate <= toDateParsed.Value);
+
+                // Apply sorting
+                query = query.OrderByDescending(x => x.LabBillId)
+                             .ThenByDescending(x => x.BillDate);
+
+                var Listdata = query.ToList(); // Execute query once
 
                 foreach (var item in Listdata)
                 {
-                    LabBillingModel lab = new LabBillingModel();
-                    lab.Tb_LabBills = new Tb_LabBills()
+                    string cardNo = item.cardNo ?? "";
+                    bool isNonHospitalPatient = cardNo.StartsWith("NHP");
+
+                    string patientName = "";
+                    string patientSurname = "";
+
+                    if (isNonHospitalPatient)
                     {
-                        BillNumber = item.BillNumber == null ? "" : item.BillNumber,
-                        BillDate = item.BillDate,
-                        LabBillId = item.LabBillId,
-                        TotalAmount = item.TotalAmount,
-                        ReceivedAmount = item.ReceivedAmount,
-                        ReturnDatetime = item.ReturnDatetime,
-                        ReturnAmount = item.ReturnAmount,
-                        ReportStatus = item.ReportStatus
+                        patientName = _context.Tb_NonHospitalPatient
+                                              .Where(nhp => nhp.UHID == cardNo)
+                                              .Select(nhp => nhp.Name)
+                                              .FirstOrDefault() ?? "";
+                    }
+                    else
+                    {
+                        var patientInfo = _context.Tb_PatientRegistration
+                                                  .Where(pr => pr.CardNo == cardNo)
+                                                  .Select(pr => new { pr.Name, pr.Surname })
+                                                  .FirstOrDefault();
+                        patientName = patientInfo?.Name ?? "";
+                        patientSurname = patientInfo?.Surname ?? "";
+                    }
+
+                    LabBillingModel lab = new LabBillingModel()
+                    {
+                        Tb_LabBills = new Tb_LabBills()
+                        {
+                            BillNumber = item.BillNumber ?? "",
+                            BillDate = item.BillDate,
+                            LabBillId = item.LabBillId,
+                            TotalAmount = item.TotalAmount,
+                            ReceivedAmount = item.ReceivedAmount,
+                            ReturnDatetime = item.ReturnDatetime,
+                            ReturnAmount = item.ReturnAmount,
+                            ReportStatus = item.ReportStatus
+                        },
+                        Tb_PatientRegistration = new Tb_PatientRegistration()
+                        {
+                            Name = patientName,
+                            Surname = isNonHospitalPatient ? "" : patientSurname,
+                            CardNo = cardNo
+                        },
+                        Tb_HospitalVisit = new Tb_HospitalVisit()
+                        {
+                            Doctor = item.Tb_HospitalVisit?.Doctor ?? ""
+                        }
                     };
 
-                    lab.Tb_PatientRegistration = new Tb_PatientRegistration()
-                    {
-                        Name = item.Tb_PatientRegistration.Name,
-                        Surname = item.Tb_PatientRegistration.Surname,
-                        CardNo = item.Tb_PatientRegistration.CardNo
-                    };
+                    var testNamesList = _context.Tb_LabBillItem
+                                                .Where(a => a.LabBillId == item.LabBillId)
+                                                .Join(_context.Tb_InvestigationData,
+                                                      a => a.TestId, c => c.InvestigationListId,
+                                                      (a, c) => c.InvestigationListName)
+                                                .ToList();
 
-                    lab.Tb_HospitalVisit = new Tb_HospitalVisit()
-                    {
-                        Doctor = item.Tb_HospitalVisit.Doctor
-                    };
+                    var generalTestNamesList = _context.Tb_LabBillItem
+                                                       .Where(a => a.LabBillId == item.LabBillId)
+                                                       .Join(_context.Tb_InvestigationDataList,
+                                                             a => a.TestId, c => c.InvestigationDataId,
+                                                             (a, c) => c.InvestigationListItem)
+                                                       .ToList();
 
+                    lab.TestNames = string.Join(", ", testNamesList.Concat(generalTestNamesList));
 
-                    string testNames = "";
-
-                    var lists = (from a in _context.Tb_LabBillItem
-                                 join b in _context.Tb_LabBills on a.LabBillId equals b.LabBillId
-                                 join c in _context.Tb_InvestigationData on a.TestId equals c.InvestigationListId
-                                 where b.LabBillId == item.LabBillId
-                                 select c.InvestigationListName).ToList();
-
-                    var Generallist = (from a in _context.Tb_LabBillItem
-                                       join b in _context.Tb_LabBills on a.LabBillId equals b.LabBillId
-                                       join c in _context.Tb_InvestigationDataList on a.TestId equals c.InvestigationDataId
-                                       where b.LabBillId == item.LabBillId
-                                       select c.InvestigationListItem).ToList();
-                    foreach (var i in lists)
-                    {
-                        testNames += i + ", ";
-                    }
-                    foreach (var i in Generallist)
-                    {
-                        testNames += i + ", ";
-                    }
-                    if (!string.IsNullOrEmpty(testNames))
-                    {
-                        testNames = testNames.Remove(testNames.Length - 2);
-                    }
-                    lab.TestNames = testNames;
                     labBillingModel.Add(lab);
+                }
 
-                    if (!string.IsNullOrEmpty(searchName))
-                    {
-                        labBillingModel = labBillingModel.Where(x => x.Tb_PatientRegistration.Name.Contains(searchName)).ToList();
-                    }
+                // Apply search filter
+                if (!string.IsNullOrEmpty(searchName))
+                {
+                    labBillingModel = labBillingModel
+                                      .Where(x => x.Tb_PatientRegistration.Name.Contains(searchName))
+                                      .ToList();
+                }
 
-                }
-                if (labBillingModel.Count() < row)
-                {
-                    ViewBag.ListCount = 0;
-                }
-                else
-                {
-                    ViewBag.ListCount = (labBillingModel.Count() / row) + 1;
-                }
+                // Pagination
+                int totalRecords = labBillingModel.Count();
+                int totalPages = (int)Math.Ceiling((double)totalRecords / recordsPerPage);
+                ViewBag.ListCount = totalPages;
+
+                return labBillingModel.OrderByDescending(x => x.Tb_LabBills.BillDate)
+                                      .ThenByDescending(x => x.Tb_LabBills.BillNumber)
+                                      .Skip((pageno - 1) * recordsPerPage)
+                                      .Take(recordsPerPage)
+                                      .ToList();
             }
             catch (Exception ex)
             {
-                return labBillingModel;
+                // Log error
+                Console.WriteLine($"Error: {ex.Message}");
+                return new List<LabBillingModel>();
             }
-            return labBillingModel.Take(row).ToList();
-            //return labBillingModel;
         }
+
+
 
         public void GetCount(List<LabBillingModel> labBillingModels)
         {
@@ -1413,6 +1888,7 @@ namespace Cura.HMS.Controllers.DashBoard
                     ReturnDatetime = item.ReturnDatetime,
                     ReturnAmount = item.ReturnAmount,
                     ReportStatus = item.ReportStatus,
+                    cardNo=item.cardNo,
                 };
 
                 lab.Tb_PatientRegistration = new Tb_PatientRegistration()
@@ -1421,7 +1897,23 @@ namespace Cura.HMS.Controllers.DashBoard
                     Surname = item.Tb_PatientRegistration.Surname,
                     CardNo = item.Tb_PatientRegistration.CardNo
                 };
+                if (item.cardNo.StartsWith("NHP"))
+                {
+                    var nonHospitalPatient = _context.Tb_NonHospitalPatient
+                        .Where(nhp => nhp.UHID == item.cardNo)
+                        .Select(nhp => new Tb_PatientRegistration
+                        {
+                            Name = nhp.Name,
+                            Surname = "", // Non-hospital patients might not have a surname
+                            CardNo = nhp.UHID
+                        })
+                        .FirstOrDefault();
 
+                    if (nonHospitalPatient != null)
+                    {
+                        item.Tb_PatientRegistration = nonHospitalPatient;
+                    }
+                }
                 lab.Tb_HospitalVisit = new Tb_HospitalVisit()
                 {
                     Doctor = item.Tb_HospitalVisit.Doctor
@@ -1448,12 +1940,12 @@ namespace Cura.HMS.Controllers.DashBoard
 
 
             }
-            return Listdata.OrderBy(x => x.Tb_LabBills.LabBillId).ToList();
+            return Listdata.OrderByDescending(x => x.Tb_LabBills.LabBillId).ThenByDescending(x => x.BillDate).ToList();
 
         }
         public JsonResult SearchLabBills(string frmDate, string todate, string searchName, string IsInvestigation, string Searchtext, string Rows)
         {
-           List<BillSearchModel> result = new List<BillSearchModel>();
+            List<BillSearchModel> result = new List<BillSearchModel>();
             try
             {
                 //
@@ -1557,9 +2049,9 @@ namespace Cura.HMS.Controllers.DashBoard
                 }
                 int rowCount = 0;
                 var RowperPage = 0;
-                if (string.IsNullOrEmpty(Rows))
+                if (string.IsNullOrEmpty(Rows) || Rows == 1.ToString())
                 {
-                    RowperPage = Convert.ToInt16(Configuration["Pagination:PageStartFrom"]);
+                    RowperPage = Convert.ToInt16(Configuration["Pagination:RowsAddition"]);
                 }
                 else
                 {
@@ -1698,6 +2190,21 @@ namespace Cura.HMS.Controllers.DashBoard
             {
                 if (model.LabBillId == 0)
                 {
+                    if (model.NonHospiatalPatient)
+                    {
+                        Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
+                        nonHospitalPatient.UHID = model.CardNo;
+                        nonHospitalPatient.Name = model.PatientName;
+                        nonHospitalPatient.Sex = model.Sex;
+                        nonHospitalPatient.Age = model.Age;
+                        nonHospitalPatient.Date = DateTime.Now;
+                        nonHospitalPatient.Doctor = model.Doctor.ToString();
+                        nonHospitalPatient.ContactNumber = model.PhoneNumber;
+                        _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+                        _context.SaveChanges();
+                        model.PatientRegistrationId = nonHospitalPatient.NonPatientId;
+
+                    }
 
                     int billcount = _context.Tb_LabBills.Count();
                     var billno = "Lab" + (billcount + 1);
@@ -1716,6 +2223,11 @@ namespace Cura.HMS.Controllers.DashBoard
                     obj.GrandTotal = model.GrandTotal;
                     obj.UserId = GetCurrentUserId(Usermanager);
                     obj.PaymentMode = model.PaymentMode;
+                    obj.cardNo = model.CardNo;
+                    if (model.ReceivedAmount > 0)
+                    {
+                        obj.SettledBy = GetCurrentUserId(Usermanager); ;
+                    }
                     obj.Tb_LabBillItem = new List<Tb_LabBillItem>();
                     var item = (from m in model.LabBillItems
                                 select new Tb_LabBillItem
@@ -1733,57 +2245,137 @@ namespace Cura.HMS.Controllers.DashBoard
                     _context.Tb_LabBills.Add(obj);
                     _context.SaveChanges();
                     //return Json(billno);
+                    //return Json("Bill Created Successfully.");
                     return Json(new { Id = obj.BillNumber, Message = "Bill Successfully saved!!" });
                 }
                 else
                 {
 
-                    var obj = _context.Tb_LabBills.Where(x => x.LabBillId == model.LabBillId).First();
-                    obj.DueAmount = model.DueAmount;
-                    obj.ReceivedAmount = model.ReceivedAmount;
-                    obj.TotalAmount = model.TotalAmount;
-                    obj.DiscountAmount = model.DiscountAmount;
-                    obj.GrandTotal = model.GrandTotal;
-                    _context.Tb_LabBills.Update(obj);
+                    //var obj = _context.Tb_LabBills.Where(x => x.LabBillId == model.LabBillId).First();
+                    //obj.DueAmount = model.DueAmount;
+                    //obj.ReceivedAmount = model.ReceivedAmount;
+                    //obj.TotalAmount = model.TotalAmount;
+                    //obj.DiscountAmount = model.DiscountAmount;
+                    //obj.GrandTotal = model.GrandTotal;
+                    //_context.Tb_LabBills.Update(obj);
 
-                    var objitems = _context.Tb_LabBillItem.Where(x => x.LabBillId == model.LabBillId).ToList();
-                    var labBillItem = new List<Tb_LabBillItem>();
-                    foreach (var Litem in model.LabBillItems)
+                    //var objitems = _context.Tb_LabBillItem.Where(x => x.LabBillId == Convert.ToInt64(model.LabBillId)).ToList();
+                    //var labBillItem = new List<Tb_LabBillItem>();
+                    //foreach (var Litem in model.LabBillItems)
+                    //{
+                    //    var temp = _context.Tb_LabBillItem.Where(x => x.LabBillItemId == Litem.LabBillItemId).First();
+                    //    temp.TestId = Litem.TestId;
+                    //    temp.TestAmount = Litem.TestAmount;
+                    //    temp.DiscountAmount = Litem.DiscountAmount;
+                    //    temp.ReceivedAmount = Litem.ReceivedAmount;
+                    //    temp.DueAmount = Litem.DueAmount;
+
+                    //    temp.IsGeneralTest = GetExist(Litem.TestId);
+                    //    _context.Tb_LabBillItem.Update(temp);
+                    //    _context.SaveChanges();
+                    //}
+
+                    var existingBill = _context.Tb_LabBills
+           .Include(b => b.Tb_LabBillItem) // Include related items
+           .FirstOrDefault(b => b.LabBillId == model.LabBillId);
+
+                    if (existingBill == null)
                     {
-                        var temp = _context.Tb_LabBillItem.Where(x => x.LabBillItemId == Litem.LabBillItemId).First();
-                        temp.TestId = Litem.TestId;
-                        temp.TestAmount = Litem.TestAmount;
-                        temp.DiscountAmount = Litem.DiscountAmount;
-                        temp.ReceivedAmount = Litem.ReceivedAmount;
-                        temp.DueAmount = Litem.DueAmount;
-
-                        temp.IsGeneralTest = GetExist(Litem.TestId);
-                        _context.Tb_LabBillItem.Update(temp);
-                        _context.SaveChanges();
+                        return Json(new { Message = "Bill not found!" });
                     }
 
+                    // Update main bill details
+                    existingBill.IsAdvancePayment = model.IsAdvancePayment;
+                    existingBill.DepartmentId = model.DepartmentId;
+                    existingBill.DoctorId = model.DoctorId;
+                    existingBill.DueAmount = model.DueAmount;
+                    existingBill.ReceivedAmount = model.ReceivedAmount;
+                    existingBill.DiscountAmount = model.DiscountAmount;
+                    existingBill.TotalAmount = model.TotalAmount;
+                    existingBill.GrandTotal = model.GrandTotal;
+                    existingBill.EditedUserId = GetCurrentUserId(Usermanager);
+                    existingBill.PaymentMode = model.PaymentMode;
+                    existingBill.cardNo = model.CardNo;
+                    if (model.ReceivedAmount > 0)
+                    {
+                        existingBill.SettledBy = GetCurrentUserId(Usermanager); 
+                    }
+                    // Convert existing items to a dictionary for quick lookup
+                    var existingItemsDict = existingBill.Tb_LabBillItem.ToDictionary(x => x.LabBillItemId);
 
+                    // List to track updated items
+                    var updatedItems = new List<Tb_LabBillItem>();
+
+                    foreach (var newItem in model.LabBillItems)
+                    {
+                        if (existingItemsDict.TryGetValue(newItem.LabBillItemId, out var existingItem))
+                        {
+                            // Update existing item
+                            existingItem.TestAmount = newItem.TestAmount;
+                            existingItem.TestId = newItem.TestId;
+                            existingItem.IsGeneralTest = GetExist(newItem.TestId);
+                            existingItem.DiscountAmount = newItem.DiscountAmount;
+                            existingItem.ReceivedAmount = newItem.ReceivedAmount;
+                            existingItem.DueAmount = newItem.DueAmount;
+                            existingItem.Quantity = newItem.Quantity;
+
+                            updatedItems.Add(existingItem);
+
+                            // Remove processed item from dictionary
+                            existingItemsDict.Remove(newItem.LabBillItemId);
+                        }
+                        else
+                        {
+                            // Add new item
+                            existingBill.Tb_LabBillItem.Add(new Tb_LabBillItem
+                            {
+                                TestAmount = newItem.TestAmount,
+                                TestId = newItem.TestId,
+                                IsGeneralTest = GetExist(newItem.TestId),
+                                DiscountAmount = newItem.DiscountAmount,
+                                ReceivedAmount = newItem.ReceivedAmount,
+                                DueAmount = newItem.DueAmount,
+                                Quantity = newItem.Quantity,
+                                CreatedDate = DateTime.Now
+                            });
+                        }
+                    }
+
+                    // Remove deleted items from database
+                    foreach (var removedItem in existingItemsDict.Values)
+                    {
+                        _context.Tb_LabBillItem.Remove(removedItem);
+                    }
+
+                    // Save changes in a single transaction
+                    _context.SaveChanges();
+                    return Json("Bill Updated Successfully.");
+                    //return Json(new { Id = existingBill.BillNumber, Message = "Bill Successfully updated!!" });
                 }
+
+
+
+
             }
 
             catch (Exception ex)
             {
                 return Json("Something went wrong...");
             }
-            return Json("Bill Created Successfully.");
+            // return Json("Bill Created Successfully.");
 
         }
 
-        public IActionResult PrintBillReportPDF(string BillNo)
+        public IActionResult PrintBillReportPDF(string BillNo, bool NonHospiatalPatient=false)
         {
             var loginUserId = GetCurrentUserId(Usermanager);
             var loginUserRoll = GetCurrentUserRole(User);
 
             var summaryAll = new PrintBillReportModel();
 
-            var patientDetails = _context.Tb_LabBills.Where(x => x.BillNumber == BillNo).SingleOrDefault();
+            var patientDetails = _context.Tb_LabBills.Where(x => x.BillNumber == BillNo).FirstOrDefault();
 
-               var hospitalVisit = (from a in _context.Tb_HospitalVisit
+            var hospitalVisit = (from a in _context.Tb_HospitalVisit
                                  join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
                                  where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
                                  select (new HospitalVisitModel
@@ -1800,17 +2392,33 @@ namespace Cura.HMS.Controllers.DashBoard
 
             var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).FirstOrDefault();
 
-            summaryAll.ReturnAmount = patientDetails.ReturnAmount.ToString();
-            summaryAll.CardNo = patientRegDetails?.CardNo ?? string.Empty;
-            summaryAll.BillNo = patientDetails?.BillNumber;
-            summaryAll.PatientName = patientRegDetails?.Name;
-            summaryAll.ContactNumber = patientRegDetails?.ContactNumber;
-            summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
-            summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
-            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N") ?? string.Empty;
-            summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N") ?? string.Empty;
-            summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N") ?? string.Empty;
+            if (NonHospiatalPatient)
+            {
+                var nonPatient = _context.Tb_NonHospitalPatient.Where(x => x.NonPatientId == patientDetails.PatientRegistrationId).FirstOrDefault();
+                summaryAll.CardNo = nonPatient?.UHID ?? string.Empty;
+                summaryAll.BillNo = patientDetails?.BillNumber ?? string.Empty;
+                summaryAll.PatientName = nonPatient?.Name ?? string.Empty;
+                summaryAll.ContactNumber = nonPatient?.ContactNumber ?? string.Empty;
+                summaryAll.DoctorName = nonPatient?.Doctor ?? string.Empty;
+                summaryAll.PatientRegDate = nonPatient.Date;
+                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+                summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N") ?? string.Empty;
+            }
 
+            else
+            {
+
+                summaryAll.ReturnAmount = patientDetails.ReturnAmount.ToString();
+                summaryAll.CardNo = patientRegDetails?.CardNo ?? string.Empty;
+                summaryAll.BillNo = patientDetails?.BillNumber;
+                summaryAll.PatientName = patientRegDetails?.Name;
+                summaryAll.ContactNumber = patientRegDetails?.ContactNumber;
+                summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
+                summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
+                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N") ?? string.Empty;
+                summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N") ?? string.Empty;
+                summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N") ?? string.Empty;
+            }
             List<LabBillingModels> t_LabBillItem = (from a in _context.Tb_LabBillItem
                                                     join b in _context.Tb_InvestigationData on a.TestId equals b.InvestigationListId
                                                     where a.LabBillId == patientDetails.LabBillId
@@ -1834,7 +2442,7 @@ namespace Cura.HMS.Controllers.DashBoard
                                {
                                    Id = b.InvestigationListId,
                                    Name = b.InvestigationListItem,
-                                    LabBillItemId = a.LabBillItemId,
+                                   LabBillItemId = a.LabBillItemId,
                                    LabBillId = a.LabBillId,
                                    TestAmount = a.TestAmount,
                                    ReceivedAmount = a.ReceivedAmount,
@@ -1857,13 +2465,14 @@ namespace Cura.HMS.Controllers.DashBoard
             //summaryAll.ReturnItemTotalAmount = "00.00";
             //summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount).ToString("N");
             summaryAll.ReturnItemTotalAmount = "00.00";
-           // summaryAll.CreatedBy = createdBy;
+            // summaryAll.CreatedBy = createdBy;
             summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
             summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
             summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
             summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
             summaryAll.ReturnAmount = ((decimal)patientDetails.ReturnAmount).ToString("N");
-
+            summaryAll.CreatedBy = (from u in _context.Users where u.Id == patientDetails.UserId select u.UserName).FirstOrDefault() ?? "";
+            summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
             summaryAll.LabItems = tb_LabBillItem;
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReportPDF", summaryAll);
             //return View(summaryAll);
@@ -2314,32 +2923,142 @@ namespace Cura.HMS.Controllers.DashBoard
                 ViewBag.Billnumber = billnumber;
 
 
+                //var objDate = (from m in _context.Tb_LabBills
+                //               where m.BillNumber == billnumber
+                //               select new
+                //               {
+                //                   BillNumber = m.BillNumber,
+                //                   Name = m.Tb_PatientRegistration.Name,
+                //                   Age = m.Tb_PatientRegistration.Age,
+                //                   Sex = m.Tb_PatientRegistration.Sex,
+                //                   CardNo = m.Tb_PatientRegistration.CardNo,
+                //                   Doctor = m.Tb_HospitalVisit.Doctor,
+                //                   DoctorId = m.Tb_HospitalVisit.DoctorId,
+                //                   Department = m.Tb_HospitalVisit.Department,
+                //                   DepartmentId = m.Tb_HospitalVisit.DepartmentId,
+                //                   PaitentRegistraionId = m.Tb_PatientRegistration.PatientRegistrationId,
+                //                   ReportStatus = m.ReportStatus,
+                //                   LabInvestigationId = m.LabInvestigationId
+                //               }).FirstOrDefault();
+                //ViewBag.PatientRegistrationId = objDate.PaitentRegistraionId;
+                //ViewBag.Doctor = objDate.Doctor;
+                //ViewBag.Name = objDate.Name;
+                //ViewBag.Age = objDate.Age;
+                //ViewBag.Sex = objDate.Sex;
+                //ViewBag.CardNo = objDate.CardNo;
+                //ViewBag.DoctorId = objDate.DoctorId;
+                //ViewBag.DepartmentId = objDate.DepartmentId;
+                //ViewBag.Dept = objDate.Department;
+
                 var objDate = (from m in _context.Tb_LabBills
                                where m.BillNumber == billnumber
                                select new
                                {
                                    BillNumber = m.BillNumber,
-                                   Name = m.Tb_PatientRegistration.Name,
-                                   Age = m.Tb_PatientRegistration.Age,
-                                   Sex = m.Tb_PatientRegistration.Sex,
-                                   CardNo = m.Tb_PatientRegistration.CardNo,
-                                   Doctor = m.Tb_HospitalVisit.Doctor,
-                                   DoctorId = m.Tb_HospitalVisit.DoctorId,
-                                   Department = m.Tb_HospitalVisit.Department,
-                                   DepartmentId = m.Tb_HospitalVisit.DepartmentId,
-                                   PaitentRegistraionId = m.Tb_PatientRegistration.PatientRegistrationId,
+                                   CardNo = m.cardNo,
                                    ReportStatus = m.ReportStatus,
-                                   LabInvestigationId = m.LabInvestigationId
+                                   LabInvestigationId = m.LabInvestigationId,
+                                   Department=m.Tb_HospitalVisit.Department,
+                                   DepartmentId=m.Tb_HospitalVisit.DepartmentId,
+                                   // Check if the patient is Non-Hospital (NHP)
+                                   IsNonHospitalPatient = m.cardNo.StartsWith("NHP"),
+
+                                   // Fetch patient details (same for both Hospital & NHP patients)
+                                   Name = m.cardNo.StartsWith("NHP")
+                                           ? _context.Tb_NonHospitalPatient
+                                                     .Where(nhp => nhp.UHID == m.cardNo)
+                                                     .Select(nhp => nhp.Name)
+                                                     .FirstOrDefault()
+                                           : m.Tb_PatientRegistration.Name,
+
+                                   Age = m.cardNo.StartsWith("NHP")
+                                           ? _context.Tb_NonHospitalPatient
+                                                     .Where(nhp => nhp.UHID == m.cardNo)
+                                                     .Select(nhp => nhp.Age)
+                                                     .FirstOrDefault()
+                                           : m.Tb_PatientRegistration.Age,
+
+                                   Sex = m.cardNo.StartsWith("NHP")
+                                           ? _context.Tb_NonHospitalPatient
+                                                     .Where(nhp => nhp.UHID == m.cardNo)
+                                                     .Select(nhp => nhp.Sex)
+                                                     .FirstOrDefault()
+                                           : m.Tb_PatientRegistration.Sex,
+
+                                   // Patient Registration ID (Different for NHP and Hospital Patients)
+                                   PatientRegistrationId = m.cardNo.StartsWith("NHP")
+                                           ? _context.Tb_NonHospitalPatient
+                                                     .Where(nhp => nhp.UHID == m.cardNo)
+                                                     .Select(nhp => nhp.NonPatientId) // Assuming correct field
+                                                     .FirstOrDefault()
+                                           : m.Tb_PatientRegistration.PatientRegistrationId,
+
+                                   // Fetch Doctor Name for NHP or Hospital Patient
+                                   DoctorId = m.cardNo.StartsWith("NHP")
+                           ? _context.Tb_DepartmentConfigure
+                                     .Where(dc => dc.Designation.ToLower() == "doctor")
+                                     .OrderBy(dc => dc.Name)
+                                     .Select(dc => dc.StaffId)
+                                     .FirstOrDefault()
+                           : m.Tb_HospitalVisit.DoctorId,
+
+                                   Doctor = m.cardNo.StartsWith("NHP")
+                                              ? _context.Tb_NonHospitalPatient
+                                                     .Where(nhp => nhp.UHID == m.cardNo)
+                                                     .Select(nhp => nhp.Doctor) // Assuming correct field
+                                                     .FirstOrDefault()
+                                              : m.Tb_HospitalVisit.Doctor,
+
+                                   // Fetch Department based on Doctor for NHP
+                                   //Department = m.Tb_PatientRegistration.CardNo.StartsWith("NHP")
+                                   //            ? _context.Tb_Doctor
+                                   //                      .Where(d => d.DoctorName == (_context.Tb_NonHospitalPatient
+                                   //                                                   .Where(nhp => nhp.UHID == m.Tb_PatientRegistration.CardNo)
+                                   //                                                   .Select(nhp => nhp.Doctor)
+                                   //                                                   .FirstOrDefault()))
+                                   //                      .Select(d => d.Department)
+                                   //                      .FirstOrDefault()
+                                   //            : m.Tb_HospitalVisit.Department,
+
+                                   //DepartmentId = m.Tb_PatientRegistration.CardNo.StartsWith("NHP")
+                                   //               ? _context.Tb_Doctor
+                                   //                         .Where(d => d.DoctorName == (_context.Tb_NonHospitalPatient
+                                   //                                                      .Where(nhp => nhp.UHID == m.Tb_PatientRegistration.CardNo)
+                                   //                                                      .Select(nhp => nhp.Doctor)
+                                   //                                                      .FirstOrDefault()))
+                                   //                         .Select(d => d.DepartmentId)
+                                   //                         .FirstOrDefault()
+                                   //               : m.Tb_HospitalVisit.DepartmentId
                                }).FirstOrDefault();
-                ViewBag.PatientRegistrationId = objDate.PaitentRegistraionId;
-                ViewBag.Doctor = objDate.Doctor;
-                ViewBag.Name = objDate.Name;
-                ViewBag.Age = objDate.Age;
-                ViewBag.Sex = objDate.Sex;
-                ViewBag.CardNo = objDate.CardNo;
-                ViewBag.DoctorId = objDate.DoctorId;
-                ViewBag.DepartmentId = objDate.DepartmentId;
-                ViewBag.Dept = objDate.Department;
+
+                if (objDate != null)
+                {
+                    ViewBag.PatientRegistrationId = objDate.PatientRegistrationId;
+                    ViewBag.Doctor = objDate.Doctor;
+                    ViewBag.Name = objDate.Name;
+                    ViewBag.Age = objDate.Age;
+                    ViewBag.Sex = objDate.Sex;
+                    ViewBag.CardNo = objDate.CardNo;
+                    ViewBag.DoctorId = objDate.DoctorId;
+                    ViewBag.DepartmentId = objDate.DepartmentId;
+                    ViewBag.Dept = objDate.Department;
+                }
+                else
+                {
+                    // Handle null case to avoid runtime exceptions
+                    ViewBag.PatientRegistrationId = "";
+                    ViewBag.Doctor = "";
+                    ViewBag.Name = "";
+                    ViewBag.Age = "";
+                    ViewBag.Sex = "";
+                    ViewBag.CardNo = "";
+                    ViewBag.DoctorId = "";
+                    ViewBag.DepartmentId = "";
+                    ViewBag.Dept = "";
+                }
+
+
+
 
                 var result = new List<InvestigationList>();
                 var res = GetInvestigationDataList2(list.Select(x => x.InvestigationListId).ToArray());

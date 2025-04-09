@@ -1,0 +1,449 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.ENTBillItem>
+    ;
+
+    @{
+        ViewData["Title"] = "Index";
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+    <style>
+        .al {
+            text-align: left;
+        }
+
+        .table.al {
+            padding-top: 50px;
+        }
+    </style>
+
+    <div class="border" style="padding-bottom:20px; padding-top:50px;">
+        <div class="container">
+            <div class="container">
+                <div class="row" style="padding-top: 15px;">
+
+                    <input type="text" id="IsEdit" value="@ViewBag.IsEdit" hidden class="form-control" placeholder="">
+                    <input type="text" id="IsView" value="@ViewBag.IsView" hidden class="form-control" placeholder="">
+                    <input type="text" id="IsSuperAdmin" value="@ViewBag.IsSuperAdmin" hidden class="form-control" placeholder="">
+                    <input type="text" id="ids" value="" hidden class="form-control" placeholder="">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>From Date</label>
+                            <input type="date" id="fromDate" value="" class="form-control" placeholder="">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>To Date</label>
+                            <input type="date" id="toDate" value="" class="form-control" placeholder="">
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label></label>
+                            <button class="btn btn-save form-control" onclick="GetReport()" type="button">Search</button>
+                        </div>
+                    </div>
+                    @*   @if (@ViewBag.IsView) *@
+
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label></label>
+                            <button class="btn btn-save form-control" onclick="GetPrintMain()" type="button">Print</button>
+                        </div>
+                    </div>
+
+
+                </div>
+                @if (@ViewBag.IsCreate)
+                {
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-new" id="CreateBtn" onclick="CreateNewGastroBill();" type="button">Add Billing</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+                <div class="row">
+                    <div class="col-md-12" style="padding-bottom:0px;">
+                        <div class="border-footer">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblPOReport_div">
+                        <table class="table table-bordered" id="tblPOReport">
+                            <thead style="background-color: #3c6b9a; color: white;">
+                                <tr>
+                                    <th scope="col" class="al" style="width: 5%">Id</th>
+                                    <th scope="col" class="al" style="width: 20%">Patient Name</th>
+                                    <th scope="col" class="al" style="width: 10%">UHID</th>
+                                    <th scope="col" class="al" style="width: 10%">Hospital Visit No</th>
+                                    <th scope="col" class="al" style="width: 8%">Bill NO</th>
+                                    <th scope="col" class="al" style="width: 12%">Department</th>
+                                    <th scope="col" class="al" style="width: 15%">Doctor</th>
+                                    <th scope="col" class="al" style="width: 10%">Created By</th>
+                                    <th scope="col" class="al" style="width: 10%">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" style="max-width: 80%;" role="document">
+            <div id="mContent" class="modal-content">
+                <div class="modal-body">
+                    <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
+                        <div class="container-fluid" style="padding-top: 5px;">
+                            <div class="row">
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                                        <label>Name</label>
+                                        <input type="text" id="EchoName" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Card No</label>
+                                        <input type="text" readonly="readonly" id="EchoCardNo" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Age</label>
+                                        <input type="number" readonly="readonly" id="EchotxtAge" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Sex</label>
+                                        <input type="text" readonly="readonly" id="EchotxtSex" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Address</label>
+                                        <input type="text" readonly="readonly" id="EchotxtAddress" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Company</label>
+                                        <input type="text" readonly="readonly" id="EchotxtCompany" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Insurance Provider</label>
+                                        <input type="text" readonly="readonly" id="EchotxtInsuranceProvider" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Policy Number</label>
+                                        <input type="text" readonly="readonly" id="EchotxtPolicyNumber" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label>Patient Type</label>
+                                    <input type="text" readonly="readonly" id="EchotxCalegory" class="form-control">
+                                </div>
+                            </div>
+                            <div class="row" style="padding-top: 10px;">
+                                <div class="col-md-4">
+
+                                    <div class="form-group">
+                                        Advance Amount
+                                        <input type="number" readonly="readonly" id="EchotxtADVAmount" min="0" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        Add Advance Payment
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="checkbox" disabled="disabled" onclick="AddAdvancePayment();" id="chkAdvancePayment" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        InPatient/OutPatient
+                                        <input type="text" value="" readonly="readonly" id="EchotxtPatientType" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label>Department</label>
+                                    <input type="text" readonly class="form-control" id="EchotxDEPT" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label>Doctor Name</label>
+                                    <input type="text" readonly class="form-control" id="EchotxtDoctor" />
+                                </div>
+                            </div>
+                            <div class="row" style="border-top: 1px solid #CFC8C8;">
+                                <div class="col-md-8">
+                                    <div style="padding-top: 10px;">
+                                        <table class="table table-borderless" id="tblEcholist">
+                                            <thead style="background-color: #3c6b9a; color: white;">
+                                                <tr>
+                                                    <th style="width:50px;text-align:center;">Id</th>
+                                                    <th style="width:100px;text-align:center;">Data List Item</th>
+                                                    <th style="width:100px;text-align:center;">Value</th>
+                                                    <th style="width:100px;text-align:center;">Total Amount</th>
+                                                    @*<th style="width:200px;text-align:center;">Action</th>*@
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tblEchoBill1"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-4" style="padding-right:40px;padding-top:10px;">
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label style="padding-right: 15px;">Total Amount</label>
+                                        <input type="text" readonly="readonly" value="0" id="_txtTAmount" />
+                                    </div>
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label style="padding-right: 15px;">Discount Amount: </label>
+                                        <input type="text" value="0" id="_txtDiscountAmount" onblur="DiscountCaluculation();" />
+                                    </div>
+
+
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
+                                        <input type="text" readonly="readonly" value="0" id="_txtAdvanceAmount1" />
+                                    </div>
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
+                                        <input type="text" readonly="readonly" value="0" id="_txtGrandTotal" />
+                                    </div>
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
+                                        <input type="text" value="0" onkeyup="DueAmountCalculation_()" id="_txtReceivedAmount" />
+
+                                    </div>
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label id="Error" style="color:red;display:none;">Please enter the received amount</label>
+                                    </div>
+                                    <div class="row" style="float:right; padding-bottom: 15px;">
+                                        <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
+                                        <input type="text" readonly="readonly" id="_txtTotalDue" min="0" value="0" />
+                                    </div>
+
+                                </div>
+                                <div class="row col-md-12">
+                                    <div style="margin-left: auto; margin-right: 0;">
+                                        <button type="button" class="btn btn-secondary" onclick="ClearFailds();" data-dismiss="modal">Close</button>
+                                        <button type="button" class="btn btn-primary" onclick="SaveEditXrayBilling();">Save changes</button>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="modal fade" id="exampleModal1" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="text-center" style="padding:20px;">
+                        <h5>Return Payment</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-3">
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label>Total Amount</label>
+                                    <input type="text" id="EchTotalAmt" readonly class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-3">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-3">
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label>Enter Return Amount</label>
+                                    <input type="number" id="EchReturnAmt" min="0" value="0" class="form-control">
+                                    <input type="hidden" id="EchoBillID_" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-3">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center border-top" style="padding:15px;">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="SaveReturnAmount()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    @section Scripts {
+        <script type="text/javascript">
+
+        function GetPrintMain() {
+            window.open("/ENTBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
+        }
+
+        function CancelBill(id, task) {
+            if (confirm("Are you sure you want to cancel this bill?")) {
+                var data = {
+                    billid: id,
+                    name: task
+                };
+
+                $.ajax({
+                    url: '/CommonBilling/CancelBill',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: data,
+                    success: function (response) {
+                        alert(response);
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Error canceling bill:', error);
+                    }
+                });
+            }
+        }
+        </script>
+
+        <script src="@Url.Content("~/Script/Master/ENTBill.js")"></script>
+        <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/ENTBillData/Create")';
+        var url_SaveData = '@Url.Content("~/ENTBillData/SaveData/")';
+        var url_Delete = '@Url.Content("~/ENTBillData/Delete/")';
+        var url_EchoBillSaleLoadTable = '@Url.Content("~/ENTBillData/LoadTable/")';
+        var url_ManageEchoBill = '@Url.Content("~/ENTBillData/Index/")';
+        var url_EditEchoBill = '@Url.Content("~/ENTData/BindEditData/")';
+        var url_getvaluesformName = '@Url.Content("~/ENTBillData/GetValues/")';
+
+        </script>
+        <script>
+        $(document).ready(function () {
+            GetReport();
+            var oTable = $("#tblPOReport").DataTable();
+        });
+        </script>
+        <script>
+        $(document).bind("keyup keydown", function (e) {
+            if (e.ctrlKey && e.keyCode == 80) {
+                GetPrintMain();
+                return false;
+            }
+        });
+        </script>
+        <script>
+        function EditBill(id) {
+            var url = "/ENTBillData/Create?id=" + id;
+            location.replace(url);
+        }
+        function GetReport() {
+            debugger;
+            var dataclear = document.getElementById('tblPOReport_div');
+            dataclear.innerHTML = '&nbsp;';
+            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
+            otable = document.getElementById('tblPOReport');
+            var oTable = $("#tblPOReport").DataTable({
+                preDrawCallback: function () {
+                    let el = $('div.dataTables_filter label');
+                    if (!el.parent('form').length) {
+                        el.wrapAll('<form action="javascript:void(0);"></form>').parent()
+                            .attr('autocomplete', false)
+                            .attr('autofill', false);
+                    }
+                },
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                paging: true,
+                retrieve: true,
+                searching: { regex: true },
+                ajax: {
+                    url: "/ENTBillData/commonDataNew?id=" + $('#ids').val() + "&fromDates=" + $('#fromDate').val() + "&todates=" + $('#toDate').val() + "",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (data) {
+                        console.log('data', JSON.stringify(data))
+                        return JSON.stringify(data);
+                    },
+                    error: function (error) {
+                        alert(error.error);
+                    }
+                },
+                aoColumns: [
+                    {
+                        data: "id"
+                    },
+                    { data: "patientName" },
+                    { data: "cardNo" },
+                    { data: "hospitalVisitNo" },
+                    { data: "billNo" },
+                    { data: "dept" },
+                    { data: "doctor" },
+                    { data: "createdBy" },
+                    {
+                        data: "entBillId",
+                        render: function (data, type, row) {
+                            var htm = "";
+                            if ($('#IsView').val() == 'value') {
+                                htm += '<span class="print-icon" onclick="GetPrint(' + row.entBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                            }
+                            if ($('#IsSuperAdmin').val() == 'value') {
+                                if (row.amount != 0 && row.returnAmount == 0) {
+                                    htm += '<span class="print-icon" onclick="PayReturn(' + row.entBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
+                                }
+                                // Pass the billNo to the CancelBill function
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.entBillId + ', \'Tb_ENTBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.entBillId + ')"><img src="/Cura/img/edit.png" alt="edit" height="15px;"></span>';
+                            }
+                            return htm;
+                        }
+                    }
+
+                ],
+                createdRow: function (row, data, dataIndex) {
+                    if (data.isCanceled) {
+                        $(row).css('background-color', '#e77171');
+                    }
+                }
+            });
+        }
+        </script>
+        <script>
+        window.onload = function () {
+            document.getElementById("CreateBtn").focus();
+        }
+        </script>
+    }

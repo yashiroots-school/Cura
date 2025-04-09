@@ -169,6 +169,15 @@ namespace Cura.HMS.Controllers
 
                               }).ToList();
                 }
+                if (!string.IsNullOrWhiteSpace(searchBy))
+                {
+                    result = result.Where(x => x.ProductName.Contains(searchBy, StringComparison.OrdinalIgnoreCase)
+                                            || (x.ExpiryDate.HasValue && x.ExpiryDate.Value.ToString("yyyy-MM-dd").Contains(searchBy))
+                                            ||(x.StockId.ToString().Contains(searchBy))
+                                            ||(x.CurrentStock.ToString().Contains(searchBy))
+                                            )
+                                   .ToList();
+                }
 
                 foreach (var item in result)
                 {

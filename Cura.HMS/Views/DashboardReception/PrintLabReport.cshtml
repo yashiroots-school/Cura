@@ -41,7 +41,7 @@
             </div>
 
 
-            @if (Model.PatientLabDetail != null)
+            @if (Model.PatientLabDetail.Tb_PatientRegistration != null)
             {
                 <div class="row" style="padding-top:10px">
                     <div class="col-xs-4">
@@ -87,6 +87,14 @@
             }
             else
             {
+                <div class="row" style="padding-top:10px">
+                    <div class="col-xs-4">
+                        <div class="">
+                            <h4>Date: @Model.PatientLabDetail.Date</h4>
+                        </div>
+                    </div>
+                </div>
+               
                 <div class="row">
                     <div class="col-xs-4">
                         <div class="">
@@ -107,7 +115,7 @@
                 <div class="row">
                     <div class="col-xs-4">
                         <div class="">
-                            <h4>Date: @Model.PatientLabDetail.Date</h4>
+                            <h4>UHID: : @Model.PatientLabDetail.Tb_NonPMHPatient.UHID</h4>
                         </div>
                     </div>
                     <div class="col-xs-4">
@@ -191,7 +199,7 @@
                     <div class="col-xs-1">
                         <h4>Description:</h4>
                     </div>
-                    <div class="col-xs-11">
+                    <div class="col-lg-11" style="margin-left:100px;margin-top:10px;">
                         <p>@Model.Desc</p>
                     </div>
                 </div>
@@ -201,7 +209,7 @@
                 <div class="col-xs-1">
                     <h4>Remark:</h4>
                 </div>
-                <div class="col-xs-11">
+                <div class="col-sm-11" style="margin-left:80px;margin-top:10px;">
                     @if (!string.IsNullOrEmpty(Model.Remark))
                     {
                         <p>@Model.Remark</p>

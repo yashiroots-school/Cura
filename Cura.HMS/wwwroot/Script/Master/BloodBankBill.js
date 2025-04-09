@@ -42,46 +42,78 @@ function UpdateBloodBankBillData() {
 }
 function SaveBilling() {
 
-    let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
-    }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        //var dept = $('#ddlDeptId').val();
-        //if (dept == 0) {
-        //    alert("Please select department!!");
-        //    return;
-        //}
-        if (inPatient == 0) {
-            alert("Please select patient type!");
-            return;
-        }
-        var obj = {};
-        var EchoBillItems = [];
-        for (var i = 1; i <= r; i++) {
-            obj = {};
-            if ($('#Id_' + i).val() != undefined) {
-                obj.BloodBankDataId = $('#Id_' + i).val();
-                obj.Amount = $('#Value_' + i).val();
-                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                obj.DueAmount = parseFloat($('#Due_' + i).val());
-                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
-                obj.Quantity = itemList[i - 1].Quantity;
-                EchoBillItems.push(obj);
-            }
-        }
+   // let patientRegistrationId = $('#txtPatientRegistrationId').val();
 
-        AdvanceSummary = {
-            "AdvanceAmount": $('#txtAdvanceAmount1').val(),
-            "PharmacyAmount": $('#txtGrandTotal').val(),
+    let patientRegistrationId = $('#txtPatientRegistrationId').val();
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+
+    var inPatient = $('#txtPatientType').val();
+
+
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
+
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
         }
-        var model = {
+    } 
+
+    var obj = {};
+    var EchoBillItems = [];
+    for (var i = 1; i <= r; i++) {
+        obj = {};
+        if ($('#Id_' + i).val() != undefined) {
+            obj.BloodBankDataId = $('#Id_' + i).val();
+            obj.Amount = $('#Value_' + i).val();
+            obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+            obj.DueAmount = parseFloat($('#Due_' + i).val());
+            obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+            obj.Quantity = itemList[i - 1].Quantity;
+            EchoBillItems.push(obj);
+        }
+    }
+
+    AdvanceSummary = {
+        "AdvanceAmount": $('#txtAdvanceAmount1').val(),
+        "PharmacyAmount": $('#txtGrandTotal').val(),
+    }
+    var model = {
+        "PatientRegistrationId": patientRegistrationId,
+        "PatientName": $('#txtPatientName').val(),
+        "BloodBankBillId": $("#hdnEcgId").val(),
+        "CardNo": $('#CardNo').val(),
+        "Age": $('#txtAge').val(),
+        "Sex": $('#txtSex').val(),
+        "Address": $('#txtAddress').val(),
+        "Company": $('#txtCompany').val(),
+        "Insurance": $('#txtInsuranceProvider').val(),
+        "PolicyNumber": $('#txtPolicyNumber').val(),
+        //"BillNo": $('#txtBillNo').val(),
+        "TotalAmount": $('#txtTAmount').val(),
+        "DiscountAmount": $('#txtDiscountAmount').val(),
+        "GrandTotal": $('#txtGrandTotal').val(),
+        "ReceivedAmount": $('#txtReceivedAmount').val(),
+        "DueAmount": $('#txtTotalDue').val(),
+        "BloodBankBillItems": EchoBillItems,
+        "AdvanceSummary": AdvanceSummary,
+        "InPatient": $('#txtPatientType').val() == 1 ? true : false,
+        //"DepartmentId": dept,
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        
+    }
+
+    if (istrue) {
+        model = {
             "PatientRegistrationId": patientRegistrationId,
             "PatientName": $('#txtPatientName').val(),
+            "BloodBankBillId": $("#hdnEcgId").val(),
             "CardNo": $('#CardNo').val(),
-            "Age": $('#txtAge').val(),
-            "Sex": $('#txtSex').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
             "Address": $('#txtAddress').val(),
             "Company": $('#txtCompany').val(),
             "Insurance": $('#txtInsuranceProvider').val(),
@@ -97,39 +129,32 @@ function SaveBilling() {
             "InPatient": $('#txtPatientType').val() == 1 ? true : false,
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-            "BloodBankBillId": $("#hdnBloodBankId").val()
+            
+             "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
         }
-
-        //        $.ajax({
-        //            url: "/BloodBankBillData/SaveData",
-        //            data: model,
-        //            type: "POST",
-        //            dataType: "json",
-        //            success: function (data) {
-        //                alert(data.message);
-        //                window.location.href = url_ManageEcho;
-        //            },
-        //            error: function (errormessage) {
-        //                //alert(errormessage.responseText);
-        //            }
-        //        });
-        //    }
-        //}
-
-        $.ajax({
-            url: "/BloodBankBillData/SaveData",
-            data: model,
-            type: "POST",
-            dataType: "json",
-            success: function (data) {
-                alert(data.message);
-                window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.bloodBankBillId + "&createdBy=" + $("#useName").val();
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
+        console.log(model);
     }
+    $.ajax({
+        url: "/BloodBankBillData/SaveData",
+        data: model,
+        type: "POST",
+        dataType: "json",
+        success: function (data) {
+            alert(data.message);    
+            $("#txtecgBillId").val(data.bloodBankBillId);
+            
+            // window.location.href = "/BloodBankBillData/PrintBillReport?id=" + data.bloodBankBillId + "&createdBy=" + $("#useName").val();
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
+
+    
 }
 function UpdateValues() {
 
@@ -210,6 +235,9 @@ function addEchoBillItems() {
                 $('#txtGrandTotal').val(grndTotal);
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
             }
 
         },

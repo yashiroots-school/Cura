@@ -82,6 +82,12 @@
                         <input type="number" id="TxtChargesPerKM" class="form-control">
                     </div>
                 </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>MinimumCharges:</label>
+                        <input type="number" id="TxtMinimumCharges" class="form-control">
+                    </div>
+                </div>
                 <div class="col-md-1" style="padding-top: 20px;">
                     <a href="#"><button class="btn btn-new" id="ItemSaveBtnId" onclick="SaveEchoListItem();" type="button">Save</button></a>
                 </div>
@@ -153,6 +159,7 @@
                                             <input type="hidden" id="EchoListName_@item.AmbulanceListId" value="@item.AmbulanceListName" />
                                             <input type="hidden" id="EchoKiloMeter_@item.AmbulanceListId" value="@item.KiloMeter" />
                                             <input type="hidden" id="EchoChargesPerKM_@item.AmbulanceListId" value="@item.ChargesPerKM" />
+                                        <input type="hidden" id="EchoMinimumCharges_@item.AmbulanceListId" value="@item.MinimumCharges" />
                                         </td>
                                     </tr>
 

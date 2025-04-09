@@ -63,7 +63,7 @@ function LoadData(fromDate, toDate) {
         processing: true,
         serverSide: true,
         paging: true,
-        searching: { regex: true },
+       
         ajax: {
             url: "/HospitalVisit/LoadTable?fromdate=" + fromDate + "&todate=" + toDate + "",
             type: "POST",

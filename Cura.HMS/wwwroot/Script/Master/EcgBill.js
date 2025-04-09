@@ -40,48 +40,78 @@ function UpdateEcgBillData() {
         }
     });
 }
+
+
 function SaveBilling() {
-
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
+        }
     }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        //var dept = $('#ddlDeptId').val();
-        //if (dept == 0) {
-        //    alert("Please select department!!");
-        //    return;
-        //}
-        if (inPatient == 0) {
-            alert("Please select patient type!");
-            return;
-        }
-        var obj = {};
-        var EchoBillItems = [];
-        for (var i = 1; i <= r; i++) {
-            obj = {};
-            if ($('#Id_' + i).val() != undefined) {
-                obj.EcgDataId = $('#Id_' + i).val();
-                obj.Amount = $('#Value_' + i).val();
-                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                obj.DueAmount = parseFloat($('#Due_' + i).val());
-                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
-                obj.Quantity = itemList[i - 1].Quantity;
-                EchoBillItems.push(obj);
-            }
-        }
 
-        AdvanceSummary = {
-            "AdvanceAmount": $('#txtAdvanceAmount1').val(),
-            "PharmacyAmount": $('#txtGrandTotal').val(),
+    var inPatient = $('#txtPatientType').val();
+
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
+
+
+    var obj = {};
+    var EchoBillItems = [];
+    for (var i = 1; i <= r; i++) {
+        obj = {};
+        if ($('#Id_' + i).val() != undefined) {
+            obj.EcgDataId = $('#Id_' + i).val();
+            obj.Amount = $('#Value_' + i).val();
+            obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+            obj.DueAmount = parseFloat($('#Due_' + i).val());
+            obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+            obj.Quantity = itemList[i - 1].Quantity;
+            EchoBillItems.push(obj);
         }
-        var model = {
+    }
+
+    AdvanceSummary = {
+        "AdvanceAmount": $('#txtAdvanceAmount1').val(),
+        "PharmacyAmount": $('#txtGrandTotal').val(),
+    }
+
+    var model = {
+        "PatientRegistrationId": patientRegistrationId,
+        "PatientName": $('#txtPatientName').val(),
+        "CardNo": $('#CardNo').val(),
+        "Age": $('#txtAge').val(),
+        "Sex": $('#txtSex').val(),
+        "Address": $('#txtAddress').val(),
+        "Company": $('#txtCompany').val(),
+        "Insurance": $('#txtInsuranceProvider').val(),
+        "PolicyNumber": $('#txtPolicyNumber').val(),
+        //"BillNo": $('#txtBillNo').val(),
+        "TotalAmount": $('#txtTAmount').val(),
+        "DiscountAmount": $('#txtDiscountAmount').val(),
+        "GrandTotal": $('#txtGrandTotal').val(),
+        "ReceivedAmount": $('#txtReceivedAmount').val(),
+        "DueAmount": $('#txtTotalDue').val(),
+        "EcgBillItems": EchoBillItems,
+        "AdvanceSummary": AdvanceSummary,
+        "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+        //"DepartmentId": dept,
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        PaymentMode: $('#ddlPaymentMode option:selected').val(),
+        EcgBillId: $('#hdnEcgId').val()
+    }
+
+    if (istrue) {
+        model = {
             "PatientRegistrationId": patientRegistrationId,
             "PatientName": $('#txtPatientName').val(),
             "CardNo": $('#CardNo').val(),
-            "Age": $('#txtAge').val(),
-            "Sex": $('#txtSex').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
             "Address": $('#txtAddress').val(),
             "Company": $('#txtCompany').val(),
             "Insurance": $('#txtInsuranceProvider').val(),
@@ -97,25 +127,40 @@ function SaveBilling() {
             "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
             PaymentMode: $('#ddlPaymentMode option:selected').val(),
-            EcgBillId: $('#hdnEcgId').val()
+            EcgBillId: $('#hdnEcgI').val(),
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
         }
-
-        $.ajax({
-            url: "/EcgBillData/SaveData",
-            data: model,
-            type: "POST",
-            dataType: "json",
-            success: function (data) {
-                alert(data.message);
-                window.location.href = "/EcgBillData/PrintBillReport?id=" + data.ecgBillId + "&createdBy=" + $("#useName").val();
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
     }
+    console.log(model);
+    $.ajax({
+        url: "/EcgBillData/SaveData",
+        data: model,
+        type: "POST",
+        dataType: "json",
+        success: function (data) {
+            alert(data.message);
+            
+            $("#txtecgBillId").val(data.id);
+            //window.location.reload();
+            //window.location.href = "/EcgBillData/PrintBillReport?id=" + data.ecgBillId + "&createdBy=" + $("#useName").val();
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
 }
+
+
+
+
+
+
+
 
 function UpdateValues() {
 
@@ -164,6 +209,7 @@ function addEchoBillItems() {
         dataType: "json",
         async: false,
         success: function (result) {
+            console.log(result)
             if (result != null) {
                 const qty = parseInt($('#txtQuantity').val());
                 itemList.push({ Quantity: qty });
@@ -191,10 +237,27 @@ function addEchoBillItems() {
                 var totalAmount = parseFloat($('#txtTAmount').val()) + (parseFloat(result[0].value) * qty);
                 $('#txtTAmount').val(totalAmount);
 
+                var concession = (parseInt($("#txtConcession").val()) / 100) * totalAmount;
+                $('#txtDiscountAmount').val(concession);
+
+                var discountAmount = (concession / 100) * totalAmount;
+                discountAmount = isNaN(discountAmount) ? 0 : discountAmount;
+                $('#txtDiscountAmount').val(discountAmount.toFixed(2));
+
+
+          
+
                 var grndTotal = parseFloat(totalAmount + parseFloat($('#txtDiscountAmount').val())) - parseFloat($('#txtAdvanceAmount1').val());
                 $('#txtGrandTotal').val(grndTotal);
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
+                //$("#ddlEchoDataId").select2().trigger('change');
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
+              //  $('#tblEchoBill').append(htm);
+
+               
             }
 
         },
@@ -274,12 +337,20 @@ function PayReturn(id, amount) {
     $('#EchTotalAmt').val(amount);
     $('#EchoBillID_').val(id);
 }
+
 function GetPrint(id, createdBy) {
     if (id != 0) {
         //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
         window.open("/EcgBillData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
     }
 }
+function GetPrint(id, createdBy, ishospital) {
+    if (id != 0) {
+        //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
+        window.open("/XrayBillData/PrintBillReport?id=" + id + "&NonHospiatalPatient=" + ishospital + "&createdBy=" + createdBy);
+    }
+}
+
 function SeletedRow(id) {
 
     $.ajax({
@@ -791,6 +862,7 @@ function sumTableColumn(selector, index) {
     return sum;
 }
 function calculateDiscountAndReceivedAmounts() {
+   
     var receivedAmount = parseFloat($("#txtReceivedAmount").val());
     var totalDue = parseFloat($("#txtTotalDue").val());
 
@@ -807,13 +879,12 @@ function calculateDiscountAndReceivedAmounts() {
 
     var totalAmount = sumTableColumn('#tblEchoBill tr', 6);
 
-    // Initialize remaining discount for each iteration
     var remainingDiscount = totalDiscount;
 
     $('#tblEchoBill tr').each(function () {
         var $row = $(this);
         var itemAmount = parseNumericValue($row.find('td:eq(6)').text());
-        var discountAmount = Math.min(remainingDiscount, itemAmount); // Apply discount to current item
+        var discountAmount = Math.min(remainingDiscount, itemAmount);
 
         // Update discount input field
         $row.find('td:eq(5) input').val(discountAmount.toFixed(2));
@@ -920,4 +991,5 @@ function parseNumericValue(text) {
 function CreateNewEcgBill() {
 
     window.location.href = url_CreateNew;
+   /* window.open(url_CreateNew, '_blank');*/
 }

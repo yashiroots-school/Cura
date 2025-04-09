@@ -544,9 +544,9 @@ namespace Cura.HMS.Controllers
             {
                 tb_InvestigationDataList.NormalValue = "";
             }
-                _context.Add(tb_InvestigationDataList);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(AddNormalValue));
+            _context.Add(tb_InvestigationDataList);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(AddNormalValue));
 
             ViewBag.InvestigationData = _context.Tb_InvestigationData.ToList();
             ViewBag.Page = "Investigation";
@@ -560,14 +560,14 @@ namespace Cura.HMS.Controllers
                 tb_InvestigationDataList.IsMultiNormalValue = true;
                 _context.Add(tb_InvestigationDataList);
                 _context.SaveChanges();
-                return Json(new {Success=true ,Message= "Record saved successfully.",Data="" });
+                return Json(new { Success = true, Message = "Record saved successfully.", Data = "" });
             }
             catch (Exception ex)
             {
                 return Json(new { Success = true, Message = ex.Message, Data = "" });
             }
         }
-        
+
         public async Task<IActionResult> LoadTblInvestigationListItem([FromBody]DtParameters dtParameters)
         {
             try
@@ -628,7 +628,7 @@ namespace Cura.HMS.Controllers
                     Message = "Sucess"
 
                 });
-               
+
             }
 
             catch (Exception ex)
@@ -715,22 +715,22 @@ namespace Cura.HMS.Controllers
 
                 var labInvestigation = new Tb_LabInvestigation();
                 var labInvestigationDetails = new List<Tb_LabInvestigationDetails>();
-                var nonPmhPatient = new Tb_NonPMHPatient();
+                var nonPmhPatient = new Tb_NonHospitalPatient();
 
                 labInvestigationDetails = JsonConvert.DeserializeObject<List<Tb_LabInvestigationDetails>>(strLabInvestigationDetails);
 
                 if (isNonPmhPatient)
                 {
-                    nonPmhPatient = JsonConvert.DeserializeObject<Tb_NonPMHPatient>(strNonPmhPatient);
+                    nonPmhPatient = JsonConvert.DeserializeObject<Tb_NonHospitalPatient>(strNonPmhPatient);
                     nonPmhPatient.Date = currentDate;
-                    _context.Tb_NonPMHPatient.Add(nonPmhPatient);
+                    _context.Tb_NonHospitalPatient.Add(nonPmhPatient);
                     _context.SaveChanges();
 
                     labInvestigation.Date = currentDate;
                     labInvestigation.UserId = loginUserId;
                     labInvestigation.Doctor = nonPmhPatient.Doctor;
                     labInvestigation.IsActive = true;
-                    labInvestigation.NonPMHPatientId = nonPmhPatient.NonPMHPatientId;
+                    labInvestigation.NonPMHPatientId = nonPmhPatient.NonPatientId;
 
                     _context.Tb_LabInvestigation.Add(labInvestigation);
                     _context.SaveChanges();
@@ -919,11 +919,11 @@ namespace Cura.HMS.Controllers
             ViewBag.InvestigationCategoryId = resultt.InvestigationCategoryId;
             //ViewBag.InvestigationCategoryId = _context.Tb_InvestigationCategory.Where(x => x.InvestigationCategoryId == resultt.InvestigationCategoryId).Select(s=>s.InvestigationCategoryName).FirstOrDefault();
             ViewBag.Unit = resultt.Unit;
-            ViewBag.IsMultiValu = !string.IsNullOrEmpty(resultt.IsMultiNormalValue.ToString())? resultt.IsMultiNormalValue : false;
+            ViewBag.IsMultiValu = !string.IsNullOrEmpty(resultt.IsMultiNormalValue.ToString()) ? resultt.IsMultiNormalValue : false;
             return View();
         }
 
-        public JsonResult SaveEditedRecored(int dataid,string Normalvalue,bool IsMuti)
+        public JsonResult SaveEditedRecored(int dataid, string Normalvalue, bool IsMuti)
         {
             try
             {
@@ -941,7 +941,7 @@ namespace Cura.HMS.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")] 
+        [Authorize(Roles = "Admin")]
         public bool DeleteInvestigationList(long listId)
         {
             try
@@ -1298,7 +1298,7 @@ namespace Cura.HMS.Controllers
 
                 var labInvestigation = new Tb_LabInvestigation();
                 var labInvestigationDetails = new List<Tb_LabInvestigationDetails>();
-                var nonPmhPatient = new Tb_NonPMHPatient();
+                var nonPmhPatient = new Tb_NonHospitalPatient();
 
                 var result = _context.Tb_LabInvestigation
                 .Include(x => x.Tb_LabInvestigationDetails)
@@ -1313,7 +1313,7 @@ namespace Cura.HMS.Controllers
 
                     if (isNonPmhPatient)
                     {
-                        nonPmhPatient = JsonConvert.DeserializeObject<Tb_NonPMHPatient>(strNonPmhPatient);
+                        nonPmhPatient = JsonConvert.DeserializeObject<Tb_NonHospitalPatient>(strNonPmhPatient);
 
                         if (result.Tb_NonPMHPatient != null)
                         {
@@ -1327,9 +1327,9 @@ namespace Cura.HMS.Controllers
                         else
                         {
                             nonPmhPatient.Date = currentDate;
-                            _context.Tb_NonPMHPatient.Add(nonPmhPatient);
+                            _context.Tb_NonHospitalPatient.Add(nonPmhPatient);
                             _context.SaveChanges();
-                            result.NonPMHPatientId = nonPmhPatient.NonPMHPatientId;
+                            result.NonPMHPatientId = nonPmhPatient.NonPatientId;
                         }
 
                         result.Date = currentDate;
@@ -1458,6 +1458,78 @@ namespace Cura.HMS.Controllers
             }
         }
 
+
+
+        [HttpGet]
+        public IActionResult AddConcession()
+        {
+            ViewBag.Page = "Investigation";
+            int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "general").OrderBy(x => x.DataListItem).ToList();
+            ViewBag.StaffConcessionList = _context.Tb_StaffBillConcession.ToList();
+
+            List<string> moduleNames = new List<string> { "Sonography", "Xray", "Ecg", "Opd", "Bloodbank", "Physiotherapy", "Dental", "Moturity", "Echo", "Investigation", "Ambulance" };
+            ViewBag.ModuleList = moduleNames;
+
+            return View();
+        }
+        [HttpPost]
+        public IActionResult AddConcession(Tb_StaffBillConcession billConcession)
+        {
+            try
+            {
+                ViewBag.Page = "Investigation";
+                _context.Tb_StaffBillConcession.Add(billConcession);
+                _context.SaveChanges();
+
+
+                return RedirectToAction("AddConcession");
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+        }
+
+        public bool SaveConcession(int Id, int PatientType, string Module, int concession)
+        {
+            try
+            {
+                var data = _context.Tb_StaffBillConcession.Where(x => x.Id == Id)
+                    .Select(x => x).FirstOrDefault();
+
+                data.PatientType = PatientType;
+                data.Module = Module;
+                data.Concession = concession;
+                _context.SaveChanges();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+        public bool DeleteConcession(int Id)
+        {
+            try
+            {
+                var data = _context.Tb_StaffBillConcession.Where(x => x.Id == Id)
+                    .Select(x => x).FirstOrDefault();
+
+                _context.Tb_StaffBillConcession.Remove(data);
+                _context.SaveChanges();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+
         public class InvestigationList
         {
             public int InvestigationListId { get; set; }
@@ -1490,7 +1562,7 @@ namespace Cura.HMS.Controllers
         public class PatientLabDetails
         {
             public Tb_PatientRegistration Tb_PatientRegistration { get; set; }
-            public Tb_NonPMHPatient Tb_NonPMHPatient { get; set; }
+            public Tb_NonHospitalPatient Tb_NonPMHPatient { get; set; }
             public List<InvestigationList> InvestigationLists { get; set; }
             public string Doctor { get; set; }
             public string Department { get; set; }

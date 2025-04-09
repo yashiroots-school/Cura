@@ -146,7 +146,10 @@ namespace Cura.HMS.Controllers
 
                     // model.PODate = ConvertToDateTimeFormat(model.PODate.ToShortDateString());
                     model.PODate = data.PODate;
+                    if(data.DeliveryDate.ToString("yyyy-MM-dd")!= "0001-01-01")
                     model.DeliveryDate = data.DeliveryDate;
+                    else
+                        model.DeliveryDate = DateTime.Now;
                     model.Description = data.Description;
                     model.GrandTotal = 0;
                     model.GSTAmount = 0;
@@ -1014,7 +1017,7 @@ namespace Cura.HMS.Controllers
                               GST = Po.GST,
                               CGST = Po.CGST,
                               SGST = Po.SGST,
-                              TotalAmount = P.TotalAmount,
+                              TotalAmount = Po.Amount,
                               CreatedDate = P.DeliveryDate,
                               ExpiryDate = Po.Expiry,
                               BatchNo = Po.BatchNo
@@ -1067,7 +1070,7 @@ namespace Cura.HMS.Controllers
             if (year == 1)
                 tDate = DateTime.Now;
             else
-                tDate = ToDate;
+                tDate = ToDate.AddDays(1);
 
             //var result = PharmacyPOData(FromDate, ToDate);
             var result = (from P in _context.Tb_PurchaseOrderDetails

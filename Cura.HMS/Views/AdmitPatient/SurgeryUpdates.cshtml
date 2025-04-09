@@ -1,303 +1,469 @@
-﻿@{
+﻿@model CuraHMS.Data.Models.Tables.Tb_SurgeryUpdate
+@{
     ViewData["Title"] = "Create";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-                <div class="container">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h3>Surgery Updates</h3>
-                        </div>
-                        <div class="col-sm-6">
-                            <p class="back-btn"><a href="dashboard2.html"><img src="img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
-                        </div>
-                    </div>
-                </div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Surgery Updates</h3>
+        </div>
+        <div class="col-sm-6">
+            <p class="back-btn"><a href="dashboard2.html"><img src="img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
 
-                <div class="container">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="sub-menu">
-                                <ul class="nav nav-tabs">
-                                    <li><a href="/AdmitPatient/create">Admit Patient</a></li>
-                                    <li><a href="/AdmitPatient/BedTransfer">Bed Transfer</a></li>
-                                    @*<li><a href="/AdmitPatient/Advance">Advance Amount</a></li>
-                                    <li><a href="/AdmitPatient/DataListItem">Data List</a></li>*@
-                                    <li class="active"><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
-                                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
-                                    @*<li><a href="/AdmitPatient/Billing">Billing</a></li>*@
-                                    @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
-        <li><a href="death-certificate.html">Death Certificate</a></li>*@
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                <ul class="nav nav-tabs">
+                    <li><a href="/AdmitPatient/create">Admit Patient</a></li>
+                    <li><a href="/AdmitPatient/BedTransfer">Bed Transfer</a></li>
+                    @*<li><a href="/AdmitPatient/Advance">Advance Amount</a></li>
+                    <li><a href="/AdmitPatient/DataListItem">Data List</a></li>*@
+                    <li class="active"><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
+                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
+                    @*<li><a href="/AdmitPatient/Billing">Billing</a></li>*@
+                    @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
+                    <li><a href="death-certificate.html">Death Certificate</a></li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+        <div class="row" style="padding-top:15px;">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Ip No</label>
+                    <input type="text" value="@Model.IpNo" class="form-control" id="IpNo">
                 </div>
-                <div class="border">
-                    <div class="container">
-                        <div class="row" style="padding-top:15px;">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Ip No</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Patient Name</label>
-                                    <a href="modal-patient-name.html" onclick="window.open(this.href, 'mywin',
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Patient Name</label>
+                    <a href="modal-patient-name.html" onclick="window.open(this.href, 'mywin',
 									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                                        <input type="text" class="form-control">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Age</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
+                        <input type="text" value="@Model.Tb_PatientRegistration.Name" class="form-control">
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="text" class="form-control" value="@Model.Tb_PatientRegistration.Age">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+          @*   <div class="col-md-4">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="Patientsexbox" id="PatientGender">
+                        @if (Model.Tb_PatientRegistration.Sex.ToLower() == "Male".ToLower())
+                        {
+                            <input type="radio" class="form-control" id="PMale"
+                                   name="defaultExampleRadios" checked>
+                        }
+                        else
+                        {
+                            <input type="radio" class="form-control" id="PMale"
+                                   name="defaultExampleRadios">
+                        }
+                        <label for="Male">Male</label>
+                        @if (Model.Tb_PatientRegistration.Sex.ToLower() == "Female".ToLower())
+                        {
+                            <input type="radio" id="PFemale" class="form-control"
+                                   name="defaultExampleRadios" checked>
+                        }
+                        else
+                        {
+                            <input type="radio" id="PFemale" class="form-control"
+                                   name="defaultExampleRadios">
+                        }
+                        <label for="Female">Female</label>
+                        @if (Model.Tb_PatientRegistration.Sex.ToLower() == "Others".ToLower())
+                        {
+                            <input type="radio" id="POthers" class="form-control"
+                                   name="defaultExampleRadios" checked>
+                        }
+                        else
+                        {
+                            <input type="radio" id="POthers" class="form-control"
+                                   name="defaultExampleRadios">
+                        }
+                        <label for="Others">Others</label>
+                    </div>
+                </div>
+            </div> *@
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Department</label><label style="color:red">*</label>
+                    <select class="form-control" id="Department">
+                        <option value="">Select Department</option>
+                        @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            @if (Model.DepartmentId == item.DataListItemId)
+                            {
+                                <option selected value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                            else
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Doctor</label><label style="color:red">*</label>
+                    <select class="form-control" id="Doctor">
+                        <option disabled selected value="">Select Doctor</option>
+                        @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
+                        {
+                            @if (Model.DoctorId == item.StaffId)
+                            {
+                                <option selected value="@item.StaffId">@item.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@item.StaffId">@item.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" value="@Model.SurgeryDate.ToString("yyyy-MM-dd")" class="form-control" id="date">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Time of Operation</label>
+                    <input type="time" value="@Model.SurgeryTime" class="form-control" id="timeOfOperation">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Delivery</label>
+                    <select class="form-control" id="Delivery">
+                        <option value="">Select Delivery</option>
+                        @foreach (var item in ViewBag.Delivery as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            @if (Model.Delivery == item.DataListItemId)
+                            {
+                                <option selected value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                            else
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Post.Op.Diagnosis</label>
+                    <input type="text" class="form-control" value="@Model.PostOperationDiagnosis" id="PostOperationDiagnosis">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Para</label>
+                            <input type="text" class="form-control" value="@Model.Para" id="Para">
                         </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Gender</label>
-                                    <div class="sexbox">
-                                        <input type="radio" class="form-control" id="Male" name="defaultExampleRadios">
-                                        <label for="Male">Male</label>
-                                        <input type="radio" id="Female" class="form-control" name="defaultExampleRadios">
-                                        <label for="Female">Female</label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Department</label>
-                                    <select class="form-control">
-                                        <option value="">Select</option>
-                                        <option value="">ENT</option>
-                                        <option value="">General</option>
-                                        <option value="">Physio</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Doctor</label>
-                                    <select class="form-control">
-                                        <option value="">Select</option>
-                                        <option value="">Heart Specialist</option>
-                                        <option value="">General/OP</option>
-                                        <option value="">Bone Specialist</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Date</label>
-                                    <input type="date" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Time of Operation</label>
-                                    <input type="time" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Delivery</label>
-                                    <select class="form-control">
-                                        <option value="">Select</option>
-                                        <option value="">Normal</option>
-                                        <option value="">LS</option>
-                                        <option value="">CS</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Post.Op.Diagnosis</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Para</label>
-                                            <input type="text" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Period of Gestation</label>
-                                            <input type="text" class="form-control">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Name of the Anesthetist</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Presentation</label>
-                                            <input type="text" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Time</label>
-                                            <input type="time" class="form-control">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>First Assistant</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Sex</label>
-                                            <div class="sexbox">
-                                                <input type="radio" class="form-control" id="Male" name="defaultExampleRadios">
-                                                <label for="Male">Male</label>
-                                                <input type="radio" id="Female" class="form-control" name="defaultExampleRadios">
-                                                <label for="Female">Female</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Weight</label>
-                                            <input type="text" class="form-control">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Second Assistant</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Conducted By</label>
-                                            <input type="text" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Remarks</label>
-                                            <input type="text" class="form-control">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Operation Notes</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Surgery</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Post of Recovery</label>
-                                    <input type="text" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Post of Surgery</label>
-                                    <select class="form-control">
-                                        <option value="">Select</option>
-                                        <option value="">Minor</option>
-                                        <option value="">Major</option>
-                                        <option value="">Critical</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-new" type="button" data-dismiss="modal">Save</button>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Period of Gestation</label>
+                            <input type="text" class="form-control" value="@Model.PeriodOfGestation" id="PeriodOfGestation">
                         </div>
                     </div>
                 </div>
-
-                <div class="modal fade" id="due-amount" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="exampleModalLabel">Details of the Due Amount</h5>
-                                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">×</span>
-                                </button>
-                            </div>
-                            <div class="modal-body">
-                                <form action="">
-                                    <div class="container">
-                                        <div class="row">
-                                            <div class="col-md-12">
-                                                <div class="form-group">
-                                                    <label>Lab: 350rs</label>
-                                                    <div class="registrartinnotext">
-
-                                                    </div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label>Pharmacy: 150rs</label>
-                                                    <div class="registrartinnotext">
-
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                            <!--<div class="modal-footer">
-                                <button class="btn btn-primary" type="button" data-dismiss="modal">Submit</button>
-                            </div>-->
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Name of the Anesthetist</label>
+                    <input type="text" class="form-control" value="@Model.NameofAnesthetist" id="NameofAnesthetist">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Presentation</label>
+                            <input type="text" class="form-control" value="@Model.Presentation" id="Presentation">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" class="form-control" value="@Model.PresentationTime" id="PresentationTime">
                         </div>
                     </div>
                 </div>
-           
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>First Assistant</label>
+                    <input type="text" class="form-control" value="@Model.FirstAssistant" id="FirstAssistant">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <div class="sexbox" id="Gender">
+                                @if (Model.Sex!=null && Model.Sex.ToLower() == "Male".ToLower())
+                                {
+                                    <input type="radio" class="form-control" id="Male"
+                                           name="defaultExampleRadios" checked>
+                                }
+                                else
+                                {
+                                    <input type="radio" class="form-control" id="Male"
+                                           name="defaultExampleRadios">
+                                }
+                                <label for="Male">Male</label>
+                                @if (Model.Sex != null && Model.Sex.ToLower() == "Female".ToLower())
+                                {
+                                    <input type="radio" id="Female" class="form-control"
+                                           name="defaultExampleRadios" checked>
+                                }
+                                else
+                                {
+                                    <input type="radio" id="Female" class="form-control"
+                                           name="defaultExampleRadios">
+                                }
+                                <label for="Female">Female</label>
+                                @if (Model.Sex != null &&  Model.Sex.ToLower() == "Others".ToLower())
+                                {
+                                    <input type="radio" id="Others" class="form-control"
+                                           name="defaultExampleRadios" checked>
+                                }
+                                else
+                                {
+                                    <input type="radio" id="Others" class="form-control"
+                                           name="defaultExampleRadios">
+                                }
+                                <label for="Others">Others</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Weight</label>
+                            <input type="text" class="form-control" value="@Model.Weight" id="Weight">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Second Assistant</label>
+                    <input type="text" class="form-control" value="@Model.SecondAssistant" id="SecondAssistant">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Conducted By</label>
+                            <input type="text" class="form-control" value="@Model.ConductedBy" id="ConductedBy">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Remarks</label>
+                            <input type="text" class="form-control" value="@Model.Remarks" id="Remarks">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Operation Notes</label>
+                    <input type="text" class="form-control" value="@Model.OperationNotes" id="OperationNotes">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Surgery</label>
+                    <input type="text" class="form-control" value="@Model.Surgery" id="Surgery">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Post of Recovery</label>
+                    <input type="text" class="form-control" value="@Model.PostofRecovery" id="PostofRecovery">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Post of Surgery</label>
+                    <select class="form-control" id="PostOfSurgery">
+                        <option value="">Select Post Of Surgery </option>
+                        @foreach (var item in ViewBag.Postofsurgery as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            @if (Model.PostofSurgery == item.DataListItemId)
+                            {
+                                <option selected value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                            else
+                            {
+                                <option value="@item.DataListItemId">@item.DataListItem</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-new" type="button" data-dismiss="modal" onclick="editSurgery(@Model.SurgeryId,@Model.Tb_PatientRegistration.PatientRegistrationId)">Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="due-amount" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Details of the Due Amount</h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label>Lab: 350rs</label>
+                                    <div class="registrartinnotext">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Pharmacy: 150rs</label>
+                                    <div class="registrartinnotext">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!--<div class="modal-footer">
+                <button class="btn btn-primary" type="button" data-dismiss="modal">Submit</button>
+            </div>-->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script type="text/javascript">
+        function editSurgery(id, patientRegId) {
+            debugger
+            var Gender = "";
+            if ($('#Male').is(":checked") == true) {
+                Gender = "Male";
+            }
+            if ($('#Female').is(":checked") == true) {
+                Gender = "Female";
+            }
+            if ($('#Others').is(":checked") == true) {
+                Gender = "Others";
+            }
+            // var PatientGender = "";
+            // if ($('#PMale').is(":checked") == true) {
+            //     PatientGender = "Male";
+            // }
+            // if ($('#PFemale').is(":checked") == true) {
+            //     PatientGender = "Female";
+            // }
+            // if ($('#POthers').is(":checked") == true) {
+            //     PatientGender = "Others";
+            // }
+
+            var formData = new FormData();
+            var inPatient = {};
+            inPatient.SurgeryId = id;
+            inPatient.IpNo = $("#IpNo").val();
+            inPatient.SurgeryDate = $("#date").val();
+            inPatient.SurgeryTime = $("#timeOfOperation").val();
+            inPatient.Delivery = $("#Delivery option:selected").val();
+            inPatient.PostOperationDiagnosis = $("#PostOperationDiagnosis").val();
+            inPatient.Para = $('#Para').val();
+            inPatient.DepartmentId = $("#Department option:selected").val();
+            inPatient.DoctorId = $("#Doctor option:selected").val();
+            inPatient.Language = $('#language option:selected').val();;
+            inPatient.PatientRegistrationId = patientRegId;
+            inPatient.PatientName = $("#txtPatientName").val();
+            inPatient.PeriodOfGestation = $("#PeriodOfGestation").val();
+            inPatient.Sex = Gender;
+            // inPatient.PatientGender = PatientGender;
+            inPatient.Age = $("#age").val();
+            inPatient.Presentation = $("#Presentation").val();
+            inPatient.PresentationTime = $("#PresentationTime").val();
+            inPatient.Weight = $("#Weight").val();
+
+            inPatient.ConductedBy = $("#ConductedBy").val();
+            inPatient.Remarks = $("#Remarks").val();
+            inPatient.Surgery = $("#Surgery").val();
+            inPatient.PostOfSurgery = $("#PostOfSurgery").val();
+
+            inPatient.NameofAnesthetist = $("#NameofAnesthetist").val();
+            inPatient.FirstAssistant = $("#FirstAssistant").val();
+            inPatient.SecondAssistant = $("#SecondAssistant").val();
+            inPatient.PostofRecovery = $("#PostofRecovery").val();
+            inPatient.OperationNotes = $("#OperationNotes").val();
+
+            formData.append("inPatient", JSON.stringify(inPatient));
+            console.log(inPatient)
+            $.ajax({
+                url: "/AdmitPatient/SaveUpdateSurgery",
+                data: formData,
+                type: "POST",
+                contentType: false,
+                processData: false,
+                success: function (result) {
+                    window.location.reload();
+                    alert("Data Updated Successfully");
+                },
+                error: function (errormessage) {
+
+                }
+            });
+        };
+    </script>
+}

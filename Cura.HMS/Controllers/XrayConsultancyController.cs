@@ -1,8 +1,11 @@
 ﻿using ClosedXML.Excel;
 using Cura.HMS.Models;
 using Cura.HMS.Models.Context;
+using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +15,7 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using static Dapper.SqlMapper;
 
 namespace Cura.HMS.Controllers
 {
@@ -19,13 +23,14 @@ namespace Cura.HMS.Controllers
     {
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
-
+        private readonly IUnitOfWork _uow;
         public XrayConsultancyController(CuraDbContext context,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
-        
+            _uow = uow;
+
         }
         public void GetPermissionsForCurrentUser(bool IsConsultancy)
         {
@@ -102,24 +107,60 @@ namespace Cura.HMS.Controllers
                 ViewBag.IsTopMenu = "false";
                 var summaryAll = new List<ConsultancySummary>();
 
+                //var result = (from a in _context.Tb_XrayBill
+                //              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                //              join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
+                //              join d in _context.Users on a.UserId equals d.Id
+                //              select new ConsultancySummary()
+                //              {
+                //                  EchoBillNo = a.BillNo,
+                //                  Department = c.Department,
+                //                  Name = b.Name,
+                //                  Doctor = c.Name,
+                //                  Date = a.BillDate,
+                //                  TotalRecieved = a.ReceivedAmount,
+                //                  GrandTotal = a.TotalAmount,
+                //                  ReturnAmount = a.ReturnAmount,
+                //                  StaffName = d.UserName,
+                //                  ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
+
+                //              }).ToList();
                 var result = (from a in _context.Tb_XrayBill
-                              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                              join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
-                              join d in _context.Users on a.UserId equals d.Id
+                              join b in _context.Tb_PatientRegistration
+                                  on a.cardno equals b.CardNo into pr
+                              from b in pr.DefaultIfEmpty()
+                              join np in _context.Tb_NonHospitalPatient
+                                  on a.cardno equals np.UHID into nhp
+                              from np in nhp.DefaultIfEmpty()
+                              join c in _context.Tb_DepartmentConfigure
+                                  on a.DepartmentId equals c.IdNumber into dept
+                              from c in dept.DefaultIfEmpty()
+                              join d in _context.Users
+                                  on a.UserId equals d.Id
+                              join u in _context.Users
+                                  on a.ReturnBy equals u.Id into returnStaff
+                              from u in returnStaff.DefaultIfEmpty()
                               select new ConsultancySummary()
                               {
                                   EchoBillNo = a.BillNo,
-                                  Department = c.Department,
-                                  Name = b.Name,
-                                  Doctor = c.Name,
+                                  Department = c != null ? c.Department : null,
+                                  Name = a.cardno.StartsWith("NHP") && np != null ? np.Name : b.Name,
+                                  Doctor = c != null ? c.Name : null,
                                   Date = a.BillDate,
                                   TotalRecieved = a.ReceivedAmount,
                                   GrandTotal = a.TotalAmount,
                                   ReturnAmount = a.ReturnAmount,
                                   StaffName = d.UserName,
-                                  ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
+                                  ReturnStaffName = u != null ? u.UserName : ""
+                              }).OrderByDescending(x => x.Date).ToList();
 
-                              }).ToList();
+                if (result == null || !result.Any()) // Check for null or empty
+                {
+                    return NotFound("No records found.");
+                }
+
+
+
 
                 return View(summaryAll);
             }
@@ -163,9 +204,9 @@ namespace Cura.HMS.Controllers
         {
             return Json(CommanSummary(fromDate, todate));
         }
-        public JsonResult SearchRecored(string fromDate, string Todate)
+        public JsonResult SearchRecored(string fromDate, string Todate, string ReportType = null)
         {
-            return Json(commanData(fromDate, Todate));
+            return Json(commanData(fromDate, Todate,ReportType));
         }
         public IActionResult GenerateSummaryReportExcel(string fromDate, string Todate)
         {
@@ -215,50 +256,87 @@ namespace Cura.HMS.Controllers
                 return Json("Something went wrong...");
             }
         }
-        public List<ConsultancySummary> commanData(string fromDate, string Todate)
+        public List<ConsultancySummary> commanData(string fromDate, string Todate, string ReportType = null)
         {
-            if (fromDate != "01/01/0001 12:00:00 AM" && Todate != "01/01/0001 12:00:00 AM")
+            if (string.IsNullOrEmpty(ReportType))
+                ReportType = "Xray";
+            var _xrayBill = _uow.GetSpRepository<ConsultancySummary>();
+            List<ConsultancySummary> result = new List<ConsultancySummary>();
+            
+            if ((fromDate != "01/01/0001 12:00:00 AM" && fromDate!=null) && (Todate != "01/01/0001 12:00:00 AM" && Todate!=null))
             {
                 var frmDate = Convert.ToDateTime(fromDate);
                 var toDate = Convert.ToDateTime(Todate).AddHours(23).AddMinutes(59).AddSeconds(59);
-                return (from a in _context.Tb_XrayBill
-                        join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                        join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
-                        join d in _context.Users on a.UserId equals d.Id
-                        where a.BillDate >= frmDate && a.BillDate <= toDate
-                        select new ConsultancySummary()
-                        {
-                            EchoBillNo = a.BillNo,
-                            Department = c.Department,
-                            Name = b.Name,
-                            Doctor = c.Name,
-                            Date = a.BillDate,
-                            TotalRecieved = a.ReceivedAmount,
-                            GrandTotal = a.TotalAmount,
-                            ReturnAmount = a.ReturnAmount,
-                            StaffName = d.UserName,
-                            ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
-
-                        }).ToList();
-            }
-            return (from a in _context.Tb_XrayBill
-                    join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                    join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
-                    join d in _context.Users on a.UserId equals d.Id
-                    select new ConsultancySummary()
+                var userParam = new Dictionary<string, string>
+                {
+                    { "@fromDates", frmDate.ToString("yyyy-MM-dd") },
+                    { "@toDates",toDate.ToString("yyyy-MM-dd") },
+                    { "@ReporType",ReportType.ToString() },
+                };
+                _xrayBill.GetMultiResultSetData("USP_GetXrayConsultency", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
                     {
-                        EchoBillNo = a.BillNo,
-                        Department = c.Department,
-                        Name = b.Name,
-                        Doctor = c.Name,
-                        Date = a.BillDate,
-                        TotalRecieved = a.ReceivedAmount,
-                        GrandTotal = a.TotalAmount,
-                        ReturnAmount = a.ReturnAmount,
-                        StaffName = d.UserName,
-                        ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
+                        result = multiResultReader.Read<ConsultancySummary>().ToList();
+                    }
+                    //Console.WriteLine(result);
+                });
+                return result;
 
-                    }).ToList();
+                //return (from a in _context.Tb_XrayBill
+                //        join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                //        join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
+                //        join d in _context.Users on a.UserId equals d.Id
+                //        where a.BillDate >= frmDate && a.BillDate <= toDate
+                //        select new ConsultancySummary()
+                //        {
+                //            EchoBillNo = a.BillNo,
+                //            Department = c.Department,
+                //            Name = b.Name,
+                //            Doctor = c.Name,
+                //            Date = a.BillDate,
+                //            TotalRecieved = a.ReceivedAmount,
+                //            GrandTotal = a.TotalAmount,
+                //            ReturnAmount = a.ReturnAmount,
+                //            StaffName = d.UserName,
+                //            ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
+
+                //        }).ToList();
+            }
+            else
+            {
+                var userParam = new Dictionary<string, string>
+                {
+                    
+                };
+                _xrayBill.GetMultiResultSetData("USP_GetXrayConsultency", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<ConsultancySummary>().ToList();
+                    }
+                });
+                return result;
+            }
+            //return (from a in _context.Tb_XrayBill
+            //        join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+            //        join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
+            //        join d in _context.Users on a.UserId equals d.Id
+            //        select new ConsultancySummary()
+            //        {
+            //            EchoBillNo = a.BillNo,
+            //            Department = c.Department,
+            //            Name = b.Name,
+            //            Doctor = c.Name,
+            //            Date = a.BillDate,
+            //            TotalRecieved = a.ReceivedAmount,
+            //            GrandTotal = a.TotalAmount,
+            //            ReturnAmount = a.ReturnAmount,
+            //            StaffName = d.UserName,
+            //            ReturnStaffName = a.ReturnBy == null ? "" : _context.Users.Where(x => x.Id == a.ReturnBy).Select(x => x.UserName).FirstOrDefault()
+
+            //        }).ToList();
+          
 
         }
         public IActionResult GenerateExcel(DateTime fromDate, DateTime Todate)

@@ -43,48 +43,75 @@ function UpdateMortuaryBillData() {
 function SaveBilling() {
 
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
-    }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        //var dept = $('#ddlDeptId').val();
-        //if (dept == 0) {
-        //    alert("Please select department!!");
-        //    return;
-        //}
-        if (inPatient == 0) {
-            alert("Please select patient type!");
-            return;
-        }
-        var obj = {};
-        var EchoBillItems = [];
-        for (var i = 1; i <= r; i++) {
-            obj = {};
-            if ($('#Id_' + i).val() != undefined) {
-                obj.MortuaryDataId = $('#Id_' + i).val();
-                obj.Amount = $('#Value_' + i).val();
-                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                obj.DueAmount = parseFloat($('#Due_' + i).val());
-                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
-                obj.Quantity = itemList[i - 1].Quantity;
-                EchoBillItems.push(obj);
-            }
-        }
+    var istrue = $('#NonHospiatalPatient').is(':checked');
 
-        AdvanceSummary = {
-            "AdvanceAmount": $('#txtAdvanceAmount1').val(),
-            "PharmacyAmount": $('#txtGrandTotal').val(),
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
         }
-        var model = {
+    }
+
+    var inPatient = $('#txtPatientType').val();
+
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
+    var obj = {};
+    var EchoBillItems = [];
+    for (var i = 1; i <= r; i++) {
+        obj = {};
+        if ($('#Id_' + i).val() != undefined) {
+            obj.MortuaryDataId = $('#Id_' + i).val();
+            obj.Amount = $('#Value_' + i).val();
+            obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+            obj.DueAmount = parseFloat($('#Due_' + i).val());
+            obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+            obj.Quantity = itemList[i - 1].Quantity;
+            EchoBillItems.push(obj);
+        }
+    }
+
+    AdvanceSummary = {
+        "AdvanceAmount": $('#txtAdvanceAmount1').val(),
+        "PharmacyAmount": $('#txtGrandTotal').val(),
+    }
+    var model = {
+        "PatientRegistrationId": patientRegistrationId,
+        "PatientName": $('#txtPatientName').val(),
+        "CardNo": $('#CardNo').val(),
+        "Age": $('#txtAge').val(),
+        "Sex": $('#txtSex').val(),
+        "Address": $('#txtAddress').val(),
+        "Company": $('#txtCompany').val(),
+        "Insurance": $('#txtInsuranceProvider').val(),
+        "PolicyNumber": $('#txtPolicyNumber').val(),
+        //"BillNo": $('#txtBillNo').val(),
+        "TotalAmount": $('#txtTAmount').val(),
+        "DiscountAmount": $('#txtDiscountAmount').val(),
+        "GrandTotal": $('#txtGrandTotal').val(),
+        "ReceivedAmount": $('#txtReceivedAmount').val(),
+        "DueAmount": $('#txtTotalDue').val(),
+        "MortuaryBillItems": EchoBillItems,
+        "AdvanceSummary": AdvanceSummary,
+        "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+        //"DepartmentId": dept,
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        PaymentMode: $('#ddlPaymentMode option:selected').val(),
+        "MortuaryBillId": $("#hdnEcgId").val()
+    }
+    if (istrue) {
+        model = {
+
             "PatientRegistrationId": patientRegistrationId,
             "PatientName": $('#txtPatientName').val(),
             "CardNo": $('#CardNo').val(),
-            "Age": $('#txtAge').val(),
-            "Sex": $('#txtSex').val(),
-            "Address": $('#txtAddress').val(),
-            "Company": $('#txtCompany').val(),
-            "Insurance": $('#txtInsuranceProvider').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
+            "Address": $('#Address').val(),
+            "Company": $('#Company').val(),
+            "Insurance": $('#InsuranceProvider').val(),
             "PolicyNumber": $('#txtPolicyNumber').val(),
             //"BillNo": $('#txtBillNo').val(),
             "TotalAmount": $('#txtTAmount').val(),
@@ -98,23 +125,31 @@ function SaveBilling() {
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
             PaymentMode: $('#ddlPaymentMode option:selected').val(),
-            "MortuaryBillId": $("#hdnMortuaryId").val()
+            "MortuaryBillId": $("#hdnEcgId").val(),
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked')
         }
-
-        $.ajax({
-            url: "/MortuaryBillData/SaveData",
-            data: model,
-            type: "POST",
-            dataType: "json",
-            success: function (data) {
-                alert(data.message);
-                window.location.href = "/MortuaryBillData/PrintBillReport?id=" + data.mortuaryBillId + "&createdBy=" + $("#useName").val();
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
     }
+
+    $.ajax({
+        url: "/MortuaryBillData/SaveData",
+        data: model,
+        type: "POST",
+        dataType: "json",
+        success: function (data) {
+            alert(data.message);
+            $("#txtecgBillId").val(data.mortuaryBillId);
+            //window.location.href = "/MortuaryBillData/PrintBillReport?id=" + data.mortuaryBillId + "&createdBy=" + $("#useName").val();
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
+
+  
 }
 
 function UpdateValues() {
@@ -193,9 +228,12 @@ function addEchoBillItems() {
 
                 var grndTotal = parseFloat(totalAmount + parseFloat($('#txtDiscountAmount').val())) - parseFloat($('#txtAdvanceAmount1').val());
                 $('#txtGrandTotal').val(grndTotal);
-
-                calculateDiscountAndReceivedAmounts();
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
+                originalTotalDue = parseFloat($("#txtTotalDue").val());
+                calculateDiscountAndReceivedAmounts();
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
             }
 
         },

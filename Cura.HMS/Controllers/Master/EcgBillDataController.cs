@@ -161,26 +161,27 @@ namespace Cura.HMS.Controllers.Master
             toDate = toDate.AddDays(1);
             if (id == "")
             {
-                return (from a in _context.Tb_EcgBill
-                        join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                        //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
-                        //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
-                        where a.BillDate >= frmDate && a.BillDate <= toDate
-                        select new EcgBillItems()
-                        {
-                            EcgBillId = a.EcgBillId,
-                            PatientName = b.Name,
-                            BillNo = a.BillNo,
-                            BillDate = a.BillDate,
-                            Amount = a.ReceivedAmount,
-                            ReturnAmount = a.ReturnAmount,
-                            ReturnBillDate = a.ReturnDate,
-                            CardNo = b.CardNo,
-                            TotalAmount = a.TotalAmount,
-                            Dept = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Department).FirstOrDefault(),
-                            Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
-                            DueAmount = a.DueAmount
-                        }).ToList();
+                var list = (from a in _context.Tb_EcgBill
+                            join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                            //join c in _context.Tb_EchoBill_Items on a.EchoBillId equals c.EchoBillId
+                            //join d in _context.Tb_EchoBillData on c.EchoDataId equals d.EchoDataId
+                            where a.BillDate >= frmDate && a.BillDate <= toDate
+                            select new EcgBillItems()
+                            {
+                                EcgBillId = a.EcgBillId,
+                                PatientName = b.Name,
+                                BillNo = a.BillNo,
+                                BillDate = a.BillDate,
+                                Amount = a.ReceivedAmount,
+                                ReturnAmount = a.ReturnAmount,
+                                ReturnBillDate = a.ReturnDate,
+                                CardNo = b.CardNo,
+                                TotalAmount = a.TotalAmount,
+                                Dept = _context.Tb_DataListItem.Where(x => x.DataListItemId == a.DepartmentId).Select(x => x.DataListItem).FirstOrDefault(),
+                                Doctor = _context.Tb_DepartmentConfigure.Where(x => x.IdNumber == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
+                                DueAmount = a.DueAmount
+                            }).ToList();
+                return list;
             }
             return (from a in _context.Tb_EcgBill
                     join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
@@ -209,8 +210,8 @@ namespace Cura.HMS.Controllers.Master
             }
             if (fromDates == null && todates == null)
             {
-                fromDates = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
-                todates = DateTime.Now.ToString("yyyy-MM-dd");
+                fromDates = DateTime.Today.ToString("yyyy-MM-dd");
+                todates = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
             }
             var searchBy = dtParameters.Search?.Value;
             var orderCriteria = string.Empty;
@@ -228,15 +229,15 @@ namespace Cura.HMS.Controllers.Master
             var loginUserId = GetCurrentUserId(_userManager);
             var frmDate = (fromDates == string.Empty || fromDates == null) ? DateTime.Now : Convert.ToDateTime(fromDates);
             var toDate = (todates == string.Empty || todates == null) ? DateTime.Now : Convert.ToDateTime(todates);
-            toDate = toDate.AddDays(1);           
+            toDate = toDate.AddDays(1);
             List<EcgBillItems> result = new List<EcgBillItems>();
             var count = 0;
             var userParam = new Dictionary<string, string>();
             userParam.Add("@id", id?.ToString());
-            userParam.Add("@fromDates", frmDate.ToString("MM/dd/yyyy"));
-            userParam.Add("@toDates", toDate.ToString("MM/dd/yyyy"));
-            userParam.Add("@pageindex", dtParameters.Start.ToString());
-            userParam.Add("@pagesize", dtParameters.Length.ToString());
+            userParam.Add("@fromDates", frmDate.ToString("yyyy-MM-dd"));
+            userParam.Add("@toDates", toDate.ToString("yyyy-MM-dd"));
+            //userParam.Add("@pageindex", dtParameters.Start.ToString());
+            //userParam.Add("@pagesize", dtParameters.Length.ToString());
             userParam.Add("@search", dtParameters.Search.Value.ToString());
             userParam.Add("@userId", loginUserId.ToString());
             try
@@ -247,11 +248,9 @@ namespace Cura.HMS.Controllers.Master
                     if (multiResult is GridReader multiResultReader)
                     {
                         result = multiResultReader.Read<EcgBillItems>().ToList();
-                        count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                       
                     }
                 });
-                var filteredResultsCount = result.Count();
-                var totalResultsCount = result.Count();
                 return Json(new
                 {
                     draw = dtParameters.Draw,
@@ -265,11 +264,11 @@ namespace Cura.HMS.Controllers.Master
 
                 throw;
             }
-                       
+
         }
         public IActionResult Create()
         {
-             ViewBag.IsTopMenu = "false";
+            ViewBag.IsTopMenu = "false";
             var result = (from a in _context.Tb_EcgBillData.OrderBy(x => x.EcgDataName)
                           join b in _context.Tb_EcgBillDataList on a.EcgDataId equals b.EcgDataId
                           select new Tb_EcgBillData
@@ -279,14 +278,36 @@ namespace Cura.HMS.Controllers.Master
                           }).ToList();
             ViewBag.EchoList = result;
             ViewBag.EchoListName = _context.Tb_EcgBillDataList.ToList();
-            var dept = (from m in _context.Tb_DepartmentConfigure
-                        select new Departments
-                        {
-                            DeptId = m.IdNumber,
-                            DeptName = m.Department
-                        }).ToList();
-            ViewBag.Department = dept;
-            ViewBag.UserName = User.FindFirst(ClaimTypes.Name)?.Value;
+            //var dept = (from m in _context.Tb_DepartmentConfigure
+            //            select new Departments
+            //            {
+            //                DeptId = m.IdNumber,
+            //                DeptName = m.Department
+            //            }).ToList();
+            //ViewBag.Department = dept;
+            int patientTypeId = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "PatientType".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.PatientType = _context.Tb_DataListItem.Where(x => x.DataListId == patientTypeId && x.DataListItem.ToLower() != "general").OrderBy(x => x.DataListItem).ToList();
+
+            int departmentID = _context.Tb_DataList.Where(x => x.DataListName.ToLower() == "department".ToLower()).Select(x => x.DataListId).FirstOrDefault();
+
+
+            var departmentItems = (from dl in _context.Tb_DataListItem
+                                   join cbd in _context.Tb_ConsultancyBillDataList
+                                   on dl.DataListItemId equals cbd.DepartmentId
+                                   where dl.DataListId == departmentID
+                                   orderby dl.DataListItem
+                                   select new Tb_DataListItem
+                                   {
+                                       DataListItemId = dl.DataListItemId,
+                                       DataListItem = dl.DataListItem,
+
+                                   }).Distinct().ToList();
+
+            ViewBag.Department = departmentItems;
+
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.HospitalNames = hospitalNames;
+
             return View();
         }
         public JsonResult GetEcgBills(int id)
@@ -373,30 +394,53 @@ namespace Cura.HMS.Controllers.Master
                    grandTotalAmount = e.GrandTotalAmount,
                    receivedAmount = e.ReceivedAmount,
                    paymentMode = e.PaymentMode,
-                   dueAmount = e.DueAmount
-
+                   dueAmount = e.DueAmount,
+                   cardno = e.cardno
                }
             ).FirstOrDefault();
-            var patientRegistration = _context.Tb_PatientRegistration.Select(e =>
-               new
-               {
-                   name = e.Name,
-                   companyName = e.CompanyName,
-                   cardNo = e.CardNo,
-                   age = e.Age,
-                   sex = e.Sex,
-                   address = e.Address,
-                   company = e.CompanyName,
-                   policyNumber = e.PolicyNumber,
-                   advanceAmount = e.AdvanceAmountBalance,
-                   inPatient = e.InPatient,
-                   patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListId == e.PatientType).DataListItem,
-                   e.PatientRegistrationId
+              object patientRegistration = null;
+             patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+              new
+              {
+                  name = e.Name,
+                  companyName = e.CompanyName,
+                  cardNo = e.CardNo,
+                  age = e.Age,
+                  sex = e.Sex,
+                  address = e.Address,
+                  company = e.CompanyName,
+                  policyNumber = e.PolicyNumber,
+                  advanceAmount = e.AdvanceAmountBalance,
+                  inPatient = e.InPatient,
+                  patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                  e.PatientRegistrationId,
+                  contactNo=e.ContactNumber,
+                  
+              }
+           ).FirstOrDefault(e => e.PatientRegistrationId == EcgBillData.PatientRegistrationId);
+            if (EcgBillData.cardno.StartsWith("NHP"))
+            {
+                patientRegistration = _context.Tb_NonHospitalPatient.Select(e =>
+                              new
+                              {
+                                  name = e.Name,
+                                  companyName = "",
+                                  cardNo = e.UHID,
+                                  age = e.Age,
+                                  sex = e.Sex,
+                                  address = "",
+                                  policyNumber ="",
+                                  company = "",
+                                  advanceAmount = (decimal?)0,
+                                  inPatient = true,
+                                  patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                                  PatientRegistrationId = (long)e.NonPatientId,
+                                  contactNo = e.ContactNumber
 
+                              }
+                           ).FirstOrDefault(e => e.PatientRegistrationId == EcgBillData.PatientRegistrationId);
 
-               }
-
-            ).FirstOrDefault(e => e.PatientRegistrationId == EcgBillData.PatientRegistrationId);
+            }
             var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == EcgBillData.HospitalVisitId);
 
             var EcgBillDataList = _context.Tb_EcgBill_Items
@@ -709,63 +753,299 @@ namespace Cura.HMS.Controllers.Master
 
             return userId;
         }
+        public JsonResult SaveData(EcgBillItemModel echoBillModel)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+
+                if (echoBillModel != null)
+                {
+                    // Handle non-hospital patients
+                   
+
+                    Tb_EcgBill obj;
+
+                    if (echoBillModel.EcgBillId <= 0)
+                    {
+                        if (echoBillModel.NonHospiatalPatient)
+                        {
+                            var nonHospitalPatient = new Tb_NonHospitalPatient
+                            {
+                                UHID = echoBillModel.CardNo,
+                                Name = echoBillModel.PatientName,
+                                Sex = echoBillModel.Sex,
+                                Age = echoBillModel.Age,
+                                Date = DateTime.Now,
+                                Doctor = echoBillModel.Doctor,
+                                ContactNumber = echoBillModel.PhoneNumber
+                            };
+                            _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+                            _context.SaveChanges();
+                            echoBillModel.PatientRegistrationId = nonHospitalPatient.NonPatientId;
+                        }
+                        // Create a new ECG bill
+                        obj = new Tb_EcgBill
+                        {
+                            PatientRegistrationId = echoBillModel.PatientRegistrationId,
+                            BillDate = DateTime.Now,
+                            BillNo = "", // Placeholder for BillNo
+                            DueAmount = echoBillModel.DueAmount,
+                            TotalAmount = echoBillModel.TotalAmount,
+                            DiscountAmount = echoBillModel.DiscountAmount,
+                            GrandTotalAmount = echoBillModel.GrandTotal,
+                            IsAdvancePayment = echoBillModel.IsAdvancePayment,
+                            UserId = loginUserId,
+                            //EditedUserId = loginUserId,
+                            ReceivedAmount = echoBillModel.ReceivedAmount,
+                            PaymentMode = echoBillModel.PaymentMode,
+                            cardno= echoBillModel.CardNo,
+                            
+                            Tb_EcgBill_Items = echoBillModel.EcgBillItems.Select(m => new Tb_EcgBill_Items
+                            {
+                                EcgDataId = m.EcgDataId,
+                                Amount = m.Amount,
+                                Quantity = m.Quantity,
+                                DiscountAmount = m.DiscountAmount,
+                                ReceivedAmount = m.ReceivedAmount,
+                                DueAmount = m.DueAmount,
+                                CreatedDate = DateTime.Now
+                            }).ToList()
+                        };
+                        if (echoBillModel.ReceivedAmount > 0)
+                        {
+                            obj.SettledBy = loginUserId;
+                        }
+                        obj.DepartmentId = (int)_context.Tb_HospitalVisit
+                            .Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId)
+                            .Select(x => x.DepartmentId)
+                            .FirstOrDefault();
+
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit
+                            .Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId)
+                            .Select(x => x.Id)
+                            .FirstOrDefault();
+
+                        _context.Tb_EcgBill.Add(obj);
+                        _context.SaveChanges();
+
+                        // Set BillNo after saving to ensure the Id is set
+                        obj.BillNo = "ECG-" + obj.EcgBillId;
+                        _context.Tb_EcgBill.Update(obj);
+                        _context.SaveChanges(); // Save changes to update BillNo
+                    }
+                    else
+                    {
+                        // Update existing ECG bill
+                        obj = _context.Tb_EcgBill.FirstOrDefault(e => e.EcgBillId == echoBillModel.EcgBillId);
+
+                        if (obj != null)
+                        {
+                            obj.DueAmount = echoBillModel.DueAmount;
+                            obj.TotalAmount = echoBillModel.TotalAmount;
+                            obj.DiscountAmount = echoBillModel.DiscountAmount;
+                            obj.GrandTotalAmount = echoBillModel.GrandTotal;
+                            obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+                            //obj.UserId = loginUserId;
+                            obj.EditedUserId = loginUserId;
+                            obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+                            obj.PaymentMode = echoBillModel.PaymentMode;
+                            obj.cardno = echoBillModel.CardNo;
+                            if (echoBillModel.ReceivedAmount > 0)
+                            {
+                                obj.SettledBy = loginUserId;
+                            }
+                            // Remove existing items and add updated ones
+                            var existingItems = _context.Tb_EcgBill_Items.Where(e => e.EcgBillId == echoBillModel.EcgBillId).ToList();
+                            _context.Tb_EcgBill_Items.RemoveRange(existingItems);
+
+                            obj.Tb_EcgBill_Items = echoBillModel.EcgBillItems.Select(m => new Tb_EcgBill_Items
+                            {
+                                EcgDataId = m.EcgDataId,
+                                Amount = m.Amount,
+                                Quantity = m.Quantity,
+                                DiscountAmount = m.DiscountAmount,
+                                ReceivedAmount = m.ReceivedAmount,
+                                DueAmount = m.DueAmount,
+                                CreatedDate = DateTime.Now
+                            }).ToList();
+
+                            _context.Tb_EcgBill.Update(obj);
+                            _context.SaveChanges();
+                        }
+                        else
+                        {
+                            return Json(new { Success = false, Message = "Bill not found." });
+                        }
+                    }
+
+                    // Handle advance summary if the patient is not a non-hospital patient
+                    if (!echoBillModel.NonHospiatalPatient)
+                    {
+                        var objAdv = new Tb_AdvanceSummary
+                        {
+                            PatientRegistrationId = echoBillModel.PatientRegistrationId,
+                            AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount,
+                            PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount,
+                            CreatedDate = DateTime.Now,
+                            CreatedBy = loginUserId
+                        };
+                        _context.Tb_AdvanceSummary.Add(objAdv);
+                        _context.SaveChanges();
+
+                        var patientreg = _context.Tb_PatientRegistration
+                            .FirstOrDefault(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId);
+
+                        if (patientreg != null)
+                        {
+                            patientreg.InPatient = echoBillModel.InPatient;
+                            _context.Tb_PatientRegistration.Update(patientreg);
+                            _context.SaveChanges();
+                        }
+                    }
+
+                    return Json(new { Id = obj.EcgBillId, Message = "Records successfully saved!!" });
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception details (consider using a logging framework here)
+                Console.WriteLine($"Exception: {ex.Message}");
+                Console.WriteLine($"StackTrace: {ex.StackTrace}");
+
+                // Return a generic error message
+                return Json(new { Success = false, Message = "Something went wrong..." });
+            }
+
+            return Json(new { Success = false, Message = "Invalid data provided." });
+        }
+
+
+
+
         //public JsonResult SaveData(EcgBillItemModel echoBillModel)
         //{
         //    try
         //    {
         //        var loginUserId = GetCurrentUserId(_userManager);
+
+        //        if (echoBillModel.NonHospiatalPatient)
+        //        {
+        //            Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
+        //            nonHospitalPatient.UHID = echoBillModel.CardNo;
+        //            nonHospitalPatient.Name = echoBillModel.PatientName;
+        //            nonHospitalPatient.Sex = echoBillModel.Sex;
+        //            nonHospitalPatient.Age = echoBillModel.Age;
+        //            nonHospitalPatient.Date = DateTime.Now;
+        //            nonHospitalPatient.Doctor = echoBillModel.Doctor;
+        //            nonHospitalPatient.ContactNumber = echoBillModel.PhoneNumber;
+        //            _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+        //            _context.SaveChanges();
+        //            echoBillModel.PatientRegistrationId = nonHospitalPatient.NonPatientId;
+
+        //        }
+
         //        if (echoBillModel != null)
         //        {
-        //            echoBillModel.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
-        //            var lis = _context.Tb_HospitalVisit.ToList();
         //            var obj = new Tb_EcgBill();
-        //            obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-        //            obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
-        //            obj.BillDate = DateTime.Now;
-        //            obj.BillNo = "";
-        //            obj.DueAmount = echoBillModel.DueAmount;
-        //            obj.TotalAmount = echoBillModel.TotalAmount;
-        //            obj.DiscountAmount = echoBillModel.DiscountAmount;
-        //            obj.GrandTotalAmount = echoBillModel.GrandTotal;
-        //            obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
-        //            obj.UserId = loginUserId;
-        //            obj.EditedUserId = loginUserId;
-        //            obj.ReceivedAmount = echoBillModel.ReceivedAmount;
-        //            obj.PaymentMode = echoBillModel.PaymentMode;
-        //            obj.Tb_EcgBill_Items = new List<Tb_EcgBill_Items>();
-        //            var item = (from m in echoBillModel.EcgBillItems
-        //                        select new Tb_EcgBill_Items
-        //                        {
-        //                            EcgDataId = m.EcgDataId,
-        //                            Amount = m.Amount,
-        //                            Quantity = m.Quantity,
-        //                            DiscountAmount = m.DiscountAmount,
-        //                            ReceivedAmount = m.ReceivedAmount,
-        //                            DueAmount = m.DueAmount,
-        //                            CreatedDate = DateTime.Now
-        //                        }).ToList();
-        //            obj.DepartmentId = echoBillModel.DepartmentId;
-        //            obj.Tb_EcgBill_Items.AddRange(item);
-        //            _context.Tb_EcgBill.Add(obj);
+        //            if (echoBillModel.EcgBillId <= 0 || echoBillModel.EcgBillId == null)
+        //            {
+
+        //                obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //                if (echoBillModel.NonHospiatalPatient)
+        //                {
+        //                    obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+        //                    obj.DepartmentId = echoBillModel.DepartmentId;
+        //                }
+        //                else
+        //                {
+        //                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+        //                    obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+        //                }
+        //                obj.BillDate = DateTime.Now;
+        //                obj.BillNo = "";
+        //                obj.DueAmount = echoBillModel.DueAmount;
+        //                obj.TotalAmount = echoBillModel.TotalAmount;
+        //                obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //                obj.PaymentMode = echoBillModel.PaymentMode;
+
+        //                obj.Tb_EcgBill_Items = new List<Tb_EcgBill_Items>();
+
+        //                var item = (from m in echoBillModel.EcgBillItems
+        //                            select new Tb_EcgBill_Items
+        //                            {
+        //                                EcgDataId = m.EcgDataId,
+        //                                Amount = m.Amount,
+        //                                DiscountAmount = m.DiscountAmount,
+        //                                ReceivedAmount = m.ReceivedAmount,
+        //                                DueAmount = m.DueAmount,
+        //                                Quantity = m.Quantity,
+        //                                CreatedDate = DateTime.Now
+        //                            }).ToList();
+
+        //                obj.Tb_EcgBill_Items.AddRange(item);
+        //                _context.Tb_EcgBill.Add(obj);
+        //            }
+        //            else
+        //            {
+        //                obj = _context.Tb_EcgBill.FirstOrDefault(e => e.EcgBillId == echoBillModel.EcgBillId);
+        //                obj.DueAmount = echoBillModel.DueAmount;
+        //                obj.TotalAmount = echoBillModel.TotalAmount;
+        //                obj.DiscountAmount = echoBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = echoBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = echoBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = echoBillModel.ReceivedAmount;
+        //                obj.PaymentMode = echoBillModel.PaymentMode;
+        //                var itsem = _context.Tb_EcgBill_Items.Where(e => e.EcgBillId == echoBillModel.EcgBillId).ToList();
+        //                _context.Tb_EcgBill_Items.RemoveRange(itsem);
+        //                var item = (from m in echoBillModel.EcgBillItems
+        //                            select new Tb_EcgBill_Items
+        //                            {
+        //                                EcgDataId = m.EcgDataId,
+        //                                Amount = m.Amount,
+        //                                DiscountAmount = m.DiscountAmount,
+        //                                ReceivedAmount = m.ReceivedAmount,
+        //                                DueAmount = m.DueAmount,
+        //                                Quantity = m.Quantity,
+        //                                CreatedDate = DateTime.Now
+        //                            }).ToList();
+
+        //                obj.Tb_EcgBill_Items.AddRange(item);
+        //                _context.Tb_EcgBill.Update(obj);
+        //            }
+
         //            _context.SaveChanges();
 
-        //            obj.BillNo = "Ecg-" + obj.EcgBillId;
+        //            obj.BillNo = "ECG-" + obj.EcgBillId;
         //            _context.SaveChanges();
 
-        //            var objAdv = new Tb_AdvanceSummary();
-        //            objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
-        //            objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
-        //            objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
-        //            objAdv.CreatedDate = DateTime.Now;
-        //            objAdv.CreatedBy = loginUserId;
-        //            _context.Tb_AdvanceSummary.Add(objAdv);
-        //            _context.SaveChanges();
 
-        //            var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
-        //            patientreg.InPatient = echoBillModel.InPatient;
-        //            _context.Tb_PatientRegistration.Update(patientreg);
-        //            _context.SaveChanges();
-        //            return Json(new { Id = obj.EcgBillId, Message = "Records Successfully saved!!" });
+
+        //            if (!echoBillModel.NonHospiatalPatient)
+        //            {
+
+        //                var objAdv = new Tb_AdvanceSummary();
+        //                objAdv.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+        //                objAdv.AdvanceAmount = echoBillModel.AdvanceSummary.AdvanceAmount;
+        //                objAdv.PharmacyAmount = echoBillModel.AdvanceSummary.PharmacyAmount;
+        //                objAdv.CreatedDate = DateTime.Now;
+        //                objAdv.CreatedBy = loginUserId;
+        //                _context.Tb_AdvanceSummary.Add(objAdv);
+        //                _context.SaveChanges();
+        //                var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).First();
+        //                patientreg.InPatient = echoBillModel.InPatient;
+        //                _context.Tb_PatientRegistration.Update(patientreg);
+        //                _context.SaveChanges();
+        //            }
+
+        //            return Json(new { EcgBillId = obj.EcgBillId, Message = "Records Successfully saved!!" });
 
         //        }
         //    }
@@ -777,153 +1057,364 @@ namespace Cura.HMS.Controllers.Master
         //    return Json("");
 
         //}
-        public JsonResult SaveData(EcgBillItemModel ecgBillModel)
-        {
-            try
-            {
-                var loginUserId = GetCurrentUserId(_userManager);
-                if (ecgBillModel != null)
-                {
-                    var obj = new Tb_EcgBill();
-                    if (ecgBillModel.EcgBillId <= 0 || ecgBillModel.EcgBillId == null)
-                    {
-                        // Create new ECG bill
-                        obj.PatientRegistrationId = ecgBillModel.PatientRegistrationId;
-                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).Select(x => x.Id).First();
-                        obj.BillDate = DateTime.Now;
-                        obj.BillNo = "";
-                        obj.DueAmount = ecgBillModel.DueAmount;
-                        obj.TotalAmount = ecgBillModel.TotalAmount;
-                        obj.DiscountAmount = ecgBillModel.DiscountAmount;
-                        obj.GrandTotalAmount = ecgBillModel.GrandTotal;
-                        obj.IsAdvancePayment = ecgBillModel.IsAdvancePayment;
-                        obj.UserId = loginUserId;
-                        obj.EditedUserId = loginUserId;
-                        obj.ReceivedAmount = ecgBillModel.ReceivedAmount;
-                        obj.PaymentMode = ecgBillModel.PaymentMode;
-                        obj.Tb_EcgBill_Items = new List<Tb_EcgBill_Items>();
-                        obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
 
-                        var items = (from m in ecgBillModel.EcgBillItems
-                                     select new Tb_EcgBill_Items
-                                     {
-                                         EcgDataId = m.EcgDataId,
-                                         Amount = m.Amount,
-                                         Quantity = m.Quantity,
-                                         DiscountAmount = m.DiscountAmount,
-                                         ReceivedAmount = m.ReceivedAmount,
-                                         DueAmount = m.DueAmount,
-                                         CreatedDate = DateTime.Now
-                                     }).ToList();
+        //public JsonResult SaveData(EcgBillItemModel ecgBillModel)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
 
-                        obj.Tb_EcgBill_Items.AddRange(items);
-                        _context.Tb_EcgBill.Add(obj);
-                    }
-                    else
-                    {
-                        // Update existing ECG bill
-                        obj = _context.Tb_EcgBill.FirstOrDefault(e => e.EcgBillId == ecgBillModel.EcgBillId);
-                        if (obj == null)
-                        {
-                            return Json(new { Success = false, Message = "ECG Bill not found" });
-                        }
+        //        if (ecgBillModel.NonHospiatalPatient)
+        //        {
+        //            Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
+        //            nonHospitalPatient.UHID = ecgBillModel.CardNo;
+        //            nonHospitalPatient.Name = ecgBillModel.PatientName;
+        //            nonHospitalPatient.Sex = ecgBillModel.Sex;
+        //            nonHospitalPatient.Age = ecgBillModel.Age;
+        //            nonHospitalPatient.Date = DateTime.Now;
+        //            nonHospitalPatient.Doctor = ecgBillModel.Doctor;
+        //            nonHospitalPatient.ContactNumber = ecgBillModel.PhoneNumber;
+        //            _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+        //            _context.SaveChanges();
+        //            ecgBillModel.PatientRegistrationId = nonHospitalPatient.NonPatientId;
 
-                        obj.DueAmount = ecgBillModel.DueAmount;
-                        obj.TotalAmount = ecgBillModel.TotalAmount;
-                        obj.DiscountAmount = ecgBillModel.DiscountAmount;
-                        obj.GrandTotalAmount = ecgBillModel.GrandTotal;
-                        obj.IsAdvancePayment = ecgBillModel.IsAdvancePayment;
-                        obj.UserId = loginUserId;
-                        obj.EditedUserId = loginUserId;
-                        obj.ReceivedAmount = ecgBillModel.ReceivedAmount;
-                        obj.PaymentMode = ecgBillModel.PaymentMode;
+        //        }
 
-                        var existingItems = _context.Tb_EcgBill_Items.Where(e => e.EcgBillId == ecgBillModel.EcgBillId).ToList();
-                        _context.Tb_EcgBill_Items.RemoveRange(existingItems);
+        //        if (ecgBillModel != null)
+        //        {
+        //            var obj = new Tb_EcgBill();
 
-                        var newItems = (from m in ecgBillModel.EcgBillItems
-                                        select new Tb_EcgBill_Items
-                                        {
-                                            EcgDataId = m.EcgDataId,
-                                            Amount = m.Amount,
-                                            Quantity = m.Quantity,
-                                            DiscountAmount = m.DiscountAmount,
-                                            ReceivedAmount = m.ReceivedAmount,
-                                            DueAmount = m.DueAmount,
-                                            CreatedDate = DateTime.Now
-                                        }).ToList();
+        //            if (ecgBillModel.EcgBillId <= 0 || ecgBillModel.EcgBillId == null)
+        //            {
 
-                        obj.Tb_EcgBill_Items.AddRange(newItems);
-                        _context.Tb_EcgBill.Update(obj);
-                    }
 
-                    _context.SaveChanges();
+        //                obj.PatientRegistrationId = ecgBillModel.PatientRegistrationId;
+        //                if (ecgBillModel.NonHospiatalPatient)
+        //                {
+        //                    obj.HospitalVisitId = ecgBillModel.PatientRegistrationId;
+        //                    obj.DepartmentId = ecgBillModel.DepartmentId;
+        //                }
+        //                else
+        //                {
+        //                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).Select(x => x.Id).First();
+        //                    obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+        //                }
 
-                    obj.BillNo = "Ecg-" + obj.EcgBillId;
-                    _context.SaveChanges();
+        //                obj.BillDate = DateTime.Now;
+        //                obj.BillNo = "";
+        //                obj.DueAmount = ecgBillModel.DueAmount;
+        //                obj.TotalAmount = ecgBillModel.TotalAmount;
+        //                obj.DiscountAmount = ecgBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = ecgBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = ecgBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = ecgBillModel.ReceivedAmount;
+        //                obj.PaymentMode = ecgBillModel.PaymentMode;
+        //                obj.Tb_EcgBill_Items = new List<Tb_EcgBill_Items>();
 
-                    var objAdv = new Tb_AdvanceSummary
-                    {
-                        PatientRegistrationId = ecgBillModel.PatientRegistrationId,
-                        AdvanceAmount = ecgBillModel.AdvanceSummary.AdvanceAmount,
-                        PharmacyAmount = ecgBillModel.AdvanceSummary.PharmacyAmount,
-                        CreatedDate = DateTime.Now,
-                        CreatedBy = loginUserId
-                    };
-                    _context.Tb_AdvanceSummary.Add(objAdv);
-                    _context.SaveChanges();
 
-                    var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).First();
-                    patientReg.InPatient = ecgBillModel.InPatient;
-                    _context.Tb_PatientRegistration.Update(patientReg);
-                    _context.SaveChanges();
+        //                var items = (from m in ecgBillModel.EcgBillItems
+        //                             select new Tb_EcgBill_Items
+        //                             {
+        //                                 EcgDataId = m.EcgDataId,
+        //                                 Amount = m.Amount,
+        //                                 Quantity = m.Quantity,
+        //                                 DiscountAmount = m.DiscountAmount,
+        //                                 ReceivedAmount = m.ReceivedAmount,
+        //                                 DueAmount = m.DueAmount,
+        //                                 CreatedDate = DateTime.Now
+        //                             }).ToList();
 
-                    return Json(new { EcgBillId = obj.EcgBillId, Message = "Records Successfully saved!!" });
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log the exception (ex) here using your preferred logging framework
-                return Json(new { Success = false, Message = "Something went wrong..." });
-            }
+        //                obj.Tb_EcgBill_Items.AddRange(items);
+        //                _context.Tb_EcgBill.Add(obj);
+        //            }
+        //            else
+        //            {
+        //                obj = _context.Tb_EcgBill.FirstOrDefault(e => e.EcgBillId == ecgBillModel.EcgBillId);                        
+        //                obj.DueAmount = ecgBillModel.DueAmount;
+        //                obj.TotalAmount = ecgBillModel.TotalAmount;
+        //                obj.DiscountAmount = ecgBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = ecgBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = ecgBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = ecgBillModel.ReceivedAmount;
+        //                obj.PaymentMode = ecgBillModel.PaymentMode;
 
-            return Json(new { Success = false, Message = "Invalid model data." });
-        }
+        //                var existingItems = _context.Tb_EcgBill_Items.Where(e => e.EcgBillId == ecgBillModel.EcgBillId).ToList();
+        //                _context.Tb_EcgBill_Items.RemoveRange(existingItems);
 
-        public IActionResult PrintBillReport(int id, string createdBy)
+        //                var newItems = (from m in ecgBillModel.EcgBillItems
+        //                                select new Tb_EcgBill_Items
+        //                                {
+        //                                    EcgDataId = m.EcgDataId,
+        //                                    Amount = m.Amount,
+        //                                    Quantity = m.Quantity,
+        //                                    DiscountAmount = m.DiscountAmount,
+        //                                    ReceivedAmount = m.ReceivedAmount,
+        //                                    DueAmount = m.DueAmount,
+        //                                    CreatedDate = DateTime.Now
+        //                                }).ToList();
+
+        //                obj.Tb_EcgBill_Items.AddRange(newItems);
+        //                _context.Tb_EcgBill.Update(obj);
+        //            }
+
+        //            _context.SaveChanges();
+
+        //            obj.BillNo = "Ecg-" + obj.EcgBillId;
+
+        //            _context.SaveChanges();
+
+
+
+        //            if (!ecgBillModel.NonHospiatalPatient)
+        //            {
+
+        //                var objAdv = new Tb_AdvanceSummary();
+        //                objAdv.PatientRegistrationId = ecgBillModel.PatientRegistrationId;
+        //                objAdv.AdvanceAmount = ecgBillModel.AdvanceSummary.AdvanceAmount;
+        //                objAdv.PharmacyAmount = ecgBillModel.AdvanceSummary.PharmacyAmount;
+        //                objAdv.CreatedDate = DateTime.Now;
+        //                objAdv.CreatedBy = loginUserId;
+        //                _context.Tb_AdvanceSummary.Add(objAdv);
+        //                _context.SaveChanges();
+
+
+        //                var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).First();
+        //                patientreg.InPatient = ecgBillModel.InPatient;
+        //                _context.Tb_PatientRegistration.Update(patientreg);
+        //                _context.SaveChanges();
+        //            }
+
+        //            return Json(new { EcgBillId = obj.EcgBillId, Message = "Records Successfully saved!!" });
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json(new { Success = false, Message = "Something went wrong..." });
+        //    }
+
+        //    return Json(new { Success = false, Message = "Invalid model data." });
+        //}
+
+
+
+        //public JsonResult SaveData(EcgBillItemModel ecgBillModel)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
+
+        //        if (ecgBillModel.NonHospiatalPatient)
+        //        {
+        //            Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
+        //            nonHospitalPatient.UHID = ecgBillModel.CardNo;
+        //            nonHospitalPatient.Name = ecgBillModel.PatientName;
+        //            nonHospitalPatient.Sex = ecgBillModel.Sex;
+        //            nonHospitalPatient.Age = ecgBillModel.Age;
+        //            nonHospitalPatient.Date = DateTime.Now;
+        //            nonHospitalPatient.Doctor = ecgBillModel.Doctor;
+        //            nonHospitalPatient.ContactNumber = ecgBillModel.PhoneNumber;
+        //            _context.Tb_NonHospitalPatient.Add(nonHospitalPatient);
+        //            _context.SaveChanges();
+        //            ecgBillModel.PatientRegistrationId = nonHospitalPatient.NonPatientId;
+
+        //        }
+
+        //        if (ecgBillModel != null)
+        //        {
+        //            var obj = new Tb_EcgBill();
+        //            if (ecgBillModel.EcgBillId <= 0 || ecgBillModel.EcgBillId == null)
+        //            {
+
+        //                obj.PatientRegistrationId = ecgBillModel.PatientRegistrationId;
+        //                if (ecgBillModel.NonHospiatalPatient)
+        //                {
+        //                    obj.HospitalVisitId = ecgBillModel.PatientRegistrationId;
+        //                    obj.DepartmentId = ecgBillModel.DepartmentId;
+        //                }
+        //                else
+        //                {
+        //                    obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).Select(x => x.Id).First();
+        //                    obj.DepartmentId = (int)_context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).Select(x => x.DepartmentId).First();
+        //                }
+        //                obj.BillDate = DateTime.Now;
+        //                obj.BillNo = "";
+        //                obj.DueAmount = ecgBillModel.DueAmount;
+        //                obj.TotalAmount = ecgBillModel.TotalAmount;
+        //                obj.DiscountAmount = ecgBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = ecgBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = ecgBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = ecgBillModel.ReceivedAmount;
+        //                obj.PaymentMode = ecgBillModel.PaymentMode;
+        //                obj.Tb_EcgBill_Items = new List<Tb_EcgBill_Items>();
+
+        //                var newItems = (from m in ecgBillModel.EcgBillItems
+        //                                select new Tb_EcgBill_Items
+        //                                {
+        //                                    EcgDataId = m.EcgDataId,
+        //                                    Amount = m.Amount,
+        //                                    Quantity = m.Quantity,
+        //                                    DiscountAmount = m.DiscountAmount,
+        //                                    ReceivedAmount = m.ReceivedAmount,
+        //                                    DueAmount = m.DueAmount,
+        //                                    CreatedDate = DateTime.Now
+        //                                }).ToList();
+
+        //                obj.Tb_EcgBill_Items.AddRange(newItems);
+        //                _context.Tb_EcgBill.Update(obj);
+        //            }
+        //            else
+        //            {
+        //                //  obj = _context.Tb_XrayBill.FirstOrDefault(e => e.XrayBillId == ecgBillModel.EcgBillId);
+        //                obj = _context.Tb_EcgBill.FirstOrDefault(e => e.EcgBillId == ecgBillModel.EcgBillId);
+        //                obj.DueAmount = ecgBillModel.DueAmount;
+        //                obj.TotalAmount = ecgBillModel.TotalAmount;
+        //                obj.DiscountAmount = ecgBillModel.DiscountAmount;
+        //                obj.GrandTotalAmount = ecgBillModel.GrandTotal;
+        //                obj.IsAdvancePayment = ecgBillModel.IsAdvancePayment;
+        //                obj.UserId = loginUserId;
+        //                obj.EditedUserId = loginUserId;
+        //                obj.ReceivedAmount = ecgBillModel.ReceivedAmount;
+        //                obj.PaymentMode = ecgBillModel.PaymentMode;
+        //                var itsem = _context.Tb_XrayBill_Items.Where(e => e.XrayBillId == ecgBillModel.EcgBillId).ToList();
+        //                _context.Tb_XrayBill_Items.RemoveRange(itsem);
+        //                var item = (from m in ecgBillModel.EcgBillItems
+        //                            select new Tb_EcgBill_Items
+        //                            {
+        //                                EcgBillItemId = m.EcgBillItemId,
+        //                                Amount = m.Amount,
+        //                                DiscountAmount = m.DiscountAmount,
+        //                                ReceivedAmount = m.ReceivedAmount,
+        //                                DueAmount = m.DueAmount,
+        //                                Quantity = m.Quantity,
+        //                                CreatedDate = DateTime.Now
+        //                            }).ToList();
+
+        //                // obj.Tb_XrayBill_Items.AddRange(item);
+        //                obj.Tb_EcgBill_Items.AddRange(item);
+        //                // _context.Tb_XrayBill.Update(obj);
+        //                _context.Tb_EcgBill.Update(obj);
+        //            }
+
+        //            _context.SaveChanges();
+
+        //            obj.BillNo = "ECG-" + obj.EcgBillId;
+        //            _context.SaveChanges();
+
+
+
+        //            if (!ecgBillModel.NonHospiatalPatient)
+        //            {
+
+        //                var objAdv = new Tb_AdvanceSummary();
+        //                objAdv.PatientRegistrationId = ecgBillModel.PatientRegistrationId;
+        //                objAdv.AdvanceAmount = ecgBillModel.AdvanceSummary.AdvanceAmount;
+        //                objAdv.PharmacyAmount = ecgBillModel.AdvanceSummary.PharmacyAmount;
+        //                objAdv.CreatedDate = DateTime.Now;
+        //                objAdv.CreatedBy = loginUserId;
+        //                _context.Tb_AdvanceSummary.Add(objAdv);
+        //                _context.SaveChanges();
+
+
+        //                var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == ecgBillModel.PatientRegistrationId).First();
+        //                patientreg.InPatient = ecgBillModel.InPatient;
+        //                _context.Tb_PatientRegistration.Update(patientreg);
+        //                _context.SaveChanges();
+        //            }
+
+        //            return Json(new { XrayBillId = obj.EcgBillId, Message = "Records Successfully saved!!" });
+
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json("Some thing went wrong...");
+        //    }
+
+        //    return Json("");
+
+        //}
+
+        public IActionResult PrintBillReport(int id, bool NonHospiatalPatient, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);
 
             var summaryAll = new PrintBillReportModel();
 
             var patientDetails = _context.Tb_EcgBill.Where(x => x.EcgBillId == id).SingleOrDefault();
+            var result = new List<EchoBIllItemModel>();
+            if (NonHospiatalPatient)
+            {
+                var nonPatient = _context.Tb_NonHospitalPatient.Where(x => x.NonPatientId == patientDetails.PatientRegistrationId).FirstOrDefault();
+                summaryAll.CardNo = nonPatient?.UHID ?? string.Empty;
+                summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+                summaryAll.PatientName = nonPatient?.Name ?? string.Empty;
+                summaryAll.ContactNumber = nonPatient?.ContactNumber ?? string.Empty;
+                summaryAll.DoctorName = nonPatient?.Doctor ?? string.Empty;
+                summaryAll.PatientRegDate = nonPatient.Date;
+                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
 
-            var hospitalVisit = (from a in _context.Tb_HospitalVisit
-                                 join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                                 where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
-                                 select (new HospitalVisitModel
-                                 {
-                                     TokenNo = Convert.ToInt32(a.TokenNo),
-                                     Department = a.Department,
-                                     Id = a.Id,
-                                     Doctor = a.Doctor,
-                                     PatientName = b.Name,
-                                     PatientRegistrationId = b.PatientRegistrationId,
-                                     Date = a.Date,
-                                     CardNo = b.CardNo
-                                 })).FirstOrDefault();
 
-            var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
 
-            summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
-            summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
-            summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
-            summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
-            summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
-            summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
-            summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+                result = (from a in _context.Tb_EcgBill
+                          join b in _context.Tb_NonHospitalPatient on a.PatientRegistrationId equals b.NonPatientId
+                          join c in _context.Tb_EcgBill_Items on a.EcgBillId equals c.EcgBillId
+                          join d in _context.Tb_EcgBillData on c.EcgDataId equals d.EcgDataId
+                          where a.EcgBillId == id
+                          select new EchoBIllItemModel()
+                          {
+                              EchoDataId = c.EcgDataId,
+                              EchoBillItemId = c.EcgBillItemId,
+                              EchoBillId = a.EcgBillId,
+                              PatientName = b.Name,
+                              Item = d.EcgDataName,
+                              BillNo = a.BillNo,
+                              BillDate = a.BillDate,
+                              Amount = ((decimal)c.Amount).ToString("N"),
+                              ReceivedAmount = ((decimal)c.ReceivedAmount).ToString("N"),
+                              DiscountAmount = ((decimal)c.DiscountAmount).ToString("N"),
+                              ReturnAmount = a.ReturnAmount.ToString(),
+                              DueAmount = ((decimal)c.DueAmount).ToString("N"),
+                              Quantity = c.Quantity
 
-            var result = (from a in _context.Tb_EcgBill
+                          }).ToList();
+
+
+            }
+            else
+            {
+                var hospitalVisit = (from a in _context.Tb_HospitalVisit
+                                     join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
+                                     where a.UserId == loginUserId && a.Id == patientDetails.HospitalVisitId
+                                     select (new HospitalVisitModel
+                                     {
+                                         TokenNo = Convert.ToInt32(a.TokenNo),
+                                         Department = a.Department,
+                                         Id = a.Id,
+                                         Doctor = a.Doctor,
+                                         PatientName = b.Name,
+                                         PatientRegistrationId = b.PatientRegistrationId,
+                                         Date = a.Date,
+                                         CardNo = b.CardNo
+                                     })).FirstOrDefault();
+
+                var patientRegDetails = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == patientDetails.PatientRegistrationId).SingleOrDefault();
+
+                summaryAll.CardNo = hospitalVisit?.CardNo ?? string.Empty;
+                summaryAll.BillNo = patientDetails?.BillNo ?? string.Empty;
+                summaryAll.PatientName = patientRegDetails?.Name ?? string.Empty;
+                summaryAll.ContactNumber = patientRegDetails?.ContactNumber ?? string.Empty;
+                summaryAll.DoctorName = hospitalVisit?.Doctor ?? string.Empty;
+                summaryAll.PatientRegDate = patientRegDetails.AdmissionDate;
+                summaryAll.TotalAmount = ((decimal)patientDetails.TotalAmount).ToString("N");
+
+                result = (from a in _context.Tb_EcgBill
                           join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
                           join c in _context.Tb_EcgBill_Items on a.EcgBillId equals c.EcgBillId
                           join d in _context.Tb_EcgBillData on c.EcgDataId equals d.EcgDataId
@@ -944,26 +1435,31 @@ namespace Cura.HMS.Controllers.Master
                               DueAmount = ((decimal)c.DueAmount).ToString("N"),
                               Quantity = c.Quantity
                           }).ToList();
-
-            var ReturnItemTotalAmount = _context.Tb_PharmacySaleReturnDetails.Where(x => x.BillNo == patientDetails.BillNo).ToList();
-
-            decimal? totalamount = 0;
-
-            for (int i = 0; i < ReturnItemTotalAmount.Count() - 1; i++)
-            {
-                totalamount = totalamount + ReturnItemTotalAmount[i].TotalAmount;
             }
 
-            summaryAll.ReturnItemTotalAmount = "00.00";
-            summaryAll.CreatedBy = createdBy;
-            summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
-            summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
-            summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
-            summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
+                var ReturnItemTotalAmount = _context.Tb_PharmacySaleReturnDetails.Where(x => x.BillNo == patientDetails.BillNo).ToList();
 
-            summaryAll.EchoBIllItemModel = result;
-            return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
-            //return View(summaryAll);
+                decimal? totalamount = 0;
+
+                for (int i = 0; i < ReturnItemTotalAmount.Count() - 1; i++)
+                {
+                    totalamount = totalamount + ReturnItemTotalAmount[i].TotalAmount;
+                }
+
+                summaryAll.ReturnItemTotalAmount = "00.00";
+                summaryAll.CreatedBy = (from u in _context.Users where u.Id == patientDetails.UserId select u.UserName).FirstOrDefault() ?? "";
+                summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
+                summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
+                summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);
+                summaryAll.ReceivedAmount = ((decimal)patientDetails.ReceivedAmount).ToString("N");
+                summaryAll.DiscountAmount = ((decimal)patientDetails.DiscountAmount).ToString("N");
+                summaryAll.DueAmount = ((decimal)patientDetails.DueAmount).ToString("N");
+                summaryAll.EchoBIllItemModel = result;
+                return Json(summaryAll);
+                //return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
+
+                //return View(summaryAll);
+            
         }
 
         // Convert Amount in words
@@ -1360,6 +1856,35 @@ namespace Cura.HMS.Controllers.Master
             {
                 return Json("Something went wrong...");
             }
+        }
+
+
+        public JsonResult GetNonPatientUHID(string Type)
+        {
+            var lastSavedCardNo = _context.Tb_NonHospitalPatient.OrderByDescending(x => x.NonPatientId).Select(x => x.UHID).FirstOrDefault();
+            // var tokenNo = _context.Tb_HospitalVisit.Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Count();
+            long cardId = 0;
+            if (lastSavedCardNo != null && lastSavedCardNo != "")
+            {
+
+                string[] cardNos = lastSavedCardNo.Trim().Split('/');
+                long number;
+                bool isParsable = Int64.TryParse(cardNos[2], out number);
+
+
+                if (isParsable)
+                    cardId = number;
+                else
+                    throw new Exception();
+            }
+
+            cardId = cardId + 1;
+            /*  obj1.CardNo = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), obj1.BatchNo.Substring(data.BatchNo.Length - 2), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId)); */
+
+            var CardNo = string.Concat("NHP", Type.ToUpper(), "/", DateTime.Now.Year.ToString().Substring(2), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId));
+
+
+            return Json(CardNo);
         }
     }
 }

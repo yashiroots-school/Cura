@@ -101,17 +101,23 @@ function SaveDataCombinedForm() {
 
     var NameTitle = "N/A";
 
-    if (document.getElementById("NameTitle").value == "80") {
-        NameTitle = "Mr. ";
-    }
-    if (document.getElementById("NameTitle").value == "92") {
-        NameTitle = "Ms. ";
-    }
-    if (document.getElementById("NameTitle").value == "93") {
-        NameTitle = "Mrs. ";
-    }
-
-
+    //if (document.getElementById("NameTitle").value == "80") {
+    //    NameTitle = "Mr. ";
+    //}
+    //if (document.getElementById("NameTitle").value == "92") {
+    //    NameTitle = "Ms. ";
+    //}
+    //if (document.getElementById("NameTitle").value == "93") {
+    //    NameTitle = "Mrs. ";
+    //}
+    //if (document.getElementById("NameTitle").value == "343") {
+    //    NameTitle = "Fr. ";
+    //}
+    //if (document.getElementById("NameTitle").value == "344") {
+    //    NameTitle = "Sr. ";
+    //}
+    NameTitle = $('#NameTitle').select2('data')[0].text;
+    careofTitle = $('#Title').select2('data')[0].text;
     if (PatientName == "" || careOf == "" || patientAge == "" ||
         contactNumber == "" || contactNumber == "" || address == "" || sex == undefined || maritalStatus == undefined
         || title == "" || Department == "Select Department" || Doctor == "Select Doctor" || PatientType == "" || NameTitle == "N/A") {
@@ -183,7 +189,7 @@ function SaveDataCombinedForm() {
                         PolicyNumber: $('#policynumber').val(),
                         ThumbImpression: $('#txtThumb').val(),
                         //ImagePatient: "",
-                        CareOf: $('#CareOf').val(),
+                        CareOf: careofTitle+''+$('#CareOf').val(),
                         Remarks: $('#txtRemarks').val()
 
                     },

@@ -46,5 +46,6 @@ namespace CuraHMS.Data.Models.Tables
         public long? PatientRegistrationId { get; set; }
         public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }
         public string PaymentMode { get; set; }
+        public bool IsWithoutFile { get; set; }
     }
 }

@@ -29,6 +29,11 @@ namespace CuraHMS.Data.Models.ViewModels
         public string ReturnBy { get; set; }
         public bool IsAdvancePayment { get; set; }
         public string PaymentMode { get; set; }
+
+        public bool NonHospiatalPatient { get; set; }
+        public string PhoneNumber { get; set; }
+        public string Doctor { get; set; }
+        public string PatientCategory { get; set; }
     }
     public class EchoBillItem
     {

@@ -1,5 +1,9 @@
-﻿function LoadData() {
+﻿
 
+function LoadData() {
+  
+    var fromDate = $('#fromDate').val();
+    var todate = $('#toDate').val();
     $("#tblLabConsutancy").DataTable({
         autoWidth: true,
         processing: false,
@@ -9,6 +13,7 @@
         searching: { regex: true },
         ajax: {
             url: url_CreateNew,
+           // data: { fromdate: fromDate, todate: todate },
             type: "POST",
             contentType: "application/json",
             dataType: "json",
@@ -16,17 +21,19 @@
                 return JSON.stringify(data);
             }
         },
+
         columns: [
-            { data: "Id" },
+            { data: "id" },
             { data: "patientName" },
-            { data: "DoctorName" },
-            { data: "Department" },
-            { data: "BillDate" },
-            { data: "TotalReceived" },
-            { data: "TotalBill" },
-            { data: "UserName" },
-            { data: "ReturnBy" },
+            { data: "doctorName" },
+            { data: "department" },
+            { data: "billDate" },
+            { data: "totalReceived" },
+            { data: "totalBill" },
+            { data: "userName" },
+            { data: "due" },
         ]
+        
     });
 }
 var availableAttributes = [
@@ -154,12 +161,17 @@ function ClearFields() {
     $('#tbLabBill').html('');
 }
 function saveBilling() {
+    debugger
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
+        }
     }
-    else {
-        //var inPatient = $('#txtPatientType').val();
+   /* else {*/
+        var inPatient = $('#txtPatientType').val();
         var dept = $('#ddlDeptId').val();
         if (dept == 0) {
             alert("Please select department!!");
@@ -170,10 +182,10 @@ function saveBilling() {
         if (rc < ad) {
             alert("Total Amount should not be less to Advance Amount.");
         }
-        //if (inPatient == 0) {
-        //    alert("Please select patient type!");
-        //    return;
-        //}
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
         var obj = {};
         var BillItem = [];
         for (var i = 1; i <= r; i++) {
@@ -190,7 +202,8 @@ function saveBilling() {
         }
         var Lab = {
             "BillDate": $("#Datecurrent").val(),
-            "PatientRegistrationId": $("#txtPatientRegistrationId").val(),
+            "PatientRegistrationId": patientRegistrationId,
+            "CardNo": $('#CardNo').val(),
             //"HospitalVisitId": $("#hospitalVisitId").val(),
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
             "TotalAmount": $("#txtTAmount").val(),
@@ -203,7 +216,36 @@ function saveBilling() {
             "GrandTotal": $("#txtGrandTotal").val(),
             PaymentMode: $('#ddlPaymentMode option:selected').val()
         }
+    if (istrue)
+    {
+        Lab = {
+            "PatientRegistrationId": patientRegistrationId,
+            "PatientName": $('#txtPatientName').val(),
+            "CardNo": $('#CardNo').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
+            "Address": $('#Address').val(),
+            "Company": $('#Company').val(),
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            "TotalAmount": $("#txtTAmount").val(),
+            "ReceivedAmount": $("#txtReceivedAmount").val(),
+            "DueAmount": $("#txtTotalDue").val(),
+            "DiscountAmount": $("#txtDiscountAmount").val(),
+            "DepartmentId": $("#ddlDeptId").val(),
+            "Doctor": $("#txtDoctor").val(),
+            "LabBillItems": BillItem,
+            "GrandTotal": $("#txtGrandTotal").val(),
+            PaymentMode: $('#ddlPaymentMode option:selected').val(),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
+            "PaymentMode": $('#ddlPaymentMode option:selected').val(),
+           // "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
 
+        }
+        
+    }
         //var data = JSON.stringify(Lab);
 
         $.ajax({
@@ -212,11 +254,12 @@ function saveBilling() {
             data: Lab,
             success: function (data) {
                 alert(data.message);
-                window.location.href = "/DashboardReception/PrintBillReportPDF?BillNo=" + data.id;
+                /*window.location.href = "/DashboardReception/PrintBillReportPDF?BillNo=" + data.id;*/
+                window.open("/DashboardReception/PrintBillReportPDF?BillNo=" + data.id, "_blank");
             }
         });
     }
-}
+/*}*/
 
 function sumTableColumn(selector, index) {
     var sum = 0;
@@ -468,86 +511,173 @@ $("#ConsultancyType1_1").keyup(function () {
     $("#txtRecievedAmt").val(consultancyAmt);
 
 });
-function pages(id) {
+//function pages(id) {
 
+//    $(".pagination").find("li.active").removeClass("active");
+//    $("#" + id).addClass("active");
+
+//    var frmdate = $('#txtFromDate').val();
+//    var toDate = $('#txtToDate').val();
+//    var IsIn = $('#txtIsLanIn').val();
+//    var billno = $('#txtBillNumber').val();
+//    var name = $('#txtName').val();
+//    var Searchtext = $('#txtAllSearch').val();
+//    var isIn = $('#txtIsLanIn').val();
+//    var RowperPage = $('#RowPerPage').val();
+
+//    $.ajax({
+//        url: "/DashboardReception/PaginationsLabBills",
+//        data: { pageno: id, frmdate: frmdate, toDate: toDate, Searchtext: Searchtext, RowperPage: RowperPage },
+//        type: "POST",
+//        dataType: "json",
+//        success: function (result) {
+//            debugger
+//            console.log(result)
+//            if (result != null) {
+//                var p = 0;
+//                $('#tbLabBill_').html('');
+//                for (var i = 0; i <= result.length; i++) {
+//                    var htm = "";
+//                    p++;
+//                    console.log(result[i])
+//                    htm += '<tr>';
+//                    htm += '<td style="padding-left:15px;width:50px;">' + result[i].id + '</td>';
+//                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].name + '</td>';
+//                    htm += '<td style="padding-left:15px;">' + (result[i].surname || '') + '</td>';
+//                    htm += '<td style="padding-left:15px;">' + result[i].cardNo + '</td>';
+//                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].billNumber + '</td>';
+//                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].billDate + '</td>';
+//                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].returnDatetime + '</td>';
+//                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].totalAmount + '</td>';
+//                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].returnAmount + '</td>';
+//                    htm += '<td style="padding-left:15px;display:none;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].totalAmount + '" /></td>';
+//                    htm += '<td style="padding-left:15px;width:200px;">' + result[i].testNames + '</td>';
+//                    htm += '<td style="padding-left:15px;width:300px;">';
+//                    if (isIn == 'false') {
+//                        htm += '<span><a href="/DashboardReception/EditLabBill?LabBillId=' + result[i].labBillId + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+//                    } else {
+//                        htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + result[i].billNumber + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+//                    }
+//                    if (isIn == "false") {
+//                        htm += '<span class="print-icon" onclick="GetPrintBill(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
+
+//                    } else {
+//                        htm += '<span class="print-icon" onclick="GetPrint(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
+//                    }
+
+//                    if (isIn == "false") {
+//                        if (result[i].totalAmount != 0 && result[i].returnAmount == 0) {
+//                            htm += '<span style="padding-left:10px;">';
+//                            //htm += '<button class="btn btn btn-outline-primary" id="CreateBtn" onclick="PayReturn(@item.Tb_LabBills.LabBillId);" type="button">Pay Return</button>';
+//                            htm += '<input type="button" value="Pay Return" onclick="PayReturn(' + result[i].labBillId + ');" id="CreateBtn" class="btn btn-new" />';
+//                            htm += '</span>';
+//                        }
+//                    }
+//                    else {
+//                        var IsCompleted = result[i].reportStatus == null ? "" : result[i].reportStatus;
+//                        if (IsCompleted == "Completed") {
+
+//                            htm += '<span style="padding-left:10px;"><input type="button" id="btnIssued" value="Issued" class="btn btn-new"';
+//                            htm += 'onclick = "IssueReport(\'' + result[i].billNumber + '\');"/></span >';
+//                        }
+
+//                    }
+
+//                    htm += '</td > ';
+//                    console.log(htm)
+//                    $('#tbLabBill_').append(htm);
+//                }
+//            }
+//        },
+//        error: function (errormessage) {
+//            alert(errormessage);
+//        }
+//    });
+//    $("#lblLoading").hide()
+//}
+function pages(id) {
     $(".pagination").find("li.active").removeClass("active");
     $("#" + id).addClass("active");
 
     var frmdate = $('#txtFromDate').val();
     var toDate = $('#txtToDate').val();
-    var IsIn = $('#txtIsLanIn').val();
-    var billno = $('#txtBillNumber').val();
-    var name = $('#txtName').val();
     var Searchtext = $('#txtAllSearch').val();
-    var isIn = $('#txtIsLanIn').val();
     var RowperPage = $('#RowPerPage').val();
-
+    var isIn = $('#txtIsLanIn').val();  // Ensure correct case sensitivity
+    console.log(isIn)
     $.ajax({
         url: "/DashboardReception/PaginationsLabBills",
         data: { pageno: id, frmdate: frmdate, toDate: toDate, Searchtext: Searchtext, RowperPage: RowperPage },
         type: "POST",
         dataType: "json",
         success: function (result) {
-            if (result != null) {
-                var p = 0;
-                $('#tbLabBill_').html('');
-                for (var i = 0; i <= result.length; i++) {
-                    var htm = "";
-                    p++;
-                    htm += '<tr>';
-                    htm += '<td style="padding-left:15px;width:50px;">' + result[i].id + '</td>';
-                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].name + '</td>';
-                    htm += '<td style="padding-left:15px;">' + (result[i].surname || '') + '</td>';
-                    htm += '<td style="padding-left:15px;">' + result[i].cardNo + '</td>';
-                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].billNumber + '</td>';
-                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].billDate + '</td>';
-                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].returnDatetime + '</td>';
-                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].totalAmount + '</td>';
-                    htm += '<td style="padding-left:15px;width:140px;">' + result[i].returnAmount + '</td>';
-                    htm += '<td style="padding-left:15px;display:none;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].totalAmount + '" /></td>';
-                    htm += '<td style="padding-left:15px;width:200px;">' + result[i].testNames + '</td>';
+            console.log("Received result:", result); // Debugging
+            if (result && result.data) {
+                $('#tbLabBill_').html(''); // Clear previous data
+                var records = result.data;
+
+                for (var i = 0; i < records.length; i++) {
+                    var data = records[i];
+                    var htm = "<tr>";
+                    htm += '<td style="padding-left:15px;width:50px;">' + data.id + '</td>';
+                    htm += '<td style="padding-left:15px;width:140px;">' + data.name + '</td>';
+                    htm += '<td style="padding-left:15px;">' + (data.surname || '') + '</td>';
+                    htm += '<td style="padding-left:15px;">' + data.cardNo + '</td>';
+                    htm += '<td style="padding-left:15px;width:140px;">' + data.billNumber + '</td>';
+                    htm += '<td style="padding-left:15px;width:140px;">' + data.billDate + '</td>';
+                    htm += '<td style="padding-left:15px;width:140px;">' + (data.returnDatetime || '') + '</td>';
+                    htm += '<td style="padding-left:15px;width:140px;">' + data.totalAmount + '</td>';
+                    htm += '<td style="padding-left:15px;width:140px;">' + data.returnAmount + '</td>';
+                    htm += '<td style="padding-left:15px;display:none;"><input type="text" id="TotalAmt_' + data.labBillId + '" value="' + data.totalAmount + '" /></td>';
+                    htm += '<td style="padding-left:15px;width:200px;">' + (data.testNames || '') + '</td>';
                     htm += '<td style="padding-left:15px;width:300px;">';
-                    if (isIn == 'false') {
-                        htm += '<span><a href="/DashboardReception/EditLabBill?LabBillId=' + result[i].labBillId + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+
+                    if (isIn === 'False') {
+                        htm += '<span><a href="/DashboardReception/EditLabBill?LabBillId=' + data.labBillId + '"><img src="/Cura/img/edit.png" alt="Edit" width="20px;" /></a></span>';
                     } else {
-                        htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + result[i].billNumber + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+                        htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + data.billNumber + '"><img src="/Cura/img/edit.png" alt="View" width="20px;" /></a></span>';
                     }
+
+                    //htm += '<span class="print-icon" onclick="GetPrint(\'' + data.billNumber + '\');"><img src="/Cura/img/print.svg" alt="Print" height="15px;" /></span>';
+                    //if (!isIn == 'false')
+                    //{
+                    //    htm += '<span><a href="/DashboardReception/EditLabBill?LabBillId=' + data.labBillId + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+                    //}
+                    //else {
+                    //    htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + data.billNumber + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+                    //}
                     if (isIn == "false") {
-                        htm += '<span class="print-icon" onclick="GetPrintBill(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
+                        htm += '<span class="print-icon" onclick="GetPrintBill(\'' + data.billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
 
                     } else {
-                        htm += '<span class="print-icon" onclick="GetPrint(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
+                        htm += '<span class="print-icon" onclick="GetPrint(\'' + data.billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
+                    }
+                
+
+                    if (isIn === "false" && data.totalAmount != 0 && data.returnAmount == 0) {
+
+                        //htm += '<span style="padding-left:10px;"><input type="button" value="Pay Return" onclick="PayReturn(' + data.labBillId + ');" class="btn btn-new" /></span>';
                     }
 
-                    if (isIn == "false") {
-                        if (result[i].totalAmount != 0 && result[i].returnAmount == 0) {
-                            htm += '<span style="padding-left:10px;">';
-                            //htm += '<button class="btn btn btn-outline-primary" id="CreateBtn" onclick="PayReturn(@item.Tb_LabBills.LabBillId);" type="button">Pay Return</button>';
-                            htm += '<input type="button" value="Pay Return" onclick="PayReturn(' + result[i].labBillId + ');" id="CreateBtn" class="btn btn-new" />';
-                            htm += '</span>';
-                        }
-                    }
-                    else {
-                        var IsCompleted = result[i].reportStatus == null ? "" : result[i].reportStatus;
-                        if (IsCompleted == "Completed") {
-
-                            htm += '<span style="padding-left:10px;"><input type="button" id="btnIssued" value="Issued" class="btn btn-new"';
-                            htm += 'onclick = "IssueReport(\'' + result[i].billNumber + '\');"/></span >';
-                        }
-
+                    if (isIn !== "false" && data.reportStatus === "Completed") {
+                        htm += '<span style="padding-left:10px;"><input type="button" id="btnIssued" value="Issued" class="btn btn-new" onclick="IssueReport(\'' + data.billNumber + '\');"/></span>';
                     }
 
-                    htm += '</td > ';
+                    htm += '</td></tr>';
                     $('#tbLabBill_').append(htm);
                 }
+            } else {
+                $('#tbLabBill_').html('<tr><td colspan="10" style="text-align:center;">No records found</td></tr>');
             }
         },
         error: function (errormessage) {
-            alert(errormessage);
+            alert("Error: " + errormessage.responseText);
         }
     });
-    $("#lblLoading").hide()
+
+    $("#lblLoading").hide();
 }
+
 function getdoctorName() {
     var deptid = $('#ddlDeptId').val();
     $.ajax({
@@ -567,37 +697,26 @@ SearchBillData();
 function SearchBillData() {
     var frmdate = $('#txtFromDate').val();
     var toDate = $('#txtToDate').val();
+    //var IsIn = $('#txtIsLanIn').val();
     var IsIn = $('#txtIsLanIn').val();
     var billno = $('#txtBillNumber').val();
     var Searchtext = $('#txtAllSearch').val();
     var count = $('#RowPerPage').val();
+    //var count = 20;
     $.ajax({
         url: "/DashboardReception/SearchLabBills",
         data: { frmDate: frmdate, Todate: toDate, IsInvestigation: IsIn, Searchtext: Searchtext, Rows: count },
         type: "POST",
         dataType: "json",
         success: function (data1) {
-            if (data1.rowCount == 0) {
-                $('#PaginationRow').remove();
-            } else if (data1.rowCount > 0) {
-                $('#PaginationRow').remove();
-                var htm = '';
-                htm += '<ul class="pagination d-flex justify-content-xl-center flex-wrap" id="PaginationRow">';
-                var t = '';
-                for (var i = 1; i <= data1.rowCount; i++) {
-                    if (i == 1) {
-                        t = 'active';
-                    } else { t = ''; }
-                    htm += '<li id="' + i + '" style="outline :1px solid;" class="page-item ' + t + ' "><a class="page-link" onclick="pages(' + i + ');" href="#" id="' + i + '">' + i + '</a></li>';
-                }
-                htm += '</ul>';
-                $('#ColAppnedPage').prepend(htm);
-            }
+            console.log(data1)
+            debugger
+           
             if (data1.length != 0) {
                 var p = 0;
                 $('#tbLabBill_').html('');
                 var result = data1.data;
-                for (var i = 0; i <= result.length; i++) {
+                for (var i = 0; i < result.length; i++) {
                     var htm = "";
                     p++;
                     htm += '<tr>';
@@ -613,14 +732,19 @@ function SearchBillData() {
                     htm += '<td style="display:none;padding-left:15px;"><input type="text" id="TotalAmt_' + result[i].labBillId + '" value="' + result[i].totalAmount + '" /></td>';
                     htm += '<td>' + result[i].testNames + '</td>';
                     htm += '<td style="padding-left:15px;width:300px;">';
-                    if (!data1.isInve) {
+                    //if (!data1.isInve) {
+                    //    htm += '<span><a href="/DashboardReception/EditLabBill?LabBillId=' + result[i].labBillId + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+                    //} else {
+                    //    htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + result[i].billNumber + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
+                    //}
+                    if (IsIn =='false') {
                         htm += '<span><a href="/DashboardReception/EditLabBill?LabBillId=' + result[i].labBillId + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
                     } else {
                         htm += '<span><a href="/DashboardReception/DetailLabView?billnumber=' + result[i].billNumber + '"><img src="/Cura/img/edit.png" alt="print" width="20px;" /></a></span>';
                     }
-
+                    var isNHP = result[i].cardNo.startsWith("NHP") ? "true" : "false";
                     if (IsIn == "false") {
-                        htm += '<span class="print-icon" onclick="GetPrintBill(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
+                        htm += '<span class="print-icon" onclick="GetPrintBill(\'' + result[i].billNumber + '\',' + isNHP + ');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
 
                     } else {
                         htm += '<span class="print-icon" onclick="GetPrint(\'' + result[i].billNumber + '\');"><img src="/Cura/img/print.svg" alt="View Image" height="15px;" /></span>';
@@ -631,7 +755,8 @@ function SearchBillData() {
                         if (result[i].totalAmount != 0 && result[i].returnAmount == 0) {
                             htm += '<span style="padding-left:10px;">';
                             //htm += '<button class="btn btn btn-outline-primary" id="CreateBtn" onclick="PayReturn(@item.Tb_LabBills.LabBillId);" type="button">Pay Return</button>';
-                            htm += '<input type="button" value="Pay Return" onclick="PayReturn(' + result[i].labBillId + ');" id="CreateBtn" class="btn btn-new" />';
+
+                            //htm += '<input type="button" value="Pay Return" onclick="PayReturn(' + result[i].labBillId + ');" id="CreateBtn" class="btn btn-new" />';
                             htm += '</span>';
                         }
                     }
@@ -659,8 +784,8 @@ function SearchBillData() {
 function GetPrint(b) {
     window.open('/DashboardReception/PrintLabReport?BillNo=' + b + '&Id=0', '_blank');
 }
-function GetPrintBill(b) {
-    window.open('/DashboardReception/PrintBillReportPDF?BillNo=' + b);
+function GetPrintBill(b, isNHP) {
+    window.open('/DashboardReception/PrintBillReportPDF?BillNo=' + b + "&NonHospiatalPatient=" + isNHP);
 }
 function SearchLabBills() {
     var p = 0;
@@ -678,6 +803,7 @@ function SearchLabBills() {
         type: "POST",
         dataType: "json",
         success: function (result) {
+            console.log(result)
             if (result != null) {
 
                 $('#tbLabBill_').html('');
@@ -847,7 +973,7 @@ function DueAmountCalculation() {
 
     $('#txtTotalDue').val(parseFloat($('#txtGrandTotal').val()) - recAmt);
 }
-var r = 0;
+
 function DeleteechRecords(id) {
     var value = $('#Value_' + id).val();
     $('#Row_' + id).closest("tr").remove();
@@ -861,7 +987,11 @@ function DeleteechRecords(id) {
     var grndTotal = parseFloat($('#txtGrandTotal').val()) - parseFloat(value);
     $('#txtGrandTotal').val(grndTotal);
 }
+var r = 0;
 function addEchoBillItems() {
+
+    debugger;
+   // var r = 0;
     var id = $('#ddlEchoDataId').val();
     var quantity = parseInt($('#txtQuantity').val());
     if (parseInt($('#txtQuantity').val()) <= 0) {
@@ -869,6 +999,7 @@ function addEchoBillItems() {
         return;
     }
     var amount = ($('#testvalue').val() * quantity);
+    debugger
     //$.ajax({
     //    url: urlbillecho,
     //    data: { id: id },
@@ -877,7 +1008,11 @@ function addEchoBillItems() {
     //    async: false,
     //    success: function (result) {
     //        if (result != null) {
+    if (isNaN(r) || r === undefined) {
+        r = 0;
+    }
     r++;
+    console.log(r)
     var htm = "";
     htm += '<tr id=Row_' + r + '>';
     htm += '<td style="display:none"><input type="textbox" readonly  id="removeid" value="' + r + '"/></td >';
@@ -905,6 +1040,12 @@ function addEchoBillItems() {
 
     $('#txtReceivedAmount').val(0);
     $('#txtTotalDue').val(grndTotal);
+    $('#txtTotalDue').val($('#txtGrandTotal').val());
+    originalTotalDue = parseFloat($("#txtTotalDue").val());
+    calculateDiscountAndReceivedAmounts();
+    $("#ddlEchoDataId").val("").trigger("change");
+    $('#ddlEchoDataId').select2('focus');
+    $('#ddlEchoDataId').select2('open');
     //  }
 
     //    },

@@ -109,8 +109,12 @@
                                             foreach (var item in @sp)
                                             {
                                                 cnt1++;
-                                                var t = @item.Split("_")[1];
-                                    <tr>
+                                                var t = string.Empty;
+                                               if( @item.Contains("_"))
+                                                {
+                                                     t = @item.Split("_")[1];
+                                                }
+                                                <tr>
                                         <td style="padding:2px;text-align:center;"><label id="TestName">@ViewBag.Testid</label></td>
                                         <td style="padding:2px;text-align:center;"><label id="TestParameter">@ViewBag.InvestigationListItem</label></td>
                                         <td style="padding:2px;text-align:center;"><input type="text" style="text-align:center;" id="NormalVale_@cnt1" value="@t" /></td>

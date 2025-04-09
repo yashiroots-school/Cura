@@ -36,6 +36,8 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_ModulAllocation> Tb_ModulAllocation { get; set; }
         public DbSet<Tb_Permission> Tb_Permission { get; set; }
         public DbSet<Tb_Staff> Tb_Staff { get; set; }
+        public DbSet<Tb_StaffBillConcession> Tb_StaffBillConcession { get; set; }
+
         public DbSet<Tb_Institution> Tb_Institution { get; set; }
         public DbSet<Department> Department { get; set; }
         public DbSet<Tb_Insurance> Tb_Insurance { get; set; }
@@ -94,13 +96,17 @@ namespace Cura.HMS.Models.Context
         //public DbSet<Cura.HMS.Controllers.Staff> Staff { get; set; }
         public DbSet<Tb_BuildingRoomDetails> Tb_BuildingRoonDetails { get; set; }
         public DbSet<Tb_BuildingTypes> Tb_BuildingTypes { get; set; }
+        public DbSet<DichargeSummeryDataList> DichargeSummeryDataList { get; set; }
+        public DbSet<DichargeSummeryDataItemList> DichargeSummeryDataItemList { get; set; }
         public DbSet<Tb_RoomAndBedSetup> Tb_RoomAndBedSetup { get; set; }
         public DbSet<Tb_HospitalBed> Tb_HospitalBed { get; set; }
         public DbSet<Tb_AdmitPatient> Tb_AdmitPatient { get; set; }
+        public DbSet<Tb_SurgeryUpdate> Tb_SurgeryUpdate { get; set; }
         public DbSet<Tb_DischargeSummary> Tb_DischargeSummary { get; set; }
+        public DbSet<Tb_AdviceOnDischarge> Tb_AdviceOnDischarge { get; set; }
         public DbSet<Tb_LabInvestigation> Tb_LabInvestigation { get; set; }
         public DbSet<Tb_LabInvestigationDetails> Tb_LabInvestigationDetails { get; set; }
-        public DbSet<Tb_NonPMHPatient> Tb_NonPMHPatient { get; set; }
+        public DbSet<Tb_NonHospitalPatient> Tb_NonHospitalPatient { get; set; }
         public DbSet<Tb_StaffEducation> Tb_StaffEducation { get; set; }
         public DbSet<Tb_StaffWorkExperience> Tb_StaffWorkExperience { get; set; }
         public DbSet<Tb_Document> Tb_Document { get; set; }
@@ -122,7 +128,7 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_StockDetails> Tb_StockDetails { get; set; }
         public DbSet<Tb_TestCharges> Tb_TestCharges { get; set; }
 
-    public DbSet<Tb_StoreDetails> Tb_StoreDetails { get; set; }
+        public DbSet<Tb_StoreDetails> Tb_StoreDetails { get; set; }
         public DbSet<Tb_PharmacySaleDetails> Tb_PharmacySaleDetails { get; set; }
         public DbSet<Tb_PharmacySaleItemDetails> Tb_PharmacySaleItemDetails { get; set; }
         //public DbSet<Tb_AdvanceInfoDetails> Tb_AdvanceInfoDetails { get; set; }
@@ -136,7 +142,7 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_ProductType> Tb_ProductType { get; set; }
         public DbSet<Tb_SonographyBill_Items> Tb_SonographyBill_Items { get; set; }
         public DbSet<Tb_XrayBill_Items> Tb_XrayBill_Items { get; set; }
-        public DbSet<Tb_XrayBill> Tb_XrayBill { get; set; }        
+        public DbSet<Tb_XrayBill> Tb_XrayBill { get; set; }
         public DbSet<Tb_SonographyBill> Tb_SonographyBill { get; set; }
         public DbSet<Tb_AmbulanceData> Tb_AmbulanceData { get; set; }
         public DbSet<Tb_AmbulanceDataList> Tb_AmbulanceDataLists { get; set; }
@@ -148,7 +154,36 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_ProductBillDataList> Tb_ProductBillDataList { get; set; }
         public DbSet<CuraHMS.Data.Models.ViewModels.MortuaryBillItem> MortuaryBillItem { get; set; }
         public DbSet<WastageTransaction> WastageTransaction { get; set; }
-       
+
+
+
+
+        public DbSet<Tb_GastroBillData> Tb_GastroBillData { get; set; }
+        public DbSet<Tb_GastroBillDataList> Tb_GastroBillDataList { get; set; }
+        public DbSet<Tb_ENTBillData> Tb_ENTBillData { get; set; }
+        public DbSet<Tb_ENTBillDataList> Tb_ENTBillDataList { get; set; }
+        public DbSet<Tb_RespiBillData> Tb_RespiBillData { get; set; }
+        public DbSet<Tb_RespiBillDataList> Tb_RespiBillDataList { get; set; }
+
+        public DbSet<GastroBillItems> GastroBillItems { get; set; }
+        public DbSet<Tb_GastroBill> Tb_GastroBill { get; set; }
+        public DbSet<Tb_GastroBill_Items> Tb_GastroBill_Items { get; set; }
+
+
+        public DbSet<Tb_ENTBill> Tb_ENTBill { get; set; }
+        public DbSet<Tb_ENTBill_Items> Tb_ENTBill_Items { get; set; }
+        public DbSet<ENTBillItems> ENTBillItems { get; set; }
+
+
+        public DbSet<Tb_RespiBill> Tb_RespiBill { get; set; }
+        public DbSet<Tb_RespiBill_Items> Tb_RespiBill_Items { get; set; }
+        public DbSet<RespiBillItem> RespiBillItems { get; set; }
+
+        public DbSet<Tb_BillNumber> Tb_BillNumber { get; set; }
+
+        public DbSet<Tb_HospitalName> Tb_HospitalName { get; set; }
+        public DbSet<AspNetUser> AspNetUser { get; set; }
+        //public DbSet<AspNetUsers> AspNetUsers { get; set; }
     }
 
 

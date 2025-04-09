@@ -105,9 +105,20 @@ namespace Cura.HMS.Controllers
                 var summaryAll = new ConsultancySummary();
 
                 var result = (from a in _context.Tb_EchoBill
-                              join b in _context.Tb_PatientRegistration on a.PatientRegistrationId equals b.PatientRegistrationId
-                              join c in _context.Tb_DepartmentConfigure on a.DepartmentId equals c.IdNumber
-                              join d in _context.Users on a.UserId equals d.Id
+                              join b in _context.Tb_PatientRegistration
+                                   on a.cardNo equals b.CardNo into pr
+                              from b in pr.DefaultIfEmpty()
+                              join np in _context.Tb_NonHospitalPatient
+                                  on a.cardNo equals np.UHID into nhp
+                              from np in nhp.DefaultIfEmpty()
+                              join c in _context.Tb_DepartmentConfigure
+                                  on a.DepartmentId equals c.IdNumber into dept
+                              from c in dept.DefaultIfEmpty()
+                              join d in _context.Users
+                                  on a.UserId equals d.Id
+                              join u in _context.Users
+                                  on a.ReturnBy equals u.Id into returnStaff
+                              from u in returnStaff.DefaultIfEmpty()
                               select new ConsultancySummary()
                               {
                                   EchoBillNo = a.BillNo,

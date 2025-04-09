@@ -125,8 +125,6 @@
                             <th style="text-center">Gross</th>
                             <th style="text-center">Discount Amount</th>
                             <th style="text-center">IGST</th>
-                            <th style="text-center">CGST</th>
-                            <th style="text-center">SGST</th>
                             <th style="text-center">Advance Received</th>
                             <th style="text-center">Advance Adj</th>
                             <th style="text-center">Due Amount</th>
@@ -139,8 +137,8 @@
                             decimal? TotalAmount = 0;
                             decimal? DiscountAmount = 0;
                             decimal? GSTAmount = 0;
-                            decimal? CGST = 0;
-                            decimal? SGST = 0;
+                            //decimal? CGST = 0;
+                            //decimal? SGST = 0;
                             decimal? ReceivedAmount = 0;
                             decimal? Adjustamount = 0;
                             decimal? DueAmount = 0;
@@ -156,8 +154,6 @@
                                     <td style="padding:5px;">@item.TotalAmount</td>
                                     <td style="padding:5px;">@item.DiscountAmount</td>
                                     <td style="padding:5px;">@item.GSTAmount</td>
-                                    <td style="padding:5px;">@item.CGST</td>
-                                    <td style="padding:5px;">@item.SGST</td>
                                     <td style="padding:5px;">@item.ReceivedAmount</td>
                                     <td style="padding:5px;">@item.Adjustamount</td>
                                     <td style="padding:5px;">@item.DueAmount</td>
@@ -167,8 +163,8 @@
                                 TotalAmount = TotalAmount + item.TotalAmount;
                                 DiscountAmount = DiscountAmount + item.DiscountAmount;
                                 GSTAmount = GSTAmount + item.GSTAmount;
-                                CGST = CGST + item.CGST;
-                                SGST = SGST + item.SGST;
+                                //CGST = CGST + item.CGST;
+                                //SGST = SGST + item.SGST;
                                 ReceivedAmount = ReceivedAmount + item.ReceivedAmount;
                                 Adjustamount = Adjustamount + item.Adjustamount;
                                 DueAmount = DueAmount + item.DueAmount;
@@ -182,8 +178,6 @@
                             <th>@TotalAmount</th>
                             <th>@DiscountAmount</th>
                             <th>@GSTAmount</th>
-                            <th>@CGST</th>
-                            <th>@SGST</th>
                             <th>@ReceivedAmount</th>
                             <th>@Adjustamount</th>
                             <th>@DueAmount</th>

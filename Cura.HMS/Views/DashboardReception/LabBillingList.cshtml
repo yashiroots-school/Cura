@@ -29,7 +29,7 @@
                 <input type="text" style="display:none;" id="PagesCount" value="@ViewBag.PagesCount" />
                 <input type="text" style="display:none;" id="RowsAddition" value="@ViewBag.RowsAddition" />
                 Shows
-                <select id="RowPerPage" style="width:45px;" onchange="RefreshTable();">
+                <select id="RowPerPage" style="width:70px;" onchange="RefreshTable();">
                     @{
                         var j = Convert.ToInt16(ViewBag.PageStartFrom);
                         var r = j;
@@ -388,4 +388,10 @@
             document.getElementById("CreateBtn").focus();
         }
     </script>
+  @*   <script>
+        $(document).ready(function () {
+           // GetReport();
+            var oTable = $("#labbillingdt").DataTable();
+        });
+    </script> *@
 }

@@ -12,7 +12,7 @@
             <h3>Discharge Summary</h3>
         </div>
         <div class="col-sm-6">
-            <p class="back-btn"><a href="index.html"><img src="~/cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
+            <p class="back-btn"><a href="/Dischargesummary/DischargeSummeryList"><img src="~/cura/img/back-btn.svg" alt="back-btn" width="25px;"></a></p>
         </div>
     </div>
 </div>
@@ -44,18 +44,21 @@
             <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
-                        <label>Patient Id</label>
-                        <div class="registrartinnotext">
-                            <input type="text" id="PatientId" onkeypress="return isNumber(event)"  class="institutiontextbox form-control">
-                            <i class="fas fa-search pointer">
-                            </i>
-                        </div>
+                        <label>CardNo</label>
+                       @*  <div class="registrartinnotext"> *@
+                          @*   <input type="text" id="PatientId" onkeypress="return isNumber(event)" class="institutiontextbox form-control"> *@
+                         <input type="text" id="PatientId" class="form-control" style="display:none;">
+                        <input type="text" id="DischargeId" class="form-control" style="display:none;">
+                        <input type="text" id="CardNo" class="form-control">
+                        <input type="button" style="display:none;" id="btnDummy" />
+                        <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
+                       @*  </div> *@
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        <label>Visit No</label>
-                        <input type="text" id="VisitNo" class="form-control">
+                        <label>IP ID/No</label>
+                        <input type="text" id="VisitNo" class="form-control" readonly="readonly">
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -69,10 +72,10 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <label>Patient Name</label>
-                        <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
-									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
+                       @*  <a href="/HospitalVisit/PatientDetails" onclick="window.open(this.href, 'mywin',
+									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;"> *@
                             <input type="text" id="txtPatientName" class="form-control">
-                        </a>
+                       @*  </a> *@
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -89,13 +92,12 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-12">
                     <div class="form-group">
                         <label>Clinical Type</label>
                         <div class="registrartinnotext">
-                            <input type="text" id="ClinicalType" class="institutiontextbox form-control">
-                            <i class="fas fa-search pointer">
-                            </i>
+                            @* <input type="text" id="ClinicalType" class="institutiontextbox form-control"> *@
+                            <textarea id="ClinicalType" class="form-control"></textarea>
                         </div>
                     </div>
                 </div>
@@ -103,18 +105,145 @@
         </div>
         <div class="discharge-border">
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-12">
                     <h4 class="sub-header">Discharge Summary Details</h4>
+                    <div class="row">
+                        <div class="col-md-12">
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Discharge Date</label>
+                                        <input type="date" id="DischargeDate1" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Discharge Time</label>
+                                        <input type="time" id="DischargeTime1" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-12">
                     <h4 class="sub-header">Diagnosis History</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Physical Findings</label>
+                                <div class="registrartinnotext">
+                                   @*  <input type="text" id="PhysicalFinding" class="form-control"> *@
+                                    <textarea id="PhysicalFinding" class="form-control"></textarea>
+                                    @* <i class="fas fa-search pointer">
+                                    </i> *@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Treatment</label>
+                                <div class="registrartinnotext">
+                                    <textarea id="Treatement" class="form-control"></textarea>
+                                    @* <input type="text" id="Treatement" class="institutiontextbox form-control"> *@
+                                   
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Discussion</label>
+                                <div class="registrartinnotext">
+                                   @*  <input type="text" id="Discussion" class="institutiontextbox form-control"> *@
+                                    <textarea id="Discussion" class="form-control"></textarea>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Diet</label>
+                               @*  <input type="text" id="Diet" class="form-control"> *@
+                                <textarea id="Diet" class="form-control"></textarea>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-12">
                     <h4 class="sub-header">Get Discharge Template</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Prepared By</label>
+                                <div class="registrartinnotext">
+                                    <input type="text" id="PreparedBy" class="institutiontextbox form-control">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Follow Up</label>
+                                <div class="registrartinnotext">
+                                    <input type="text" id="FollowUp" class="institutiontextbox form-control">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Verified By</label>
+                                <div class="registrartinnotext">
+                                    <input type="text" id="VerifiedBy" class="institutiontextbox form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Case History</label>
+                                <div class="registrartinnotext">
+                                   @*  <input type="text" id="CaseHistory" class="institutiontextbox form-control"> *@
+                                    <textarea id="CaseHistory" class="form-control"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Restriction</label>
+                                <div class="registrartinnotext">
+                                   @*  <input type="text" id="Restriction" class="institutiontextbox form-control"> *@
+                                    <textarea id="Restriction" class="form-control"></textarea>
+                                  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Diagnosis</label>
+                                <div class="registrartinnotext">
+                                   @*  <input type="text" id="Diagnosis" class="institutiontextbox form-control"> *@
+                                    <textarea id="Diagnosis" class="form-control"></textarea>
+                                   
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-4">
+               @*  <div class="col-md-4">
                     <label>Discharge Date</label>
                     <div class="row">
                         <div class="col-md-6">
@@ -128,8 +257,8 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-4">
+                </div> *@
+               @*  <div class="col-md-4">
                     <div class="form-group">
                         <label>Physical Findings</label>
                         <div class="registrartinnotext">
@@ -138,8 +267,8 @@
                             </i>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-4">
+                </div> *@
+               @*  <div class="col-md-4">
                     <div class="form-group">
                         <label>Prepared By</label>
                         <div class="registrartinnotext">
@@ -148,10 +277,10 @@
                             </i>
                         </div>
                     </div>
-                </div>
+                </div> *@
             </div>
             <div class="row">
-                <div class="col-md-4">
+               @*  <div class="col-md-4">
                     <label>Discharge Date</label>
                     <div class="row">
                         <div class="col-md-6">
@@ -175,8 +304,8 @@
                             </i>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-4">
+                </div> *@
+                @* <div class="col-md-4">
                     <div class="form-group">
                         <label>Follow Up</label>
                         <div class="registrartinnotext">
@@ -185,10 +314,10 @@
                             </i>
                         </div>
                     </div>
-                </div>
+                </div> *@
             </div>
             <div class="row">
-                <div class="col-md-4">
+             @*    <div class="col-md-4">
 
                 </div>
                 <div class="col-md-4">
@@ -200,8 +329,8 @@
                             </i>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-4">
+                </div> *@
+                @* <div class="col-md-4">
                     <div class="form-group">
                         <label>Case History</label>
                         <div class="registrartinnotext">
@@ -210,11 +339,11 @@
                             </i>
                         </div>
                     </div>
-                </div>
+                </div> *@
             </div>
-            <div class="row">
+            @* <div class="row">
                 <div class="col-md-4">
-                    <div class="form-group">
+                    <div class="form-group">Timing1
                         <label>Diet</label>
                         <input type="text" id="Diet" class="form-control">
                     </div>
@@ -251,8 +380,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="row">
+            </div> *@
+            <div class="row" style="display:none;"> 
                 <div class="col-md-12">
                     <div class="form-group">
                         <input type="text" style="height: 65px !important;" class="form-control">
@@ -267,7 +396,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            @* <div class="row">
                 <div class="col-md-6">
                 </div>
                 <div class="col-md-6">
@@ -276,7 +405,7 @@
                         <img src="~/Cura/img/less.png" id="RemoveDischarge" title="Remove" width="30px;" style="margin-left: 20px;" alt="add image">
                     </div>
                 </div>
-            </div>
+            </div> *@
             <div id="DischargeMedicine">
                 <div class="row">
                     <div class="col-md-4">
@@ -289,8 +418,16 @@
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
+                            @* <label>Timing</label>
+                            <input type="text" id="Timing1" class="form-control"> *@
                             <label>Timing</label>
-                            <input type="text" id="Timing1" class="form-control">
+                            <select class="form-control" id="Timing1">
+                                <option disabled selected value="">Select Timing</option>
+                                @foreach (var item in ViewBag.Timing as IEnumerable<CuraHMS.Data.Models.Tables.DichargeSummeryDataItemList>)
+                                {
+                                    <option value="@item.DataListItemName">@item.DataListItemName</option>
+                                }
+                            </select>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -315,6 +452,12 @@
                             <input type="text" id="Route1" class="form-control">
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+
+                            <button class="btn btn-new" id="AddBtn1"  type="button" >Save</button>
+                        </div>
+                    </div>
 
                 </div>
             </div>
@@ -322,7 +465,7 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered">
+                    <table class="table table-bordered" id="MedicineTable">
                         <thead style="background-color: #3c6b9a; color: white;">
                             <tr>
                                 <th>S.No</th>
@@ -376,16 +519,250 @@
                     </div>
                 </div>
             </div>
-            <input type="text" style="display:none" id="CardNo" />
+           @*  <input type="text" style="display:none" id="CardNo" /> *@
         </div>
         <button class="btn btn-new" id="SaveBtn" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>
     </div>
 </div>
+
+
+
+
 @section Scripts{
     <script type="text/javascript">
         var countDischarge = 1;
     </script>
     <script src="@Url.Content("~/Script/Master/DischargeSummary.js")"></script>
+    <script>
+        function ClearInputFields() {
+            $("#Medicine1, #Dose1,  #Route1, #NoOfDays1").val("");
+            //$("#Timing1").trigger("change");
+            $("#Timing1").val("").trigger("change");
+        }
+       
+        // Function to renumber table rows after delete
+        function RenumberTable() {
+            $("#MedicineTable tbody tr").each(function (index) {
+                $(this).find("td:eq(0)").text(index + 1);
+            });
+        }
+        function AddMedicineToTable() {
+            var medicineName = $("#Medicine1").val().trim();
+            var dose = $("#Dose1").val().trim();
+            var timing = $("#Timing1").select2('data')[0]?.text.trim() || "";// $("#Timing1").val().trim();
+            var route = $("#Route1").val().trim();
+            var noOfDays = $("#NoOfDays1").val().trim();
 
+            // Validate input fields
+            if (medicineName === "" || dose === "" || timing === ""  || noOfDays === "") {
+                alert("Please fill all fields before saving.");
+                return;
+            }
+
+            var table = $("#MedicineTable tbody");
+            var rowCount = table.children("tr").length + 1; // Calculate S.No
+
+            // Create table row
+            var newRow = `<tr>
+                        <td>${rowCount}</td>
+                        <td>${medicineName}</td>
+                        <td>${dose}</td>
+                        <td>${timing}</td>
+                        <td>${route}</td>
+                        <td>${noOfDays}</td>
+                         <td><span class="edit-icon"><a href="#" class="editRow">
+                         <i class="fa fa-pencil"></i></a>
+                        </span>
+                    </td>
+                    <td>
+                        <span class="delete-icon"><a href="#" class="deleteRow">
+                        <i class="fa fa-trash text-danger"></i></a></span>
+                    </td>
+                    </tr>`;
+
+            table.append(newRow); // Append new row to table
+
+            ClearInputFields();
+            // $("#Medicine1, #Dose1, #Timing1, #Route1, #NoOfDays1").val("");
+        }
+        $(document).ready(function () {
+            var editingRow = null; // Variable to track the row being edited
+
+            // Add button click - Add new row or update existing row
+            $("#AddBtn1").click(function () {
+                if (editingRow) {
+                    UpdateMedicineRow(editingRow);
+                } else {
+                    AddMedicineToTable();
+                }
+                $("#Medicine1").focus();
+            });
+
+      
+
+        // Delete row from the table when delete icon is clicked
+        $(document).on("click", ".deleteRow", function () {
+            $(this).closest("tr").remove();
+        });
+            $(document).on("click", ".editRow", function () {
+                editingRow = $(this).closest("tr"); // Store the row being edited
+
+                $("#Medicine1").val(editingRow.find("td:eq(1)").text());
+                $("#Dose1").val(editingRow.find("td:eq(2)").text());
+                var timingValue = editingRow.find("td:eq(3)").text().trim();
+                $("#Timing1").val(timingValue).trigger("change");
+                //$("#Timing1").val(editingRow.find("td:eq(3)").text());
+                $("#Route1").val(editingRow.find("td:eq(4)").text());
+                $("#NoOfDays1").val(editingRow.find("td:eq(5)").text());
+
+                $("#AddBtn1").text("Update"); // Change button text to "Update"
+            });
+            function UpdateMedicineRow(row) {
+                row.find("td:eq(1)").text($("#Medicine1").val());
+                row.find("td:eq(2)").text($("#Dose1").val());
+                row.find("td:eq(3)").text($("#Timing1").val());
+                row.find("td:eq(4)").text($("#Route1").val());
+                row.find("td:eq(5)").text($("#NoOfDays1").val());
+
+                editingRow = null; // Reset editing row
+                $("#AddBtn1").text("Save"); // Change button text back to "Save"
+                ClearInputFields(); // Clear input fields
+            }
+            $(document).on("click", ".deleteRow", function () {
+                $(this).closest("tr").remove();
+                RenumberTable(); // Update serial numbers
+                ClearInputFields();
+            });
+            
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            var dischargeDate = $("#DischargeDate1").val().trim();
+            if (dischargeDate === "") {
+                var today = new Date();
+                var formattedDate = today.getFullYear() + "-" +
+                    (today.getMonth() + 1).toString().padStart(2, '0') + "-" +
+                    today.getDate().toString().padStart(2, '0');
+                $("#DischargeDate1").val(formattedDate);
+            }
+
+            $("#CardNo").on('keydown', function (e) {
+                if (e.key == "Enter") {
+                    $.ajax({
+                        url: "/HospitalVisit/GetPatientDetailsForDischarge",
+                        type: "POST",
+                        dataType: "json",
+                        data: { cardno: $(this).val() },
+                        success: function (data) {
+                            console.log(data)
+                            if (data.length > 0) {
+
+                                if (data[0].address != null) {
+                                    $('#Address').val(data[0].address);
+                                }
+                                if (data[0].careOf != null) {
+                                    $('#AttenderName').val(data[0].careOf);
+                                }
+
+                                if (data[0].patientRegistrationId != null) {
+                                    $('#PatientId').val(data[0].patientRegistrationId);
+                                }
+                                if (data[0].name != null) {
+                                    $('#txtPatientName').val(data[0].name);
+                                }
+                                if (data[0].age != null) {
+                                    var agesex = data[0].age + '/' + data[0].sex;
+                                    $('#AgeAndSex').val(agesex);
+                                }
+                                if (data[0].idbiNumber != null) {
+                                    $('#VisitNo').val(data[0].idbiNumber);
+                                }
+                            }
+                            else
+                            { 
+                            alert("No Records Found for Admit patient !")
+                            }
+                        }    
+
+                        
+                    })
+
+                    return false;
+                }
+            });
+           
+        });
+        function loadDischargeSummary(summaryId) {
+            $.ajax({
+                url: "/DischargeSummary/GetDischargeSummary",
+                type: "GET",
+                data: { id: summaryId },
+                dataType: "json", // Ensuring correct parsing
+                success: function (response) {
+                    console.log("AJAX Success Response:", response); // Debugging
+
+                    if (response.success) {
+                        countDischarge = 0;
+                        $("#MedicineTable tbody").empty(); // Clear existing rows
+
+                        // Populate patient and discharge details  DischargeId
+                        $("#DischargeId").val(response.dischargeDetail.dischargeId);
+                        $("#PatientId").val(response.dischargeDetail.patientId);
+                        $("#CardNo").val(response.dischargeDetail.cardNo).prop("readonly", true);
+                        $("#VisitNo").val(response.dischargeDetail.visitNo);
+                        $("#AgeAndSex").val(response.dischargeDetail.ageAndSex);
+                        $("#txtPatientName").val(response.dischargeDetail.patientName);
+                        $("#AttenderName").val(response.dischargeDetail.attenderName);
+                        $("#Address").val(response.dischargeDetail.address);
+                        $("#ClinicalType").val(response.dischargeDetail.clinicalType);
+                        //$("#DischargeDate1").val(response.dischargeDetail.dischargeDate);
+                        $("#DischargeDate1").val(response.dischargeDetail.dischargeDate.split("T")[0]);
+
+                        $("#DischargeTime1").val(response.dischargeDetail.dischargeTime);
+                        $("#PhysicalFinding").val(response.dischargeDetail.physicalFindings);
+                        $("#PreparedBy").val(response.dischargeDetail.preparedBy);
+                        $("#Treatement").val(response.dischargeDetail.treatement);
+                        $("#FollowUp").val(response.dischargeDetail.followedUp);
+                        $("#Discussion").val(response.dischargeDetail.discussion);
+                        $("#CaseHistory").val(response.dischargeDetail.caseHistory);
+                        $("#Diet").val(response.dischargeDetail.died);
+                        $("#Diagnosis").val(response.dischargeDetail.diagnosis);
+                        $("#VerifiedBy").val(response.dischargeDetail.verifiedBy);
+                        $("#Restriction").val(response.dischargeDetail.restriction);
+                        $("#otherMedicine").val(response.dischargeDetail.otherMedicine);
+
+                        // Load Discharge Medicine Details
+                        $.each(response.adviceOnDischarges, function (index, item) {
+                            addDischargeRow(item.medicineName, item.timing, item.noOfDays, item.does, item.route);
+                        });
+                    } else {
+                        alert("Failed to load discharge summary: " + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("AJAX Error:", status, error);
+                    console.error("Response Text:", xhr.responseText);
+                    alert("Error loading discharge summary.");
+                }
+            });
+        }
+
+       // loadDischargeSummary(summaryId);
+        function getParameterByName(name, url) {
+            if (!url) url = window.location.href;
+            name = name.replace(/[\[\]]/g, "\\$&");
+            var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+                results = regex.exec(url);
+            if (!results) return null;
+            if (!results[2]) return '';
+            return decodeURIComponent(results[2].replace(/\+/g, " "));
+        }
+        var id = getParameterByName('id');
+        if (id) {
+            // Call the EditBill function with the 'id' parameter value
+            loadDischargeSummary(id);
+        }
+    </script>
 }
 

@@ -10,10 +10,12 @@ CommonBill.GetBillDetails = function () {
     var patientRegistrationId = $("#patientRegistrationId").val();
     var visitId = $("#ddlVisitNumber").find(':selected').val();
     var ddlBillType = $("#ddlBillType").find(':selected').val();
-
+    var ddlBillType = $("#ddlBillType").find(':selected').val();
+    var cardNo = $("#cardNo").val();
+    console.log(cardNo)
     $.ajax({
         url: "/CommonBilling/GetCommonBillingItems",
-        data: { Id: patientRegistrationId, visitId: visitId, billType: ddlBillType },
+        data: { Id: patientRegistrationId, visitId: visitId, billType: ddlBillType, cardNo: cardNo },
         type: "POST",
         success: function (result) {
             $('#commonBillDetailsList').html(result);
@@ -51,6 +53,36 @@ CommonBill.attacheEvents = function () {
         }
         CommonBill.ResetBillAdvance();
         CommonBill.CheckAdavanceAddOrRemove();
+    });
+
+    $("#printAll").click(function () {
+        debugger;
+        var billNo = [];
+        var cardNo = $("#cardNo").val();
+        $('#tblPOEdit .itemSelect').each(function () {
+            if ($(this).prop('checked')) {
+                var id = $(this).attr('item-billNo');
+                 //$(this).attr('item-cardNo');
+                billNo.push(id);
+            }
+        });
+        if (billNo.length > 0)
+            $("#printAll").attr("href", "/CommonBilling/PrintCommonBillReportAll?PatientId=" + $("#patientRegistrationId").val() + "&billIds=" + billNo + "&cardNo=" + encodeURIComponent(cardNo))
+        else
+         //$("#printAll").attr("href", "/CommonBilling/PrintCommonBillReport?PatientId=" + $("#patientRegistrationId").val())
+      
+        $("#printAll").attr("href", '/CommonBilling/PrintCommonBillReport?PatientId=' + $("#patientRegistrationId").val() + '&CardNo=' + encodeURIComponent(cardNo));
+
+        //$.ajax({
+        //    url: '/CommonBilling/PrintCommonBillReportAll?PatientId='+ $("#patientRegistrationId").val(),
+        //    data: {
+        //        patientRegistrationId: $("#patientRegistrationId").val(),
+        //        billIds: billNo
+        //    },
+        //    type: "post",
+        //    datatype: "json",
+
+        //});
     });
 
 
@@ -240,6 +272,8 @@ CommonBill.SetReceivedonBill = function (id) {
         }
     }
     CommonBill.receivedBalance = receiveTotal;
+    debugger
+    $("#TransactionAmount").val(recevied);
     calculateTotalDue();
 }
 CommonBill.SetDiscountOnBill = function (id) {
@@ -276,6 +310,7 @@ function calculateTotalDue() {
     });
     $("#totalDue").val(totalDueForAll.toFixed(2)); // Update the total due in the UI
 }
+
 
 CommonBill.ReceivedAmountTotal = function () {
     var recieved = $("#totalRecieved").val() != null && $("#totalRecieved").val() != undefined && $("#totalRecieved").val() != '' ? parseFloat($("#totalRecieved").val()) : 0.00;
@@ -374,7 +409,12 @@ CommonBill.SaveBill = function () {
             advanceAmount: $("#txtAdvance").val(),
             patientRegistrationId: $("#patientRegistrationId").val(),
             visitId: $("#ddlVisitNumber").find(':selected').val(),
-            paymentMode: $("#ddlPaymentMode").find(':selected').val()
+            paymentMode: $("#ddlPaymentMode").find(':selected').val(),
+            TransactionNo: $("#TransactionNo").val(),
+            TransactionDate: $("#TransactionDate").val(),
+            BankName: $("#BankName").val(),
+            TransactionAmount: $("#TransactionAmount").val(),
+            PayeeName: $("#PayeeName").val()
         }
 
         $.ajax({
@@ -396,10 +436,44 @@ CommonBill.SaveBill = function () {
 
     }
 }
+function setTodayTransactionDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+    const day = String(today.getDate()).padStart(2, '0');
+    const formattedDate = `${year}-${month}-${day}`;
+    $("#TransactionDate").val(formattedDate);
+}
+function toggleTransactionDiv() {
+    debugger
+    var selectedText1 = $("#ddlPaymentMode").select2('data');
+   var  selectedText = selectedText1[0].text;
+    if (selectedText == "Cash" ||selectedText== "") {
+        $("#TransactionDiv").hide();
+        $("#TransactionDiv input").removeAttr("required");
+        $("#TransactionAmount").val(0);
+        $("#TransactionDate").val();
+    } else {
+        $("#TransactionDiv").show();
+        $("#TransactionDiv input").attr("required", "required");
+        var Recieved = $("#totalRecieved").val();
+        $("#TransactionAmount").val(Recieved);
+        setTodayTransactionDate()
+        //$("#TransactionDate").val();
+    }
+}
+$("#ddlPaymentMode").on('change', function () {
+    toggleTransactionDiv();
+});
 $(document).ready(function () {
     function PrintBill(billNo) {
         alert(billNo);
     }
+    $("#ddlPaymentMode").on('change', function () {
+        toggleTransactionDiv();
+    });
+        //toggleTransactionDiv();
+    
 });
 getPemissions();
 

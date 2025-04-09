@@ -1694,12 +1694,12 @@ input[type=checkbox].css-checkbox {
 }
 
 .token-print-outer-div {
-    padding-top: 150px;
+   padding-top: 175px;
 }
 
-.token-print-body {
+/*.token-print-body {
     border-left: double;
-}
+}*/
 
 .labprint-signature {
     position: relative;
@@ -1715,7 +1715,7 @@ input[type=checkbox].css-checkbox {
     height: 34cm;
    
     /* change the margins as you want them to be. */
-}*/
+/*}*/
 #page-top #admitPatient.print-page {
     height: auto !important;
     /* change the margins as you want them to be. */

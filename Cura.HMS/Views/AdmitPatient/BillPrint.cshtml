@@ -154,6 +154,15 @@
                 <!-- Summary rows will be added dynamically -->
             </tbody>
         </table>
+        <table>
+            <tbody>
+                <tr>
+                    <td style="width:200px;text-align:left;"><b>Prepared By :<span id="Craetedby"></span></b></td>
+                    <td style="width:200px;text-align:right;" colspan="3"><b>Settled By :<span id="SettledBy"></span></b></td>
+                </tr>
+                <!-- Summary rows will be added dynamically -->
+            </tbody>
+        </table>
     </div>
 </body>
 <script>
@@ -185,6 +194,7 @@
                     var t = generateOtherChargesTable(OtherCharger);
                     $("#otherServices").empty();
                     $("#otherServices").append(t);
+                    document.getElementById('otrh1').style.display = 'block';
                 } else {
                     document.getElementById('otrh1').style.display = 'none';
                 }
@@ -208,6 +218,7 @@
     if (id)
         getPatientBillingSummaryPrint(id);
     function populateMainInfoTable(data) {
+        console.log(data)
         // Extracting data from the object
         var patientName = data.PatientName || '';
         var cardNo = data.CardNo || '';
@@ -224,14 +235,21 @@
         var amountDue = data.AmountDue || 0;
         var refundDue = data.RefundDue || 0;
         var type = '';
+        var created = data.CreatedBy || "";
+        var Settledby = data.SettledBy || "";
+        console.log(data.CreatedBy);
         var ward = JSON.parse(data.BedCharges);
+        console.log(data.BedCharges);
+        console.log("ward:" + ward);
         var firstRoomNumber = ward.find(function (item) {
             return item.dischargedOn !== "";
         });
+        console.log("firstRoomNumber:" + firstRoomNumber);
         var warddetails = firstRoomNumber != undefined ? firstRoomNumber.room || '' : '';
+        console.log("warddetails:" + warddetails);
         // Selecting table body
         var tableBody = document.querySelector('#maininfo tbody');
-
+      
         // Clearing existing rows
         tableBody.innerHTML = '';
 
@@ -268,6 +286,8 @@
             <td>${type}</td>
         </tr>
     `;
+        $("#Craetedby").text(data.CreatedBy);
+        $("#SettledBy").text(data.SettledBy);
     }
     function populateTable(tableName, data) {
         if (data.length <= 0) {
@@ -460,6 +480,7 @@
 
 
     function populateSummaryTable(summaryData) {
+        console.log(summaryData)
         var tableBody = document.querySelector('#summaryTable tbody');
 
         // Clear existing rows
@@ -495,6 +516,7 @@
                 <td>Total Due Amount</td>
                 <td>${summaryData.totalDue}</td>
             </tr>
+
         `;
     }
 

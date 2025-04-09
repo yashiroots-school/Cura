@@ -19,8 +19,20 @@
             <div class="sub-menu">
                 <ul class="nav nav-tabs">
                     <li class="active"><a href="/AdmitPatient/create">Admit Patient</a></li>
-                    <li><a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a></li>
-                    <li><a href="/Dischargesummary/create">Discharge Summary</a></li>
+                    <li>
+                       @*  <a href="/AdmitPatient/SurgeryUpdates">Surgery Updates</a> *@
+
+                        <a href="@Url.Action("SurgeryUpdates", "AdmitPatient", new { PatientRegId = @Model.PatientRegistrationId, CardNo = @Model.Tb_PatientRegistration.CardNo, IPNO = @Model.Id })">
+                            Surgery Updates
+                        </a>
+                        </li>
+                    <li>
+                        <a href="@Url.Action("create", "Dischargesummary", new { PatientRegId = @Model.PatientRegistrationId, CardNo = @Model.Tb_PatientRegistration.CardNo, IPNO = @Model.Id })">
+                            Discharge Summary
+                        </a>
+                        @* <a href="/Dischargesummary/create">Discharge Summary</a> *@
+                    
+                    </li>
                     @*<li><a href="birth-certificate.html">Birth Certificate</a></li>
                         <li><a href="death-certificate.html">Death Certificate</a></li>*@
                 </ul>
@@ -201,7 +213,7 @@
                     <p>
                         <a href="/HospitalBed/HospitalBed" onclick="window.open(this.href, 'mywin',
 									'left=20,top=20,width=1100,height=350,toolbar=1,resizable=0'); return false;">
-                            <input type="text" id="selectBed" class="form-control">
+                            <input type="text" id="selectBed" class="form-control" value="@Model.SelectBed">
                         </a>
                 </div>
             </div>

@@ -123,6 +123,7 @@ $(document).ready(function () {
             });
         }
     });
+    
 })
 
 function SaleRetrnOnclick() {
@@ -793,17 +794,24 @@ function calculatePayableAmount() {
     var totalAmount = 0;
     var grandTotal = 0;
     var discountAmt = parseFloat($('#txtDiscountAmount').val()) ?? 0;
-    $.each(pharmacySale.medicineTable, function (i, value) {
-        gstAmt += value.gstAmt;
-        totalAmount += value.totalAmt;
-        grandTotal += value.totalAmtWithGst;
+    if (parseFloat($('#txtDiscountAmount').val()) > parseFloat($('#txtGrandTotal').val())) {
+        alert('Discount can not be greater than Total Amount !');
+        $('#txtDiscountAmount').val(0);
+        discountAmt = 0;
+    }
+    else {
+        $.each(pharmacySale.medicineTable, function (i, value) {
+            gstAmt += value.gstAmt;
+            totalAmount += value.totalAmt;
+            grandTotal += value.totalAmtWithGst;
 
-    });
-    $('#txtGSTAmount').val(gstAmt.toFixed(2));
-    $('#txtTotalCharge').val(totalAmount.toFixed(2));
-    grandTotal = grandTotal - discountAmt;
-    $('#txtGrandTotal').val(grandTotal.toFixed(2));
-    $('#txtTotalDue').val(grandTotal.toFixed(2));
+        });
+        $('#txtGSTAmount').val(gstAmt.toFixed(2));
+        $('#txtTotalCharge').val(totalAmount.toFixed(2));
+        grandTotal = grandTotal - discountAmt;
+        $('#txtGrandTotal').val(grandTotal.toFixed(2));
+        $('#txtTotalDue').val(grandTotal.toFixed(2));
+    }
     return grandTotal;
 }
 
@@ -856,19 +864,29 @@ function AddAdvancePayment() {
 
 }
 function DueAmountCalculation() {
-    var advAmt = ($("#txtAdvanceAmount").val() != null && $("#txtAdvanceAmount").val() != "") ? $("#txtAdvanceAmount").val() : 0;
-    pharmacySale.advanceAmount = parseFloat(advAmt).toFixed(2);
-    pharmacySale.receivedAmount = ($('#txtReceivedAmount').val() != null && $('#txtReceivedAmount').val() != "") ? $('#txtReceivedAmount').val() : 0;
-    pharmacySale.receivedAmount = parseFloat(pharmacySale.receivedAmount).toFixed(2);
-    var grandTotal = ($("#txtGrandTotal").val() != null && $("#txtGrandTotal").val() != "") ? $("#txtGrandTotal").val() : 0;
-    //if (pharmacySale.advanceAmount > pharmacySale.receivedAmount) {
-    //    alert("Advance amount available!");
-    //    $('#txtReceivedAmount').val('0');
-    //    return;
-    //}
-    var dueAmount = grandTotal - parseFloat(pharmacySale.receivedAmount)
-    $('#txtTotalDue').val(dueAmount.toFixed(2));
-    pharmacySale.dueAmount = dueAmount;
+    if (parseFloat($('#txtReceivedAmount').val()) > parseFloat($('#txtTotalDue').val())) {
+        debugger
+        alert("Received Amount cannot be greater than Due Amount!");
+         $('#txtReceivedAmount').val(0);
+        
+    }
+    else
+    {
+        var advAmt = ($("#txtAdvanceAmount").val() != null && $("#txtAdvanceAmount").val() != "") ? $("#txtAdvanceAmount").val() : 0;
+        pharmacySale.advanceAmount = parseFloat(advAmt).toFixed(2);
+        pharmacySale.receivedAmount = ($('#txtReceivedAmount').val() != null && $('#txtReceivedAmount').val() != "") ? $('#txtReceivedAmount').val() : 0;
+        pharmacySale.receivedAmount = parseFloat(pharmacySale.receivedAmount).toFixed(2);
+        var grandTotal = ($("#txtGrandTotal").val() != null && $("#txtGrandTotal").val() != "") ? $("#txtGrandTotal").val() : 0;
+        //if (pharmacySale.advanceAmount > pharmacySale.receivedAmount) {
+        //    alert("Advance amount available!");
+        //    $('#txtReceivedAmount').val('0');
+        //    return;
+        //}
+        var dueAmount = grandTotal - parseFloat(pharmacySale.receivedAmount)
+        $('#txtTotalDue').val(dueAmount.toFixed(2));
+        pharmacySale.dueAmount = dueAmount;
+    }
+   
 }
 
 function DeleteDataListItem(element) {
@@ -926,8 +944,6 @@ function SearchPharmacySalDetails(Ison) {
     var totalAmount = 0;
     var discountAmount = 0;
     var gstAmount = 0;
-    var sgst = 0;
-    var cgst = 0;
     var advancedReveived = 0;
     var AdjAddvance = 0;
     var dueAmount = 0;
@@ -942,8 +958,6 @@ function SearchPharmacySalDetails(Ison) {
         gstAmount = gstAmount + ReportData[i].gstAmount;
         dueAmount = dueAmount + ReportData[i].dueAmount;
         grandTotal = grandTotal + ReportData[i].totalAmount;
-        sgst = sgst + ReportData[i].sgst;
-        cgst = cgst + ReportData[i].cgst;
         advancedReveived = advancedReveived + ReportData[i].receivedAmount;
         AdjAddvance = AdjAddvance + ReportData[i].adjustamount;
         cnt++;
@@ -954,8 +968,6 @@ function SearchPharmacySalDetails(Ison) {
         htm += '<td>' + ReportData[i].totalAmount + '</td>';
         htm += '<td>' + ReportData[i].discountAmount + '</td>';
         htm += '<td>' + ReportData[i].gstAmount + '</td>';
-        htm += '<td>' + ReportData[i].cgst + '</td>';
-        htm += '<td>' + ReportData[i].sgst + '</td>';
         htm += '<td>' + ReportData[i].receivedAmount + '</td>';
         htm += '<td>' + ReportData[i].adjustamount + '</td>';
         htm += '<td>' + ReportData[i].dueAmount + '</td>';
@@ -970,8 +982,6 @@ function SearchPharmacySalDetails(Ison) {
     htm += '<td>' + totalAmount + '</td>';
     htm += '<td>' + discountAmount + '</td>';
     htm += '<td>' + gstAmount + '</td>';
-    htm += '<td>' + cgst + '</td>';
-    htm += '<td>' + sgst + '</td>';
     htm += '<td>' + advancedReveived + '</td>';
     htm += '<td>' + AdjAddvance + '</td>';
     htm += '<td>' + dueAmount + '</td>';
@@ -982,19 +992,26 @@ function SearchPharmacySalDetails(Ison) {
 
 $('body').off('click', '#btnSaveBilling');
 $('body').on('click', '#btnSaveBilling', function (event) {
-
-    if (pharmacySale.patientRegistrationId == 0 || pharmacySale.patientRegistrationId == '')
-        alert("Please select a patient!");
-    else if (pharmacySale.isReturnMedicine == true && ($("#ddlBillNo").find(':selected').val() == 0 || $("#ddlBillNo").find(':selected').val() == '')) {
-        alert("Please select a bill number!");
-        return;
+    debugger
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (pharmacySale.patientRegistrationId == 0 || pharmacySale.patientRegistrationId == '')
+            alert("Please select a patient!");
+        else if ($("#ddlDeptId").find(':selected').val() == 0 || $("#ddlDeptId").find(':selected').val() == '')
+        {
+            alert("Please select department!");
+            return;
+        }
+        else if (pharmacySale.isReturnMedicine == true && ($("#ddlBillNo").find(':selected').val() == 0 || $("#ddlBillNo").find(':selected').val() == '')) {
+            alert("Please select a bill number!");
+            return;
+        }
     }
-    else if ($("#ddlDeptId").find(':selected').val() == 0 || $("#ddlDeptId").find(':selected').val() == '') {
-        alert("Please select department!");
-        return;
-    }
-    else {
 
+   
+    
+   // else {
+       
         var patientBill = {
             patientRegistrationId: pharmacySale.patientRegistrationId,
             registrationNumber: pharmacySale.patientRegistrationNumber,
@@ -1008,14 +1025,22 @@ $('body').on('click', '#btnSaveBilling', function (event) {
             receivedAmount: $("#txtReceivedAmount").val(),
             discountAmount: $("#txtDiscountAmount").val(),
             paymentMode: $("#ddlPaymentMode").find(':selected').val(),
-            dueAmount: $("#txtTotalDue").val()
+            dueAmount: $("#txtTotalDue").val(),
+            CardNo: $("#CardNo").val(),
+            
+            Sex: $("#txtSex").val(),
+            Age: $("#txtAge").val(),           
+            Address: $("#txtAddress").val(),
+            Name: $("#txtPatientName").val(),
+           // Name: $("#txtPatientName").val(),
+            ContactNumber: $("#txtPhoneNumber").val(),
         };
 
         var billPayment = {
             patientBill: patientBill,
             billProductItem: pharmacySale.medicineTable
-        };
-
+    };
+    console.log(billPayment)
         if (pharmacySale.medicineTable.length > 0) {
             $("#btnSaveBilling").attr('disabled', 'disabled');
             $("#btnSaveBilling").text('Saving...');
@@ -1053,14 +1078,21 @@ $('body').on('click', '#btnSaveBilling', function (event) {
             alert("Please enter medicine!");
             return;
         }
-    }
+   // }
 });
 
 function SaveBilling() {
-
+debugger
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
+
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    console.log(istrue)
+    if (!istrue) {
+
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
+        }
     }
     else {
         var billno = $('#ddlBillNo').val();
@@ -1141,6 +1173,43 @@ function SaveBilling() {
             "stockPositionId": stockPositionId,
             "productInformationId": productInformationId,
             "quantity": quantity
+        }
+        if (istrue) {
+            model = {
+                "BillNo": billno,
+                "PatientRegistrationId": patientRegistrationId,
+                "PatientName": $('#txtPatientName').val(),
+                "CardNo": $('#CardNo').val(),
+                "Age": $('#txtAge').val(),
+                "Sex": $('#txtSex').val(),
+                "Address": $('#txtAddress').val(),
+                "Company": $('#txtCompany').val(),
+                "Insurance": $('#txtInsuranceProvider').val(),
+                "PolicyNumber": $('#txtPolicyNumber').val(),
+                //"BillNo": $('#txtBillNo').val(),
+                "TotalAmount": $('#txtTotalCharge').val(),
+                "DiscountAmount": $('#txtDiscountAmount').val(),
+                "GSTAmount": $('#txtGSTAmount').val(),
+                "GrandTotal": $('#txtGrandTotal').val(),
+                "ReceivedAmount": $('#txtReceivedAmount').val(),
+                "DueAmount": $('#txtTotalDue').val(),
+                "DueAmount": $('#txtTotalDue').val(),
+                "IsReturn": $('#chkIsSaleRetrn').is(":checked"),
+                "PharmacySaleItem": PharmacySaleItem,
+                "AdvanceSummary": AdvanceSummary,
+                "PharmacySaleId": $('#PharmacySaleId').val(),
+                "InPatient": $('#txtPatientType').val() == 'InPatient' ? true : false,
+                "PatientType": $('#ddlPatientCalegory').val(),
+                "DoctorId": $('#ddlDoctor').val(),
+                "DepartmentId": dept,
+                "stockPositionId": stockPositionId,
+                "productInformationId": productInformationId,
+                "quantity": quantity,
+                "ContactNumber": $('#txtPhoneNumber').val(),
+                "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked')
+            }
+
+            console.log(model);
         }
 
         $.ajax({
@@ -1403,19 +1472,36 @@ function updateAmount(data) {
 
     var due = $('#txtGrandTotal_').val()
     $('#txtReceivedAmount_').val(0);
-    $('#txtTotalDue_').val(parseFloat(due - $('#txtReceivedAmount_').val()));
+    $('#txtTotalDue_').val(parseFloat(due - $('#txtReceivedAmount_').val()).toFixed(2));
+
+    if ($('#txtTotalDue_').val() == 'NaN' || $('#txtTotalDue_').val() == '')
+    {
+        $('#txtTotalDue_').val(0);
+    }
+    if ($('#txtReceivedAmount_').val() == 'NaN' || $('#txtReceivedAmount_').val() == '' || $('#txtReceivedAmount_').val() <0) {
+        $('#txtReceivedAmount_').val(0);
+    }
+   // $('#txtTotalDue_').val(parseFloat(due - $('#txtReceivedAmount_').val()));
 }
 function updatedue() {
-
-    var advAmt = parseFloat($('#txtAdvanceAmount1_').val());
-    var recAmt = parseFloat($('#txtReceivedAmount_').val());
-
-    if (advAmt > recAmt) {
-        alert("Advance amount available!");
-        $('#txtReceivedAmount').val('0');
-        return;
+    if (parseFloat($('#txtReceivedAmount_').val()) < parseFloat($('#txtTotalDue_').val())) {
+        alert("Received Amount cannot be greater than Due Amount!");
+        $('#txtReceivedAmount_').val(0);
     }
-    $('#txtTotalDue_').val(parseFloat($('#txtGrandTotal_').val()) - recAmt);
+    else {
+        var advAmt = parseFloat($('#txtAdvanceAmount1_').val());
+        var recAmt = parseFloat($('#txtReceivedAmount_').val());
+
+        if (advAmt > recAmt) {
+            alert("Advance amount available!");
+            $('#txtReceivedAmount').val('0');
+            return;
+        }
+        $('#txtTotalDue_').val(parseFloat($('#txtGrandTotal_').val()) - recAmt);
+        if ($('#txtTotalDue_').val() == 'NaN' || $('#txtTotalDue_').val() == '' || $('#txtReceivedAmount_').val() < 0) {
+            $('#txtTotalDue_').val(0);
+        }
+    }
 }
 function PayDue(id) {
     $('#myModal').modal('show');
@@ -1503,7 +1589,7 @@ function GetEditPO(id) {
                     $("#BillDdlProductId_" + cnt).append($("<option></option>").val(value.productInformationId).html(value.productName));
                 });
 
-                $("#BillDdlProductId_" + cnt + " ption[value='" + data.stockModels[i].pharmacySaleItemDetails.productInformationId + "']").prop("selected", true);
+                $("#BillDdlProductId_" + cnt + " option[value='" + data.stockModels[i].pharmacySaleItemDetails.productInformationId + "']").prop("selected", true);
 
             }
         },
@@ -1620,8 +1706,6 @@ function SearchPCReportDetails(Ison) {
         htm += '<td style="padding-left:10px;">' + ReportData[i].totalAmount.toFixed(2) + '</td>';
         htm += '<td style="padding-left:10px;">' + ReportData[i].discountAmount.toFixed(2) + '</td>';
         htm += '<td style="padding-left:10px;">' + ReportData[i].gstAmount.toFixed(2) + '</td>';
-        htm += '<td style="padding-left:10px;">' + ReportData[i].cgst.toFixed(2) + '</td>';
-        htm += '<td style="padding-left:10px;">' + ReportData[i].sgst.toFixed(2) + '</td>';
         htm += '<td style="padding-left:10px;">' + ReportData[i].receivedAmount.toFixed(2) + '</td>';
         htm += '<td style="padding-left:10px;">' + ReportData[i].adjustamount.toFixed(2) + '</td>';
         htm += '<td style="padding-left:10px;">' + ReportData[i].dueAmount.toFixed(2) + '</td>';
@@ -1634,8 +1718,6 @@ function SearchPCReportDetails(Ison) {
     htm += '<td style="padding-left:10px;font-weight: bold;">' + totalAmount.toFixed(2) + '</td>';
     htm += '<td style="padding-left:10px;font-weight: bold;">' + discountAmount.toFixed(2) + '</td>';
     htm += '<td style="padding-left:10px;font-weight: bold;">' + gstAmount.toFixed(2) + '</td>';
-    htm += '<td style="padding-left:10px;font-weight: bold;">' + cgst.toFixed(2) + '</td>';
-    htm += '<td style="padding-left:10px;font-weight: bold;">' + sgst.toFixed(2) + '</td>';
     htm += '<td style="padding-left:10px;font-weight: bold;">' + advancedReveived.toFixed(2) + '</td>';
     htm += '<td style="padding-left:10px;font-weight: bold;">' + AdjAddvance.toFixed(2) + '</td>';
     htm += '<td style="padding-left:10px;font-weight: bold;">' + dueAmount.toFixed(2) + '</td>';

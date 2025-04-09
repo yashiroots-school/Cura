@@ -20,6 +20,7 @@ function addEchoBillItems() {
         dataType: "json",
         async: false,
         success: function (result) {
+            console.log(result)
             if (result != null) {
                 const qty = parseInt($('#txtQuantity').val());
                 itemList.push({ Quantity: qty });
@@ -27,23 +28,46 @@ function addEchoBillItems() {
                 result[0].value = roundValue(result[0].value);
                 r++;
                 var htm = "";
-                htm += '<tr id=Row_' + r + '>';
-                htm += '<td style="display:none;"><input type="textbox" readonly  id="removeid" value="' + r + '"/></td >';
-                htm += '<td style="width:50px;text-align:center;">' + r + '</td >';
-                htm += '<td style="width:200px;text-align:center;">' + result[0].name + '</td >';
-                htm += '<td style="width:200px;text-align:center;">' + result[0].value + '</td >';
-                htm += '<td style="width:200px;text-align:center;">' + qty + '</td >';
-                htm += '<td  style="width:100px;text-align:center;" ><input type="textbox" class="form-control" readonly  id="Discount_' + r + '"  value=0  /></td >';
-                htm += '<td style="width:200px;text-align:center;"> ' + (result[0].value) + '</td >';
-                htm += '<td   style="width:200px;text-align:center;"> <input class="form-control" type="textbox" readonly id="TotalRecived_' + r + '" value=0 /></td >';
-                htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly  id="Due_' + r + '"  value=' + qty * result[0].value + '  /></td >';
-                htm += '<td style="width:200px;text-align:center;"> <span id="del" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + r + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td >';
-                htm += '<td  style="display:none"> <input type="textbox" readonly  id="Name_' + r + '"  value=' + result[0].name + '  /></td >';
-                htm += '<td  style="display:none"> <input type="textbox" readonly  id="Value_' + r + '"  value=' + result[0].value + '  /></td >';
-                htm += '<td  style="display:none"> <input type="textbox" readonly id="TotalValue_' + r + '" value=' + result[0].value + ' /></td >';
-                htm += '<td  style="display:none"> <input type="textbox" readonly id="Id_' + r + '" value=' + result[0].id + ' /></td >';
-                htm += '</tr>';
+                var destinationtype = $("#ddlDestination").select2('data');
+                var destination = destinationtype[0].text;
+                if (destination != 'Local') {
+                    htm += '<tr id=Row_' + r + '>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly  id="removeid" value="' + r + '"/></td >';
+                    htm += '<td style="width:50px;text-align:center;">' + r + '</td >';
+                    htm += '<td style="width:200px;text-align:center;">' + result[0].name + '</td >';
+                    htm += '<td style="width:200px;text-align:center;">' + result[0].value + '</td >';
+                    htm += '<td style="width:200px;text-align:center;">' + qty + '</td >';
+                    htm += '<td  style="width:100px;text-align:center;" ><input type="textbox" class="form-control" readonly  id="Discount_' + r + '"  value=0  /></td >';
+                    htm += '<td style="width:200px;text-align:center;"> ' + (result[0].value) + '</td >';
+                    htm += '<td   style="width:200px;text-align:center;"> <input class="form-control" type="textbox" readonly id="TotalRecived_' + r + '" value=0 /></td >';
+                    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly  id="Due_' + r + '"  value=' + qty * result[0].value + '  /></td >';
+                    htm += '<td style="width:200px;text-align:center;"> <span id="del" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + r + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly  id="Name_' + r + '"  value=' + result[0].name + '  /></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly  id="Value_' + r + '"  value=' + result[0].value + '  /></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly id="TotalValue_' + r + '" value=' + result[0].value + ' /></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly id="Id_' + r + '" value=' + result[0].id + ' /></td >';
+                    htm += '</tr>';
+                }
+                else
+                {
+                    htm += '<tr id=Row_' + r + '>';
+                    htm += '<td style="display:none;"><input type="textbox" readonly  id="removeid" value="' + r + '"/></td >';
+                    htm += '<td style="width:50px;text-align:center;">' + r + '</td >';
+                    htm += '<td style="width:200px;text-align:center;">' + result[0].name + '</td >';
+                    htm += '<td style="width:200px;text-align:center;">' + result[0].minimumcharges + '</td >';
+                    htm += '<td style="width:200px;text-align:center;">' + qty + '</td >';
+                    htm += '<td  style="width:100px;text-align:center;" ><input type="textbox" class="form-control" readonly  id="Discount_' + r + '"  value=0  /></td >';
+                    htm += '<td style="width:200px;text-align:center;"> ' + (result[0].minimumcharges) + '</td >';
+                    htm += '<td   style="width:200px;text-align:center;"> <input class="form-control" type="textbox" readonly id="TotalRecived_' + r + '" value=0 /></td >';
+                    htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly  id="Due_' + r + '"  value=' + result[0].minimumcharges + '  /></td >';
+                    htm += '<td style="width:200px;text-align:center;"> <span id="del" class="delete-icon" style=""><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + r + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly  id="Name_' + r + '"  value=' + result[0].name + '  /></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly  id="Value_' + r + '"  value=' + result[0].minimumcharges + '  /></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly id="TotalValue_' + r + '" value=' + result[0].minimumcharges + ' /></td >';
+                    htm += '<td  style="display:none"> <input type="textbox" readonly id="Id_' + r + '" value=' + result[0].id + ' /></td >';
+                    htm += '</tr>';
 
+                }
                 $('#tblEchoBill').append(htm);
                 var totalAmount = parseFloat($('#txtTAmount').val()) + (parseFloat(result[0].value));
                 $('#txtTAmount').val(totalAmount);
@@ -242,6 +266,7 @@ function SaveEchoListItem() {
     }
     var KiloMeter = $('#TxtKM').val();
     var ChargesPerKM = $('#TxtChargesPerKM').val();
+    var MinimumCharges = $('#TxtMinimumCharges').val();
     if (KiloMeter == "") {
         alert("Please enter the KiloMeter");
         $('#TxtKM').focus();
@@ -253,10 +278,15 @@ function SaveEchoListItem() {
         $('#TxtChargesPerKM').focus();
         return;
     }
+    if (MinimumCharges == "") {
+        alert("Please enter the Minimum Charges.");
+        $('#TxtMinimumCharges').focus();
+        return;
+    }
     $.ajax({
         url: "/AmbulanceDataList/SaveEchoListItem",
         //data: { EchoListId: $('#EchoDataId1').val(), EchoDataId: $('#EchoListId').val(), EchoListName: $('#EchoListName').val() },
-        data: { AmbulanceDataId: $('#EchoDataId1').val(), AmbulanceListId: $('#EchoListId').val(), AmbulanceListName: $('#EchoListName').val(), KiloMeter: KiloMeter, ChargesPerKM: ChargesPerKM },
+        data: { AmbulanceDataId: $('#EchoDataId1').val(), AmbulanceListId: $('#EchoListId').val(), AmbulanceListName: $('#EchoListName').val(), KiloMeter: KiloMeter, ChargesPerKM: ChargesPerKM, MinimumCharges: MinimumCharges },
         type: "POST",
         dataType: "json",
         success: function (result) {
@@ -281,10 +311,11 @@ function UpdateEcoBillData() {
     var dataname = $("#dataname").val()
     var id = $('#EchoListId_').val();
     var TxtUpdtKM = $("#TxtUpdtKM").val();
-    var TxtUpdt_CrgsPerKM = $("#TxtUpdt_CrgsPerKM").val()
+    var TxtUpdt_CrgsPerKM = $("#TxtUpdt_CrgsPerKM").val();
+    var TxtMinimumCharges = $("#TxtMinimumCharges").val()
     $.ajax({
         url: url_UpdateProductDetails,
-        data: { EchoListId: id, EchoListName: listname, EchoDataName: dataname, KiloMeter: TxtUpdtKM, ChargesPerKM: TxtUpdt_CrgsPerKM },
+        data: { EchoListId: id, EchoListName: listname, EchoDataName: dataname, KiloMeter: TxtUpdtKM, ChargesPerKM: TxtUpdt_CrgsPerKM, MinimumCharges: TxtMinimumCharges },
         type: "POST",
         dataType: "json",
         success: function (data) {
@@ -300,6 +331,7 @@ function UpdateEcoData(id, AmbulanceDataId) {
     $('#EchoListId').val(id);
     $('#EchoDataId1').val(AmbulanceDataId).trigger('change'); 
     $('#TxtChargesPerKM').val($('#EchoChargesPerKM_' + id).val());
+    $('#TxtMinimumCharges').val($('#EchoMinimumCharges_' + id).val());
 }
 function GetEchoListName(EchoListId) {
     $.ajax({
@@ -403,45 +435,92 @@ function AddAdvancePayment() {
         $('#txtAdvanceAmount1').val('0');
 
 }
+function localcharges() {
+    if ($('#chkLocalCharges').is(":checked") == true) {
+        //$('#txtAdvanceAmount1').val($('#txtAdvanceAmount').val());
+        //var grnd = parseFloat($('#txtGrandTotal').val()) + parseFloat($('#txtAdvanceAmount').val());
+        //$('#txtGrandTotal').val(grnd);
+        //$('#txtReceivedAmount,#txtTotalDue').val('0');
+    }
+    else
+        $('#txtAdvanceAmount1').val('0');
+
+}
 
 function SaveBilling() {
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
-    }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        ////var dept = $('#ddlDeptId').val();
-        ////if (dept == 0) {
-        ////    alert("Please select department!!");
-        ////    return;
-        ////}
-        //if (inPatient == 0) {
-        //    alert("Please select patient type!");
-        //    return;
-        //}
-        var obj = {};
-        var EchoBillItems = [];
-        for (var i = 1; i <= r; i++) {
-            obj = {};
-            if ($('#Id_' + i).val() != undefined) {
-                obj.EchoDataId = $('#Id_' + i).val();
-                obj.Amount = $('#Value_' + i).val();
-                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                obj.DueAmount = parseFloat($('#Due_' + i).val());
-                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
-                obj.Quantity = itemList[i - 1].Quantity;
-                EchoBillItems.push(obj);
-            }
-        }
 
-        AdvanceSummary = {
-            "AdvanceAmount": $('#txtAdvanceAmount1').val(),
-            "PharmacyAmount": $('#txtGrandTotal').val(),
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
         }
-        var model = {
+    } 
+
+    var inPatient = $('#txtPatientType').val();
+    //var dept = $('#ddlDeptId').val();
+    //if (dept == 0) {
+    //    alert("Please select department!!");
+    //    return;
+    //}
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
+
+
+    var obj = {};
+    var EchoBillItems = [];
+    for (var i = 1; i <= r; i++) {
+        obj = {};
+        if ($('#Id_' + i).val() != undefined) {
+            obj.EchoDataId = $('#Id_' + i).val();
+            obj.Amount = $('#Value_' + i).val();
+            obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+            obj.DueAmount = parseFloat($('#Due_' + i).val());
+            obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+            obj.Quantity = itemList[i - 1].Quantity;
+            EchoBillItems.push(obj);
+        }
+        console.log(obj)
+    }
+    console.log(EchoBillItems)
+    AdvanceSummary = {
+        "AdvanceAmount": $('#txtAdvanceAmount1').val(),
+        "PharmacyAmount": $('#txtGrandTotal').val(),
+    }
+    var model = {
+        "PatientRegistrationId": patientRegistrationId,
+        "PatientName": $('#txtPatientName').val(),
+        "TotalAmount": $('#txtTAmount').val(),
+        "CardNo": $('#CardNo').val(),
+        "Age": $('#age').val(),
+        "Sex": $('#Sex').val(),
+        "Address": $('#Address').val(),
+        "DiscountAmount": $('#txtDiscountAmount').val(),
+        "GrandTotal": $('#txtGrandTotal').val(),
+        "ReceivedAmount": $('#txtReceivedAmount').val(),
+        "DueAmount": $('#txtTotalDue').val(),
+        "AmbulanceBillItems": EchoBillItems,
+        "AdvanceSummary": AdvanceSummary,
+        "PharmacySaleId": $('#PharmacySaleId').val(),
+        //"DepartmentId": dept,
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        PaymentMode: $('#ddlPaymentMode option:selected').val(),
+        AmbulanceBillId: $('#hdnEcgId').val(),
+        "Destination": $('#txtdestination').val()
+
+    }
+
+    if (istrue) {
+        model = {
             "PatientRegistrationId": patientRegistrationId,
             "PatientName": $('#txtPatientName').val(),
+            "CardNo": $('#CardNo').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
+            "Address": $('#Address').val(),
             "TotalAmount": $('#txtTAmount').val(),
             "DiscountAmount": $('#txtDiscountAmount').val(),
             "GrandTotal": $('#txtGrandTotal').val(),
@@ -453,23 +532,31 @@ function SaveBilling() {
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
             PaymentMode: $('#ddlPaymentMode option:selected').val(),
-            AmbulanceBillId: $('#hdnAmbulancedId').val()
-        }
+            AmbulanceBillId: $('#hdnEcgId').val(),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
+            "Destination": $('#txtdestination').val()
 
-        $.ajax({
-            url: "/AmbulanceData/SaveData",
-            data: model,
-            type: "POST",
-            dataType: "json",
-            success: function (data) {
-                alert(data.message);
-                window.location.href = "/AmbulanceData/PrintBillReport?id=" + data.ambulanceBillId + "&createdBy=" + $("#useName").val();
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
+        }
     }
+    console.log(model)
+    $.ajax({
+        url: "/AmbulanceData/SaveData",
+        data: model,
+        type: "POST",
+        dataType: "json",
+        success: function (data) {
+            alert(data.message);
+            $("#txtecgBillId").val(data.ambulanceBillId);
+            // window.location.href = "/AmbulanceData/PrintBillReport?id=" + data.ambulanceBillId + "&createdBy=" + $("#useName").val();
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
 }
 
 function GetEditEchhoBill(id) {

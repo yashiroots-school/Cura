@@ -22,7 +22,10 @@ namespace CuraHMS.Data.Models.DTO
     {
         public long SrNo { get; set; }
         public long Id { get; set; }
+        public long PatientId { get; set; }
         public string BillNo { get; set; }
+        public string ItemName { get; set; }
+        public long Qty { get; set; }
         public DateTime? CreatedDate { get; set; }
         public long PharmacySaleId { get; set; }
         public string PatientName { get; set; }
@@ -72,6 +75,11 @@ namespace CuraHMS.Data.Models.DTO
         public float? advanceAmount { get; set; }
         public List<PostCommonBillData> billItem { get; set; }
         public int? paymentMode { get; set; }
+        public string TransactionNo { get; set; }
+        public string BankName { get; set; } 
+        public string PayeeName { get; set; }
+        public DateTime? TransactionDate { get; set; }
+        public decimal? TransactionAmount { get; set; }
         public PostCommonBillDTO()
         {
             this.billItem = new List<PostCommonBillData>();

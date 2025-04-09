@@ -24,5 +24,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public string Dept { get; set; }
         public string Doctor { get; set; }
         public string DiscountAmount { get; set; }
+       
+        public string Destination { get; set; } = string.Empty;
     }
 }

@@ -15,7 +15,7 @@ namespace CuraHMS.Data.Models.Tables
         [ForeignKey("Tb_ConsultancyBillData")]
         public int ConsultancyDataId { get; set; }
         public Tb_ConsultancyBillData Tb_ConsultancyBillData { get; set; }
-
+        public decimal? AfterDaysValue {  get; set; }
 
         //[ForeignKey("DataListItemId")]
         public int? PatiebtType { get; set; }

@@ -3,7 +3,7 @@
 }
 var r = 0;
 var itemList = [];
-function addSonoBillItems() {
+function addEchoBillItems() {
 
     var id = $('#ddlEchoDataId').val();
     $.ajax({
@@ -42,10 +42,14 @@ function addSonoBillItems() {
 
                 var grndTotal = parseFloat(totalAmount + parseFloat($('#txtDiscountAmount').val())) - parseFloat($('#txtAdvanceAmount1').val());
                 $('#txtGrandTotal').val(grndTotal);
-
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
+                originalTotalDue = parseFloat($("#txtTotalDue").val());
+                calculateDiscountAndReceivedAmounts();
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
             }
-            calculateDiscountAndReceivedAmountsSonography();
+           // calculateDiscountAndReceivedAmountsSonography();
 
         },
         error: function (errormessage) {
@@ -383,40 +387,78 @@ function ClearDataListItem() {
 
 function SaveBilling() {
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
-    }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        //var dept = $('#ddlDeptId').val();
-        //if (dept == 0) {
-        //    alert("Please select department!!");
-        //    return;
-        //}
-        //if (inPatient == 0) {
-        //    alert("Please select patient type!");
-        //    return;
-        //}
-        var obj = {};
-        var EchoBillItems = [];
-        for (var i = 1; i <= r; i++) {
-            obj = {};
-            if ($('#Row_' + i).val() != undefined) {
-                obj.XrayDataId = $('#Id_' + i).val();
-                obj.Amount = $('#Value_' + i).val();
-                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                obj.DueAmount = parseFloat($('#Due_' + i).val());
-                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
-                obj.Quantity = itemList[i - 1].Quantity;
-                EchoBillItems.push(obj);
-            }
-        }
 
-        AdvanceSummary = {
-            "AdvanceAmount": $('#txtAdvanceAmount1').val(),
-            "PharmacyAmount": $('#txtGrandTotal').val(),
+
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
         }
-        var model = {
+    }
+
+    var inPatient = $('#txtPatientType').val();
+    //var dept = $('#ddlDeptId').val();
+    //if (dept == 0) {
+    //    alert("Please select department!!");
+    //    return;
+    //}
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
+
+
+
+    var obj = {};
+    var EchoBillItems = [];
+    for (var i = 1; i <= r; i++) {
+        obj = {};
+        if ($('#Row_' + i).val() != undefined) {
+            obj.XrayDataId = $('#Id_' + i).val();
+            obj.Amount = $('#Value_' + i).val();
+            obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+            obj.DueAmount = parseFloat($('#Due_' + i).val());
+            obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+            obj.Quantity = itemList[i - 1].Quantity;
+            EchoBillItems.push(obj);
+        }
+    }
+
+    AdvanceSummary = {
+        "AdvanceAmount": $('#txtAdvanceAmount1').val(),
+        "PharmacyAmount": $('#txtGrandTotal').val(),
+    }
+    var model = {
+        "PatientRegistrationId": patientRegistrationId,
+        "PatientName": $('#txtPatientName').val(),
+        "CardNo": $('#CardNo').val(),
+        "Age": $('#txtAge').val(),
+        "Sex": $('#txtSex').val(),
+        "Address": $('#txtAddress').val(),
+        "Company": $('#txtCompany').val(),
+        "Insurance": $('#txtInsuranceProvider').val(),
+        "PolicyNumber": $('#txtPolicyNumber').val(),
+        //"BillNo": $('#txtBillNo').val(),
+        "TotalAmount": $('#txtTAmount').val(),
+        "DiscountAmount": $('#txtDiscountAmount').val(),
+        "GrandTotal": $('#txtGrandTotal').val(),
+        "ReceivedAmount": $('#txtReceivedAmount').val(),
+        "DueAmount": $('#txtTotalDue').val(),
+        "XrayBillItems": EchoBillItems,
+        "AdvanceSummary": AdvanceSummary,
+        "PharmacySaleId": $('#PharmacySaleId').val(),
+        "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+        //"DepartmentId": dept,
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        PaymentMode: $('#ddlPaymentMode option:selected').val(),
+        XrayBillId: $('#hdnEcgId').val()
+    }
+
+
+    if(istrue){
+        model = {
+
             "PatientRegistrationId": patientRegistrationId,
             "PatientName": $('#txtPatientName').val(),
             "CardNo": $('#CardNo').val(),
@@ -439,23 +481,30 @@ function SaveBilling() {
             //"DepartmentId": dept,
             "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
             PaymentMode: $('#ddlPaymentMode option:selected').val(),
-            XrayBillId: $('#hdnSonographyId').val()
-        }
+            XrayBillId: $('#hdnEcgId').val(),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val()
 
-        $.ajax({
-            url: "/SonographyData/SaveData",
-            data: model,
-            type: "POST",
-            dataType: "json",
-            success: function (data) {
-                alert(data.message);
-                window.location.href = "/SonographyData/PrintBillReport?id=" + data.sonographyBillId + "&createdBy=" + $("#useName").val();;
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
+        }
     }
+
+    $.ajax({
+        url: "/SonographyData/SaveData",
+        data: model,
+        type: "POST",
+        dataType: "json",
+        success: function (data) {
+            alert(data.message);
+            $("#txtecgBillId").val(data.sonographyBillId);
+            // window.location.href = "/SonographyData/PrintBillReport?id=" + data.sonographyBillId + "&createdBy=" + $("#useName").val();;
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
 }
 function SaveEditXrayBilling() {
 

@@ -254,29 +254,14 @@
     </script>
     <script type="text/javascript">
         $(document).ready(function () {
-            $("#CardNo").autocomplete({
-                source: function (request, response) {
-                    $.ajax({
-                        url: "/HospitalVisit/PatientCardNo",
-                        type: "POST",
-                        dataType: "json",
-                        data: { Prefix: request.term },
-                        success: function (data) {
-                            response($.map(data, function (item) {
-                                return { label: item, value: item };
-                            }))
 
-                        }
-                    })
-
-                },
-                autoFill: true,
-                select: function (event, ui) {
+            $("#CardNo").on('keydown', function (e) {
+                if (e.key == "Enter") {
                     $.ajax({
                         url: "/HospitalVisit/PatientDetailsNew",
                         type: "POST",
                         dataType: "json",
-                        data: { cardno: ui.item.value },
+                        data: { cardno: $(this).val() },
                         success: function (data) {
                             if (data.length > 0) {
 
@@ -291,8 +276,53 @@
 
                         }
                     })
+
+                    return false;
                 }
             });
+
+
+
+
+            //$("#CardNo").autocomplete({
+            //    source: function (request, response) {
+            //        $.ajax({
+            //            url: "/HospitalVisit/PatientCardNo",
+            //            type: "POST",
+            //            dataType: "json",
+            //            data: { Prefix: request.term },
+            //            success: function (data) {
+            //                response($.map(data, function (item) {
+            //                    return { label: item, value: item };
+            //                }))
+
+            //            }
+            //        })
+
+            //    },
+            //    autoFill: true,
+            //    select: function (event, ui) {
+            //        $.ajax({
+            //            url: "/HospitalVisit/PatientDetailsNew",
+            //            type: "POST",
+            //            dataType: "json",
+            //            data: { cardno: ui.item.value },
+            //            success: function (data) {
+            //                if (data.length > 0) {
+
+            //                    if (data[0].patientRegistrationId != null) {
+            //                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+            //                    }
+            //                    if (data[0].name != null) {
+            //                        $('#txtPatientName').val(data[0].name);
+            //                    }
+
+            //                }
+
+            //            }
+            //        })
+            //    }
+            //});
         })
     </script>
     <script type="text/javascript">

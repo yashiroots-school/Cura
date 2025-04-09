@@ -145,7 +145,10 @@
             </thead>
         </table>
     </div>
-
+    <hr class="dashed" />
+    <h5 id="otrh1">Other Services</h5>
+    <div id="otherServices">
+    </div>
     <hr />
     <div id="footerSection">
         <table id="summaryTable">
@@ -163,7 +166,7 @@
             type: 'GET',
             dataType: 'json',
             success: function (response) {
-
+                console.log(response)
                 populateMainInfoTable(response.data[0][0]);
                 populateTable("Investigation", response.data[1]);
                 populateTable("Echo", response.data[2]);
@@ -177,16 +180,17 @@
                 populateTable("Sonography", response.data[10]);
                 populateTable("Ambulance", response.data[11]);
                 populateTable("Pharmacy", response.data[12]);
-                //var OtherCharger = JSON.parse(response.data[0][0].OtherCharges);
-                //document.getElementById('otrh1').style.display = 'none';
+                var OtherCharger = JSON.parse(response.data[0][0].OtherCharges);
+                document.getElementById('otrh1').style.display = 'none';
 
-                //if (OtherCharger.length > 0) {
-                //    var t = generateOtherChargesTable(OtherCharger);
-                //    $("#otherServices").empty();
-                //    $("#otherServices").append(t);
-                //} else {
-                //    document.getElementById('otrh1').style.display = 'none';
-                //}
+                if (OtherCharger.length > 0) {
+                    var t = generateOtherChargesTable(OtherCharger);
+                    $("#otherServices").empty();
+                    $("#otherServices").append(t);
+                   // document.getElementById('otrh1').style.display = 'block';
+                } else {
+                    document.getElementById('otrh1').style.display = 'none';
+                }
                 var summaryData = calculateSummary(response.data);
                 populateSummaryTable(summaryData);
 
@@ -345,6 +349,7 @@
             "<td>" + totalAdvAdj.toFixed(2) + "</td>" +
             "<td>" + totalDue.toFixed(2) + "</td>";
     }
+    
     function generateOtherChargesTable(data) {
         if (data.length < 1)
             return false;

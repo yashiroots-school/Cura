@@ -35,6 +35,9 @@ namespace CuraHMS.Data.Models.Tables
         public long? EditedUserId { get; set; }
         public int? ReturnBy { get; set; }
         public string PaymentMode { get; set; }
+        public string cardNo { get; set; }
+        public string Destination { get; set; }
+        public long? SettledBy { get; set; }
         //public virtual Tb_HospitalVisit Tb_HospitalVisit { get; set; }
         //public virtual Tb_PatientRegistration Tb_PatientRegistration { get; set; }
 

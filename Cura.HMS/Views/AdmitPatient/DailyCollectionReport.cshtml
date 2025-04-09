@@ -1,7 +1,10 @@
 ﻿@model CuraHMS.Data.Models.ViewModels.PharmacySaleReportModel
+@using CuraHMS.Data.Models.ViewModels;
+
 @{
     ViewData["Title"] = "Index";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var DeptList = Model.Department as List<Departments>;
 }
 
 
@@ -14,27 +17,16 @@
                 <div class="col-md-2">
                     <div class="form-group">
                         <label style="padding-right: 15px;" for="">From Date:</label>
-                        <input type="date" class="form-control" id="FromDate_" />
+                        <input type="datetime-local" class="form-control" id="FromDate_" />
                     </div>
                 </div>
                 <div class="col-md-2">
                     <div class="form-group">
                         <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
-                        <input type="date" class="form-control" id="ToDate_" />
+                        <input type="datetime-local" class="form-control" id="ToDate_" />
                     </div>
                 </div>
-                @*<div class="col-md-2">
-                        <div class="form-group">
-                            <label>Department</label>
-                            <select class="form-control" id="ddlDeptId_">
-                                <option value=""> --Select--</option>
-                                @foreach (var item in @Model.Department)
-                                {
-                                    <option value="@item.DeptId">@item.DeptName</option>
-                                }
-                            </select>
-                        </div>
-                    </div>*@
+
                 <div class="col-md-2">
                     <div class="form-group">
                         <label>User Name :</label>
@@ -44,6 +36,28 @@
                             {
                                 <option value="@item.Id">@item.UserName</option>
                             }
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Department</label><label style="color:red">*</label>
+                        <select class="form-control" id="ddlDepartment" onchange="onDepartmentChange()">
+                            <option selected value="">Select Department</option>
+                            @foreach (var item in @Model.Department)
+                            {
+                                <option value="@item.DeptId">@item.DeptName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Doctor</label><label style="color:red">*</label>
+                        <select class="form-control js-example-basic-single" onchange="LoadPatientCount()" id="ddlDoctor">
+                            <option disabled selected value="">Select Doctor</option>
+
                         </select>
                     </div>
                 </div>
@@ -107,7 +121,7 @@
 <script type="text/javascript">
     $(document).ready(function () {
         // Set current date for From Date and To Date inputs
-        var currentDate = new Date().toISOString().slice(0, 10);
+        var currentDate = new Date().toISOString().slice(0, 16);
         $('#FromDate_').val(currentDate);
         $('#ToDate_').val(currentDate);
     });
@@ -115,13 +129,15 @@
     function SearchReportDetails() {
         var fromDate = $('#FromDate_').val() || null;
         var toDate = $('#ToDate_').val() || null;
-        var deptId = $('#ddlDeptId_').val() || null;
+        var deptId = $('#ddlDepartment').val() == 0 ? null : $('#ddlDepartment').val();
+        var doctor = $('#ddlDoctor').val() == 0 ? null : $('#ddlDoctor').val();
         var userid = $('#ddlUserId_').val() || null;
 
-        getPatientBillingSummary(userid, deptId, fromDate, toDate);
+        getPatientBillingSummary(userid, deptId, fromDate, toDate, doctor);
     }
 
-    function getPatientBillingSummary(userId, departmentId, fromDate, toDate) {
+    function getPatientBillingSummary(userId, departmentId, fromDate, toDate, doctor) {
+        console.log(departmentId);
         $.ajax({
             url: '/AdmitPatient/DailyCollectionReportData',
             type: 'GET',
@@ -130,7 +146,8 @@
                 userId: userId,
                 departmentId: departmentId,
                 fromDate: fromDate,
-                toDate: toDate
+                toDate: toDate,
+                doctorId: doctor
             },
             success: function (response) {
                 // Clear previous data
@@ -221,6 +238,42 @@
         newWindow.document.write('</body></html>');
         newWindow.document.close(); // Close the document opened with document.write
         newWindow.print(); // Print the new window
+    }
+
+    function onDepartmentChange() {
+        var department = $("#ddlDepartment").select2('data');
+        $.ajax({
+            url: "/PatientRegistration/GetDoctorsByDepartment",
+            data: { DepartmentName: department[0].text },
+            type: "POST",
+            dataType: "json",
+            success: function (result) {
+                $('#ddlDoctor').empty();
+                if (result.success) {
+                    var data = [];
+                    data.push({ id: 0, text: 'Select Doctor' });
+                    $.each(result.data, function (idx, item) {
+                        data.push({ id: item.staffId, text: item.name })
+                    });
+                    $('#ddlDoctor').select2({
+                        data: data
+                    });
+                    if (searchDoctorId > 0) {
+                        $('#ddlDoctor').val(searchDoctorId).trigger('change');
+                        searchDoctorId = 0;
+                    } else {
+                        //$('#ddlDoctor').select2('focus');
+                        //$('#ddlDoctor').select2('open');
+                    }
+
+                } else {
+                    alert(result.message);
+                }
+            },
+            error: function (errormessage) {
+                //alert(errormessage.responseText);
+            }
+        });
     }
 
 </script>

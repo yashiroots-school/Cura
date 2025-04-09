@@ -1332,6 +1332,75 @@ namespace Cura.HMS.Controllers.Accounts
             }
         }
 
+        //----xrnik
+
+        public JsonResult GetDataToPrintLastBillReport()
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                var loginUserRoll = GetCurrentUserRole(User);
+
+                var consultancyBill = _context.Tb_ConsultancyBill.Include(x => x.Tb_ConsultancyBillData).
+                                Include(x => x.Tb_PatientRegistration).
+                                Include(x => x.Tb_HospitalVisit).
+                                Where(x => x.UserId == loginUserId).
+                                OrderByDescending(x => x.ConsultancyBillId).FirstOrDefault();
+
+                var regID = _context.Tb_PatientRegistration.OrderByDescending(x => x.PatientRegistrationId).FirstOrDefault();
+                var data = (from pr in _context.Tb_PatientRegistration
+                            join cb in _context.Tb_ConsultancyBill on pr.PatientRegistrationId equals cb.PatientRegistrationId
+                            join hv in _context.Tb_HospitalVisit on cb.PatientRegistrationId equals hv.PatientRegistrationId
+                            where pr.PatientRegistrationId == regID.PatientRegistrationId
+                            select new
+                            {
+                                ConsultancyBillDataId = cb.ConsultancyBillDataId,
+                                BillDate = cb.BillDate,
+                                Name = pr.Name,
+                                ContactNumber = pr.ContactNumber,
+                                CardNo = pr.CardNo,
+                                Doctor = hv.Doctor,
+                                Department = hv.Department,
+                                TotalAmount = cb.TotalAmount,
+                                ReceivedAmount = cb.ReceivedAmount,
+                                ReturnAmount = cb.ReturnAmount,
+                                DueAmount = cb.DueAmount,
+                                AmountInWords = "",
+                                CreatedBy = pr.EditedBy,
+                                ConsultancyDataName = ""
+                            }).FirstOrDefault();
+
+
+                ConsultancyBillModel consultancyBillModel = new ConsultancyBillModel();
+
+                consultancyBillModel.ConsultancyBillId = Convert.ToInt64(data.ConsultancyBillDataId);
+                consultancyBillModel.BillDate = data.BillDate;
+                consultancyBillModel.Name = data.Name;
+                consultancyBillModel.ContactNumber = data.ContactNumber;
+                consultancyBillModel.CardNo = data.CardNo;
+                consultancyBillModel.Doctor = data.Doctor;
+                consultancyBillModel.Department = data.Department;
+                consultancyBillModel.TotalAmount = consultancyBill.TotalAmount;
+                consultancyBillModel.ReceivedAmount = consultancyBill.ReceivedAmount;
+                consultancyBillModel.ReturnAmount = consultancyBill.ReturnAmount;
+                consultancyBillModel.DueAmount = consultancyBill.DueAmount;
+                consultancyBillModel.AmountInWords = CommonFunction.AmountInWords((double)consultancyBill.ReceivedAmount);// data.AmountInWords;
+                consultancyBillModel.CreatedBy = data.CreatedBy;
+                consultancyBillModel.ConsultancyDataName = _context.Tb_ConsultancyBillData.FirstOrDefault().ConsultancyDataName;
+
+
+                return Json(consultancyBillModel);
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
+            }
+
+        }
+
+        //---------
+
         public IActionResult PrintLastBillReport()
         {
             try

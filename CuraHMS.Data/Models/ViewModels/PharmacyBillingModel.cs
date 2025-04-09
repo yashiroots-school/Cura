@@ -1,6 +1,7 @@
 ﻿using CuraHMS.Data.Models.Tables;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace CuraHMS.Data.Models.ViewModels
@@ -50,4 +51,10 @@ namespace CuraHMS.Data.Models.ViewModels
         public int Id { get; set; }
         public string UserName { get; set; }
     }
+   // [Table("AspNetUsers")]
+    //public class AspNetUsers
+    //{[Key]
+    //    public int Id { get; set; }
+    //    public string UserName { get; set; }
+    //}
 }

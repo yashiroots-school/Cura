@@ -25,6 +25,8 @@ namespace CuraHMS.Data.Models.ViewModels
         public string ReturnAmount { get; set; }
         public string AmountInWords { get; set; }
         public string CreatedBy { get; set; }
+       // public string PreparedBy { get; set; }
+        public string SettledBy { get; set; }
         public List<ProductBillModel> ProductBill { get; set; }
         public List<ProductReturnBillModel> ProductReturnBill { get; set; }
         public List<EchoBIllItemModel> EchoBIllItemModel { get; set; }

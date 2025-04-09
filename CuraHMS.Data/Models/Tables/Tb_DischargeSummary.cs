@@ -18,7 +18,7 @@ namespace CuraHMS.Data.Models.Tables
         public string Address { get; set; }
         public string ClinicalType { get; set; }
         public DateTime DischargeDate { get; set; }
-        public DateTime DischargeDate1 { get; set; }
+        public TimeSpan DischargeTime { get; set; }
         public string PhysicalFindings { get; set; }
         public string Treatement { get; set; }
         public string Discussion { get; set; }
@@ -30,6 +30,8 @@ namespace CuraHMS.Data.Models.Tables
         public string Died { get; set; }
         public string Diagnosis { get; set; }
         public string otherMedicine { get; set; }
+        public string cardNo { get; set; }
+        public string Remarks { get; set; }
         public virtual IEnumerable<Tb_AdviceOnDischarge> Tb_AdviceOnDischarge { get; set; }
     }
     public class Tb_AdviceOnDischarge

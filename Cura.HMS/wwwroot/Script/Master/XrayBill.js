@@ -40,83 +40,7 @@ function UpdateXrayBillData() {
         }
     });
 }
-function SaveBilling() {
 
-    let patientRegistrationId = $('#txtPatientRegistrationId').val();
-    if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
-        alert("Please select a patient!");
-    }
-    else {
-        var inPatient = $('#txtPatientType').val();
-        //var dept = $('#ddlDeptId').val();
-        //if (dept == 0) {
-        //    alert("Please select department!!");
-        //    return;
-        //}
-        if (inPatient == 0) {
-            alert("Please select patient type!");
-            return;
-        }
-        var obj = {};
-        var EchoBillItems = [];
-        for (var i = 1; i <= r; i++) {
-            obj = {};
-            if ($('#Id_' + i).val() != undefined) {
-                obj.XrayDataId = $('#Id_' + i).val();
-                obj.Amount = $('#Value_' + i).val();
-                obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
-                obj.DueAmount = parseFloat($('#Due_' + i).val());
-                obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
-                obj.Quantity = itemList[i - 1].Quantity;
-                EchoBillItems.push(obj);
-            }
-        }
-        AdvanceSummary = {
-            "AdvanceAmount": $('#txtAdvanceAmount1').val(),
-            "PharmacyAmount": $('#txtGrandTotal').val(),
-        }
-        var model = {
-            "PatientRegistrationId": patientRegistrationId,
-            "PatientName": $('#txtPatientName').val(),
-            "CardNo": $('#CardNo').val(),
-            "Age": $('#txtAge').val(),
-            "Sex": $('#txtSex').val(),
-            "Address": $('#txtAddress').val(),
-            "Company": $('#txtCompany').val(),
-            "Insurance": $('#txtInsuranceProvider').val(),
-            "PolicyNumber": $('#txtPolicyNumber').val(),
-            //"BillNo": $('#txtBillNo').val(),
-            "TotalAmount": $('#txtTAmount').val(),
-            "DiscountAmount": $('#txtDiscountAmount').val(),
-            "GrandTotal": $('#txtGrandTotal').val(),
-            "ReceivedAmount": $('#txtReceivedAmount').val(),
-            "DueAmount": $('#txtTotalDue').val(),
-            "XrayBillItems": EchoBillItems,
-            "AdvanceSummary": AdvanceSummary,
-            "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
-            //"DepartmentId": dept,
-            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
-            PaymentMode: $('#ddlPaymentMode option:selected').val(),
-            XrayBillId: $('#hdnXrayId').val()
-        }
-
-        $.ajax({
-            url: "/XrayBillData/SaveData",
-            data: model,
-            type: "POST",
-            dataType: "json",
-            success: function (data) {
-
-                alert(data.message);
-                window.location.href = "/XrayBillData/PrintBillReport?id=" + data.xrayBillId + "&createdBy=" + $("#useName").val();
-                //   window.location.href = url_ManageEcho;
-            },
-            error: function (errormessage) {
-                //alert(errormessage.responseText);
-            }
-        });
-    }
-}
 
 function UpdateValues() {
 
@@ -151,6 +75,132 @@ function UpdateValues() {
 }
 var cnt = 0;
 var r = 0; var itemList = [];
+var originalTotalDue = 0;
+function SaveBilling() {
+
+    let patientRegistrationId = $('#txtPatientRegistrationId').val();
+    var istrue = $('#NonHospiatalPatient').is(':checked');
+    if (!istrue) {
+        if (typeof patientRegistrationId == undefined || patientRegistrationId == '' || patientRegistrationId == '0') {
+            alert("Please select a patient!");
+            return false;
+        }
+    }
+
+    var inPatient = $('#txtPatientType').val();
+    //var dept = $('#ddlDeptId').val();
+    //if (dept == 0) {
+    //    alert("Please select department!!");
+    //    return;
+    //}
+    if (inPatient == 0 && !istrue) {
+        alert("Please select patient type!");
+        return;
+    }
+    var obj = {};
+    var EchoBillItems = [];
+    for (var i = 1; i <= r; i++) {
+        obj = {};
+        if ($('#Id_' + i).val() != undefined) {
+            obj.XrayDataId = $('#Id_' + i).val();
+            obj.Amount = $('#Value_' + i).val();
+            obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
+            obj.DueAmount = parseFloat($('#Due_' + i).val());
+            obj.ReceivedAmount = parseFloat($('#TotalRecived_' + i).val());
+            obj.Quantity = itemList[i - 1].Quantity;
+            EchoBillItems.push(obj);
+        }
+    }
+    AdvanceSummary = {
+        "AdvanceAmount": $('#txtAdvanceAmount1').val(),
+        "PharmacyAmount": $('#txtGrandTotal').val(),
+    }
+
+
+    var model = {
+        "XrayBillId": $('#hdnxrayId').val(),
+        "PatientRegistrationId": patientRegistrationId,
+        "PatientName": $('#txtPatientName').val(),
+        "CardNo": $('#CardNo').val(),
+        "Age": $('#age').val(),
+        "Sex": $('#Sex').val(),
+        "Address": $('#Address').val(),
+        "Company": $('#Company').val(),
+        "Insurance": $('#InsuranceProvider').val(),
+        "PolicyNumber": $('#txtPolicyNumber').val(),
+        "BillNo": $('#txtBillNo').val(),
+        "TotalAmount": $('#txtTAmount').val(),
+        "DiscountAmount": $('#txtDiscountAmount').val(),
+        "GrandTotal": $('#txtGrandTotal').val(),
+        "ReceivedAmount": $('#txtReceivedAmount').val(),
+        "DueAmount": $('#txtTotalDue').val(),
+        "XrayBillItems": EchoBillItems,
+        "AdvanceSummary": AdvanceSummary,
+        "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+        //"DepartmentId": dept,
+        "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+        "PaymentMode": $('#ddlPaymentMode option:selected').val(),
+        //"XrayBillId": $('xraybiillidId').val(),//$('#hdnXrayId').text(),
+
+    }
+  
+    if (istrue) {
+        model = {
+            "XrayBillId": $('#hdnxrayId').val(),
+            "PatientRegistrationId": patientRegistrationId,
+            "PatientName": $('#txtPatientName').val(),
+            "CardNo": $('#CardNo').val(),
+            "Age": $('#age').val(),
+            "Sex": $('#Sex').val(),
+            "Address": $('#Address').val(),
+            "Company": $('#Company').val(),
+            "Insurance": $('#txtInsuranceProvider').val(),
+            "PolicyNumber": $('#txtPolicyNumber').val(),
+            // "BillNo": $('#txtBillNo').val(),
+            "TotalAmount": $('#txtTAmount').val(),
+            "DiscountAmount": $('#txtDiscountAmount').val(),
+            "GrandTotal": $('#txtGrandTotal').val(),
+            "ReceivedAmount": $('#txtReceivedAmount').val(),
+            "DueAmount": $('#txtTotalDue').val(),
+            "XrayBillItems": EchoBillItems,
+            "AdvanceSummary": AdvanceSummary,
+            "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
+            //"DepartmentId": dept,
+            "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
+            "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
+            "PaymentMode": $('#ddlPaymentMode option:selected').val(),
+
+            "Doctor": $('#ddlDoctor option:selected').text(),
+            "DepartmentId": $('#ddlDepartment option:selected').val(),
+            "PatientCategory": $('#NonPatientCalegory option:selected').val(),
+            "PhoneNumber": $('#txtPhoneNumber').val(),
+
+        }
+
+        console.log(model);
+    }
+
+
+    $.ajax({
+        url: "/XrayBillData/SaveData",
+        data: model,
+        type: "POST",
+        dataType: "json",
+        success: function (data) {
+
+            alert(data.message);
+            $("#txtecgBillId").val(data.xrayBillId);
+
+
+            // window.location.href = "/XrayBillData/PrintBillReport?id=" + data.xrayBillId + "&createdBy=" + $("#useName").val();
+            //   window.location.href = url_ManageEcho;
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
+
+}
 function addEchoBillItems() {
     var id = $('#ddlEchoDataId').val();
     if (parseInt($('#txtQuantity').val()) <= 0) {
@@ -168,6 +218,7 @@ function addEchoBillItems() {
                 const qty = parseInt($('#txtQuantity').val());
                 r++;
                 itemList.push({ Quantity: qty });
+
                 var htm = "";
                 htm += '<tr id=Row_' + r + '>';
                 htm += '<td style="display:none;"><input type="textbox" readonly  id="removeid" value="' + r + '"/></td >';
@@ -196,7 +247,11 @@ function addEchoBillItems() {
                 $('#txtGrandTotal').val(grndTotal);
 
                 $('#txtTotalDue').val($('#txtGrandTotal').val());
+               // originalTotalDue = parseFloat($("#txtTotalDue").val());
                 calculateDiscountAndReceivedAmounts();
+                $("#ddlEchoDataId").val("").trigger("change");
+                $('#ddlEchoDataId').select2('focus');
+                $('#ddlEchoDataId').select2('open');
             }
 
         },
@@ -214,16 +269,24 @@ function sumTableColumn(selector, index) {
     });
     return sum;
 }
+
 function calculateDiscountAndReceivedAmounts() {
+    debugger;
     var receivedAmount = parseFloat($("#txtReceivedAmount").val());
     var totalDue = parseFloat($("#txtTotalDue").val());
-
-    if (receivedAmount > totalDue) {
+    var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
+    if (receivedAmount < originalTotalDue) {
         alert("Received amount should not be greater than due amount.");
         $("#txtReceivedAmount").val(0);
         return;
     }
-    var totalDiscount = parseNumericValue($('#txtDiscountAmount').val());
+    
+    //if (receivedAmount > originalTotalDue) {
+    //    alert("Received amount should not be greater than due amount.");
+    //    $("#txtReceivedAmount").val(0);
+    //    return;
+    //}
+    
     var totalSettledAmount = 0;
 
     var receivedTotalAmount = parseNumericValue($('#txtReceivedAmount').val());
@@ -355,6 +418,14 @@ function GetPrint(id, createdBy) {
         window.open("/XrayBillData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
     }
 }
+function GetPrint(id, createdBy,ishospital) {
+    if (id != 0) {
+        //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
+        window.open("/XrayBillData/PrintBillReport?id=" + id +"&NonHospiatalPatient="+ishospital+ "&createdBy=" + createdBy);
+    }
+}
+
+
 function SeletedRow(id) {
 
     $.ajax({
@@ -926,5 +997,6 @@ function DueAmountCalculation_() {
 
 function CreateNewXrayBill() {
 
-    window.location.href = url_CreateNew;
+     window.location.href = url_CreateNew;
+   /* window.open(url_CreateNew, '_blank');*/
 }

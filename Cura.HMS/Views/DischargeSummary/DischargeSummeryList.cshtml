@@ -1,0 +1,88 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Discharge Summary List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-3">
+    <h3>Discharge Summary List</h3>
+    <div class="row">
+        <div class="col-md-4">
+            <label>From Date:</label>
+            <input type="date" id="fromDate" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label>To Date:</label>
+            <input type="date" id="toDate" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-primary mt-4" onclick="loadDischargeSummaries()">Search</button>
+        </div>
+    </div>
+
+    <table class="table table-bordered mt-3" id="tblPOReport">
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Age</th>
+                
+                <th>Discharge Date</th>
+                <th>DischargeTime</th>
+                <th>Diagnosis</th>
+                <th>Treatment</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="dischargeTable">
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var oTable = $("#tblPOReport").DataTable();
+        loadDischargeSummaries();
+    });
+    function editDischargeSummary(id) {
+        var url = "/DischargeSummary/Create?id=" + id;
+        window.location.href = url; // Redirects to the edit page
+    }
+    function loadDischargeSummaries() {
+        var fromDate = $('#fromDate').val();
+        var toDate = $('#toDate').val();
+
+        $.ajax({
+            url: '/DischargeSummary/GetDischargeSummaries',
+            type: 'GET',
+            data: { fromDate: fromDate, toDate: toDate },
+            success: function (data) {
+                var tbody = $('#dischargeTable');
+                tbody.empty();
+
+                $.each(data, function (index, item) {
+                    var row = `<tr>
+                        <td>${item.patientName}</td>
+                        <td>${item.ageAndSex}</td>
+                        <td>${new Date(item.dischargeDate).toLocaleDateString()}</td>
+                        <td>${item.dischargeTime}</td>
+                        <td>${item.diagnosis}</td>
+                        <td>${item.treatement}</td>
+                           
+                                <td>
+        <a href="javascript:void(0);" class="btn btn-sm btn-warning" onclick="editDischargeSummary(${item.dischargeId})">Edit</a>
+    </td>
+                    </tr>`;
+                    tbody.append(row);
+                });
+            },
+            error: function () {
+                alert("Error loading data.");
+            }
+        });
+    }
+</script>
+
+

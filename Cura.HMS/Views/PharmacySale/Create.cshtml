@@ -60,7 +60,14 @@
 <!-- Begin Page Content -->
 <div class="border" id="divBillingContainer">
     <div class="container-fluid" style="padding-top: 2rem;">
-
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Non Hospital Patient</label>
+                    <input type="checkbox" id="NonHospiatalPatient" onchange="NonHospitalPatient()" />
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-md-4">
                 <div class="form-group">
@@ -75,7 +82,7 @@
                     <input type="hidden" value="" id="txtlastVisit" class="form-control">
                     <label>Name</label>
 
-                    <input type="text" id="txtPatientName" class="form-control" onkeypress="return false;" readonly="readonly">
+                    <input type="text" id="txtPatientName" class="form-control" readonly="readonly">
 
                     <input type="button" style="display:none;" id="btnDummy" />
                     <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
@@ -149,7 +156,7 @@
                     <input type="number" readonly="readonly" id="txtAdvanceAmount" min="0" class="form-control" />
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-2" id="divchkadv">
                 <div class="form-group">
                     Add Advance Payment
                 </div>
@@ -208,7 +215,13 @@
                 <label class="form-group">Doctor Name</label>
                 <input type="text" readonly class="form-control" id="ddlDoctor" />
             </div>
-            <div class="col-md-6"></div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="txtPhoneNumber" class="form-control" readonly="readonly">
+                </div>
+            </div>
+            <div class="col-md-3"></div>
             <div class="col-md-2">
                 <label class="form-group">Payment Mode</label>
                 <select id="ddlPaymentMode" class="form-control">
@@ -217,6 +230,7 @@
                 </select>
             </div>
         </div>
+
         <div class="row" style="border-top: 1px solid #CFC8C8; padding-top: 10px;">
             <div class="col-4">
                 Add Store
@@ -325,7 +339,8 @@
             <div class="col-md-1.5">
                 <div class="form-group">
                     Discount Amount
-                    <input type="text" value="0" id="txtDiscountAmount" onblur="calculatePayableAmount();" class="form-control" />
+                    @* <input type="text" value="0" id="txtDiscountAmount" onblur="calculatePayableAmount();" class="form-control" /> *@
+                    <input type="text" value="0" id="txtDiscountAmount" onfocusout="calculatePayableAmount();" class="form-control" />
                 </div>
             </div>
             <div class="col-md-2">
@@ -344,7 +359,8 @@
             <div class="col-md-2">
                 <div class="form-group">
                     Received Amount
-                    <input type="text" value="0" onkeyup="DueAmountCalculation()" id="txtReceivedAmount" class="form-control" />
+                    @* <input type="text" value="0" onkeyup="DueAmountCalculation()" id="txtReceivedAmount" class="form-control" /> *@
+                     <input type="text" value="0" onfocusout="DueAmountCalculation()" id="txtReceivedAmount" class="form-control" />
                 </div>
             </div>
             <div class="col-md-2">
@@ -378,5 +394,46 @@
         var url_ProductByStore = '@Url.Content("~/PharmacySale/GetProductByStore/")';
         var url_PatientDetailsByCardNo = '@Url.Content("~/PharmacySale/GetPatientDetailsByCardNo/")';
     </script>
+    <script>
 
+        function NonHospitalPatient() {
+
+            var istrue = $('#NonHospiatalPatient').is(':checked');
+            if (istrue) {
+                $.ajax({
+                    url: "/XrayBillData/GetNonPatientUHID",
+                    data: { Type: "PHR" },
+                    type: "GET",
+                    dataType: "json",
+                    success: function (data) {
+                        $("#CardNo").val(data);
+
+                        $("#NonPatientDiv").hide();
+                        $("#ddlPatientCalegory").hide();
+                        //document.querySelector('span[aria-labelledby="select2-NonPatientCalegory-container"]').hidden = true;
+
+                        $("#txtPatientName").removeAttr('readonly');
+                        $("#txtAge").removeAttr('readonly');
+                        $("#txtSex").removeAttr('readonly');
+                        $("#txtAddress").removeAttr('readonly');
+                        // $("#txtPolicyNumber").removeAttr('readonly');
+                        $("#divchkadv").hide();
+                        //$("#txtAdvanceAmount").addAttr('readonly',true);
+                        $("#txtTAmount").removeAttr('readonly');
+                        $("#txtPhoneNumber").removeAttr('readonly');
+                        $("#txtPatientName").removeAttr('readonly');
+                        $("#txtPatientName").removeAttr('readonly');
+                        $("#txtPatientName").removeAttr('readonly');
+                    },
+                    error: function (errormessage) {
+                        //alert(errormessage.responseText);
+                    }
+                });
+
+
+            } else {
+                window.location.reload();
+            }
+        }
+    </script>
 }

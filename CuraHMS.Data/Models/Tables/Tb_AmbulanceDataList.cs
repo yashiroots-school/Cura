@@ -19,6 +19,7 @@ namespace CuraHMS.Data.Models.Tables
 
         public Nullable<int> KiloMeter { get; set; }
         public Nullable<int> ChargesPerKM { get; set; }
+        public Nullable<decimal> MinimumCharges { get; set; }
 
     }
 }

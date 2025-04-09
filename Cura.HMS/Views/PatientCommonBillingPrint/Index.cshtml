@@ -1,0 +1,278 @@
+﻿@model CuraHMS.Data.Models.DTO.PatientCommonBillingDTO
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report Summary</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" />
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <style>
+        th, td {
+            height: 50px;
+            text-align: center;
+        }
+    </style>
+    <title>PrintBillReport</title>
+</head>
+<body>
+    @{
+        var model = Model;
+        var billDetails = model != null ? model.CommonBillDataEdit : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getPharmacySaleDetails = model != null ? model.GetPharmacySaleDetails : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getXrayBill = model != null ? model.GetXrayBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getEchoBill = model != null ? model.GetEchoBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getLabBills = model != null ? model.GetLabBills : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getAmbulanceBill = model != null ? model.GetAmbulanceBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getSonographyBill = model != null ? model.GetSonographyBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var geInPatientBilling = model != null ? model.GeInPatientBilling : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getDentalBill = model != null ? model.GetDentalBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getMortuaryBill = model != null ? model.GetMortuaryBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getBloodBankBill = model != null ? model.GetBloodBankBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getPhysiotherapyBill = model != null ? model.GetPhysiotherapyBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getOPDBill = model != null ? model.GetOPDBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+        //var getEcgBill = model != null ? model.GetEcgBill : new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+
+    }
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h2 style="text-align:center; font-weight:bold; ">MPM HOSPITAL</h2>
+                <h4 style="text-align:center">AGHANPUR, JAGDALAPUR - 494001</h4>
+            </div>
+        </div>
+        @*<div class="row">
+                <div class="col-md-6 col-sm-6 col-xs-6">
+                    <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11716</h4>
+                    <h4 style="text-align:left;font-weight: bold;">LICENCE NO : CG-BAS-11717</h4>
+                </div>
+                <div class="col-md-6 col-sm-6 col-xs-6">
+                    <h4 style="text-align:right">Tele No.  07782-229030</h4>
+                    <h4 style="text-align: right; font-weight: bold;">
+                        GSTIN No: 22AACTS3989E1ZD
+                    </h4>
+                </div>
+            </div>*@
+        <div>
+            <h4 style="text-align: center; font-weight: bold; font-size:20px;">
+                Issue Receipt
+            </h4>
+        </div>
+
+        <hr style="height:4px;border-color:gray;" />
+        <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-6">
+                <h4 style="text-align:left">
+                    <span style="margin-right:24px">Bill No. </span> <span style="margin-left: 65px; margin-right: 10px;">:</span>
+                    @Model.BillNo
+                </h4>
+                <h4 style="text-align:left"> <span style="margin-right:24px">UHID </span> <span style="margin-left: 65px; margin-right: 10px;">:</span>@Model.CardNo</h4>
+                <h4 style="text-align:left"><span style="margin-right:25px">Pat Name </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.Name</h4>
+                @*<h4 style="text-align:left"><span style="margin-right:20px">Phone No. </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.ContactNumber</h4>*@
+                <h4 style="text-align:left"><span style="margin-right:32px">Pat Type </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.PatientType</h4>
+                <h4 style="text-align:left"><span style="margin-right:36px">Address </span><span style="margin-left: 30px; margin-right: 10px;">:</span>@Model.addressFull</h4>
+            </div>
+
+        </div>
+        <hr style="height:4px;border-color:gray;" />
+        @*@foreach (int value in billEnum)
+            {
+                var headingName = "";
+                var result = new List<CuraHMS.Data.Models.DTO.CommonBillDataEdit>();
+                if (value == 1)
+                {
+                    headingName = "Pharmacy Sale Details";
+                    result = model.GetPharmacySaleDetails;
+                }
+                if (value == 2)
+                {
+                    headingName = "Echo Bill";
+                    result = model.GetEchoBill;
+                }
+                if (value == 3)
+                {
+                    headingName = "Lab Bill";
+                    result = model.GetLabBills;
+                }
+                if (value == 4)
+                {
+                    headingName = "Xray Bill";
+                    result = model.GetXrayBill;
+                }
+                if (value == 5)
+                {
+                    headingName = "Ambulance Bill";
+                    result = model.GetAmbulanceBill;
+                }
+                if (value == 6)
+                {
+                    headingName = "Ambulance Bill";
+                    result = model.GetSonographyBill;
+                }
+                if (value == 7)
+                {
+                    headingName = "In Patient Bill";
+                    result = model.GeInPatientBilling;
+                }
+                if (value == 8)
+                {
+                    headingName = "Dental Bill";
+                    result = model.GetDentalBill;
+                }
+                if (value == 9)
+                {
+                    headingName = "Mortuary Bill";
+                    result = model.GetMortuaryBill;
+                }
+                if (value == 10)
+                {
+                    headingName = "Blood Bank Bill";
+                    result = model.GetBloodBankBill;
+                }
+                if (value == 11)
+                {
+                    headingName = "Physiotherapy Bill";
+                    result = model.GetPhysiotherapyBill;
+                }
+                if (value == 12)
+                {
+                    headingName = "OPD Bill";
+
+                    result = model.GetOPDBill;
+                }
+                if (value == 13)
+                {
+                    headingName = "ECG Bill";
+                    result = model.GetEcgBill;
+                }
+
+                if (result != null && result.Count > 0)
+                {*@
+
+
+
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <h4 style="text-align: center; font-weight: bold; font-size:20px;">
+                    Billing
+                </h4>
+                <table style="font-size: 17px;">
+                    <thead>
+                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                            <th style="text-align:left;">Sr.No</th>
+                            <th style="text-align:left;padding-left:50px;">Item Name</th>
+                            <th style="text-align:right;">Qty</th>
+                            <th style="text-align:right;">Total Amount</th>
+                            <th style="text-align:right">Discount Amt</th>
+                            <th style="text-align:right;">Paid Amount</th>
+                            <th style="text-align:right;">Due Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var total = 0.00;
+                            int sno = 0;
+                            double discount = 0.0;
+                            double recivedAmount = 0.0;
+                            double dueAmount = 0.0;
+                            foreach (var data in billDetails)
+                            {
+                                dueAmount = 0.0;
+                                sno++;
+                                total = total + data.TotalAmount.GetValueOrDefault(0);
+                                discount = discount + data.DiscountAmount.GetValueOrDefault(0);
+                                recivedAmount = recivedAmount + data.ReceivedAmount.GetValueOrDefault(0);
+                                dueAmount = data.TotalAmount.GetValueOrDefault(0) - data.DiscountAmount.GetValueOrDefault(0) - data.ReceivedAmount.GetValueOrDefault(0);
+                                <tr>
+                                    <td style="text-align:left;">@sno</td>
+                                    <td style="text-align:left;padding-left:50px;">@data.ItemName</td>
+                                    <td style="text-align:left;padding-left:50px;">@data.Qty</td>
+                                    <td style="text-align:right;padding-left:50px;">@data.TotalAmount.GetValueOrDefault(0).ToString("0.00")</td>
+                                    <td style="text-align:right;padding-left:50px;">@data.DiscountAmount.GetValueOrDefault(0).ToString("0.00")</td>
+                                    <td style="text-align:right;padding-left:50px;">@data.ReceivedAmount.GetValueOrDefault(0).ToString("0.00")</td>
+                                    <td style="text-align:right;padding-left:50px;">@dueAmount</td>
+                                </tr>
+
+                            }
+                            <tr>
+                                <td colspan="7">  <hr style="height:4px;border-color:gray;" /></td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" style=" text-align:right;"> <b>Total :</b></td>
+                                <td style=" text-align:right;"><b>@total.ToString("0.00")</b></td>
+                            </tr>
+                            <tr>
+                                <table style="font-size: 15px;">
+                                    <tbody>
+                                        @{
+                                            <tr>
+                                                <td style="width:200px;text-align:left;"><b>Net Amt : <span id="NetAmount">  @total.ToString("0.00")</span> </b></td>
+                                                <td style="width:150px;text-align:right;">
+                                                    <b>
+                                                        Net Payable :<span id="NetPayable">
+                                                            @{
+                                                                var getNetPayable = (total - recivedAmount - discount).ToString("0.00");
+
+                                                            }
+                                                            @getNetPayable
+                                                        </span>
+                                                    </b>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="width:200px;text-align:left;"><b>Discount Amt :<span id="DiscountAmount"> @discount.ToString("0.00")</span></b></td>
+                                                <td style="width:120px;text-align:right;"><b>Paid Amt :<span id="RecAmount"> @recivedAmount.ToString("0.00")</span> </b></td>
+
+                                            </tr>
+                                            <tr>
+
+                                                @*<td style="width:200px;text-align:left;"><b>Net Return :<span id="ReturnAmt"></span> </b></td>*@
+                                                <td style="width:200px;text-align:left;">
+                                                    <b>
+                                                        Due Amt :<span id="DueAmount">
+                                                            @{
+                                                                var getDueAmount = (total - recivedAmount).ToString("0.00");
+
+                                                            }
+                                                            @getDueAmount
+                                                        </span>
+                                                    </b>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                            @*<tr>
+                                                    <td style=" width:200px;text-align:left;" colspan="3"><b>Amount in words : <label id="lblAmtInWords"></label></b></td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width:200px;text-align:right;" colspan="3"><b>Settled By :<span id="Craetedby"></span></b></td>
+                                                </tr>*@
+                                        }
+                                    </tbody>
+
+                                </table>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+                <hr style="height:4px;border-color:gray;" />
+
+
+            </div>
+        </div>
+         @*}
+
+         }*@
+
+
+    </div>
+</body>
+</html>

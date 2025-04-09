@@ -62,6 +62,7 @@ namespace CuraHMS.Data.Models.Tables
         public long HospitalVisitId { get; set; }
         public int DepartmentId { get; set; }
         public int DoctorId { get; set; }
+        public long? SettledBy { get; set; }
 
     }
 }

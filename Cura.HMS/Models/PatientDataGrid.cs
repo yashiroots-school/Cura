@@ -30,6 +30,7 @@ namespace Cura.HMS.Models
         public long? DepartmentId { get; set; }
         public DateTime LastVisitDate { get; set; }
         public DateTime Date { get; set; }
+        public string IDBINumber { get; set; } = string.Empty;
     }
 
     public class HospitalVisit

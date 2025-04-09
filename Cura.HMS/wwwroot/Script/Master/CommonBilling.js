@@ -19,7 +19,7 @@ function LoadDatacommanbilling() {
                 data.deptId = $('#ddlDeptId_').val() == '' ? null : parseInt($('#ddlDeptId_').val());
                 data.categoryId = $('#ddlPatientCategory').val() == '' ? null : parseInt($('#ddlPatientCategory').val());
                 data.patientType = parseInt($('#ddlPatientType').val());
-                data.bAayushman = $('#aayushman').val();
+                data.bAayushman = $('#aayushman').val() == '' ? null: parseInt($('#aayushman').val());
                 return JSON.stringify(data);
             }
         },
@@ -35,11 +35,12 @@ function LoadDatacommanbilling() {
                 //data: "paitentId",
                 render: function (data, type, row) {
                     var id = row.paitentId;
+                    var cardNo = row.cardNo;
                     var html = `<div class="container" style="width:150px;">`;
                     html += `<div class="row">`;
                     html += `<div style="display:none"><input type="text" id="txtId" /></div>`;
                     if (isAdmin) {
-                        html += `<span onclick="Edititems(${id})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
+                        html += `<span onclick="Edititems(${id},'${cardNo}')"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
                         //html += `<span class="print-icon" onclick="GetPrintCommonBill(${id})"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp`;
                     }
                     else {
@@ -47,7 +48,7 @@ function LoadDatacommanbilling() {
                         var IsEdit = IsPremssion == undefined ? false : (IsPremssion[0].Edit ? true : false);
                         var IsView = IsPremssion == undefined ? false : (IsPremssion[0].View ? true : false);
                         if (IsEdit) {
-                            html += `<span onclick="Edititems(${id})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
+                            html += `<span onclick="Edititems(${id},${cardNo})"><img src="/Cura/img/edit.png" alt="print" width="20px;"></span>&nbsp`;
                         }
                         if (IsView) {
                             html += `<span class="print-icon" onclick="GetPrintCommonBill(${id})"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></a></span>&nbsp&nbsp`;
@@ -107,7 +108,8 @@ function ChangeOn() {
     $('#off').removeClass('btn-primary');
     $('#aayushman').val(1);
     $('#ddlPatientCategory').prop('disabled', true);
-    $('#tblPOReport').DataTable().draw();
+    //$('#tblPOReport').DataTable().draw();
+    SearchCommonBilling();
 }
 function ChangeOff() {
 
@@ -115,7 +117,8 @@ function ChangeOff() {
     $('#on').removeClass('btn-primary');
     $('#aayushman').val(0);
     $('#ddlPatientCategory').prop('disabled', false);
-    $('#tblPOReport').DataTable().draw();
+    //$('#tblPOReport').DataTable().draw();
+    SearchCommonBilling();
 }
 
 var permissions = [];
@@ -142,15 +145,22 @@ function getPemissions() {
         }
     });
 }
-function Edititems(id) {
+//function Edititems(id) {
 
+//    $('#txtId').val(id);
+//    window.location.href = '/CommonBilling/Edititems/' + id;
+//}
+function Edititems(id, cardNo) {
+    console.log(id, cardNo)
+    debugger
     $('#txtId').val(id);
-    window.location.href = '/CommonBilling/Edititems/' + id;
+    window.location.href = '/CommonBilling/Edititems?Id=' + id + '&CardNo=' + encodeURIComponent(cardNo);
 }
 function GetPrintCommonBill(id) {
 
     $('#txtId').val(id);
-    window.open('/CommonBilling/PrintCommonBillReport?PatientId=' + id);
+    //window.open('/CommonBilling/PrintCommonBillReport?PatientId=' + id);
+    window.open('/CommonBilling/Edititems?Id=' + id + ' &CardNo=' + encodeURIComponent(cardNo));
 }
 
 

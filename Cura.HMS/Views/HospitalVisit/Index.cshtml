@@ -78,11 +78,11 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label>Department</label><label style="color:red">*</label>
                     <select class="form-control" id="ddlDepartment" onchange="onDepartmentChange()">
-                        <option disabled value="">Select Department</option>
+                        <option disabled selected value="">Select Department</option>
                         @foreach (var item in ViewBag.Department as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                         {
                             <option value="@item.DataListItemId">@item.DataListItem</option>
@@ -90,7 +90,7 @@
                     </select>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label id="labToDoctor">Doctor</label><label style="color:red">*</label>
                     <select class="form-control" onchange="LoadPatientCount()" id="ddlDoctor">
@@ -98,6 +98,18 @@
                         @foreach (var item in ViewBag.Employee as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DepartmentConfigure>)
                         {
                             <option value="@item.StaffId">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label id="labToDoctor">Reason</label><label style="color:red">*</label>
+                    <select class="form-control" id="ddlReason">
+                        <option disabled selected value="">Select Reason</option>
+                        @foreach (var item in ViewBag.Reason as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                        {
+                            <option value="@item.DataListItemId">@item.DataListItem</option>
                         }
                     </select>
                 </div>
@@ -121,6 +133,7 @@
                 <div class="form-group">
                     <label>Amount</label>
                     <input type="text" id="txtAmount" class="form-control" readonly />
+                    <input type="hidden" id="txtAmountHidden" class="form-control" />
                 </div>
             </div>
         </div>
@@ -138,6 +151,7 @@
                 <div class="form-group">
                     <label>Received Amount</label>
                     <input type="text" id="ReceivedAmount" autocomplete="off" class="form-control" onkeyup="updateDueamount();" />
+                    <input type="hidden" id="ReceivedAmountHidden" class="form-control" />
                 </div>
             </div>
             <div class="col-md-4">
@@ -149,11 +163,12 @@
                     </select>
                 </div>
             </div>
+
         </div>
 
 
         <div class="row" style="display: none" id="divReferTo">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label>From Doctor</label>
                     <select class="form-control" id="fromDoctor">
@@ -162,6 +177,15 @@
                         {
                             <option value="@item.StaffId">@item.Name</option>
                         }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Consultancy</label>
+                    <select class="form-control" id="ddlWithoutFile">
+                        <option selected value="With">With Consultancy</option>
+                        <option value="Without">Without Consultancy</option>
                     </select>
                 </div>
             </div>
@@ -219,11 +243,19 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
                 <div class="form-group">
                     <div class="sexbox">
                         <label style="margin-left:0px">Refer To</label>
                         <input type="checkbox" id="chkReferTo" onclick="btnReferTo();" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <div class="sexbox">
+                        <label style="margin-left:0px">Without File</label>
+                        <input type="checkbox" id="chkWithoutFile" onclick="btnWithoutFile();" class="form-control">
                     </div>
                 </div>
             </div>
@@ -366,8 +398,9 @@
             $('#tblPatientReg').DataTable({
                 "autoWidth": false,
             });
-            btnFreeConsultation();
+           
             loadtblPatientVisits();
+            btnFreeConsultation();
             btnReferTo();
         });
     var totalRecords = '@Model.Count()';
@@ -408,130 +441,80 @@
     </script>
     <script type="text/javascript">
         $(document).ready(function () {
-            ////$("#CardNo").autocomplete({
-            ////    source: function (request, response) {
-            ////        $.ajax({
-            ////            url: "/HospitalVisit/PatientCardNo",
-            ////            type: "POST",
-            ////            dataType: "json",
-            ////            data: { Prefix: request.term },
-            ////            success: function (data) {
-            ////                debugger
-            ////                response($.map(data, function (item) {
-            ////                    return { label: item, value: item };
-            ////                }))
 
-            ////            }
-            ////        })
+            $("#CardNo").on('keydown', function (e) {
+                if (e.key == "Enter") {
+                    $.ajax({
+                        url: "/HospitalVisit/PatientDetailsNew",
+                        type: "POST",
+                        dataType: "json",
+                        data: { cardno: $(this).val() },
+                        success: function (data) {
 
-            ////    },
-            ////    autoFill: true,
-            ////    select: function (event, ui) {
+                            if (data.length > 0) {
 
-            ////        //$('#btnSaveHistoryVisit').css('display', '');
-            ////        //$('#chkFreeConsultation').attr('checked', false);
-            ////        //$('#chkFreeConsultation').attr('disabled', false);
-            ////        $.ajax({
-            ////            url: "/HospitalVisit/PatientDetailsNew",
-            ////            type: "POST",
-            ////            dataType: "json",
-            ////            data: { cardno: ui.item.value },
-            ////            success: function (data) {
-            ////                if (data.length > 0) {
+                                if (data[0].patientRegistrationId != null) {
+                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                                }
+                                if (data[0].name != null) {
+                                    $('#txtPatientName').val(data[0].name);
+                                }
+                                searchDoctorId = data[0].doctorId;
+                                $('#ddlDepartment').val(data[0].departmentId).trigger('change');
+                                //$('#ddlDoctor').val(data[0].doctorId).trigger('change');
+                                if (data[0].patientTypeId != undefined && data[0].patientTypeId != null) {
+                                    searchPatientTypeId = data[0].patientTypeId;
+                                    $('#PatientType').val(data[0].patientTypeId).trigger('change');
 
-            ////                    if (data[0].patientRegistrationId != null) {
-            ////                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
-            ////                    }
-            ////                    if (data[0].name != null) {
-            ////                        $('#txtPatientName').val(data[0].name);
-            ////                    }
-            ////                    searchDoctorId = data[0].doctorId;
-            ////                    $('#ddlDepartment').val(data[0].departmentId).trigger('change');
-            ////                    //$('#ddlDoctor').val(data[0].doctorId).trigger('change');
-            ////                    if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
-            ////                        searchPatientTypeId = data[0].patientTypeId;
-            ////                    //$('#PatientType').val(data[0].patientTypeId).trigger('change');
+                                }
 
-            ////                    GettblPatientVisits(ui.item.value)
-            ////                }
+                                GettblPatientVisits(data[0].cardNo)
+                            }
 
-            ////            }
-            ////        })
-            ////    }
-            ////});
+                        }
+                    })
 
-            //$(document).ready(function () {
-            //    $("#CardNo").on('keypress', function (e) {
-            //        if (e.which == 13) { // Enter key is pressed
-            //            var cardNo = $(this).val();
-            //            if (cardNo) {
-            //                $.ajax({
-            //                    url: "/HospitalVisit/PatientDetailsNew",
-            //                    type: "POST",
-            //                    dataType: "json",
-            //                    data: { cardno: cardNo },
-            //                    success: function (data) {
-            //                        if (data.length > 0) {
-            //                            if (data[0].patientRegistrationId != null) {
-            //                                $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
-            //                            }
-            //                            if (data[0].name != null) {
-            //                                $('#txtPatientName').val(data[0].name);
-            //                            }
-            //                            var searchDoctorId = data[0].doctorId;
-            //                            $('#ddlDepartment').val(data[0].departmentId).trigger('change');
-            //                            if (data[0].patientTypeId != undefined && data[0].patientTypeId != null) {
-            //                                var searchPatientTypeId = data[0].patientTypeId;
-            //                            }
-            //                            GettblPatientVisits(cardNo);
-            //                        }
-            //                    },
-            //                    error: function (xhr, status, error) {
-            //                        console.error("Error fetching patient details:", error);
-            //                    }
-            //                });
-            //            }
-            //        }
-            //    });
-            //});
-
+                    return false;
+                }
+            });
+            
         })
 
     </script>
 
     @*x-rnik*@
     <script type="text/javascript">
-        const textInput = document.getElementById('CardNo');
-        textInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                //alert(event.key);
+        //const textInput = document.getElementById('CardNo');
+        //textInput.addEventListener('keydown', (event) => {
+        //    if (event.key === 'Enter') {
+        //        //alert(event.key);
 
-                $('#HospitalVisitID').val(0);
-                $.ajax({
-                    url: "/HospitalVisit/PatientDetailsNew",
-                    type: "POST",
-                    dataType: "json",
-                    data: { cardno: $('#CardNo').val() },
-                    success: function (data) {
-                        if (data.length > 0) {
+        //        $('#HospitalVisitID').val(0);
+        //        $.ajax({
+        //            url: "/HospitalVisit/PatientDetailsNew",
+        //            type: "POST",
+        //            dataType: "json",
+        //            data: { cardno: $('#CardNo').val() },
+        //            success: function (data) {
+        //                if (data.length > 0) {
 
-                            if (data[0].patientRegistrationId != null) {
-                                $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
-                            }
-                            if (data[0].name != null) {
-                                $('#txtPatientName').val(data[0].name);
-                            }
-                            searchDoctorId = data[0].doctorId;
-                            $('#ddlDepartment').val(data[0].departmentId).trigger('change');
-                            if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
-                                searchPatientTypeId = data[0].patientTypeId;
-                            GettblPatientVisits($('#CardNo').val())
-                        }
+        //                    if (data[0].patientRegistrationId != null) {
+        //                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+        //                    }
+        //                    if (data[0].name != null) {
+        //                        $('#txtPatientName').val(data[0].name);
+        //                    }
+        //                    searchDoctorId = data[0].doctorId;
+        //                    $('#ddlDepartment').val(data[0].departmentId).trigger('change');
+        //                    if (data[0].patientTypeId != undefined && data[0].patientTypeId != null)
+        //                        searchPatientTypeId = data[0].patientTypeId;
+        //                    GettblPatientVisits($('#CardNo').val())
+        //                }
 
-                    }
-                })
-            }
-        });
+        //            }
+        //        })
+        //    }
+        //});
 
         $(document).on('keydown', function (e) {
             if (e.ctrlKey && e.which === 80) {
@@ -543,6 +526,17 @@
                     e.preventDefault();
                 }
                 return false;
+            }
+        });
+    </script>
+    <script>
+        $("#ddlWithoutFile").on('change', function () {
+
+            if ($("#ddlWithoutFile").val() == "Without") {
+                $("#txtAmount").val(0);
+                $("#ReceivedAmount").val(0);
+                $("#txtAmountHidden").val(0);
+                $("#ReceivedAmountHidden").val(0);
             }
         });
     </script>
