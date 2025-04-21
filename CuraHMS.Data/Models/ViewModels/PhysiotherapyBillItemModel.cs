@@ -36,6 +36,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class PhysiotherapyBillItemsList
     {
+        public bool? refundItem { get; set; }
         public int PhysiotherapyBillItemId { get; set; }
         public int PhysiotherapyBillId { get; set; }
         public int PhysiotherapyDataId { get; set; }

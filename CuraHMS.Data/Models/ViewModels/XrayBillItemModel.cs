@@ -34,6 +34,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class XrayBillItemsList
     {
+        public bool? refundItem {get;set;}
         public int XrayBillItemId { get; set; }
         public int XrayBillId { get; set; }
         public int XrayDataId { get; set; }

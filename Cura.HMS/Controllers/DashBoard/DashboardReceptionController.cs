@@ -750,7 +750,7 @@ namespace Cura.HMS.Controllers.DashBoard
 
             return Json(data);
         }
-
+        #region Edit Bill
         public IActionResult EditLabBill(int LabBillId)
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
@@ -758,38 +758,35 @@ namespace Cura.HMS.Controllers.DashBoard
 
             var LabBills = _context.Tb_LabBills.Where(p => p.LabBillId == LabBillId).First();
 
-            //Tb_PatientRegistration patientData = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == LabBills.PatientRegistrationId).First();
-            object patientData = null;
+            PatientInfo patientData = null;
             if (LabBills.cardNo.StartsWith("NHP"))
             {
-                patientData = _context.Tb_NonHospitalPatient.Select(e =>
-                   new
-                   {
-                       Title = "",
-                       Surname =  string.Empty,
-                       name = e.Name,
-                       companyName = "",
-                       cardNo = e.UHID,
-                       age = e.Age,
-                       sex = e.Sex,
-                       address = "",
-                       policyNumber = "",
-                       company = "",
-                       advanceAmount = (decimal?)0,
-                       inPatient = true,
-                       patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
-                       PatientRegistrationId = (long)e.NonPatientId,
-                       contactNo = e.ContactNumber
-
-                   }
+                patientData = _context.Tb_NonHospitalPatient.Where(x => x.NonPatientId == LabBills.PatientRegistrationId).Select(pr =>
+                    new PatientInfo
+                    {
+                        PatientRegistrationId = pr.NonPatientId,
+                        Title = "",
+                        CardNo = pr.UHID,
+                        Name = pr.Name,
+                        Surname = string.Empty,
+                        Age =pr.Age,
+                        ContactNumber = pr.ContactNumber ?? string.Empty,
+                        Sex = pr.Sex,
+                        Address = string.Empty,
+                        PatientType = "",
+                        PatientCategory = "",
+                        CompanyName = "",
+                        Institution = "",
+                        PolicyNumber = "",
+                        AdvanceAmount = 0
+                    }
                 ).FirstOrDefault();
-
             }
             else
             {
                 patientData = (from pr in _context.Tb_PatientRegistration
                                where pr.PatientRegistrationId == LabBills.PatientRegistrationId
-                               select new PatientRegistration()
+                               select new PatientInfo
                                {
                                    PatientRegistrationId = pr.PatientRegistrationId,
                                    Title = pr.Title,
@@ -805,40 +802,40 @@ namespace Cura.HMS.Controllers.DashBoard
                                    CompanyName = pr.CompanyName,
                                    Institution = pr.Institution,
                                    PolicyNumber = pr.PolicyNumber,
-                                   AdvanceAmount = pr.AdvanceAmountBalance,
+                                   AdvanceAmount = pr.AdvanceAmountBalance
                                }).FirstOrDefault();
-
             }
-            List<LabBillingModels> LabBillItem = (from a in _context.Tb_LabBillItem
-                                                  join b in _context.Tb_InvestigationData on a.TestId equals b.InvestigationListId
-                                                  where a.LabBillId == LabBills.LabBillId
-                                                  select new LabBillingModels
-                                                  {
-                                                      Id = b.InvestigationListId,
-                                                      Name = b.InvestigationListName,
-                                                      Amount = ((decimal)a.TestAmount).ToString("N"),
-                                                      LabBillItemId = a.LabBillItemId,
-                                                      LabBillId = a.LabBillId,
-                                                      DueAmount = a.DueAmount,
-                                                      ReceivedAmount = a.ReceivedAmount,
-                                                      DiscountAmount = a.DiscountAmount
-                                                  }).ToList();
 
-            var LabLabBillItem = (from a in _context.Tb_LabBillItem
-                                  join b in _context.Tb_InvestigationDataList on a.TestId equals b.InvestigationDataId
-                                  where a.LabBillId == LabBills.LabBillId
-                                  select new LabBillingModels
-                                  {
-                                      Id = b.InvestigationDataId,
-                                      Name = b.InvestigationListItem,
-                                      Amount = ((decimal)a.TestAmount).ToString("N"),
-                                      LabBillItemId = a.LabBillItemId,
-                                      LabBillId = a.LabBillId,
-                                      Quantity = a.Quantity,
-                                      DueAmount = a.DueAmount,
-                                      ReceivedAmount = a.ReceivedAmount,
-                                      DiscountAmount = a.DiscountAmount
-                                  }).ToList();
+            List<LabBillingItemViewModel> LabBillItem = (from a in _context.Tb_LabBillItem
+                                                         join b in _context.Tb_InvestigationData on a.TestId equals b.InvestigationListId
+                                                         where a.LabBillId == LabBills.LabBillId
+                                                         select new LabBillingItemViewModel
+                                                         {
+                                                             Id = b.InvestigationListId,
+                                                             Name = b.InvestigationListName,
+                                                             Amount = ((decimal)a.TestAmount).ToString("N"),
+                                                             LabBillItemId = a.LabBillItemId,
+                                                             LabBillId = a.LabBillId,
+                                                             DueAmount = a.DueAmount,
+                                                             ReceivedAmount = a.ReceivedAmount,
+                                                             DiscountAmount = a.DiscountAmount
+                                                         }).ToList();
+
+            List<LabBillingItemViewModel> LabLabBillItem = (from a in _context.Tb_LabBillItem
+                                                            join b in _context.Tb_InvestigationDataList on a.TestId equals b.InvestigationDataId
+                                                            where a.LabBillId == LabBills.LabBillId
+                                                            select new LabBillingItemViewModel
+                                                            {
+                                                                Id = b.InvestigationDataId,
+                                                                Name = b.InvestigationListItem,
+                                                                Amount = ((decimal)a.TestAmount).ToString("N"),
+                                                                LabBillItemId = a.LabBillItemId,
+                                                                LabBillId = a.LabBillId,
+                                                                Quantity = a.Quantity,
+                                                                DueAmount = a.DueAmount,
+                                                                ReceivedAmount = a.ReceivedAmount,
+                                                                DiscountAmount = a.DiscountAmount
+                                                            }).ToList();
             var tb_LabBillItem = LabBillItem.Concat(LabLabBillItem).ToList();
 
             var advance = _context.Tb_AdvanceSummary.Where(x => x.PatientRegistrationId == LabBills.PatientRegistrationId).Select(x => x.AdvanceAmount).FirstOrDefault();
@@ -850,29 +847,46 @@ namespace Cura.HMS.Controllers.DashBoard
                             where m.IdNumber == LabBills.DepartmentId
                             select m.Department).FirstOrDefault();
 
-            ViewBag.DeptName = deptName;
-            ViewBag.doctorName = doctorName;
-            ViewBag.Advance = advance;
-            ViewBag.LabBillData = LabBills;
-            ViewBag.PatientData = patientData;
-            ViewBag.LabItemsData = tb_LabBillItem;
-
-
-            var Test1 = _context.Tb_InvestigationData.Where(x => x.InvestigationListName != "General").ToList();
-            var GenId = _context.Tb_InvestigationData.Where(x => x.InvestigationListName == "General").Select(x => x.InvestigationListId).FirstOrDefault();
+            var Test1 = _context.Tb_InvestigationData.Where(x => x.InvestigationListName != "General").Select(x => new InvestigationTestViewModel { InvestigationListId = x.InvestigationListId, InvestigationListName = x.InvestigationListName }).ToList();
             var generatl = (from a in _context.Tb_InvestigationData
                             join b in _context.Tb_InvestigationDataList on a.InvestigationListId equals b.InvestigationListId
                             where a.InvestigationListName == "General"
-                            select new Tb_InvestigationData
+                            select new InvestigationTestViewModel
                             {
                                 InvestigationListId = b.InvestigationDataId,
                                 InvestigationListName = b.InvestigationListItem
                             }).ToList();
             var Tests = Test1.Concat(generatl).ToList();
 
-            ViewBag.Tests = Tests;
-            return View(tb_LabBillItem);
+            var viewModel = new EditLabBillViewModel
+            {
+                LabBillData = LabBills,
+                PatientData = patientData,
+                LabItemsData = tb_LabBillItem,
+                Advance = advance,
+                DoctorName = doctorName,
+                DeptName = deptName,
+                Tests = Tests
+            };
+
+            // Ensure you are returning the viewModel here
+            return View(viewModel);
         }
+
+        #endregion
+
+
+
+
+
+
+
+
+
+
+
+
+
         //public JsonResult PaginationsLabBills(int pageno, string frmdate, string toDate, string Searchtext, string RowperPage)
         //{
         //    List<LabBillingModel> Listdata = new List<LabBillingModel>();

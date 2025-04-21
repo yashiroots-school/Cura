@@ -37,6 +37,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class BloodBankBillItemsList
     {
+        public bool? refundItem { get; set; }
         public int BloodBankBillItemId { get; set; }
         public int BloodBankBillId { get; set; }
         public int BloodBankDataId { get; set; }

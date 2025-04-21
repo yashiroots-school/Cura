@@ -30,5 +30,6 @@ namespace CuraHMS.Data.Models.ViewModels
         public string CreatedBy { get; set; }
         public double DiscountAmount { get; set; }
         public DateTime CreatedDate { get; set; }
+        public bool? refundItem { get; set; }
     }
 }

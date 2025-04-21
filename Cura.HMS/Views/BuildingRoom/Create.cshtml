@@ -11,6 +11,7 @@
             <div class="col-md-6">
                 <label>Select Building Block</label>
                 <div class="form-group">
+                    <input type="hidden" id="BuildingID" class="form-control">
                     <select id="BuildingBlockName" onchange="LoadNoOfFloors()" name="Title" class="form-control">
                         <option value="">--Select Building Block--</option>
                         @foreach (var data in ViewBag.BuildingType as IEnumerable<CuraHMS.Data.Models.Tables.Tb_BuildingTypes>)
@@ -79,17 +80,21 @@
 
         </div>
 
-        @*<div class="row">
-
-            @*<div class="col-md-6">
-                <label>BuildingID</label>
-                <div class="form-control">
-                    <select id="SelectFloorNo" name="Title" class="col-form-label">
-                        <option value="">--Select Floor No--</option>
-                    </select>
+        <div class="row">
+            <div class="col-md-6">
+                <label>Doctor Changes</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="DoctorChanges">
                 </div>
-            </div>*@
-        @*</div>*@
+            </div>
+            <div class="col-md-6">
+                <label>Nurshing Changes</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" name="" id="NurshingChanges">
+                </div>
+            </div>
+
+        </div>
         <div class="row">
             <div class="col-md-4">
 
@@ -246,5 +251,14 @@
 @section Scripts{
     <script src="@Url.Content("~/Script/Master/BuildingRoom.js")"></script>
 }
+<script>
+    $(document).ready(function () {
+        $('.edit-icon').on('click', function (e) {
+            debugger
+            e.preventDefault();
+            alert("Edit icon clicked!");
+        });
+    });
+</script>
 
 

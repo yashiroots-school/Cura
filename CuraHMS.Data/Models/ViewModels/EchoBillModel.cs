@@ -37,6 +37,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class EchoBillItem
     {
+        
         public int EchoBillItemId { get; set; }
         public int EchoBillId { get; set; }
         public int EchoDataId { get; set; }

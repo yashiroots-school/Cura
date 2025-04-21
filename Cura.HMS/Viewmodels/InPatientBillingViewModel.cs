@@ -46,6 +46,7 @@ namespace Cura.HMS.Viewmodels
         public string CardNo { get; set; }
         public string TotalDays { get; set; }
         public string TotalHours { get; set; }
-        
+        public decimal? DoctorCharges { get; set; }
+        public decimal? NurshingCharges { get; set; }
     }
 }

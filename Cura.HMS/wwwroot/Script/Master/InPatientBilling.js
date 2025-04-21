@@ -136,6 +136,7 @@ function DeleteDataListItem(element) {
 }
 
 function CalculatePayment() {
+    debugger
     let amountDue = 0;
     let advancePaid = 0;
     
@@ -145,13 +146,23 @@ function CalculatePayment() {
         advancePaid = parseFloat($('#hdnTotalAdvance').val());
     }
     $('.clsCharge').each(function () {
+        debugger
+        amountDue = amountDue + parseFloat($(this).text());
+    });
+    $('.clsdrCharge').each(function () {
+        debugger
+        amountDue = amountDue + parseFloat($(this).text());
+    });
+
+    $('.clsnrCharge').each(function () {
+        debugger
         amountDue = amountDue + parseFloat($(this).text());
     });
 
     $('.clsChargeTxtBox').each(function () {
         amountDue = amountDue + parseFloat($(this).val());
     });
-    amountDue = amountDue + parseFloat($('#footerTotalCharge input').val());
+    amountDue = amountDue + parseFloat($('#footerTotalCharge input').val()) + parseFloat($('#footerTotalDoctoreCharge input').val()) + parseFloat($('#footerTotalNurshingCharge input').val());
     $('#txtTotalCharge').val(amountDue);
     $('#txtTotalAdvance').val(advancePaid);
     if (advancePaid > amountDue) {
@@ -252,14 +263,15 @@ function SaveBilling() {
         });
     }
 }
-function getdoctorName() {
-    var deptid = $('#ddlDeptId').val();
+function getdoctorName(deptid) {
+   // var deptid = $('#ddlDeptId option:selected').text();
     $.ajax({
-        url: "/AdmitPatient/GetDoctorNameByDept",
-        data: { "deptid": deptid },
+        url: "/AdmitPatient/GetDoctorNameById",
+        data: { "Id": deptid },
         type: "GET",
         async: false,
         success: function (data) {
+            console.log(data)
             $('#ddlDoctor').val(data.name);
             $('#ddlDoctorid').val(data.id);
         },

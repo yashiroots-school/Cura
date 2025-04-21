@@ -36,6 +36,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class EcgBillItemsList
     {
+        public bool? refundItem { get; set; }
         public int EcgBillItemId { get; set; }
         public int EcgBillId { get; set; }
         public int EcgDataId { get; set; }

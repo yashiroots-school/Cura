@@ -35,6 +35,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class DentalBillItemsList
     {
+        public bool? refundItem { get; set; }
         public int DentalBillItemId { get; set; }
         public int DentalBillId { get; set; }
         public int DentalDataId { get; set; }

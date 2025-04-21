@@ -1,34 +1,36 @@
-﻿@model List<CuraHMS.Data.Models.ViewModels.LabBillingModels>
+﻿@model CuraHMS.Data.Models.ViewModels.EditLabBillViewModel
 @{
     ViewData["Title"] = "EditLabBill";
 }
-<style>
-    .inputbox {
-        width: 140px;
-    }
-</style>
+@{
+    var PatientData = ViewBag.PatientData;
+}
+
 <h3 style="text-align:center;">Edit Lab Bill</h3>
 <div class="border" id="divBillingContainer" style="padding-bottom: 2rem;">
     <div class="container-fluid" style="padding-top: 5px;">
-       
+
         <div class="row">
             <div class="col-md-4">
                 <div class="form-group">
-                    <input type="hidden" value="@ViewBag.LabBillData.LabBillId" id="EditLabBillId" class="form-control">
+                    <input type="hidden" value="@Model.LabBillData.LabBillId" id="EditLabBillId" class="form-control">
+
                     <label>Name</label>
-                    <input type="text" id="EchoName" class="form-control" value="@ViewBag.PatientData.Name" readonly="readonly" />
+                    
+                    <input type="text" id="EchoName" class="form-control" value="@Model.PatientData.Name" readonly="readonly" />
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Card No</label>
-                    <input type="text" readonly="readonly" id="EchoCardNo" value="@ViewBag.PatientData.CardNo" class="form-control" />
+
+                    <input type="text" readonly="readonly" id="EchoCardNo" value="@Model.PatientData.CardNo" class="form-control" />
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Age</label>
-                    <input type="number" readonly="readonly" id="EchotxtAge" value="@ViewBag.PatientData.Age" class="form-control" />
+                    <input type="number" readonly="readonly" id="EchotxtAge" value="@Model.PatientData..Age" class="form-control" />
                 </div>
             </div>
         </div>
@@ -36,19 +38,19 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Sex</label>
-                    <input type="text" readonly="readonly" id="EchotxtSex" class="form-control" value="@ViewBag.PatientData.Sex" />
+                    <input type="text" readonly="readonly" id="EchotxtSex" class="form-control" value="@Model.PatientData.Sex" />
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Address</label>
-                    <input type="text" readonly="readonly" id="EchotxtAddress" class="form-control" value="@ViewBag.PatientData.Address" />
+                    <input type="text" readonly="readonly" id="EchotxtAddress" class="form-control" value="@Model.PatientData.Address" />
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Company</label>
-                    <input type="text" readonly="readonly" id="EchotxtCompany" class="form-control" value="@ViewBag.PatientData.CompanyName" />
+                    <input type="text" readonly="readonly" id="EchotxtCompany" class="form-control" value="@Model.PatientData.CompanyName" />
                 </div>
             </div>
         </div>
@@ -56,27 +58,27 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Insurance Provider</label>
-                    <input type="text" readonly="readonly" id="EchotxtInsuranceProvider" class="form-control" value="@ViewBag.PatientData.Institution" />
+                    <input type="text" readonly="readonly" id="EchotxtInsuranceProvider" class="form-control" value="@Model.PatientData.Institution" />
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Policy Number</label>
-                    <input type="text" readonly="readonly" id="EchotxtPolicyNumber" class="form-control" value="@ViewBag.PatientData.PolicyNumber" />
+                    <input type="text" readonly="readonly" id="EchotxtPolicyNumber" class="form-control" value="@Model.PatientData.PolicyNumber" />
                 </div>
             </div>
             <div class="col-md-4">
                 <label>Patient Type</label>
-                <input type="text" readonly="readonly" id="EchotxCalegory" class="form-control" value="@ViewBag.PatientData.PatientCategory" />
+                <input type="text" readonly="readonly" id="EchotxCalegory" class="form-control" value="@Model.PatientData.PatientCategory" />
             </div>
         </div>
         <div class="row" style="padding-top: 10px;">
             <div class="col-md-4">
                 <div class="form-group">
                     Advance Amount
-                    @if (@ViewBag.LabBillData.IsAdvancePayment)
+                    @if (@Model.LabBillData.IsAdvancePayment)
                     {
-                        <input type="number" readonly="readonly" id="EchotxtADVAmount" min="0" class="form-control" value="@ViewBag.PatientData.AdvanceAmount" />
+                        <input type="number" readonly="readonly" id="EchotxtADVAmount" min="0" class="form-control" value="@Model.PatientData.AdvanceAmount" />
                     }
                     else
                     {
@@ -90,7 +92,7 @@
                     Add Advance Payment
                 </div>
                 <div class="form-group">
-                    @if (@ViewBag.LabBillData.IsAdvancePayment)
+                    @if (@Model.LabBillData.IsAdvancePayment)
                     {
                         <input type="checkbox" onclick="AddAdvancePayment();" id="chkAdvancePayment" disabled="disabled" checked />
                     }
@@ -105,16 +107,16 @@
             <div class="col-md-2">
                 <div class="form-group">
                     InPatient/OutPatient
-                    <input type="text" readonly="readonly" id="EchotxtPatientType" class="form-control" value="@ViewBag.PatientData.PatientType" />
+                    <input type="text" readonly="readonly" id="EchotxtPatientType" class="form-control" value="@Model.PatientData.PatientType" />
                 </div>
             </div>
             <div class="col-md-2">
                 <label>Department</label>
-                <input type="text" readonly class="form-control" id="EchotxDEPT" value="@ViewBag.DeptName" />
+                <input type="text" readonly class="form-control" id="EchotxDEPT" value="@Model.DeptName" />
             </div>
             <div class="col-md-2">
                 <label>Doctor Name</label>
-                <input type="text" readonly class="form-control" id="EchotxtDoctor" value="@ViewBag.doctorName" />
+                <input type="text" readonly class="form-control" id="EchotxtDoctor" value="@Model.DoctorName" />
             </div>
         </div>
         <div class="row" style="border-top: 1px solid #CFC8C8;">
@@ -137,7 +139,7 @@
                         <tbody id="EdittblEchoBill">
                             @{
                                 var i = 0;
-                                foreach (var item in Model)
+                                foreach (var item in Model.LabItemsData)
                                 {
                                     i++;
                                     <tr id="Row_@i">
@@ -153,7 +155,7 @@
                                                     <option value="">---Select  List ---</option>
                                                 }
 
-                                                @foreach (var item1 in ViewBag.Tests as IEnumerable<CuraHMS.Data.Models.Tables.Tb_InvestigationData>)
+                                                @foreach (var item1 in Model.Tests)
                                                 {
                                                     <option value="@item1.InvestigationListId">@item1.InvestigationListName</option>
                                                 }
@@ -183,19 +185,19 @@
             <div class="row">
                 <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label style="padding-right: 15px;">Total Amount</label>
-                    <input class="form-control" type="text" readonly="readonly" value="@ViewBag.LabBillData.TotalAmount" id="EdittxtTAmount" />
+                    <input class="form-control" type="text" readonly="readonly" value="@Model.LabBillData.TotalAmount" id="EdittxtTAmount" />
                 </div>
                 <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label style="padding-right: 15px;">Discount Amount: </label>
-                    <input type="text" value="@ViewBag.LabBillData.DiscountAmount" id="EdittxtDiscountAmount" onblur="calculateDiscountAndReceivedAmounts()" class="form-control" />
+                    <input type="text" value="@Model.LabBillData.DiscountAmount" id="EdittxtDiscountAmount" onblur="calculateDiscountAndReceivedAmounts()" class="form-control" />
                 </div>
 
 
                 <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
-                    @if (@ViewBag.LabBillData.IsAdvancePayment)
+                    @if (Model.LabBillData.IsAdvancePayment)
                     {
-                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" class="form-control" value="@ViewBag.PatientData.AdvanceAmount" />
+                        <input type="text" readonly="readonly" id="EdittxtAdvanceAmount1" min="0" class="form-control" value="@Model.PatientData.AdvanceAmount" />
                     }
                     else
                     {
@@ -205,15 +207,15 @@
                 </div>
                 <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
-                    <input type="text" readonly="readonly" value="@ViewBag.LabBillData.GrandTotal" class="form-control" id="EdittxtGrandTotal" />
+                    <input type="text" readonly="readonly" value="@Model.LabBillData.GrandTotal" class="form-control" id="EdittxtGrandTotal" />
                 </div>
                 <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
-                    <input type="text" onblur="calculateDiscountAndReceivedAmounts()" id="EdittxtReceivedAmount" class="form-control" value="@ViewBag.LabBillData.ReceivedAmount" />
+                    <input type="text" onblur="calculateDiscountAndReceivedAmounts()" id="EdittxtReceivedAmount" class="form-control" value="@Model.LabBillData.ReceivedAmount" />
                 </div>
                 <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
-                    <input type="text" readonly="readonly" id="EdittxtTotalDue" min="0" class="form-control" value="@ViewBag.LabBillData.DueAmount" />
+                    <input type="text" readonly="readonly" id="EdittxtTotalDue" min="0" class="form-control" value="@Model.LabBillData.DueAmount" />
                 </div>
                 <div class="row col-md-12">
                     <div style="margin-left: auto; margin-right: 0;">
@@ -225,7 +227,7 @@
 
         </div>
     </div>
-
+</div>
     @section Scripts {
         <script Type="text/javascript">
         var url_LabBillingList = '@Url.Content("~/DashboardReception/LabBillingList/")'

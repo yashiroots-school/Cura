@@ -65,12 +65,12 @@
                                     {
                                                 <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" checked disabled />
                                                 <label for="Male">Male</label>
-                                                <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" />
+                                        <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" disabled />
                                                 <label for="Female">Female</label>
                                     }
                                     else
                                     {
-                                                <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" />
+                                        <input type="radio" readonly class="form-control" id="Male" name="defaultExampleRadios" disabled />
                                                 <label for="Male">Male</label>
                                                 <input type="radio" readonly id="Female" class="form-control" name="defaultExampleRadios" checked disabled />
                                                 <label for="Female">Female</label>
@@ -242,68 +242,146 @@
                                                             <td><input type="text" id="@item1.InvestigationSubListId" class="form-control" value="@IsResltNUll" /></td>
                                                             <td>
                                                                 <center>
-                                                                    <select style="width:300px;" id="ddlNormalValue_@item1.InvestigationSubListId" >
-
-                                                                        @{
-
-
-                                                            if (item1.IsMultiValue == null)
-                                                            {
-                                                                if (@item1.EditedNormalValue != null)
-                                                                {
-                                                                                            <option selected value="@item1.InvestigationListId">@item1.EditedNormalValue</option>
-                                                                }
-                                                                else
-                                                                {
-                                                                                            <option selected value="@item1.InvestigationListId">@item1.NormalValue</option>
-                                                                }
-
-                                                            }
-                                                            if (item1.IsMultiValue == true)
-                                                            {
-                                                                                        <option value="0">Select</option>
-                                                                string[] temp;
-                                                                if (!string.IsNullOrEmpty(item1.EditedNormalValue) && @ViewBag.IsEdited)
-                                                                {
-                                                                    temp = item1?.EditedNormalValue?.Split("|") ?? new string[0];
-                                                                }
-                                                                else
-                                                                {
-                                                                    temp = item1?.NormalValue?.Split("|") ?? new string[0];
-                                                                }
-
-                                                                foreach (var test in temp)
-                                                                {
-                                                                    var id = test.Split('_')[0];
-                                                                    var name = test.Split('_');
-                                                                    if (name.Length > 1)
+                                                            <select style="width:300px;" id="ddlNormalValue_@item1.InvestigationSubListId">
+                                                                @{
+                                                                    if (item1.IsMultiValue == null)
                                                                     {
-                                                                        if (name[1] != "")
+                                                                        if (item1.EditedNormalValue != null)
                                                                         {
-                                                                            if (id == item1.NormalValue.Trim())
+                                                                            <option selected value="@item1.InvestigationListId">@item1.EditedNormalValue</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option selected value="@item1.InvestigationListId">@item1.NormalValue</option>
+                                                                        }
+                                                                    }
+                                                                    else if (item1.IsMultiValue == true)
+                                                                    {
+                                                                        <option value="0">Select</option>
+
+                                                                        string[] temp;
+                                                                        if (!string.IsNullOrEmpty(item1.EditedNormalValue) && ViewBag.IsEdited)
+                                                                        {
+                                                                            temp = item1.EditedNormalValue.Split('|');
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            temp = item1.NormalValue.Split('|');
+                                                                        }
+
+                                                                        int? age = null;
+                                                                        if (ViewBag.Age != null)
+                                                                        {
+                                                                            age = Convert.ToInt32(ViewBag.Age);
+                                                                        }
+
+                                                                        string sex = ViewBag.Sex?.ToString()?.ToLower();
+
+                                                                        var selectedValue = string.Empty;
+                                                                        bool isSelectedOptionFound = false;
+
+                                                                        foreach (var test in temp)
+                                                                        {
+                                                                            string label = test.Trim(); // e.g., "1_1000-15000 (Male 15-20)"
+                                                                            bool isSelected = false;
+
+                                                                            // Extract parts
+                                                                            string[] parts = label.Split('_');
+                                                                            if (parts.Length > 1)
                                                                             {
-                                                                                                        <option selected value="@id">@name[1]</option>
+                                                                                string prefix = parts[0]; // Serial No: 1
+                                                                                string rest = label.Substring(label.IndexOf('_') + 1); // "1000-15000 (Male 15-20)"
+
+                                                                                string valuePart = rest;
+                                                                                string gender = "";
+                                                                                string ageRange = "";
+
+                                                                                if (rest.Contains("(") && rest.Contains(")"))
+                                                                                {
+                                                                                    int startIdx = rest.IndexOf('(');
+                                                                                    int endIdx = rest.IndexOf(')');
+                                                                                    string meta = rest.Substring(startIdx + 1, endIdx - startIdx - 1); // Male 15-20
+
+                                                                                    valuePart = rest.Substring(0, startIdx).Trim(); // 1000-15000
+                                                                                    var metaParts = meta.Split(' ');
+
+                                                                                    if (metaParts.Length == 2)
+                                                                                    {
+                                                                                        gender = metaParts[0].ToLower(); // male
+                                                                                        ageRange = metaParts[1]; // 15-20
+                                                                                    }
+                                                                                }
+
+                                                                                // Match logic
+                                                                                bool genderMatch = string.IsNullOrEmpty(sex) || (!string.IsNullOrEmpty(gender) && gender == sex);
+                                                                                bool ageMatch = true;
+
+                                                                                if (age.HasValue && !string.IsNullOrEmpty(ageRange))
+                                                                                {
+                                                                                    ageMatch = false;
+                                                                                    var bounds = ageRange.Split('-');
+                                                                                    if (bounds.Length == 2)
+                                                                                    {
+                                                                                        int min = Convert.ToInt32(bounds[0]);
+                                                                                        int max = Convert.ToInt32(bounds[1]);
+                                                                                        if (age.Value >= min && age.Value <= max)
+                                                                                        {
+                                                                                            ageMatch = true;
+                                                                                        }
+                                                                                    }
+                                                                                }
+
+                                                                                // Final selection rule
+                                                                                if (!string.IsNullOrEmpty(sex) && age.HasValue)
+                                                                                {
+                                                                                    if (genderMatch && ageMatch)
+                                                                                    {
+                                                                                        isSelected = true;
+                                                                                        selectedValue = label;  // Store the selected value
+                                                                                    }
+                                                                                }
+                                                                                else if (!string.IsNullOrEmpty(sex))
+                                                                                {
+                                                                                    if (genderMatch)
+                                                                                    {
+                                                                                        isSelected = true;
+                                                                                        selectedValue = label;  // Store the selected value
+                                                                                    }
+                                                                                }
+                                                                                else if (age.HasValue)
+                                                                                {
+                                                                                    if (ageMatch)
+                                                                                    {
+                                                                                        isSelected = true;
+                                                                                        selectedValue = label;  // Store the selected value
+                                                                                    }
+                                                                                }
+                                                                            }
+
+                                                                            // Display the option, and only set selected if necessary
+                                                                            if (isSelected)
+                                                                            {
+                                                                                isSelectedOptionFound = true;
+                                                                                <option selected value="@label">@label</option>
                                                                             }
                                                                             else
                                                                             {
-                                                                                                        <option value="@id">@name[1]</option>
+                                                                                <option value="@label">@label</option>
                                                                             }
-
                                                                         }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        if (name[0].ToString() != "")
+
+                                                                        // If there is only one matching option, set it as selected dynamically using JS
+                                                                        if (!isSelectedOptionFound && temp.Length == 1)
                                                                         {
-                                                                                                    <option value="@id">@name[0]</option>
+                                                                            <script>
+                                                                                document.getElementById("ddlNormalValue_@item1.InvestigationSubListId").value = '@temp[0]';
+                                                                            </script>
                                                                         }
                                                                     }
                                                                 }
-                                                            }
+                                                            </select>
 
 
-                                                                        }
-                                                                    </select>
                                                                 </center>
                                                             </td>
                                                         </tr>

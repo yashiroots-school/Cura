@@ -64,6 +64,7 @@ function SaveBilling() {
     for (var i = 1; i <= r; i++) {
         obj = {};
         if ($('#Id_' + i).val() != undefined) {
+            obj.refundItem = $('#chk_' + i).is(':checked');
             obj.PhysiotherapyDataId = $('#Id_' + i).val();
             obj.Amount = $('#TotalValue_' + i).val();
             obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
@@ -98,7 +99,7 @@ function SaveBilling() {
         "PhysiotherapyBillItems": EchoBillItems,
         "AdvanceSummary": AdvanceSummary,
         "InPatient": $('#txtPatientType').val() == "InPatient" ? true : false,
-        //"DepartmentId": dept,
+        PaymentMode: $('#ddlPaymentMode option:selected').val(),
         "IsAdvancePayment": $('#chkAdvancePayment').is(':checked'),
        
     }
@@ -132,6 +133,7 @@ function SaveBilling() {
             "DepartmentId": $('#ddlDepartment option:selected').val(),
             "PatientCategory": $('#NonPatientCalegory option:selected').val(),
             "PhoneNumber": $('#txtPhoneNumber').val(),
+            PaymentMode: $('#ddlPaymentMode option:selected').val(),
             "NonHospiatalPatient": $('#NonHospiatalPatient').is(':checked'),
         }
     }
@@ -958,3 +960,24 @@ function CreateNewPhysiotherapyBill() {
 
     window.location.href = url_CreateNew;
 }
+var selectedTotal = 0;
+$(document).on('change', '.bill-checkbox', function () {
+    var checkbox = $(this);
+    var row = checkbox.closest('tr');
+    var quantity = parseFloat(row.find('td:eq(6)').text()) || 0;
+    var lineTotal = quantity;
+    if (checkbox.is(':checked')) {
+        selectedTotal += lineTotal;
+        var TAmount = $("#txtTAmount").val();
+        var ReceivedAmount = $("#txtReceivedAmount").val();
+        $("#txtTAmount").val(parseFloat(TAmount) - parseFloat(lineTotal));
+        $("#txtReceivedAmount").val(parseFloat(ReceivedAmount) - parseFloat(lineTotal));
+    } else {
+        selectedTotal -= lineTotal;
+        var TAmount = $("#txtTAmount").val();
+        var ReceivedAmount = $("#txtReceivedAmount").val();
+        $("#txtTAmount").val(parseFloat(TAmount) + parseFloat(lineTotal));
+        $("#txtReceivedAmount").val(parseFloat(ReceivedAmount) + parseFloat(lineTotal));
+    }
+
+});

@@ -20,6 +20,8 @@ namespace CuraHMS.Data.Models.Tables
         public DateTime? TransferOn { get; set; }
         
         public decimal? Cost { get; set; }
+        public decimal? RoomDoctorCharges { get; set; }
+        public decimal? Nurshing { get; set; }
 
         public Tb_HospitalBed Bed { get; set; }
 

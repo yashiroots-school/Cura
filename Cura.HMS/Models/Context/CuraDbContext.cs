@@ -143,6 +143,8 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_SonographyBill_Items> Tb_SonographyBill_Items { get; set; }
         public DbSet<Tb_XrayBill_Items> Tb_XrayBill_Items { get; set; }
         public DbSet<Tb_XrayBill> Tb_XrayBill { get; set; }
+        public DbSet<Tb_RefundBill> Tb_RefundBill { get; set; }
+        public DbSet<Tb_RefundBill_Items> Tb_RefundBill_Items { get; set; }
         public DbSet<Tb_SonographyBill> Tb_SonographyBill { get; set; }
         public DbSet<Tb_AmbulanceData> Tb_AmbulanceData { get; set; }
         public DbSet<Tb_AmbulanceDataList> Tb_AmbulanceDataLists { get; set; }

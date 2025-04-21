@@ -838,6 +838,16 @@ namespace Cura.HMS.Controllers.Master
                     {
                         // Update existing ECG bill
                         obj = _context.Tb_EcgBill.FirstOrDefault(e => e.EcgBillId == echoBillModel.EcgBillId);
+                        bool isRefundSuccess = true;
+                        if (echoBillModel.EcgBillItems.Any(x => x.refundItem == true))
+                        {
+                            isRefundSuccess = SaveRefundBill(echoBillModel, Convert.ToDecimal(obj.ReceivedAmount), obj.BillNo);
+                        }
+
+                        if (!isRefundSuccess)
+                        {
+                            return Json("Refund failed. ECG bill not Updated.");
+                        }
 
                         if (obj != null)
                         {
@@ -859,7 +869,7 @@ namespace Cura.HMS.Controllers.Master
                             var existingItems = _context.Tb_EcgBill_Items.Where(e => e.EcgBillId == echoBillModel.EcgBillId).ToList();
                             _context.Tb_EcgBill_Items.RemoveRange(existingItems);
 
-                            obj.Tb_EcgBill_Items = echoBillModel.EcgBillItems.Select(m => new Tb_EcgBill_Items
+                            obj.Tb_EcgBill_Items = echoBillModel.EcgBillItems.Where(x=>x.refundItem==false).Select(m => new Tb_EcgBill_Items
                             {
                                 EcgDataId = m.EcgDataId,
                                 Amount = m.Amount,
@@ -919,9 +929,6 @@ namespace Cura.HMS.Controllers.Master
 
             return Json(new { Success = false, Message = "Invalid data provided." });
         }
-
-
-
 
         //public JsonResult SaveData(EcgBillItemModel echoBillModel)
         //{
@@ -1340,6 +1347,64 @@ namespace Cura.HMS.Controllers.Master
         //    return Json("");
 
         //}
+        public bool SaveRefundBill(EcgBillItemModel echoBillModel, decimal PreviousReceivedAmount, string BillCode)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                if (echoBillModel != null)
+                {
+                    var obj = new Tb_RefundBill();
+                    // if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    // {
+                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                    if (echoBillModel.NonHospiatalPatient)
+                    {
+                        obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                    }
+                    else
+                    {
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                    }
+                    obj.BillDate = DateTime.Now;
+                    obj.BillNo = BillCode;
+                    obj.TotalAmount = PreviousReceivedAmount;//Convert.ToDecimal(echoBillModel.TotalAmount);
+                    obj.RefundAmount = Convert.ToDecimal(echoBillModel.GrandTotal);
+                    obj.RefundBy = loginUserId;
+                    obj.SettledBy = loginUserId.ToString();
+                    obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
+                    obj.PaymentMode = echoBillModel.PaymentMode;
+                    obj.BillCode = "ECG";
+                    obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
+
+                    var item = (from m in echoBillModel.EcgBillItems.Where(x => x.refundItem == true)
+                                select new Tb_RefundBill_Items
+                                {
+                                    DataId = m.EcgDataId,
+                                    Amount = m.Amount,
+                                    Quantity = m.Quantity,
+                                    ReceivedAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    RefundAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    CreatedDate = DateTime.Now
+                                }).ToList();
+
+                    obj.Tb_RefundBill_Items.AddRange(item);
+                    _context.Tb_RefundBill.Add(obj);
+                    _context.SaveChanges();
+
+                    obj.RefundBillNo = "Refund-" + obj.RefundBillId;
+                    _context.SaveChanges();
+                    return true;
+                    //}
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+                //return Json("Some thing went wrong...");
+            }
+            return false;
+        }
 
         public IActionResult PrintBillReport(int id, bool NonHospiatalPatient, string createdBy)
         {

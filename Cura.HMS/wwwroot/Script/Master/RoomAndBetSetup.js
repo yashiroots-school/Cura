@@ -50,7 +50,7 @@ $(document).ready(function () {
             {
                 data: "id",
                 render: function (data, type, row) {
-                    return `<a href="/Billing/PrintReport/${data}" target="_blank"><img src="/Cura/img/edit.png" alt="print" width="20px;"></a>`;
+                    return `<a href="/Billing/PrintReport/${data}" target="_blank"><img src="/Cura/img/print.svg" alt="print" width="20px;"></a>''<a href="/Billing/PrintReport/${data}" target="_blank"><img src="/Cura/img/edit.png" alt="print" width="20px;"></a>`;
                 }
             }
         ]

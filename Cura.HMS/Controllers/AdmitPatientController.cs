@@ -1349,6 +1349,8 @@ namespace Cura.HMS.Controllers
                 oldTracking.TransferOn = Convert.ToDateTime(TransferDate);
                 oldTracking.DischargedOn = null;
                 oldTracking.Cost = CalculateBedCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.TransferOn.Value);
+                oldTracking.RoomDoctorCharges = CalculateWardDrCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.TransferOn.Value);
+                oldTracking.Nurshing = CalculateWardNurshingCost(oldTracking.BedID, oldTracking.AdmittedOn.Value, oldTracking.TransferOn.Value);
                 _context.SaveChanges();
 
 
@@ -1424,8 +1426,10 @@ namespace Cura.HMS.Controllers
                 {
                     cost += Convert.ToInt32(configList[0].RoomCharges) / 2;
                 }
+                decimal DoctorCharges = CalculateWardDrCost(bedId, fromDate, toDate);
+                decimal NurshingCharges = CalculateWardNurshingCost(bedId, fromDate, toDate);
                 // Return the result
-                return Json(new { cost = cost, totalHours = totalHoursDifference, totalDays = days });
+                return Json(new { cost = cost, totalHours = totalHoursDifference, totalDays = days, nurshingCharges= NurshingCharges, doctorCharges = DoctorCharges });
             }
             else
             {
@@ -1466,6 +1470,92 @@ namespace Cura.HMS.Controllers
                 else
                 {
                     cost += 1 * Convert.ToDecimal(configList[0].RoomCharges) / 2;
+
+                }
+
+
+            }
+            catch (Exception e)
+            {
+
+            }
+
+            return cost;
+        }
+        private decimal CalculateWardDrCost(long bedId, DateTime fromDate, DateTime toDate)
+        {
+            decimal cost = 0.00m;
+            try
+            {
+                Tb_HospitalBed bed = _context.Tb_HospitalBed.Where(x => x.Id == bedId).First();
+
+                List<Tb_BuildingRoomDetails> configList = _context.Tb_BuildingRoonDetails.Where(e => e.RoomType == bed.RoomType).ToList();
+
+
+
+                TimeSpan difference = toDate.Subtract(fromDate);
+
+                // Get the total hours difference
+                double totalHoursDifference = difference.TotalHours;
+
+                // Calculate the number of days and remaining hours
+                int days = (int)(totalHoursDifference / 24);
+                double remainingHours = totalHoursDifference % 24;
+
+                if (days > 1)
+                {
+                    cost += days * Convert.ToDecimal(configList[0].RoomDoctorCharges);
+                }
+                if (remainingHours > 0)
+                {
+                    cost += 1 * Convert.ToDecimal(configList[0].RoomDoctorCharges);
+                }
+                else
+                {
+                    cost += 0;
+
+                }
+
+
+            }
+            catch (Exception e)
+            {
+
+            }
+
+            return cost;
+        }
+        private decimal CalculateWardNurshingCost(long bedId, DateTime fromDate, DateTime toDate)
+        {
+            decimal cost = 0.00m;
+            try
+            {
+                Tb_HospitalBed bed = _context.Tb_HospitalBed.Where(x => x.Id == bedId).First();
+
+                List<Tb_BuildingRoomDetails> configList = _context.Tb_BuildingRoonDetails.Where(e => e.RoomType == bed.RoomType).ToList();
+
+
+
+                TimeSpan difference = toDate.Subtract(fromDate);
+
+                // Get the total hours difference
+                double totalHoursDifference = difference.TotalHours;
+
+                // Calculate the number of days and remaining hours
+                int days = (int)(totalHoursDifference / 24);
+                double remainingHours = totalHoursDifference % 24;
+
+                if (days > 1)
+                {
+                    cost += days * Convert.ToDecimal(configList[0].Nurshing);
+                }
+                if (remainingHours > 0)
+                {
+                    cost += 1 * Convert.ToDecimal(configList[0].Nurshing);
+                }
+                else
+                {
+                    cost += 0;
 
                 }
 
@@ -1638,11 +1728,20 @@ namespace Cura.HMS.Controllers
         }
         public JsonResult GetDoctorNameByDept(string deptid)
         {
-            var doctors = _context.Tb_DepartmentConfigure
-                                .Where(d => d.IdNumber == Convert.ToInt64(deptid))
-                                .Select(d => new { Id = d.StaffId, Name = d.Name })
-                                .SingleOrDefault();
-
+            //var doctors = _context.Tb_DepartmentConfigure
+            //                    .Where(x => x.Designation.ToLower() == "doctor".ToLower()&&x.IdNumber == Convert.ToInt64(deptid))
+            //                    .Select(d => new { Id = d.StaffId, Name = d.Name })
+            //                    .SingleOrDefault();
+            var doctors = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower() && x.Department.ToLower() == deptid.ToLower()).OrderBy(x => x.Name).Select(d => new { Id = d.StaffId, Name = d.Name }).ToList().FirstOrDefault();
+            return Json(doctors);
+        }
+        public JsonResult GetDoctorNameById(long Id)
+        {
+            //var doctors = _context.Tb_DepartmentConfigure
+            //                    .Where(x => x.Designation.ToLower() == "doctor".ToLower()&&x.IdNumber == Convert.ToInt64(deptid))
+            //                    .Select(d => new { Id = d.StaffId, Name = d.Name })
+            //                    .SingleOrDefault();
+            var doctors = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower() && x.StaffId == Id).OrderBy(x => x.Name).Select(d => new { Id = d.StaffId, Name = d.Name }).ToList().FirstOrDefault();
             return Json(doctors);
         }
 
@@ -1850,6 +1949,9 @@ namespace Cura.HMS.Controllers
                 {
                     if (dto.DischargedOn.HasValue && dto.Cost == 0)
                         dto.Cost = CalculateBedCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+                        dto.DoctorCharges = CalculateWardDrCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+                        dto.NurshingCharges = CalculateWardNurshingCost(dto.BedID, dto.AdmittedOn.Value, dto.DischargedOn.Value);
+
                 }
 
                 return new Rotativa.AspNetCore.ViewAsPdf("PrintBilling", viewModel);

@@ -43,21 +43,42 @@ function GetConsultancyBill() {
     }
 }
 function SaveData() {
+    var hospitalVisit = {
+        Name: $('#PatientName').val(),
+        Name1: $('#Name').val(),
+        Date: $('#Date').val(),
+        Department: $('#Department').val(),
+        Doctor: $('#Doctor').val(),
+        Category: $('#Category').val(),
+        PurposeofVisit: $('#PurposeOfVisit').val(),
+        Remarks: $('#Remarks').val(),
+        PatientRegistrationId: $('#txtPatientRegistrationId').val(),
+    };
 
+    var consultancyBill = {
+        PatientRegistrationId: $('#txtPatientRegistrationId').val(),
+        TotalAmount: parseFloat($('#txtAmount').val()),
+        ReceivedAmount: parseFloat($('#ReceivedAmount').val()),
+        ConsultancyBillDataId: $('#ConsultancyBillDataId').val()
+    };
     $.ajax({
         url: "/HospitalVisit/SaveData",
-        data: {
-            Name: $('#PatientName').val(),
-            Name1: $('#Name').val(),
-            Date: $('#Date').val(),
-            Department: $('#Department').val(),
-            Doctor: $('#Doctor').val(),
-            Category: $('#Category').val(),
-            PurposeofVisit: $('#PurposeOfVisit').val(),
-            Remarks: $('#Remarks').val(),
-            PatientRegistrationId: $('#txtPatientRegistrationId').val(),
+        //data: {
+        //    Name: $('#PatientName').val(),
+        //    Name1: $('#Name').val(),
+        //    Date: $('#Date').val(),
+        //    Department: $('#Department').val(),
+        //    Doctor: $('#Doctor').val(),
+        //    Category: $('#Category').val(),
+        //    PurposeofVisit: $('#PurposeOfVisit').val(),
+        //    Remarks: $('#Remarks').val(),
+        //    PatientRegistrationId: $('#txtPatientRegistrationId').val(),
 
-        },
+        //},
+        data: JSON.stringify({
+            data: hospitalVisit,
+            tb_ConsultancyBill: consultancyBill
+        }),
         type: "POST",
         dataType: "json",
         success: function (result) {
@@ -92,7 +113,7 @@ function addRowHandlers() {
     }
 }
 function saveHistoryVisit(patientId = "") {
-
+    debugger
     if ($('#HospitalVisitID').val() == 0 || $('#HospitalVisitID').val() == undefined) {
         var PatientName = $("#txtPatientName").val();
         var PatientRegistrationId = $("#txtPatientRegistrationId").val();
@@ -109,6 +130,9 @@ function saveHistoryVisit(patientId = "") {
         var ReferedDoctor = "";
         var ReferedDoctorId = "";
         var IsWithoutfile = $('#chkWithoutFile').is(":checked");
+        var totalAmount = $('#txtAmount').val();
+        var receivedAmount = $('#ReceivedAmount').val();
+        var consultancyBillDataId = $('#ConsultancyDataId').val();
         //alert(2);
         //alert(url_SaveHospitalVisit);
         if ($('#chkReferTo').is(":checked")) {
@@ -116,17 +140,23 @@ function saveHistoryVisit(patientId = "") {
             ReferedDoctorId = $("#fromDoctor option:selected").val();
         }
         if (PatientName.length > 0 && Department.length > 0 && DoctorId.length > 0) {
+            var model={
+                PatientName: PatientName, Department: Department, Category: Category,
+                Doctor: Doctor, PurposeOfVisit: PurposeOfVisit, Remarks: Remarks,
+                Date: Date, GenerateTokenDoctor: DoctorId, CardNo: CardNo,
+                FreeConsultation: isFreeConsultation, ReferedDoctor: ReferedDoctor,
+                DoctorId: DoctorId, DepartmentId: DepartmentId, ReferedDoctorId: ReferedDoctorId,
+                PatientRegistrationId: PatientRegistrationId, IsWithoutFile: IsWithoutfile, TotalAmount: totalAmount, ReceivedAmount: receivedAmount, ConsultancyBillDataId: consultancyBillDataId,
+                PaymentMode: $('#ddlPaymentMode option:selected').val()
+            }
+            var balance = {
+                TotalAmount: totalAmount,
+                ReceivedAmount: receivedAmount,
+                ConsultancyBillDataId: consultancyBillDataId
+            }
             $.ajax({
                 url: url_SaveHospitalVisit,
-                data: {
-                    PatientName: PatientName, Department: Department, Category: Category,
-                    Doctor: Doctor, PurposeOfVisit: PurposeOfVisit, Remarks: Remarks,
-                    Date: Date, GenerateTokenDoctor: DoctorId, CardNo: CardNo,
-                    FreeConsultation: isFreeConsultation, ReferedDoctor: ReferedDoctor,
-                    DoctorId: DoctorId, DepartmentId: DepartmentId, ReferedDoctorId: ReferedDoctorId,
-                    PatientRegistrationId: PatientRegistrationId, IsWithoutFile: IsWithoutfile,
-                    PaymentMode: $('#ddlPaymentMode option:selected').val()
-                },
+                data: { data: model, tb_ConsultancyBill: balance },
                 type: "POST",
                 dataType: "json",
                 success: function (result) {
@@ -230,6 +260,7 @@ function GetConsultancyBillData() {
             type: "POST",
             dataType: "json",
             success: function (result) {
+                console.log(result)
                 debugger
                 $("#txtAmount").val(result.consultancyListName);
                 $("#txtAmount").val(result.consultancyListName);
@@ -237,6 +268,7 @@ function GetConsultancyBillData() {
                 $("#ReceivedAmount").val(result.receivedAmount);
                 $("#txtAmountHidden").val(result.consultancyListName);
                 $("#ReceivedAmountHidden").val(result.receivedAmount);
+                $("#ConsultancyDataId").val(result.consultancyDataId);
                 if (result.receivedAmount==0)
                 {
                     $('#chkFreeConsultation').attr('checked', true);
@@ -372,9 +404,11 @@ function btnTokenPrint() {
 }
 
 function PrintLastBillReport() {
+    debugger
     var patientId = $("#txtPatientRegistrationId").val();
+    console.log(patientId)
     if (patientId != "") {
-        window.open('/Billing/PrintLastBillReport', '_blank');
+        window.open('/Billing/PrintLastBillReport/' + patientId, '_blank');
     }
     else {
         alert('Please select Patient !')

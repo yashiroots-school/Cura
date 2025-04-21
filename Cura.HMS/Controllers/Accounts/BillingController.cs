@@ -925,6 +925,7 @@ namespace Cura.HMS.Controllers.Accounts
                 var data = new PrintBillReportModel();
                 data.consultancyBills = consultancyBill;
                 data.CreatedBy = createdBy;
+                if (consultancyBill != null)
                 data.AmountInWords = MoneyConvFn(consultancyBill.TotalAmount.ToString()); ;
                 return new Rotativa.AspNetCore.ViewAsPdf("PrintReportNew", data);
             }
@@ -1401,7 +1402,7 @@ namespace Cura.HMS.Controllers.Accounts
 
         //---------
 
-        public IActionResult PrintLastBillReport()
+        public IActionResult PrintLastBillReport(string Id)
         {
             try
             {
@@ -1417,8 +1418,11 @@ namespace Cura.HMS.Controllers.Accounts
                 var consultancyBill = _context.Tb_ConsultancyBill.Include(x => x.Tb_ConsultancyBillData).
                                 Include(x => x.Tb_PatientRegistration).
                                 Include(x => x.Tb_HospitalVisit).
-                                Where(x => x.UserId == loginUserId).
-                                OrderByDescending(x => x.ConsultancyBillId).FirstOrDefault();
+                                Where(x => x.UserId == loginUserId && x.PatientRegistrationId.ToString()== Id)
+                                .OrderByDescending(x => x.Tb_HospitalVisit.Id)
+                                .ThenByDescending(x => x.Tb_ConsultancyBillData.ConsultancyDataId)
+                               
+                                .FirstOrDefault();
 
                 summaryAll.consultancyBills = consultancyBill;
                 summaryAll.AmountInWords = MoneyConvFn(consultancyBill.TotalAmount.ToString());

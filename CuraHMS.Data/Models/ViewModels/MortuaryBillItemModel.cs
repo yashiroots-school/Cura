@@ -37,6 +37,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class MortuaryBillItemsList
     {
+        public bool? refundItem { get; set; }
         public int MortuaryBillItemId { get; set; }
         public int MortuaryBillId { get; set; }
         public int MortuaryDataId { get; set; }

@@ -646,60 +646,145 @@ namespace Cura.HMS.Controllers.Reception
                 throw;
             }
         }
-        public ActionResult AddHospitalVisit(Tb_HospitalVisit data)
+        //public ActionResult AddHospitalVisit(Tb_HospitalVisit data)
+        //{
+        //    try
+        //    {
+
+        //        var loginUserId = GetCurrentUserId(_userManager);
+        //        var loginUserRoll = GetCurrentUserRole(User);
+
+        //        if (loginUserId == 0)
+        //        {
+        //            return RedirectToAction("LogIn", "Account");
+        //        }
+
+        //        DateTime startDateTime = DateTime.Today; //Today at 00:00:00
+        //        DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1); //Today at 23:59:59
+        //        var obj = new Tb_HospitalVisit();
+        //        var tokenNo = _context.Tb_HospitalVisit.Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Count();
+        //        obj.TokenNo = (Convert.ToInt32(tokenNo) + 1).ToString();
+        //        obj.Doctor = data.Doctor;
+        //        obj.Department = data.Department;
+        //        obj.FreeConsultation = data.FreeConsultation;
+        //        obj.ReferedDoctor = data.ReferedDoctor;
+        //        obj.UserId = (int)loginUserId;
+        //        obj.Date = DateTime.Now;
+        //        obj.DoctorId = data.DoctorId;
+        //        obj.DepartmentId = data.DepartmentId;
+        //        obj.ReferedDoctorId = data.ReferedDoctorId;
+        //        obj.PatientRegistrationId = data.PatientRegistrationId;
+        //        obj.PaymentMode = data.PaymentMode;
+        //        obj.IsWithoutFile = data.IsWithoutFile;
+
+        //        if (obj.FreeConsultation)
+        //        {
+        //            obj.IsActive = true;
+        //        }
+
+        //        var generateToken = new List<int>();
+        //        generateToken = _context.Tb_HospitalVisit.Where(x => x.Date.Date == Convert.ToDateTime(data.Date) && x.Doctor.ToLower() == data.Doctor.ToLower() && x.GenerateTokenDoctor != null).Select(x => int.Parse(x.GenerateTokenDoctor)).ToList();
+
+        //        var availableToken = Enumerable.Range(1, 5000).Except(generateToken);
+
+        //        obj.GenerateTokenDoctor = availableToken.Min().ToString();
+
+        //        _context.Tb_HospitalVisit.Add(obj);
+        //        _context.SaveChanges();
+        //        return Json(new { Id = obj.Id, Message = "Data Saved Successfully!!" });
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return null;
+        //    }
+
+        //}
+        public ActionResult AddHospitalVisit(Tb_HospitalVisit data, Tb_ConsultancyBill tb_ConsultancyBill)
         {
-            try
+            using (var transaction = _context.Database.BeginTransaction())
             {
-
-                var loginUserId = GetCurrentUserId(_userManager);
-                var loginUserRoll = GetCurrentUserRole(User);
-
-                if (loginUserId == 0)
+                try
                 {
-                    return RedirectToAction("LogIn", "Account");
+                    var loginUserId = GetCurrentUserId(_userManager);
+                    var loginUserRoll = GetCurrentUserRole(User);
+
+                    if (loginUserId == 0)
+                    {
+                        return RedirectToAction("LogIn", "Account");
+                    }
+
+                    DateTime startDateTime = DateTime.Today;
+                    DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1);
+
+                    var tokenNo = _context.Tb_HospitalVisit
+                        .Where(x => x.Date >= startDateTime && x.Date <= endDateTime)
+                        .Count();
+
+                    var obj = new Tb_HospitalVisit
+                    {
+                        TokenNo = (tokenNo + 1).ToString(),
+                        Doctor = data.Doctor,
+                        Department = data.Department,
+                        FreeConsultation = data.FreeConsultation,
+                        ReferedDoctor = data.ReferedDoctor,
+                        UserId = (int)loginUserId,
+                        Date = DateTime.Now,
+                        DoctorId = data.DoctorId,
+                        DepartmentId = data.DepartmentId,
+                        ReferedDoctorId = data.ReferedDoctorId,
+                        PatientRegistrationId = data.PatientRegistrationId,
+                        PaymentMode = data.PaymentMode,
+                        IsWithoutFile = data.IsWithoutFile,
+                        IsActive = data.FreeConsultation ? true : false
+                    };
+
+                    var generateToken = _context.Tb_HospitalVisit
+                        .Where(x => x.Date.Date == data.Date.Date &&
+                                    x.Doctor.ToLower() == data.Doctor.ToLower() &&
+                                    x.GenerateTokenDoctor != null)
+                        .Select(x => int.Parse(x.GenerateTokenDoctor))
+                        .ToList();
+
+                    var availableToken = Enumerable.Range(1, 5000).Except(generateToken);
+                    obj.GenerateTokenDoctor = availableToken.Min().ToString();
+
+                    _context.Tb_HospitalVisit.Add(obj);
+                    _context.SaveChanges();
+
+                    // Insert into Tb_ConsultancyBill
+                    var bill = new Tb_ConsultancyBill
+                    {
+                        UserId = (int)loginUserId,
+                        HospitalVisitId = obj.Id,
+                        BillDate = DateTime.Now,
+                        PatientRegistrationId = data.PatientRegistrationId??0,
+                        TotalAmount = tb_ConsultancyBill.TotalAmount ,
+                        ReceivedAmount = tb_ConsultancyBill.ReceivedAmount,
+                        DueAmount = (tb_ConsultancyBill.TotalAmount - tb_ConsultancyBill.ReceivedAmount) ,
+                        ConsultancyBillDataId = tb_ConsultancyBill.ConsultancyBillDataId ?? 0
+                    };
+
+                    _context.Tb_ConsultancyBill.Add(bill);
+                    _context.SaveChanges();
+
+                    // COMMIT TRANSACTION
+                    transaction.Commit();
+
+                    return Json(new { Id = obj.Id, Message = "Data Saved Successfully!!" });
                 }
-
-                DateTime startDateTime = DateTime.Today; //Today at 00:00:00
-                DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1); //Today at 23:59:59
-                var obj = new Tb_HospitalVisit();
-                var tokenNo = _context.Tb_HospitalVisit.Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Count();
-                obj.TokenNo = (Convert.ToInt32(tokenNo) + 1).ToString();
-                obj.Doctor = data.Doctor;
-                obj.Department = data.Department;
-                obj.FreeConsultation = data.FreeConsultation;
-                obj.ReferedDoctor = data.ReferedDoctor;
-                obj.UserId = (int)loginUserId;
-                obj.Date = DateTime.Now;
-                obj.DoctorId = data.DoctorId;
-                obj.DepartmentId = data.DepartmentId;
-                obj.ReferedDoctorId = data.ReferedDoctorId;
-                obj.PatientRegistrationId = data.PatientRegistrationId;
-                obj.PaymentMode = data.PaymentMode;
-                obj.IsWithoutFile = data.IsWithoutFile;
-
-                if (obj.FreeConsultation)
+                catch (Exception ex)
                 {
-                    obj.IsActive = true;
+                    // ROLLBACK TRANSACTION
+                    transaction.Rollback();
+                    return Json(new { Message = "Error occurred", Error = ex.Message });
                 }
-
-                var generateToken = new List<int>();
-                generateToken = _context.Tb_HospitalVisit.Where(x => x.Date.Date == Convert.ToDateTime(data.Date) && x.Doctor.ToLower() == data.Doctor.ToLower() && x.GenerateTokenDoctor != null).Select(x => int.Parse(x.GenerateTokenDoctor)).ToList();
-
-                var availableToken = Enumerable.Range(1, 5000).Except(generateToken);
-
-                obj.GenerateTokenDoctor = availableToken.Min().ToString();
-
-                _context.Tb_HospitalVisit.Add(obj);
-                _context.SaveChanges();
-                return Json(new { Id = obj.Id, Message = "Data Saved Successfully!!" });
-
             }
-            catch (Exception ex)
-            {
-                return null;
-            }
-
         }
+
+
+
+
         [HttpPost]
         public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters, string fromdate, string todate)
         {
@@ -746,6 +831,7 @@ namespace Cura.HMS.Controllers.Reception
                                         GenerateTokenDoctor = h.GenerateTokenDoctor,
                                         Id = h.Id,
                                         ContactNo = p.ContactNumber
+
                                     }).ToListAsync();
                 }
                 else
@@ -927,7 +1013,7 @@ namespace Cura.HMS.Controllers.Reception
                         data.ConsultancyListName,
                         DueAmount = objBil.Any() ? objBil.FirstOrDefault().DueAmount : 0,
                         ReceivedAmount = objBil.Any() ? objBil.FirstOrDefault().ReceivedAmount : 0,
-
+                        ConsultancyDataId=data.ConsultancyDataId,
                     };
                     //}
                     if (token != null)
@@ -941,12 +1027,10 @@ namespace Cura.HMS.Controllers.Reception
                             {
                                 data.NoofDays,
                                 PatientType = objPatientType.Any() ? objPatientType.FirstOrDefault().DataListItem : "",
-                                data.ConsultancyListName,
+                                ConsultancyListName=0.ToString(),
                                 DueAmount = objBil.Any() ? objBil.FirstOrDefault().DueAmount : 0,
-                                ReceivedAmount =(double)0, //(double)(data.AfterDaysValue ?? 0),
-                                // ReceivedAmount = data.AfterDaysValue??0,//objBil.Any() ? objBil.FirstOrDefault().ReceivedAmount : 0,
-                                //ReceivedAmount = objBil.Any() ? objBil.FirstOrDefault().ReceivedAmount : 0,
-
+                                ReceivedAmount = (double)0,
+                                ConsultancyDataId = data.ConsultancyDataId
                             };
                         }
                         if (data.NoofDays <= Gap)
@@ -958,9 +1042,7 @@ namespace Cura.HMS.Controllers.Reception
                                 data.ConsultancyListName,
                                 DueAmount = objBil.Any() ? objBil.FirstOrDefault().DueAmount : 0,
                                 ReceivedAmount = (double)(data.AfterDaysValue ?? 0),
-                                // ReceivedAmount = data.AfterDaysValue??0,//objBil.Any() ? objBil.FirstOrDefault().ReceivedAmount : 0,
-                                //ReceivedAmount = objBil.Any() ? objBil.FirstOrDefault().ReceivedAmount : 0,
-
+                                ConsultancyDataId = data.ConsultancyDataId
                             };
                         }
 
@@ -1118,7 +1200,7 @@ namespace Cura.HMS.Controllers.Reception
 
 
                 var result = await _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
-                    .Where(x => x.Tb_PatientRegistration.CardNo == cardNo).Select(x => x).ToListAsync();
+                    .Where(x => x.Tb_PatientRegistration.CardNo == cardNo).Select(x => x).OrderByDescending(x=>x.Id).ToListAsync();
 
                 if (!string.IsNullOrEmpty(searchBy))
                 {

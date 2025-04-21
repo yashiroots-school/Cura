@@ -171,6 +171,8 @@
                             <th>Total Hours</th>
                             <th>Total Days</th>
                             <th>Cost</th>
+                            <th>Doctor Charges</th>
+                            <th>Nurshing Charges</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -270,6 +272,18 @@
                         <td style="text-align:center; margin:1px">Bed Charges</td>
                         <td style="text-align:left; margin:1px;padding-left: 6px;" id="footerTotalCharge">0</td>
                         <td style="text-align:center;  margin:1px" id="footerQty"><input readonly class='form-control ' /></td>
+                        <td style="text-align:center; margin:1px" id="footerTotalCharges"><input readonly class='form-control ' /></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center; margin:1px">Doctor Charges</td>
+                        <td style="text-align:left; margin:1px;padding-left: 6px;" id="footerTotalDoctoreCharge">0</td>
+                        <td style="text-align:center;  margin:1px" id="footerDrQty"><input readonly class='form-control ' /></td>
+                        <td style="text-align:center; margin:1px"><input readonly class='form-control ' /></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center; margin:1px">Nurshing Charges</td>
+                        <td style="text-align:left; margin:1px;padding-left: 6px;" id="footerTotalNurshingCharge">0</td>
+                        <td style="text-align:center;  margin:1px" id="footerNrQty"><input readonly class='form-control ' /></td>
                         <td style="text-align:center; margin:1px"><input readonly class='form-control ' /></td>
                     </tr>
                 </tfoot>
@@ -411,6 +425,11 @@
                                 if (data[0].departmentId != null) {
                                     $('#ddlDeptId').val(data[0].departmentId).trigger('change');
                                 }
+                                if (data[0].doctorId != null) {
+                                    console.log(data[0].doctorId);
+                                    getdoctorName(data[0].doctorId);
+                                   // $('#ddlDeptId').val(data[0].departmentId).trigger('change');
+                                }
                                 LoadAdvanceTransactions(data[0].patientRegistrationId)
                                 //document.getElementById("ddlDeptId").focus();
                                 $('#ddlEchoDataId').select2('focus');
@@ -470,12 +489,14 @@
             GetReport();
             var oTable = $("#tblBedTransfers").DataTable({
                 columns: [
+
                     { data: "roomCode" },
                     { data: "bedCode" },
                     {
                         data: "admittedOn",
                         render: function (data) {
                             if (data != null) {
+                                console.log()
                                 return moment(data).format('DD/MM/YYYY hh:mm:ss');
                             } else {
                                 return "";
@@ -506,18 +527,32 @@
                     },
                     { data: "totalHours" },
                     { data: "totalDays" },
-                    { data: "cost" }
+                    { data: "cost" },
+                    { data: "doctorCharges" },
+                    { data: "nurshingCharges" }
 
                 ],
                 "footerCallback": function (row, data, start, end, display) {
                     var totalamount = 0;
+                    var totalCharges = 0;
+                    var totalDoctoramount = 0;
+                    var totalNurshingamount = 0;
                     data.forEach(element => {
                         totalamount += parseFloat(element.cost);
+                        totalDoctoramount += parseFloat(element.doctorCharges);
+                        totalNurshingamount += parseFloat(element.nurshingCharges);
+                        totalCharges += totalamount + totalDoctoramount + totalNurshingamount;
                     });
                     $('#footerTotalCharge').html('<input readonly class="form-control" value=' + totalamount + '>');
+
                     $('#footerQty').html('<input readonly class="form-control" value="1">');
+                    $('#footerTotalDoctoreCharge').html('<input readonly class="form-control" value=' + totalDoctoramount + '>');
+                    $('#footerDrQty').html('<input readonly class="form-control" value="1">');
+                    $('#footerTotalNurshingCharge').html('<input readonly class="form-control" value=' + totalNurshingamount + '>');
+                    $('#footerNrQty').html('<input readonly class="form-control" value="1">');
                     $('#txtTotalCharge').val(0);
-                    $('#txtTotalCharge').val(parseFloat($('#txtTotalCharge').val()) + parseFloat($('#footerTotalCharge').text()));
+
+                   // $('#txtTotalCharge').val(parseFloat($('#txtTotalCharge').val()) + parseFloat($('#footerTotalCharge').text()));
 
                 }
             });
@@ -675,6 +710,7 @@
                     PatientRegistrationId: patientRegistrationId
                 },
                 success: function (data) {
+                    console.log(data)
                     gblbeddata = data.data
 
                     var table = $('#tblBedTransfers').DataTable();
@@ -700,8 +736,11 @@
                             toDate: $('#txtDischargedOn').val()
                         },
                         success: function (response) {
+                            console.log(response)
                             var cost = response.cost;
-
+                            var doctorCharge = response.doctorCharges;
+                            console.log(response.doctorCharges+"test")
+                            var NurshingCharges=response.nurshingCharges;
                             // Update allData with the new cost value
                             var updatedData = allData.map(function (rowData) {
                                 if (rowData.bedID === filteredData[0].bedID && $("#chkdischarge").is(":checked")) {
@@ -711,12 +750,16 @@
                                     rowData.dischargedOn = $('#txtDischargedOn').val();
                                     rowData.totalHours = response.totalHours;
                                     rowData.totalDays = response.totalDays;
+                                    rowData.doctorCharges = doctorCharge;
+                                    rowData.nurshingCharges=NurshingCharges;
                                     console.log('Updated row data:', rowData);
                                 } else if (rowData.bedID === filteredData[0].bedID) {
                                     rowData.cost = 0;
                                     rowData.transferOn = null;
                                     rowData.totalHours = 0;
                                     rowData.totalDays = 0;
+                                    rowData.doctorCharge=0;
+                                    rowData.nurshingCharges=0;
                                 }
                                 return rowData;
                             });

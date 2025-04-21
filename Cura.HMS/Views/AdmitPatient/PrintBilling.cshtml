@@ -92,6 +92,8 @@
                             <th>Admitted On</th>
                             <th>Discharged On</th>
                             <th>Cost</th>
+                            <th>Doctor Charges</th>
+                            <th>Nurshing Charges</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -112,6 +114,8 @@
                                     <td>@bedItem.AdmittedOn</td>
                                     <td>@bedItem.DischargedOn</td>
                                     <td class="clsCharge">@bedItem.Cost</td>
+                                    <td class="clsdrCharge">@bedItem.DoctorCharges</td>
+                                    <td class="clsnrCharge">@bedItem.NurshingCharges</td>
                                 </tr>
                             }
                         }
@@ -150,7 +154,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="col-md-2"></div>
+         @*    <div class="col-md-2"></div>
             <div class="col-md-5" style="padding-top: 40px;">
                 <h2>Other Charges</h2>
                 <div>
@@ -189,7 +193,7 @@
                 <td style="border:none; text-align:right;">Total Amount Due:</td>
                 <td style="border:none; text-align:right;">11500.00</td>
             </tr>
-        </table>
+        </table> *@
         <div class="row col-md-12" style="padding-top: 50px;"></div>
     </div>
 </body>

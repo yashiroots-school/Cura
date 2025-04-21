@@ -40,5 +40,12 @@ namespace CuraHMS.Data.Models.Tables
         [DisplayName("NoofRooms")]
         [Required]
         public string NoofRooms { get; set; }
+        [DisplayName("Doctor Charges")]
+        [Required]
+        public string RoomDoctorCharges { get; set; }
+
+        [DisplayName("Nurshing")]
+        [Required]
+        public string Nurshing { get; set; }
     }
 }

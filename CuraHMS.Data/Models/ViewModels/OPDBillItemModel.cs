@@ -35,6 +35,7 @@ namespace CuraHMS.Data.Models.ViewModels
     }
     public class OPDBillItemsList
     {
+        public bool? refundItem { get; set; }
         public int OPDBillItemId { get; set; }
         public int OPDBillId { get; set; }
         public int OPDDataId { get; set; }

@@ -1016,20 +1016,15 @@ namespace Cura.HMS.Controllers.Master
             return Json(CardNo);
         }
         public JsonResult SaveData(OPDBillItemModel opdBillModel)
-
-{
-    try
-    {
-        var loginUserId = GetCurrentUserId(_userManager);
-
-                
-
-
-                if (opdBillModel != null)
         {
-            var obj = new Tb_OPDBill();
-            if (opdBillModel.OPDBillId <= 0 || opdBillModel.OPDBillId == null)
+            try
             {
+                var loginUserId = GetCurrentUserId(_userManager);
+                 if (opdBillModel != null)
+                {
+                    var obj = new Tb_OPDBill();
+                    if (opdBillModel.OPDBillId <= 0 || opdBillModel.OPDBillId == null)
+                    {
                         if (opdBillModel.NonHospiatalPatient)
                         {
                             Tb_NonHospitalPatient nonHospitalPatient = new Tb_NonHospitalPatient();
@@ -1060,109 +1055,174 @@ namespace Cura.HMS.Controllers.Master
                         }
 
                         obj.BillDate = DateTime.Now;
-                obj.BillNo = "";
-                obj.DueAmount = opdBillModel.DueAmount;
-                obj.TotalAmount = opdBillModel.TotalAmount;
-                obj.DiscountAmount = opdBillModel.DiscountAmount;
-                obj.GrandTotalAmount = opdBillModel.GrandTotal;
-                obj.IsAdvancePayment = opdBillModel.IsAdvancePayment;
-                obj.UserId = loginUserId;
-                //obj.EditedUserId = loginUserId;
-                obj.ReceivedAmount = opdBillModel.ReceivedAmount;
-                obj.PaymentMode = opdBillModel.PaymentMode;
-                 obj.cardno = opdBillModel.CardNo;
-                        if (opdBillModel.ReceivedAmount > 0)
-                        {
-                            obj.SettledBy = loginUserId;
-                        }
-                        obj.Tb_OPDBill_Items = new List<Tb_OPDBill_Items>();                        
-                var items = (from m in opdBillModel.OPDBillItems
-                             select new Tb_OPDBill_Items
-                             {
-                                 OPDDataId = m.OPDDataId,
-                                 Amount = m.Amount,
-                                 DiscountAmount = m.DiscountAmount,
-                                 ReceivedAmount = m.ReceivedAmount,
-                                 DueAmount = m.DueAmount,
-                                 Quantity = m.Quantity,
-                                 CreatedDate = DateTime.Now
-                             }).ToList();
-
-                obj.Tb_OPDBill_Items.AddRange(items);
-                _context.Tb_OPDBill.Add(obj);
-            }   
-            else
-            {
-                // Update existing OPD bill
-                obj = _context.Tb_OPDBill.FirstOrDefault(e => e.OPDBillId == opdBillModel.OPDBillId);                
-                obj.DueAmount = opdBillModel.DueAmount;
-                obj.TotalAmount = opdBillModel.TotalAmount;
-                obj.DiscountAmount = opdBillModel.DiscountAmount;
-                obj.GrandTotalAmount = opdBillModel.GrandTotal;
-                obj.IsAdvancePayment = opdBillModel.IsAdvancePayment;
-                //obj.UserId = loginUserId;
-                obj.EditedUserId = loginUserId;
-                obj.ReceivedAmount = opdBillModel.ReceivedAmount;
-                obj.PaymentMode = opdBillModel.PaymentMode;
+                        obj.BillNo = "";
+                        obj.DueAmount = opdBillModel.DueAmount;
+                        obj.TotalAmount = opdBillModel.TotalAmount;
+                        obj.DiscountAmount = opdBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = opdBillModel.GrandTotal;
+                        obj.IsAdvancePayment = opdBillModel.IsAdvancePayment;
+                        obj.UserId = loginUserId;
+                        //obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = opdBillModel.ReceivedAmount;
+                        obj.PaymentMode = opdBillModel.PaymentMode;
                         obj.cardno = opdBillModel.CardNo;
                         if (opdBillModel.ReceivedAmount > 0)
                         {
                             obj.SettledBy = loginUserId;
                         }
-                        var existingItems = _context.Tb_OPDBill_Items.Where(e => e.OPDBillId == opdBillModel.OPDBillId).ToList();
-                _context.Tb_OPDBill_Items.RemoveRange(existingItems);
+                        obj.Tb_OPDBill_Items = new List<Tb_OPDBill_Items>();                        
+                        var items = (from m in opdBillModel.OPDBillItems
+                                     select new Tb_OPDBill_Items
+                                     {
+                                         OPDDataId = m.OPDDataId,
+                                         Amount = m.Amount,
+                                         DiscountAmount = m.DiscountAmount,
+                                         ReceivedAmount = m.ReceivedAmount,
+                                         DueAmount = m.DueAmount,
+                                         Quantity = m.Quantity,
+                                         CreatedDate = DateTime.Now
+                                     }).ToList();
 
-                var newItems = (from m in opdBillModel.OPDBillItems
-                                select new Tb_OPDBill_Items
+                        obj.Tb_OPDBill_Items.AddRange(items);
+                        _context.Tb_OPDBill.Add(obj);
+                    }   
+                    else
+                    {
+                        // Update existing OPD bill
+                        obj = _context.Tb_OPDBill.FirstOrDefault(e => e.OPDBillId == opdBillModel.OPDBillId);
+                        bool isRefundSuccess = true;
+                        if (opdBillModel.OPDBillItems.Any(x => x.refundItem == true))
+                        {
+                            isRefundSuccess = SaveRefundBill(opdBillModel, Convert.ToDecimal(obj.ReceivedAmount), obj.BillNo);
+                        }
+
+                        if (!isRefundSuccess)
+                        {
+                            return Json("Refund failed. OPD bill not Updated.");
+                        }
+                        obj.DueAmount = opdBillModel.DueAmount;
+                        obj.TotalAmount = opdBillModel.TotalAmount;
+                        obj.DiscountAmount = opdBillModel.DiscountAmount;
+                        obj.GrandTotalAmount = opdBillModel.GrandTotal;
+                        obj.IsAdvancePayment = opdBillModel.IsAdvancePayment;
+                        obj.EditedUserId = loginUserId;
+                        obj.ReceivedAmount = opdBillModel.ReceivedAmount;
+                        obj.PaymentMode = opdBillModel.PaymentMode;
+                                obj.cardno = opdBillModel.CardNo;
+                                if (opdBillModel.ReceivedAmount > 0)
                                 {
-                                    OPDDataId = m.OPDDataId,
+                                    obj.SettledBy = loginUserId;
+                                }
+                                var existingItems = _context.Tb_OPDBill_Items.Where(e => e.OPDBillId == opdBillModel.OPDBillId).ToList();
+                        _context.Tb_OPDBill_Items.RemoveRange(existingItems);
+
+                        var newItems = (from m in opdBillModel.OPDBillItems.Where(x=>x.refundItem==false)
+                                        select new Tb_OPDBill_Items
+                                        {
+                                            OPDDataId = m.OPDDataId,
+                                            Amount = m.Amount,
+                                            DiscountAmount = m.DiscountAmount,
+                                            ReceivedAmount = m.ReceivedAmount,
+                                            DueAmount = m.DueAmount,
+                                            Quantity = m.Quantity,
+                                            CreatedDate = DateTime.Now
+                                        }).ToList();
+
+                        obj.Tb_OPDBill_Items.AddRange(newItems);
+                        _context.Tb_OPDBill.Update(obj);
+                    }
+
+                    _context.SaveChanges();
+
+                    obj.BillNo = "OPD-" + obj.OPDBillId;
+                    _context.SaveChanges();
+                    
+                            if (!opdBillModel.NonHospiatalPatient)
+                            {
+
+                                var objAdv = new Tb_AdvanceSummary();
+                                objAdv.PatientRegistrationId = opdBillModel.PatientRegistrationId;
+                                objAdv.AdvanceAmount = opdBillModel.AdvanceSummary.AdvanceAmount;
+                                objAdv.PharmacyAmount = opdBillModel.AdvanceSummary.PharmacyAmount;
+                                objAdv.CreatedDate = DateTime.Now;
+                                objAdv.CreatedBy = loginUserId;
+                                _context.Tb_AdvanceSummary.Add(objAdv);
+                                _context.SaveChanges();
+
+
+                                var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == opdBillModel.PatientRegistrationId).First();
+                                patientreg.InPatient = opdBillModel.InPatient;
+                                _context.Tb_PatientRegistration.Update(patientreg);
+                                _context.SaveChanges();
+                            }
+
+                                return Json(new { OPDBillId = obj.OPDBillId, Message = "Records Successfully saved!!" });
+                        }
+                    }
+                    catch (Exception ex)
+            {
+                return Json(new { Success = false, Message = "Something went wrong..." });
+            }
+            return Json("");
+        }
+        public bool SaveRefundBill(OPDBillItemModel echoBillModel, decimal PreviousReceivedAmount, string BillCode)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                if (echoBillModel != null)
+                {
+                    var obj = new Tb_RefundBill();
+                    // if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    // {
+                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                    if (echoBillModel.NonHospiatalPatient)
+                    {
+                        obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                    }
+                    else
+                    {
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                    }
+                    obj.BillDate = DateTime.Now;
+                    obj.BillNo = BillCode;
+                    obj.TotalAmount = PreviousReceivedAmount;//Convert.ToDecimal(echoBillModel.TotalAmount);
+                    obj.RefundAmount = Convert.ToDecimal(echoBillModel.GrandTotal);
+                    obj.RefundBy = loginUserId;
+                    obj.SettledBy = loginUserId.ToString();
+                    obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
+                    obj.PaymentMode = echoBillModel.PaymentMode;
+                    obj.BillCode = "OPD";
+                    obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
+
+                    var item = (from m in echoBillModel.OPDBillItems.Where(x => x.refundItem == true)
+                                select new Tb_RefundBill_Items
+                                {
+                                    DataId = m.OPDDataId,
                                     Amount = m.Amount,
-                                    DiscountAmount = m.DiscountAmount,
-                                    ReceivedAmount = m.ReceivedAmount,
-                                    DueAmount = m.DueAmount,
                                     Quantity = m.Quantity,
+                                    ReceivedAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    RefundAmount = Convert.ToDecimal(m.ReceivedAmount),
                                     CreatedDate = DateTime.Now
                                 }).ToList();
 
-                obj.Tb_OPDBill_Items.AddRange(newItems);
-                _context.Tb_OPDBill.Update(obj);
-            }
+                    obj.Tb_RefundBill_Items.AddRange(item);
+                    _context.Tb_RefundBill.Add(obj);
+                    _context.SaveChanges();
 
-            _context.SaveChanges();
-
-            obj.BillNo = "OPD-" + obj.OPDBillId;
-            _context.SaveChanges();
-                    
-                    if (!opdBillModel.NonHospiatalPatient)
-                    {
-
-                        var objAdv = new Tb_AdvanceSummary();
-                        objAdv.PatientRegistrationId = opdBillModel.PatientRegistrationId;
-                        objAdv.AdvanceAmount = opdBillModel.AdvanceSummary.AdvanceAmount;
-                        objAdv.PharmacyAmount = opdBillModel.AdvanceSummary.PharmacyAmount;
-                        objAdv.CreatedDate = DateTime.Now;
-                        objAdv.CreatedBy = loginUserId;
-                        _context.Tb_AdvanceSummary.Add(objAdv);
-                        _context.SaveChanges();
-
-
-                        var patientreg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == opdBillModel.PatientRegistrationId).First();
-                        patientreg.InPatient = opdBillModel.InPatient;
-                        _context.Tb_PatientRegistration.Update(patientreg);
-                        _context.SaveChanges();
-                    }
-
-                        return Json(new { OPDBillId = obj.OPDBillId, Message = "Records Successfully saved!!" });
+                    obj.RefundBillNo = "Refund-" + obj.RefundBillId;
+                    _context.SaveChanges();
+                    return true;
+                    //}
                 }
             }
             catch (Exception ex)
-    {
-        return Json(new { Success = false, Message = "Something went wrong..." });
-    }
-
-            return Json("");
+            {
+                return false;
+                //return Json("Some thing went wrong...");
+            }
+            return false;
         }
-
         public JsonResult PrintBillReport(int id, bool NonHospiatalPatient, string createdBy)
         {
             var loginUserId = GetCurrentUserId(_userManager);
@@ -1270,6 +1330,7 @@ namespace Cura.HMS.Controllers.Master
 
             summaryAll.ReturnItemTotalAmount = "00.00";
             summaryAll.CreatedBy = (from u in _context.Users where u.Id == patientDetails.UserId select u.UserName).FirstOrDefault() ?? "";
+            summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
             summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
             summaryAll.NetPayable = ((decimal)patientDetails.TotalAmount - (decimal)patientDetails.DiscountAmount).ToString("N");
             summaryAll.AmountInWords = MoneyConvFn(summaryAll.NetPayable);

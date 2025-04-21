@@ -100,6 +100,7 @@ function GetConsultancyList(ConsultancyListId) {
         type: "POST",
         dataType: "json",
         success: function (data) {
+            console.log(data)
             if (data != "") {
                 $('#ConsultancyDataId1').val(data.consultancyDataId).trigger('change');
                 $('#ConsultancyListId').val(data.consultancyListId).trigger('change');
@@ -108,7 +109,7 @@ function GetConsultancyList(ConsultancyListId) {
                 $('#DoctorId').val(data.doctorId).trigger('change');
                 $('#ConsultancyListName').val(data.consultancyListName);
                 $('#NoofDays').val(data.noofDays);
-                $('#AfterDaysValue').val(data.AfterDaysValue);
+                $('#AfterDaysValue').val(data.afterDaysValue);
                 $('#ItemSaveBtnId').text("Update");
             }
         },

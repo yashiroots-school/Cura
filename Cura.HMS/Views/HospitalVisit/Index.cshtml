@@ -144,6 +144,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label>Due Amount</label>
+                    <input type="hidden" id="ConsultancyDataId" readonly class="form-control">
                     <input type="text" id="DueAmount" class="form-control" readonly />
                 </div>
             </div>
@@ -264,12 +265,12 @@
             @{
                 if (@ViewBag.IsCreate)
                 {
-                    <button class="btn btn-new" type="button" onclick="saveHistoryVisit()" data-dismiss="modal" id="btnSaveHistoryVisit">Save</button>
+                        <button class="btn btn-new" type="button" onclick="saveHistoryVisit()" data-dismiss="modal" id="btnSaveHistoryVisit">Save</button>
                 }
                 if (@ViewBag.IsPrint)
                 {
-                    <button class="btn btn-new" type="button" data-dismiss="modal" @*id="btnTokenPrint" *@ onclick="btnTokenPrint()">Token Print</button>
-                    <span onclick="PrintLastBillReport()"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></span>
+                        <button class="btn btn-new" type="button" data-dismiss="modal" @*id="btnTokenPrint" *@ onclick="btnTokenPrint()">Token Print</button>
+                        <span onclick="PrintLastBillReport()"><img src="@Url.Content("~/Cura/img/print.svg")" alt="print" width="20px;"></span>
                 }
             }
 
@@ -343,14 +344,14 @@
                                                     foreach (var data in Model)
                                                     {
                                                         count = count + 1;
-                                                        <tr class="test1">
-                                                            <td style="display:none">@data.PatientRegistrationId</td>
-                                                            @*<td>@data.PatientRegistrationId</td>*@
-                                                            <td>@data.Name</td>
-                                                            <td>@data.CardNo</td>
-                                                            <td>@data.BatchNo</td>
-                                                            <td>@data.ContactNumber</td>
-                                                        </tr>
+                                                            <tr class="test1">
+                                                                <td style="display:none">@data.PatientRegistrationId</td>
+                                                                @*<td>@data.PatientRegistrationId</td>*@
+                                                                <td>@data.Name</td>
+                                                                <td>@data.CardNo</td>
+                                                                <td>@data.BatchNo</td>
+                                                                <td>@data.ContactNumber</td>
+                                                            </tr>
                                                     }
                                                 }
                                             </tbody>
@@ -537,6 +538,10 @@
                 $("#ReceivedAmount").val(0);
                 $("#txtAmountHidden").val(0);
                 $("#ReceivedAmountHidden").val(0);
+            }
+            else 
+            {
+                GetConsultancyBillData()
             }
         });
     </script>

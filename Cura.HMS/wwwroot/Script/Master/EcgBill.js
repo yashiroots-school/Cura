@@ -43,6 +43,7 @@ function UpdateEcgBillData() {
 
 
 function SaveBilling() {
+    debugger
     let patientRegistrationId = $('#txtPatientRegistrationId').val();
     var istrue = $('#NonHospiatalPatient').is(':checked');
     if (!istrue) {
@@ -65,6 +66,7 @@ function SaveBilling() {
     for (var i = 1; i <= r; i++) {
         obj = {};
         if ($('#Id_' + i).val() != undefined) {
+            obj.refundItem = $('#chk_' + i).is(':checked');
             obj.EcgDataId = $('#Id_' + i).val();
             obj.Amount = $('#Value_' + i).val();
             obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
@@ -144,23 +146,12 @@ function SaveBilling() {
         dataType: "json",
         success: function (data) {
             alert(data.message);
-            
             $("#txtecgBillId").val(data.id);
-            //window.location.reload();
-            //window.location.href = "/EcgBillData/PrintBillReport?id=" + data.ecgBillId + "&createdBy=" + $("#useName").val();
         },
         error: function (errormessage) {
-            //alert(errormessage.responseText);
         }
     });
 }
-
-
-
-
-
-
-
 
 function UpdateValues() {
 
@@ -297,7 +288,6 @@ function DueAmountCalculation() {
 
     $('#txtTotalDue').val(parseFloat(A) - parseFloat(B));
 }
-
 function SaveReturnAmount() {
     var totalamt = parseFloat($('#EchTotalAmt').val());
     var Returnamt = parseFloat($('#EchReturnAmt').val());
@@ -337,7 +327,6 @@ function PayReturn(id, amount) {
     $('#EchTotalAmt').val(amount);
     $('#EchoBillID_').val(id);
 }
-
 function GetPrint(id, createdBy) {
     if (id != 0) {
         //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
@@ -350,7 +339,6 @@ function GetPrint(id, createdBy, ishospital) {
         window.open("/XrayBillData/PrintBillReport?id=" + id + "&NonHospiatalPatient=" + ishospital + "&createdBy=" + createdBy);
     }
 }
-
 function SeletedRow(id) {
 
     $.ajax({
@@ -506,8 +494,6 @@ function getdoctorName() {
     });
 }
 
-
-
 function GetEditEcgBill(id) {
     $("#exampleModal").modal("show");
     $.ajax({
@@ -587,14 +573,11 @@ function GetEditEcgBill(id) {
         }
     });
 }
-
-
 function SaveEcgListItem() {
     if ($('#EcgDataId1').val() == "") {
         alert("Please enter the ListName");
         return;
     }
-
     $.ajax({
         url: "/EcgBillDataList/SaveEcgListItem",
         data: { EcgDataId: $('#EcgDataId1').val(), EcgListId: $('#EcgListId').val(), EcgListName: $('#EcgListName').val() },
@@ -606,19 +589,16 @@ function SaveEcgListItem() {
 
         },
         error: function (errormessage) {
-            //alert(errormessage.responseText);
         }
     });
 }
 function ClearDataListItem() {
     $('#EcgDataId1,#EcgListId,#EcgListName').val('');
     $('#ItemSaveBtnId').text("Save");
-    //window.Location = "../DataListItem/DataListItem";
     window.location.reload();
 
 }
 function UpdateEcgData(id) {
-    //
     $('#exampleModal').modal('show');
     var a = $('#EchoDataName_' + id).val();
     var b = $('#EchoListName_' + id).val();
@@ -627,11 +607,7 @@ function UpdateEcgData(id) {
     $('#dataname').val(b);
 }
 function DeleteRecords(id) {
-
-
     var confirmation = confirm("Are you sure you want to delete this record?");
-
-
     if (confirmation) {
         $.ajax({
             url: url_GetProductDetails,
@@ -993,3 +969,24 @@ function CreateNewEcgBill() {
     window.location.href = url_CreateNew;
    /* window.open(url_CreateNew, '_blank');*/
 }
+var selectedTotal = 0;
+$(document).on('change', '.bill-checkbox', function () {
+    var checkbox = $(this);
+    var row = checkbox.closest('tr');
+    var quantity = parseFloat(row.find('td:eq(6)').text()) || 0;
+    var lineTotal = quantity;
+    if (checkbox.is(':checked')) {
+        selectedTotal += lineTotal;
+        var TAmount = $("#txtTAmount").val();
+        var ReceivedAmount = $("#txtReceivedAmount").val();
+        $("#txtTAmount").val(parseFloat(TAmount) - parseFloat(lineTotal));
+        $("#txtReceivedAmount").val(parseFloat(ReceivedAmount) - parseFloat(lineTotal));
+    } else {
+        selectedTotal -= lineTotal;
+        var TAmount = $("#txtTAmount").val();
+        var ReceivedAmount = $("#txtReceivedAmount").val();
+        $("#txtTAmount").val(parseFloat(TAmount) + parseFloat(lineTotal));
+        $("#txtReceivedAmount").val(parseFloat(ReceivedAmount) + parseFloat(lineTotal));
+    }
+    
+});

@@ -157,7 +157,10 @@
                     </th>*@
                                 <th>S.No</th>
                                 <th>D-List Item</th>
+                                
                                 <th>Name</th>
+                                <th>After Days</th>
+                                <th>After Days Fee</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -172,6 +175,8 @@
                                     <td>@Icnt</td>
                                     <td>@item.Tb_ConsultancyBillData.ConsultancyDataName</td>
                                     <td>@item.ConsultancyListName</td>
+                                    <td>@item.NoofDays</td>
+                                    <td>@item.AfterDaysValue</td>
                                     <td>
 
                                         <span class="edit-icon"><a href="#"><img src="/Cura/img/edit.png" onclick="GetConsultancyList(@item.ConsultancyListId);" alt="Edit Image" height="15px;" width="15px"></a></span>
@@ -200,6 +205,13 @@
     //
     //$('#PatiebtType').val('236');
     $(document).ready(function () {
+        $('#listTable').DataTable({
+            // Optional configuration options
+            paging: true,
+            searching: true,
+            ordering: true,
+            responsive: true
+        });
         // Add event listener to search input
         $('#tableSearch').on('keyup', function () {
             var searchText = $(this).val().toLowerCase();
