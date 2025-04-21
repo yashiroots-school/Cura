@@ -38,7 +38,6 @@ namespace Cura.HMS.Controllers
             _uow = uow;
             _configuration = configuration;
         }
-
         private void SetLoginUserDashboard()
         {
             var loginUserId = GetCurrentUserId(_userManager);
@@ -80,7 +79,6 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View();
         }
-
         public IActionResult Edit(int id)
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
@@ -100,7 +98,6 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View(data);
         }
-
         public JsonResult editInPatient(string inPatient)
         {
             try
@@ -244,7 +241,6 @@ namespace Cura.HMS.Controllers
             }
             return Json("Data Updated Successfully");
         }
-
         public JsonResult DeleteInPatient(int id, string reason)
         {
 
@@ -289,7 +285,6 @@ namespace Cura.HMS.Controllers
 
             return Json(cardnos);
         }
-
         [HttpPost]
         public JsonResult PatientCardNoIP(string Prefix)
         {
@@ -303,7 +298,6 @@ namespace Cura.HMS.Controllers
 
             return Json(cardnos);
         }
-
         public IActionResult CreateInPatient()
         {
             ViewBag.role = User.FindFirst(ClaimTypes.Role).Value; ;
@@ -343,7 +337,6 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View();
         }
-
         public IActionResult AddAdmitPatient(string Name, string CardNo, string Age, int DepartmentId,
               long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed,
               string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
@@ -494,9 +487,7 @@ namespace Cura.HMS.Controllers
                     || (r.Date != null && r.Date.ToString().Contains(searchBy.ToUpper()))
                     ).ToList();
                 }
-
                 var filteredResultsCount = result.Count();
-
                 var output = (from m in result
                               select new
                               {
@@ -535,8 +526,6 @@ namespace Cura.HMS.Controllers
                 return null;
             }
         }
-
-
         public IActionResult SurgeryUpdates( int PatientRegId,string CardNo, long IPNO=0)
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
@@ -600,14 +589,12 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View(surgeryData);
         }
-
         public IActionResult DischargeSummary()
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
             ViewBag.IsTopMenu = "false";
             return View();
         }
-
         [HttpPost]
         public async Task<IActionResult> GetReport([FromBody]DtParameters dtParameters, string RoomType, string TotalEmpty, string TotalOccupied)
         {
@@ -691,12 +678,10 @@ namespace Cura.HMS.Controllers
                 //throw;
             }
         }
-
         public IActionResult PrintReport(int Id = 0)
         {
             var patData = new Tb_PatientRegistration();
             var admitPatientDetails = new Tb_AdmitPatient();
-
             if (Id > 0)
             {
                 admitPatientDetails = _context.Tb_AdmitPatient
@@ -713,8 +698,6 @@ namespace Cura.HMS.Controllers
                     .Include(x => x.Tb_Staff)
                     .OrderByDescending(x => x.Id).Select(x => x).FirstOrDefault();
             }
-
-
             var hospitalVisit = _context.Tb_HospitalVisit.Include(x => x.Tb_PatientRegistration)
                 .Where(x => x.Tb_PatientRegistration.CardNo == admitPatientDetails.Tb_PatientRegistration.CardNo && x.IsActive).Select(x => new HospitalVisit
                 {
@@ -730,9 +713,7 @@ namespace Cura.HMS.Controllers
                     //ReferedDoctor = x.ReferedDoctor,
                     OPDNo = x.Id
                 }).OrderByDescending(x => x.Id).FirstOrDefault();
-
             patData = _context.Tb_PatientRegistration.Where(x => x.CardNo == admitPatientDetails.Tb_PatientRegistration.CardNo).Select(x => x).FirstOrDefault();
-
             if (patData != null)
             {
                 hospitalVisit.Surname = patData.Surname;
@@ -753,8 +734,6 @@ namespace Cura.HMS.Controllers
                     hospitalVisit.Title = _context.Tb_DataListItem.Where(x => x.DataListItemId == title).Select(x => x.DataListItem).FirstOrDefault();
                 }
             }
-
-
             if (admitPatientDetails != null)
             {
                 hospitalVisit.BedNo = admitPatientDetails.BedNo;
@@ -769,7 +748,6 @@ namespace Cura.HMS.Controllers
 
             return new Rotativa.AspNetCore.ViewAsPdf("PrintReport", hospitalVisit);
         }
-
         public IActionResult PrintLabel(int Id = 0)
         {
             var patData = new Tb_PatientRegistration();
@@ -850,7 +828,6 @@ namespace Cura.HMS.Controllers
                 PageMargins = new Rotativa.AspNetCore.Options.Margins(2, 2, 2, 2)
             };
         }
-
         public FileResult GenerateExcelReport(string fromdate, string todate, long doctorId, int departmentId)
         {
             try
@@ -1033,7 +1010,6 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View(viewModel);
         }
-
         public ActionResult AddAdvance(string patientRegId, string amount, string PaymentMode)
         {
             try
@@ -1068,7 +1044,6 @@ namespace Cura.HMS.Controllers
                 return Json($"Error: {ex.Message}");
             }
         }
-
         #region Data List
         public ActionResult DataListItem()
         {
@@ -1339,7 +1314,6 @@ namespace Cura.HMS.Controllers
 
             return Json(dto);
         }
-
         [HttpPost]
         public JsonResult AddBedTransfer(long PatientRegId, long PatientTrackingId, long AdmitPatientId, string TransferDate, int InsertNewBed, string SelectBed, string RoomNo)
         {
@@ -1437,8 +1411,6 @@ namespace Cura.HMS.Controllers
                 return Json(new { error = "Bed not found" });
             }
         }
-
-
         private decimal CalculateBedCost(long bedId, DateTime fromDate, DateTime toDate)
         {
             decimal cost = 0.00m;
@@ -1569,7 +1541,6 @@ namespace Cura.HMS.Controllers
             return cost;
         }
         #endregion
-
         #region Billing
         public ActionResult Billing()
         {
@@ -1648,7 +1619,6 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View();
         }
-
         [HttpPost]
         public ActionResult GetAdvanceByPatientRegistrationId(string patientRegistrationId)
         {
@@ -1669,7 +1639,6 @@ namespace Cura.HMS.Controllers
 
             return PartialView("Billing_Advance", viewModel);
         }
-
         [HttpPost]
         public ActionResult GetPatientBedDatByPatientRegistrationId(string patientRegistrationId)
         {
@@ -1699,7 +1668,6 @@ namespace Cura.HMS.Controllers
 
             return PartialView("BedCharges", viewModel);
         }
-
         [HttpPost]
         public JsonResult GetPatientInfo(string patientRegistrationId)
         {
@@ -1728,23 +1696,99 @@ namespace Cura.HMS.Controllers
         }
         public JsonResult GetDoctorNameByDept(string deptid)
         {
-            //var doctors = _context.Tb_DepartmentConfigure
-            //                    .Where(x => x.Designation.ToLower() == "doctor".ToLower()&&x.IdNumber == Convert.ToInt64(deptid))
-            //                    .Select(d => new { Id = d.StaffId, Name = d.Name })
-            //                    .SingleOrDefault();
+      
             var doctors = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower() && x.Department.ToLower() == deptid.ToLower()).OrderBy(x => x.Name).Select(d => new { Id = d.StaffId, Name = d.Name }).ToList().FirstOrDefault();
             return Json(doctors);
         }
         public JsonResult GetDoctorNameById(long Id)
         {
-            //var doctors = _context.Tb_DepartmentConfigure
-            //                    .Where(x => x.Designation.ToLower() == "doctor".ToLower()&&x.IdNumber == Convert.ToInt64(deptid))
-            //                    .Select(d => new { Id = d.StaffId, Name = d.Name })
-            //                    .SingleOrDefault();
+          
             var doctors = _context.Tb_DepartmentConfigure.Where(x => x.Designation.ToLower() == "doctor".ToLower() && x.StaffId == Id).OrderBy(x => x.Name).Select(d => new { Id = d.StaffId, Name = d.Name }).ToList().FirstOrDefault();
             return Json(doctors);
         }
+        public ActionResult GetXrayEditBills(int id)
+        {
+            var xrayBillData = _context.Tb_XrayBill
+                  .Where(a => a.XrayBillId == id).Select(e =>
+               new
+               {
+                   e.PatientRegistrationId,
+                   e.HospitalVisitId,
+                   e.XrayBillId,
+                   totalAmount = e.TotalAmount,
+                   discountAmount = e.DiscountAmount,
+                   //advanceAmount=e.Ad
+                   grandTotalAmount = e.GrandTotalAmount,
+                   receivedAmount = e.ReceivedAmount,
+                   paymentMode = e.PaymentMode,
+                   dueAmount = e.DueAmount,
+                   cardno = e.cardno
+               }
+            ).FirstOrDefault();
+            object patientRegistration = null;
+            patientRegistration = _context.Tb_PatientRegistration.Select(e =>
+             new
+             {
+                 name = e.Name,
+                 companyName = e.CompanyName,
+                 cardNo = e.CardNo,
+                 age = e.Age,
+                 sex = e.Sex,
+                 address = e.Address,
+                 company = e.CompanyName,
+                 policyNumber = e.PolicyNumber,
+                 advanceAmount = e.AdvanceAmountBalance,
+                 inPatient = e.InPatient,
+                 patientType = _context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                 e.PatientRegistrationId,
+                 contactNo = e.ContactNumber
 
+             }
+          ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
+            if (xrayBillData.cardno.StartsWith("NHP"))
+            {
+                patientRegistration = _context.Tb_NonHospitalPatient.Select(e =>
+                              new
+                              {
+                                  name = e.Name,
+                                  companyName = "",
+                                  cardNo = e.UHID,
+                                  age = e.Age,
+                                  sex = e.Sex,
+                                  address = "",
+                                  policyNumber = "",
+                                  company = "",
+                                  advanceAmount = (decimal?)0,
+                                  inPatient = true,
+                                  patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
+                                  PatientRegistrationId = (long)e.NonPatientId,
+                                  contactNo = e.ContactNumber
+
+                              }
+                           ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
+
+            }
+
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == xrayBillData.HospitalVisitId);
+
+            var xrayBillDataList = _context.Tb_XrayBill_Items
+                .Where(b => b.XrayBillId == id).Select(i =>
+                new
+                {
+                    value = i.Amount,
+                    quantity = i.Quantity,
+                    discount = i.DiscountAmount,
+                    totalAmout = i.Amount * i.Quantity,
+                    receviedAmount = i.ReceivedAmount,
+                    dueAmount = i.DueAmount,
+                    dataListItem = _context.Tb_XrayBillData.FirstOrDefault(e => e.XrayDataId == i.XrayDataId).XrayDataName,
+                    id = i.XrayDataId
+                }
+                )
+                .ToList();
+
+            return Json(new { xrayBillData, xrayBillDataList, patientRegistration, hospitalvisit });
+        }
         [HttpPost]
         public JsonResult SaveBilling(long PatientRegistrationId, string PatientName, string CardNo, string Age, string Sex,
             string Address, string Company, string Insurance, string PolicyNumber, string DischargedOn, string BedInfo,
@@ -1886,8 +1930,6 @@ namespace Cura.HMS.Controllers
 
             return Json(result);
         }
-
-
         public IActionResult PrintPatientBilling(int id)
         {
             try
@@ -1963,7 +2005,6 @@ namespace Cura.HMS.Controllers
             }
 
         }
-
         public IActionResult PrintPatientBillingSummary(int id)
         {
             try
@@ -2153,7 +2194,6 @@ namespace Cura.HMS.Controllers
                 throw;
             }
         }
-
         public async Task<JsonResult> GetPatientBillingSummaryPrint(int id)
         {
 
@@ -2184,7 +2224,6 @@ namespace Cura.HMS.Controllers
                 throw;
             }
         }
-
         public async Task<JsonResult> CommonDataNew([FromBody]DtParameters dtParameters, string fromDates, string todates)
         {
 
@@ -2245,7 +2284,6 @@ namespace Cura.HMS.Controllers
             }
 
         }
-
         public async Task<JsonResult> BindAdvanceAmount([FromBody]DtParameters dtParameters)
         {
 
@@ -2298,7 +2336,6 @@ namespace Cura.HMS.Controllers
 
         }
         #endregion
-
         public class HospitalVisit
         {
             public string CardNo { get; set; }

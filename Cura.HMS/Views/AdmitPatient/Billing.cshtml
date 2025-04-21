@@ -417,12 +417,12 @@
                                 htm += '<span class="print-icon" onclick="GetPrintinvoice1(' + row.invoiceNo + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
 
                             }
-                            if ($('#IsSuperAdmin').val() == 'value') {
-                                if (row.totalAmountPaid != 0 && row.totalAmountReturned == 0) {
-                                    htm += '<span class="print-icon" onclick="PayReturn(' + row.invoiceNo + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
-                                    //            return htm;
-                                }
-                            }
+                            // if ($('#IsSuperAdmin').val() == 'value') {
+                            //     if (row.totalAmountPaid != 0 && row.totalAmountReturned == 0) {
+                            //         htm += '<span class="print-icon" onclick="PayReturn(' + row.invoiceNo + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
+                            //         //            return htm;
+                            //     }
+                            // }
                             if ($('#IsView').val() == 'value') {
                                 htm += '<span class="print-icon" onclick="CancelBill(' + row.invoiceNo + ')"><img src="/Cura/img/cancel.png" alt="View Image" height="15px;"></span>';
                                 //         return htm;

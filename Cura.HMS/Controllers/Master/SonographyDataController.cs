@@ -988,7 +988,16 @@ namespace Cura.HMS.Controllers
                     else
                     {
                         obj = _context.Tb_SonographyBill.FirstOrDefault(e => e.SonographyBillId == echoBillModel.XrayBillId);
-                      
+                        bool isRefundSuccess = true;
+                        if (echoBillModel.XrayBillItems.Any(x => x.refundItem == true))
+                        {
+                            isRefundSuccess = SaveRefundBill(echoBillModel, Convert.ToDecimal(obj.ReceivedAmount), obj.BillNo);
+                        }
+
+                        if (!isRefundSuccess)
+                        {
+                            return Json("Refund failed. Sonography bill not Updated.");
+                        }
                         obj.DueAmount = echoBillModel.DueAmount;
                         obj.TotalAmount = echoBillModel.TotalAmount;
                         obj.DiscountAmount = echoBillModel.DiscountAmount;
@@ -1010,7 +1019,7 @@ namespace Cura.HMS.Controllers
                         _context.Tb_SonographyBill_Items.RemoveRange(existingItems);
 
                         // Add new Sonography bill items
-                        var newItems = echoBillModel.XrayBillItems
+                        var newItems = echoBillModel.XrayBillItems.Where(x=>x.refundItem==false)
                             .Select(m => new Tb_SonographyBill_Items
                             {
                                 SonographyDataId = m.XrayDataId,
@@ -1061,7 +1070,64 @@ namespace Cura.HMS.Controllers
             return Json("");
 
         }
+        public bool SaveRefundBill(XrayBillItemModel echoBillModel, decimal PreviousReceivedAmount, string BillCode)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                if (echoBillModel != null)
+                {
+                    var obj = new Tb_RefundBill();
+                    // if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    // {
+                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                    if (echoBillModel.NonHospiatalPatient)
+                    {
+                        obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                    }
+                    else
+                    {
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                    }
+                    obj.BillDate = DateTime.Now;
+                    obj.BillNo = BillCode;
+                    obj.TotalAmount = PreviousReceivedAmount;//Convert.ToDecimal(echoBillModel.TotalAmount);
+                    obj.RefundAmount = Convert.ToDecimal(echoBillModel.GrandTotal);
+                    obj.RefundBy = loginUserId;
+                    obj.SettledBy = loginUserId.ToString();
+                    obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
+                    obj.PaymentMode = echoBillModel.PaymentMode;
+                    obj.BillCode = "SN";
+                    obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
+                    var item = (from m in echoBillModel.XrayBillItems.Where(x => x.refundItem == true)
+                                select new Tb_RefundBill_Items
+                                {
+                                    DataId = m.XrayDataId,
+                                    Amount = m.Amount,
+                                    Quantity = m.Quantity,
+                                    ReceivedAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    RefundAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    CreatedDate = DateTime.Now
+                                }).ToList();
+
+                    obj.Tb_RefundBill_Items.AddRange(item);
+                    _context.Tb_RefundBill.Add(obj);
+                    _context.SaveChanges();
+
+                    obj.RefundBillNo = "Refund-" + obj.RefundBillId;
+                    _context.SaveChanges();
+                    return true;
+                    //}
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+                //return Json("Some thing went wrong...");
+            }
+            return false;
+        }
         //public JsonResult SaveData(XrayBillItemModel echoBillModel)
         //{
         //    try

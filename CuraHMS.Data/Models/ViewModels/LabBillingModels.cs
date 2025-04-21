@@ -52,6 +52,7 @@ namespace CuraHMS.Data.Models.ViewModels
     
     public class LabBillingItemViewModel
         {
+            public bool? refundItem { get; set; }
             public int Id { get; set; }
             public string Name { get; set; }
             public string Amount { get; set; }

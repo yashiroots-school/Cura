@@ -586,6 +586,17 @@ namespace Cura.HMS.Controllers.Master
                         {
                             return Json(new { Success = false, Message = "Ambulance Bill not found" });
                         }
+                        bool isRefundSuccess = true;
+                        if (echoBillModel.AmbulanceBillItems.Any(x => x.refundItem == true))
+                        {
+                            isRefundSuccess = SaveRefundBill(echoBillModel, Convert.ToDecimal(obj.ReceivedAmount), obj.BillNo);
+                        }
+
+                        if (!isRefundSuccess)
+                        {
+                            return Json("Refund failed. ECG bill not Updated.");
+                        }
+
 
                         obj.DueAmount = echoBillModel.DueAmount;
                         obj.TotalAmount = echoBillModel.TotalAmount;
@@ -605,7 +616,7 @@ namespace Cura.HMS.Controllers.Master
                         var existingItems = _context.Tb_AmbulanceBill_Items.Where(e => e.AmbulanceBillId == echoBillModel.AmbulanceBillId).ToList();
                         _context.Tb_AmbulanceBill_Items.RemoveRange(existingItems);
 
-                        var newItems = echoBillModel.AmbulanceBillItems.Select(m => new Tb_AmbulanceBill_Items
+                        var newItems = echoBillModel.AmbulanceBillItems.Where(x => x.refundItem == false).Select(m => new Tb_AmbulanceBill_Items
                         {
                             AmbulanceDataId = m.EchoDataId, // Ensure this matches the property name in the model
                             Amount = m.Amount,
@@ -655,7 +666,64 @@ namespace Cura.HMS.Controllers.Master
 
             return Json(new { Success = false, Message = "Invalid model data." });
         }
+        public bool SaveRefundBill(AmbulanceBillModel echoBillModel, decimal PreviousReceivedAmount, string BillCode)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(_userManager);
+                if (echoBillModel != null)
+                {
+                    var obj = new Tb_RefundBill();
+                    // if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    // {
+                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                    if (echoBillModel.NonHospiatalPatient)
+                    {
+                        obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                    }
+                    else
+                    {
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                    }
+                    obj.BillDate = DateTime.Now;
+                    obj.BillNo = BillCode;
+                    obj.TotalAmount = PreviousReceivedAmount;//Convert.ToDecimal(echoBillModel.TotalAmount);
+                    obj.RefundAmount = Convert.ToDecimal(echoBillModel.GrandTotal);
+                    obj.RefundBy = loginUserId;
+                    obj.SettledBy = loginUserId.ToString();
+                    obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
+                    obj.PaymentMode = echoBillModel.PaymentMode;
+                    obj.BillCode = "AMB";
+                    obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
+                    var item = (from m in echoBillModel.AmbulanceBillItems.Where(x => x.refundItem == true)
+                                select new Tb_RefundBill_Items
+                                {
+                                    DataId = m.AmbulanceDataId,
+                                    Amount = m.Amount,
+                                    Quantity = m.Quantity,
+                                    ReceivedAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    RefundAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    CreatedDate = DateTime.Now
+                                }).ToList();
+
+                    obj.Tb_RefundBill_Items.AddRange(item);
+                    _context.Tb_RefundBill.Add(obj);
+                    _context.SaveChanges();
+
+                    obj.RefundBillNo = "Refund-" + obj.RefundBillId;
+                    _context.SaveChanges();
+                    return true;
+                    //}
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+                //return Json("Some thing went wrong...");
+            }
+            return false;
+        }
 
 
         public JsonResult GetEchoBills(int id, int quantity)

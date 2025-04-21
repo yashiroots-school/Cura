@@ -16,7 +16,7 @@
                     <input type="hidden" value="@Model.LabBillData.LabBillId" id="EditLabBillId" class="form-control">
 
                     <label>Name</label>
-                    
+                    <input type="hidden" value="@Model.PatientData.PatientRegistrationId" id="txtPatientRegistrationId"  class="form-control">
                     <input type="text" id="EchoName" class="form-control" value="@Model.PatientData.Name" readonly="readonly" />
                 </div>
             </div>
@@ -143,7 +143,7 @@
                                 {
                                     i++;
                                     <tr id="Row_@i">
-                                        <td style="width:80px; text-align:left;">@i</td>
+                                        <td style="width:80px; text-align:left;"><input type="checkbox" class="bill-checkbox" id="chk_@i" /></td>
                                         <td style="width:200px;padding:3px;text-align:left;">
                                             <select id="ddlTest_@i" style="width:300px;" onchange="Updateamount(@i);">
                                                 @if (item.Id != 0)
@@ -183,17 +183,23 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
                     <label style="padding-right: 15px;">Total Amount</label>
                     <input class="form-control" type="text" readonly="readonly" value="@Model.LabBillData.TotalAmount" id="EdittxtTAmount" />
                 </div>
-                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
                     <label style="padding-right: 15px;">Discount Amount: </label>
-                    <input type="text" value="@Model.LabBillData.DiscountAmount" id="EdittxtDiscountAmount" onblur="calculateDiscountAndReceivedAmounts()" class="form-control" />
+                    @if (Model.LabBillData.DueAmount <= 0)
+                    {
+                        <input type="text" value="@Model.LabBillData.DiscountAmount" id="EdittxtDiscountAmount" readonly="readonly"  onblur="calculateDiscountAndReceivedAmounts()" class="form-control" />
+                    }
+                    else
+                    {
+                        <input type="text" value="@Model.LabBillData.DiscountAmount" id="EdittxtDiscountAmount"  onblur="calculateDiscountAndReceivedAmounts()" class="form-control" />
+                    }
+
                 </div>
-
-
-                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Advance Amount : </label>
                     @if (Model.LabBillData.IsAdvancePayment)
                     {
@@ -205,22 +211,49 @@
                     }
                     @*<input type="text" readonly="readonly" value="0" id="EdittxtAdvanceAmount1" />*@
                 </div>
-                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Grand Total Amount : </label>
                     <input type="text" readonly="readonly" value="@Model.LabBillData.GrandTotal" class="form-control" id="EdittxtGrandTotal" />
                 </div>
-                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Received Amount : </label>
-                    <input type="text" onblur="calculateDiscountAndReceivedAmounts()" id="EdittxtReceivedAmount" class="form-control" value="@Model.LabBillData.ReceivedAmount" />
+                    @if (Model.LabBillData.DueAmount <= 0)
+                    {
+                        <input type="text" onblur="calculateDiscountAndReceivedAmounts()" id="EdittxtReceivedAmount" class="form-control" readonly="readonly" value="@Model.LabBillData.ReceivedAmount" />
+                    }
+                    else
+                    {
+                        <input type="text" onblur="calculateDiscountAndReceivedAmounts()" id="EdittxtReceivedAmount" class="form-control"  value="@Model.LabBillData.ReceivedAmount" />
+                    }
                 </div>
-                <div class="col-md-4" style="padding-bottom: 15px;padding-top:10px;">
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
+                    <div class="form-group">
+                        <label>Payment Mode</label>
+                        @if (Model.LabBillData.DueAmount <= 0)
+                        {
+                            <select class="form-control" id="ddlPaymentMode" disabled>
+                                <option selected value="Cash">Cash</option>
+                                <option value="Online">Online</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <select class="form-control" id="ddlPaymentMode">
+                                <option selected value="Cash">Cash</option>
+                                <option value="Online">Online</option>
+                            </select>
+                            
+                        }
+                    </div>
+                </div>
+                <div class="col-md-2" style="padding-bottom: 15px;padding-top:10px;">
                     <label id="lblAmountDue" style="padding-right: 15px;">Due Amount : </label>
                     <input type="text" readonly="readonly" id="EdittxtTotalDue" min="0" class="form-control" value="@Model.LabBillData.DueAmount" />
                 </div>
                 <div class="row col-md-12">
                     <div style="margin-left: auto; margin-right: 0;">
-                        <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
                         <button class="btn btn-save" onclick="saveBilling();" type="button" id="btnSave">Save</button>
+                         <button class="btn btn-save" onclick="RedirectToIndex()" type="button" id="btnSave">Close</button>
                     </div>
                 </div>
             </div>
@@ -230,11 +263,34 @@
 </div>
     @section Scripts {
         <script Type="text/javascript">
-        var url_LabBillingList = '@Url.Content("~/DashboardReception/LabBillingList/")'
-        function RedirectToIndex() {
-            window.location.href = url_LabBillingList;
-        }
-        function Updateamount(id) {
+             var url_LabBillingList = '@Url.Content("~/DashboardReception/LabBillingList/")'
+        var selectedTotal = 0;
+        $(document).on('change', '.bill-checkbox', function () {
+            var checkbox = $(this);
+            var row = checkbox.closest('tr');
+
+            // Get value from input inside 8th td (index 7)
+            var receivedInput = row.find('input[id^="TotalRecived_"]');
+            var recievedAmount = parseFloat(receivedInput.val()) || 0;
+
+            var TAmount = parseFloat($("#EdittxtTAmount").val()) || 0;
+            var ReceivedAmount = parseFloat($("#EdittxtReceivedAmount").val()) || 0;
+
+            if (checkbox.is(':checked')) {
+                selectedTotal += recievedAmount;
+                $("#EdittxtTAmount").val((TAmount - recievedAmount).toFixed(2));
+                $("#EdittxtReceivedAmount").val((ReceivedAmount - recievedAmount).toFixed(2));
+            } else {
+                selectedTotal -= recievedAmount;
+                $("#EdittxtTAmount").val((TAmount + recievedAmount).toFixed(2));
+                $("#EdittxtReceivedAmount").val((ReceivedAmount + recievedAmount).toFixed(2));
+            }
+        });
+
+            function RedirectToIndex() {
+                window.location.href = url_LabBillingList;
+            }
+            function Updateamount(id) {
 
             var selectedtestid = $('#ddlTest_'+id).val();
             $.ajax({
@@ -273,7 +329,7 @@
                 },
             });
         }
-        function DeleteRow(a) {
+            function DeleteRow(a) {
             var deleteAmount = $('#Amount_' + a).val();
             var Total = $('#EdittxtTAmount').val();
             var finaltotal = parseFloat(Total) - parseFloat(deleteAmount);
@@ -282,95 +338,102 @@
             $('#EdittxtTotalDue').val(finaltotal);
             $('#Row_' + a).closest('tr').remove();
         }
-        function updateDueAmount() {
+            function updateDueAmount() {
 
-            var grnd = $('#EdittxtGrandTotal').val();
-            var updateDueAmount = $('#EdittxtReceivedAmount').val();
-            if (updateDueAmount=="") {
-                $('#EdittxtTotalDue').val(grnd);
-                return;
-            }
-            var due = parseFloat(grnd) - parseFloat(updateDueAmount)
-            $('#EdittxtTotalDue').val(due);
-        }
-        function UpdateValues(t) {
-
-            var countRow = $('#RowCount').val();
-            var enteredValue =  $('#Value_'+t).val();
-            $('#Total_' + t).val(enteredValue);
-
-            var amoutfial = 0;
-            for (var i = 1; i <= countRow; i++) {
-                if ($('#Value_' + i).val()!='') {
-                    amoutfial = amoutfial + parseFloat($('#Value_' + i).val());
+                var grnd = $('#EdittxtGrandTotal').val();
+                var updateDueAmount = $('#EdittxtReceivedAmount').val();
+                if (updateDueAmount=="") {
+                    $('#EdittxtTotalDue').val(grnd);
+                    return;
                 }
+                var due = parseFloat(grnd) - parseFloat(updateDueAmount)
+                $('#EdittxtTotalDue').val(due);
             }
-            //var Total = $('#EdittxtTAmount').val();
-            //var finaltotal = parseFloat(Total) + parseFloat(enteredValue);
-            $('#EdittxtTAmount').val(amoutfial);
-            $('#EdittxtGrandTotal').val(amoutfial);
+            function UpdateValues(t) {
 
-        }
-        function saveBilling() {
+                var countRow = $('#RowCount').val();
+                var enteredValue =  $('#Value_'+t).val();
+                $('#Total_' + t).val(enteredValue);
 
-            var Total = $('#EdittxtTAmount').val();
-            var grnd = $('#EdittxtGrandTotal').val();
-            var Rec = $('#EdittxtReceivedAmount').val();
-            var deu = $('#EdittxtTotalDue').val();
-            if (Rec=="") {
-                alert("Please enter the received amount !..");
-                return;
-            }
-            if (deu == null || deu == undefined || deu == 'NaN') {
-                due = 0;
-            }
-            var result = parseFloat(Rec) + parseFloat(deu);
-            if (grnd<0) {
-                alert("Grand total should not be negative!.");
-                return;
-            }
-            var countRow = $('#RowCount').val();
-                var obj = {};
-                var BillItem = [];
-            for (var i = 1; i <= countRow; i++) {
-                    if ($('#Row_' + i).val() != undefined) {
-                        obj = {};
-                        obj.LabBillItemId = $('#BillItemId_'+i).val();
-                            obj.TestId = $('#ddlTest_'+i).val();
-                            console.log(obj.TestId);
-                        obj.TestAmount = $('#Amount_'+i).val();
-                        obj.DiscountAmount = parseFloat($('#Discount_'+i).val());
-                        obj.DueAmount = parseFloat($('#Due_'+i).val());
-                        obj.ReceivedAmount = parseFloat($('#TotalRecived_'+i).val());
-                        BillItem.push(obj);
+                var amoutfial = 0;
+                for (var i = 1; i <= countRow; i++) {
+                    if ($('#Value_' + i).val()!='') {
+                        amoutfial = amoutfial + parseFloat($('#Value_' + i).val());
                     }
                 }
-console.log(BillItem);
-            var Lab = {
-                    "LabBillId": $('#EditLabBillId').val(),
-                    "TotalAmount": $("#EdittxtTAmount").val(),
-                    "ReceivedAmount": $("#EdittxtReceivedAmount").val(),
-                    "DueAmount": $("#EdittxtTotalDue").val(),
-                    "DiscountAmount": $("#EdittxtDiscountAmount").val(),
-                    "LabBillItems": BillItem,
-                    "GrandTotal": $('#EdittxtGrandTotal').val()
+                //var Total = $('#EdittxtTAmount').val();
+                //var finaltotal = parseFloat(Total) + parseFloat(enteredValue);
+                $('#EdittxtTAmount').val(amoutfial);
+                $('#EdittxtGrandTotal').val(amoutfial);
+
+            }
+            function saveBilling() {
+                var patientRegistrationId = $('#txtPatientRegistrationId').val();
+                var Total = $('#EdittxtTAmount').val();
+                var grnd = $('#EdittxtGrandTotal').val();
+                var Rec = $('#EdittxtReceivedAmount').val();
+                var deu = $('#EdittxtTotalDue').val();
+                if (Rec=="") {
+                    alert("Please enter the received amount !..");
+                    return;
                 }
-
-                //var data = JSON.stringify(Lab);
-
-                $.ajax({
-                    url: '/DashboardReception/AddLabBill',
-                    type: 'POST',
-                    data: Lab,
-                    success: function (response) {
-                        alert(response);
-                        if (response != 'Something went wrong...') {
-                            window.location.href = url_LabBillingList;
+                if (deu == null || deu == undefined || deu == 'NaN') {
+                    due = 0;
+                }
+                var result = parseFloat(Rec) + parseFloat(deu);
+                if (grnd<0) {
+                    alert("Grand total should not be negative!.");
+                    return;
+                }
+                var countRow = $('#RowCount').val();
+                    var obj = {};
+                    var BillItem = [];
+                for (var i = 1; i <= countRow; i++) {
+                        if ($('#Row_' + i).val() != undefined) {
+                            obj = {};
+                            obj.refundItem = $('#chk_' + i).is(':checked');
+                            obj.LabBillItemId = $('#BillItemId_'+i).val();
+                                obj.TestId = $('#ddlTest_'+i).val();
+                                console.log(obj.TestId);
+                            obj.TestAmount = $('#Amount_'+i).val();
+                            obj.DiscountAmount = parseFloat($('#Discount_'+i).val());
+                            obj.DueAmount = parseFloat($('#Due_'+i).val());
+                            obj.ReceivedAmount = parseFloat($('#TotalRecived_'+i).val());
+                            BillItem.push(obj);
                         }
                     }
-                });
-            }
+                    console.log(BillItem);
+                var Lab = {
+                        "LabBillId": $('#EditLabBillId').val(),
+                        "TotalAmount": $("#EdittxtTAmount").val(),
+                        "ReceivedAmount": $("#EdittxtReceivedAmount").val(),
+                        "DueAmount": $("#EdittxtTotalDue").val(),
+                        "DiscountAmount": $("#EdittxtDiscountAmount").val(),
+                        "LabBillItems": BillItem,
+                        "GrandTotal": $('#EdittxtGrandTotal').val(),
+                        "PatientRegistrationId": patientRegistrationId,
+                        "PatientName": $('#txtPatientName').val(),
+                        "CardNo": $('#EchoCardNo').val(),
+                        "Age": $('#EchotxtAge').val(),
+                        "Sex": $('#EchotxtSex').val(),
+                        "Address": $('#EchotxtAddress').val(),
+                        "PaymentMode": $('#ddlPaymentMode option:selected').val(),
+                    }
 
+                    //var data = JSON.stringify(Lab);
+
+                    $.ajax({
+                        url: '/DashboardReception/AddLabBill',
+                        type: 'POST',
+                        data: Lab,
+                        success: function (response) {
+                            alert(response);
+                            if (response != 'Something went wrong...') {
+                                window.location.href = url_LabBillingList;
+                            }
+                        }
+                    });
+            }
             function sumTableColumn(selector) {
                 var sum = 0;
             var index = 1;
@@ -434,6 +497,7 @@ console.log(BillItem);
                     return 0;
                 }
             }
+           
 
         </script>
     }

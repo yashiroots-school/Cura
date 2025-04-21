@@ -415,6 +415,7 @@ function SaveBilling() {
     for (var i = 1; i <= r; i++) {
         obj = {};
         if ($('#Row_' + i).val() != undefined) {
+            obj.refundItem = $('#chk_' + i).is(':checked');
             obj.XrayDataId = $('#Id_' + i).val();
             obj.Amount = $('#Value_' + i).val();
             obj.DiscountAmount = parseFloat($('#Discount_' + i).val());
@@ -764,4 +765,25 @@ function GetSonographyData(SonographyListId) {
         }
     });
 }
+var selectedTotal = 0;
+$(document).on('change', '.bill-checkbox', function () {
+    var checkbox = $(this);
+    var row = checkbox.closest('tr');
+    var quantity = parseFloat(row.find('td:eq(6)').text()) || 0;
+    var lineTotal = quantity;
+    if (checkbox.is(':checked')) {
+        selectedTotal += lineTotal;
+        var TAmount = $("#txtTAmount").val();
+        var ReceivedAmount = $("#txtReceivedAmount").val();
+        $("#txtTAmount").val(parseFloat(TAmount) - parseFloat(lineTotal));
+        $("#txtReceivedAmount").val(parseFloat(ReceivedAmount) - parseFloat(lineTotal));
+    } else {
+        selectedTotal -= lineTotal;
+        var TAmount = $("#txtTAmount").val();
+        var ReceivedAmount = $("#txtReceivedAmount").val();
+        $("#txtTAmount").val(parseFloat(TAmount) + parseFloat(lineTotal));
+        $("#txtReceivedAmount").val(parseFloat(ReceivedAmount) + parseFloat(lineTotal));
+    }
+
+});
 

@@ -2292,12 +2292,21 @@ namespace Cura.HMS.Controllers.DashBoard
                     var existingBill = _context.Tb_LabBills
            .Include(b => b.Tb_LabBillItem) // Include related items
            .FirstOrDefault(b => b.LabBillId == model.LabBillId);
-
+                    bool isRefundSuccess = true;
                     if (existingBill == null)
                     {
                         return Json(new { Message = "Bill not found!" });
                     }
 
+                    if (model.LabBillItems.Any(x => x.refundItem == true))
+                    {
+                        isRefundSuccess = SaveRefundBill(model, Convert.ToDecimal(existingBill.ReceivedAmount), existingBill.BillNumber);
+                    }
+
+                    if (!isRefundSuccess)
+                    {
+                        return Json("Refund failed. Lab bill not Updated.");
+                    }
                     // Update main bill details
                     existingBill.IsAdvancePayment = model.IsAdvancePayment;
                     existingBill.DepartmentId = model.DepartmentId;
@@ -2309,7 +2318,8 @@ namespace Cura.HMS.Controllers.DashBoard
                     existingBill.GrandTotal = model.GrandTotal;
                     existingBill.EditedUserId = GetCurrentUserId(Usermanager);
                     existingBill.PaymentMode = model.PaymentMode;
-                    existingBill.cardNo = model.CardNo;
+                    existingBill.cardNo = existingBill.cardNo;
+                    existingBill.PatientRegistrationId = existingBill.PatientRegistrationId;
                     if (model.ReceivedAmount > 0)
                     {
                         existingBill.SettledBy = GetCurrentUserId(Usermanager); 
@@ -2320,7 +2330,7 @@ namespace Cura.HMS.Controllers.DashBoard
                     // List to track updated items
                     var updatedItems = new List<Tb_LabBillItem>();
 
-                    foreach (var newItem in model.LabBillItems)
+                    foreach (var newItem in model.LabBillItems.Where(x=>x.refundItem==false))
                     {
                         if (existingItemsDict.TryGetValue(newItem.LabBillItemId, out var existingItem))
                         {
@@ -2379,7 +2389,64 @@ namespace Cura.HMS.Controllers.DashBoard
             // return Json("Bill Created Successfully.");
 
         }
+        public bool SaveRefundBill(LabBillingModel echoBillModel, decimal PreviousReceivedAmount, string BillCode)
+        {
+            try
+            {
+                var loginUserId = GetCurrentUserId(Usermanager);
+                if (echoBillModel != null)
+                {
+                    var obj = new Tb_RefundBill();
+                    // if (echoBillModel.XrayBillId <= 0 || echoBillModel.XrayBillId == null)
+                    // {
+                    obj.PatientRegistrationId = echoBillModel.PatientRegistrationId;
+                    if (echoBillModel.NonHospiatalPatient)
+                    {
+                        obj.HospitalVisitId = echoBillModel.PatientRegistrationId;
+                    }
+                    else
+                    {
+                        obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
+                    }
+                    obj.BillDate = DateTime.Now;
+                    obj.BillNo = BillCode;
+                    obj.TotalAmount = PreviousReceivedAmount;//Convert.ToDecimal(echoBillModel.TotalAmount);
+                    obj.RefundAmount = Convert.ToDecimal(echoBillModel.GrandTotal);
+                    obj.RefundBy = loginUserId;
+                    obj.SettledBy = loginUserId.ToString();
+                    obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
+                    obj.PaymentMode = echoBillModel.PaymentMode;
+                    obj.BillCode = "Lab";
+                    obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
+                    var item = (from m in echoBillModel.LabBillItems.Where(x => x.refundItem == true)
+                                select new Tb_RefundBill_Items
+                                {
+                                    DataId = m.TestId,
+                                    Amount = Convert.ToDecimal(m.TestAmount),
+                                    Quantity = m.Quantity??0,
+                                    ReceivedAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    RefundAmount = Convert.ToDecimal(m.ReceivedAmount),
+                                    CreatedDate = DateTime.Now
+                                }).ToList();
+
+                    obj.Tb_RefundBill_Items.AddRange(item);
+                    _context.Tb_RefundBill.Add(obj);
+                    _context.SaveChanges();
+
+                    obj.RefundBillNo = "Refund-" + obj.RefundBillId;
+                    _context.SaveChanges();
+                    return true;
+                    //}
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+                //return Json("Some thing went wrong...");
+            }
+            return false;
+        }
         public IActionResult PrintBillReportPDF(string BillNo, bool NonHospiatalPatient=false)
         {
             var loginUserId = GetCurrentUserId(Usermanager);
