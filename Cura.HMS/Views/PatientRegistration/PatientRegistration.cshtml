@@ -58,6 +58,7 @@
                             <div class="form-group">
                                 <label class="">UHID</label>
                                 <input type="text" id="CardNo" readonly class="form-control" value="@Model.CardNo">
+                                <input type="text" id="hospitalvisitId"  class="form-control" style="display:none;">
                             </div>
                         </div>
                         <div class="col-md-4 col-sm-4">
@@ -268,7 +269,7 @@
                                             <label>Title</label><label style="color:red">*</label>
                                             <select id="Title" name="Title" class="form-control">
                                                 <option value="">--Select Title--</option>
-                                                @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
+                                                @foreach (var item in ViewBag.CareOf as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
                                                 {
                                                     <option value="@item.DataListItemId">@item.DataListItem</option>
                                                 }
@@ -597,8 +598,8 @@
     <div class="modal-footer2" style="padding-bottom:2px;padding-top:2px;">
         @*<button class="btn btn-new" id="SaveBtnId" onclick="SaveData();" type="button" data-dismiss="modal">Save</button>*@
         <button class="btn btn-new" id="SaveBtnId" onclick="SaveDataCombinedForm();" type="button" data-dismiss="modal">Save</button>@*x-rnik*@
-
-        <a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a>
+        <button class="btn btn-new" id="TokenButton" onclick="PrintToken();" type="button" data-dismiss="modal">Token</button>
+     @*    <a href="/HospitalVisit/GetToken"><button class="btn btn-new" type="button" data-dismiss="modal">GetToken</button></a> *@
         @*<button class="btn btn-new" type="button" onclick="btnTokenPrint()" id="btnTokenPrint">Token Print</button>*@
         <button class="btn btn-new" type="button" onclick="GetDataToPrintTokenReport()" id="btnTokenPrintTP">Token Print</button>
 

@@ -24,6 +24,7 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_FinalSettelment> Tb_FinalSettelment { get; set; }
         public DbSet<Tb_ProductTypeQty> Tb_ProductTypeQty { get; set; }
         public DbSet<Tb_StoreDataList> Tb_StoreDataList { get; set; }
+        public DbSet<DepartmentStore> DepartmentStore { get; set; }
         public DbSet<Tb_Modules> Tb_Modules { get; set; }
         public DbSet<Tb_ModuleItems> Tb_ModuleItems { get; set; }
         public DbSet<Tb_LeftMenus> Tb_LeftMenus { get; set; }
@@ -123,20 +124,27 @@ namespace Cura.HMS.Models.Context
         public DbSet<Tb_SupplyInformation> Tb_SupplyInformation { get; set; }
         public DbSet<Tb_TaxDetails> Tb_TaxDetails { get; set; }
         public DbSet<Tb_ProductInformation> Tb_ProductInformation { get; set; }
+        public DbSet<Tb_DepartmentPurchaseOrderDetails> Tb_DepartmentPurchaseOrderDetails { get; set; }
+        public DbSet<Tb_DepartmentPurchaseOrderItemDetails> Tb_DepartmentPurchaseOrderItemDetails { get; set; }
         public DbSet<Tb_PurchaseOrderDetails> Tb_PurchaseOrderDetails { get; set; }
         public DbSet<Tb_PurchaseOrderItemDetails> Tb_PurchaseOrderItemDetails { get; set; }
         public DbSet<Tb_StockDetails> Tb_StockDetails { get; set; }
+        public DbSet<Tb_DepartmentStockDetails> Tb_DepartmentStockDetails { get; set; }
         public DbSet<Tb_TestCharges> Tb_TestCharges { get; set; }
 
         public DbSet<Tb_StoreDetails> Tb_StoreDetails { get; set; }
+        public DbSet<Tb_DepartmentStoreDetails> Tb_DepartmentStoreDetails { get; set; }
         public DbSet<Tb_PharmacySaleDetails> Tb_PharmacySaleDetails { get; set; }
         public DbSet<Tb_PharmacySaleItemDetails> Tb_PharmacySaleItemDetails { get; set; }
+        public DbSet<Tb_DepartmentSaleItemDetails> Tb_DepartmentSaleItemDetails { get; set; }
+        
         //public DbSet<Tb_AdvanceInfoDetails> Tb_AdvanceInfoDetails { get; set; }
         public DbSet<Tb_AdvanceSummary> Tb_AdvanceSummary { get; set; }
 
 
         public DbSet<Tb_PharmacySaleReturnDetails> Tb_PharmacySaleReturnDetails { get; set; }
         public DbSet<Tb_PharmacySaleItemReturnDetails> Tb_PharmacySaleItemReturnDetails { get; set; }
+        public DbSet<Tb_DepartmentSaleItemReturnDetails> Tb_DepartmentSaleItemReturnDetails { get; set; }
 
         public DbSet<Tb_DepartmentStore> Tb_DepartmentStore { get; set; }
         public DbSet<Tb_ProductType> Tb_ProductType { get; set; }
@@ -185,6 +193,7 @@ namespace Cura.HMS.Models.Context
 
         public DbSet<Tb_HospitalName> Tb_HospitalName { get; set; }
         public DbSet<AspNetUser> AspNetUser { get; set; }
+        public DbSet<BillNameCode> BillNameCode { get; set; }
         //public DbSet<AspNetUsers> AspNetUsers { get; set; }
     }
 

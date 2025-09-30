@@ -117,6 +117,8 @@ namespace Cura.HMS.Controllers.Master
         {
             GetPermissionsForCurrentUser();
             SetLoginUserDashboard();
+         var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+         ViewBag.HospitalNames = hospitalNames;
             ViewBag.IsTopMenu = "false";
             return View();
         }
@@ -1040,6 +1042,7 @@ namespace Cura.HMS.Controllers.Master
                     obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
                     obj.PaymentMode = echoBillModel.PaymentMode;
                     obj.BillCode = "Dental";
+                    obj.CardNo = echoBillModel.CardNo;
                     obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
                     var item = (from m in echoBillModel.DentalBillItems.Where(x => x.refundItem == true)

@@ -37,6 +37,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public Tb_ConsultancyBill consultancyBills { get; set; }
         public ConsultancyBillModel ConsultancyBillModel { get; set; }
         public string PrintedBy { get; set; }
+        public virtual Tb_HospitalName Tb_Hospital { get; set; }
 
     }
     public class ProductBillModel
@@ -59,6 +60,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public string SalePrice { get; set; }
         public string Amount { get; set; }
         public string ReturnItemNo { get; set; }
+        public virtual Tb_HospitalName Tb_Hospital { get; set; }
     }
     public class PatientDeatilsCommonBill
     {

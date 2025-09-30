@@ -1,0 +1,432 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+@model CuraHMS.Data.Models.ViewModels.MarksAtteandancePage 
+
+}
+<div class="right_col" role="main">
+@*     @using (Html.BeginForm("MarkAttendance", "HRMS", FormMethod.Post))
+    { *@
+    <div class="row">
+
+        <!-- row started -->
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <!-- col-msx-12 started -->
+            <div class="dashboard_graph">
+                <div class="row x_title">
+                    <div class="col-sm-12" style="margin-top:100px;">
+                        <div class="row" style="margin-top: 50px;">
+                            <div class="col-sm-12">
+                                <div class="form-group row">
+            
+                                    <label class="col-sm-1 col-form-label">Day</label>
+                                    <div class="col-sm-3">
+                                      @*   @Html.TextBoxFor(x => x.AttendanceDate, new { @class = "form-control", @type = "date",@Id="date",@value=Model.AttendanceDate.ToString("dd-MM-yyyy") }) *@
+                                      <input type="date" name="AttendanceDate" id="date" class="form-control" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" />
+                                    </div>
+
+                                    <label class="col-sm-1 col-form-label">Shift</label>
+                                    <div class="col-sm-3">
+                                        @Html.DropDownListFor(x => x.ShiftId, 
+                                                              new SelectList(Model.ShiftMasters, "ShiftId", "ShiftName"), 
+                                                              "Select Shift", 
+                                                              new { @class = "form-control",@Id="shift" })
+                                    </div>
+                                     <label class="col-sm-1 col-form-label">Out Time</label>
+                                    <div class="col-sm-3">
+                                      @*   @Html.TextBoxFor(x => x.AttendanceDate, new { @class = "form-control", @type = "date",@Id="date",@value=Model.AttendanceDate.ToString("dd-MM-yyyy") }) *@
+                                      <input type="datetime-local" name="outTime" id="outTime" class="form-control" value="@Model.AttendanceDate.ToString("yyyy-MM-ddTHH:mm")" />
+                                    </div>
+                                    <div class="col-sm-1">
+                                    
+                                        <button type="Button" class="btn btn-success form-control" id="BtnShowAttendance">Show</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div><!-- row x_title closed-->
+            </div><!-- dashboard_graph closed-->
+        </div><!--col-msx-12 closed-->
+    </div>
+    @* } *@
+
+    <div class="row">
+        <div class="col-sm-12 table-responsive">
+             @using(Html.BeginForm("SaveAttendance", "HRMS", FormMethod.Post))
+              {           
+                  @Html.HiddenFor(x=>x.AttendanceDate)
+                <table class="table table-bordered " id="TableStaffAttendance">
+                    <thead>
+                        <tr>
+                            <th>Staff Id</th>
+                            <th>Staff Name</th>
+                            <th>In Time </th>
+                            <th>Out Time </th>
+                            <th>Mark half day absent</th>
+                            <th><input type="checkbox" id="Halfday" /></th>
+                            <th>Other</th>
+                            <th><input type="checkbox" id="other" /></th>
+                            <th>Casual Leave</th>
+                            <th><input type="checkbox" id="CL" /></th>
+                            <th>Medical Leave</th>
+                            <th><input type="checkbox" id="ML" /></th>
+                            <th>Leave</th>
+                            <th><input type="checkbox" id="L" /></th>
+                            <th style="display:none;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="TableBody">
+                        @if(Model!=null)
+                        {
+                            @for (int i = 0; i < Model.StaffAttendances.Count; i++)
+                            {
+                                <tr>
+                                    <td class="sno">
+                                        @Html.HiddenFor(m => m.StaffAttendances[i].StaffId)
+                                         @Html.HiddenFor(m => m.StaffAttendances[i].ShiftId)
+                                        @Model.StaffAttendances[i].StaffId
+                                    </td>
+                                    <td class="staffName">@Model.StaffAttendances[i].StaffName
+                                      </td>
+                                    <td>
+                                        @* <input type="datetime-local"
+                                              name="result[@i].InTime" id="InTime_@i"
+                                               class="form-control"
+                                               value="@(Model.StaffAttendances[i].InTime != DateTime.MinValue ? Model.StaffAttendances[i].InTime?.ToString("yyyy-MM-ddTHH:mm") : DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" /> *@
+                                            <input type="datetime-local"
+                                               name="StaffAttendances[@i].InTime" id="InTime_@i"
+                                               class="form-control"
+                                               value="@(Model.StaffAttendances[i].InTime != DateTime.MinValue ? Model.StaffAttendances[i].InTime?.ToString("yyyy-MM-ddTHH:mm") : DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" />
+                                    </td>
+
+                                    <td>
+                                        @* <input type="datetime-local"
+                                              name="result[@i].InTime" id="InTime_@i"
+                                               class="form-control"
+                                               value="@(Model.StaffAttendances[i].InTime != DateTime.MinValue ? Model.StaffAttendances[i].InTime?.ToString("yyyy-MM-ddTHH:mm") : DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" /> *@
+                                            <input type="datetime-local"
+                                               name="StaffAttendances[@i].OutTime" id="InTime_@i"
+                                               class="form-control"
+                                               value="@(Model.StaffAttendances[i].OutTime != DateTime.MinValue ? Model.StaffAttendances[i].OutTime?.ToString("yyyy-MM-ddTHH:mm") : DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" />
+                                    </td>
+
+                                    <td>H</td>
+                                    <td><input type="checkbox" data-index="@i" value="H" class="RowHalfdayabsent leaveTypeCheckbox" /></td>
+                                    <td>O</td>
+                                    <td><input type="checkbox" ndata-index="@i" value="O" class="RowOtherdayabsent leaveTypeCheckbox" /></td>
+                                    <td>CL</td>
+                                    <td><input type="checkbox" data-index="@i" value="CL" class="RowCL leaveTypeCheckbox" /></td>
+                                    <td>ML</td>
+                                    <td><input type="checkbox" data-index="@i" value="ML" class="RowML leaveTypeCheckbox" /></td>
+                                    <td>L</td>
+                                    <td><input type="checkbox" data-index="@i" value="L" class="RowL leaveTypeCheckbox" /></td>
+                                    <td style="display:none;">@Model.[i].ShiftId>
+                                   @*  <input type="hidden" name="result[@i].LeaveType" id="LeaveType_@i" /> *@
+                                        <input type="hidden" name="StaffAttendances[@i].LeaveType" id="LeaveType_@i" />
+                                     <input type="hidden" name="result[@i].ShiftId" id="ShiftId_@i" />
+                                     <input type="hidden" name="result[@i].StaffId" id="StaffId_@i" />
+                                    </td>
+                                        
+                                </tr>
+                            }
+                        }
+                        
+                    </tbody>
+                </table>
+                <button type="Submit" id="BtnSaveStaffAttendance" class="btn btn-success pull-right">Save</button>
+              }
+        </div>
+    </div>
+
+
+</div>
+
+@* <script type="text/javascript" src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.5.0/js/bootstrap-datepicker.js"></script>
+    <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script>
+        //$('.datepicker').datepicker({
+        //    format: "dd/mm/yyyy"
+        //});
+        $('.datepicker').datepick({ dateFormat: 'dd/mm/yyyy' });
+    </script> *@
+<script>
+    function updateDateTimeReadonlyState($row) {
+            var $dateInput = $row.find('input[type="datetime-local"]');
+            var anyOtherChecked = $row.find('input[type="checkbox"]').filter(function () {
+                return !$(this).hasClass('RowHalfdayabsent') && $(this).is(':checked');
+            }).length > 0;
+
+            if (anyOtherChecked) {
+                $dateInput.val('').prop('readonly', true);
+            } else {
+                var now = new Date();
+                var formatted = now.toISOString().slice(0, 16);
+                $dateInput.val(formatted).prop('readonly', false);
+            }
+        }
+        function toggleCheckboxGroup(masterSelector, rowClass) {
+            $(masterSelector).click(function () {
+                var checked = $(this).is(':checked');
+                var checkboxes = $(rowClass);
+                checkboxes.prop('checked', checked);
+
+                checkboxes.each(function () {
+                    var $row = $(this).closest('tr');
+                    updateDateTimeReadonlyState($row);
+                });
+            });
+        }
+    $(document).ready(function () {
+
+        $("#TableStaffAttendance").DataTable();
+        
+        $('#TableStaffAttendance').on('change', 'input[type="checkbox"]', function () {
+            var $row = $(this).closest('tr');
+            updateDateTimeReadonlyState($row);
+            // var $checkbox = $(this);
+            // var $row = $checkbox.closest('tr');
+            // var $dateInput = $row.find('input[type="datetime-local"]');
+            // var isHalfDay = $checkbox.hasClass('RowHalfdayabsent');
+
+            // // Check if any checkboxes (except HalfDay) are checked in this row
+            // var anyOtherChecked = $row.find('input[type="checkbox"]').filter(function () {
+            //     return !$(this).hasClass('RowHalfdayabsent') && $(this).is(':checked');
+            // }).length > 0;
+
+            // if (anyOtherChecked) {
+            //     $dateInput.val('').prop('readonly', true);
+            // } else {
+            //     var now = new Date();
+            //     var formatted = now.toISOString().slice(0, 16); // Format: yyyy-MM-ddTHH:mm
+            //     $dateInput.val(formatted).prop('readonly', false);
+            // }
+        });
+    });
+   
+    $("#Fullday").click(function () {
+        var checkbox = $('#Fullday');
+        if (checkbox.is(':checked')) {
+            var checkboxes = $('.RowFulldayabsent');
+            checkboxes.prop('checked', true);
+        }
+        else {
+            var checkboxes = $('.RowFulldayabsent');
+            checkboxes.prop('checked', false);
+        }
+    });
+    $("#Halfday").click(function () {
+        var checkbox = $('#Halfday');
+        if (checkbox.is(':checked')) {
+            var checkboxes = $('.RowHalfdayabsent');
+            checkboxes.prop('checked', true);
+        }
+        else {
+            var checkboxes = $('.RowHalfdayabsent');
+            checkboxes.prop('checked', false);
+        }
+    });
+    $("#other").click(function () {
+        toggleCheckboxGroup("#other", ".RowOtherdayabsent");
+        // var checkbox = $('#other');
+        // if (checkbox.is(':checked')) {
+        //     var checkboxes = $('.RowOtherdayabsent');
+        //     checkboxes.prop('checked', true);
+        // }
+        // else {
+        //     var checkboxes = $('.RowOtherdayabsent');
+        //     checkboxes.prop('checked', false);
+        // }
+    });
+    $("#CL").click(function () {
+        toggleCheckboxGroup("#CL", ".RowCL");
+        // var checkbox = $('#CL');
+        // if (checkbox.is(':checked')) {
+        //     var checkboxes = $('.RowCL');
+        //     checkboxes.prop('checked', true);
+        // }
+        // else {
+        //     var checkboxes = $('.RowCL');
+        //     checkboxes.prop('checked', false);
+        // }
+    });
+    $("#ML").click(function () {
+        toggleCheckboxGroup("#ML", ".RowML");
+        // var checkbox = $('#ML');
+        // if (checkbox.is(':checked')) {
+        //     var checkboxes = $('.RowML');
+        //     checkboxes.prop('checked', true);
+        // }
+        // else {
+        //     var checkboxes = $('.RowML');
+        //     checkboxes.prop('checked', false);
+        // }
+    });
+    $("#L").click(function () {
+        toggleCheckboxGroup("#L", ".RowL");
+        // var checkbox = $('#L');
+        // if (checkbox.is(':checked')) {
+        //     var checkboxes = $('.RowL');
+        //     checkboxes.prop('checked', true);
+        // }
+        // else {
+        //     var checkboxes = $('.RowL');
+        //     checkboxes.prop('checked', false);
+        // }
+    });
+     $('#BtnSaveStaffAttendance').click(function () {
+          debugger
+         $('#TableStaffAttendance tbody tr').each(function (index) {
+             debugger
+             let leaveTypes = [];
+             $(this).find('.leaveTypeCheckbox:checked').each(function () {
+                 leaveTypes.push($(this).val());
+             });
+             $('#LeaveType_' + index).val(leaveTypes.join(','));
+         });
+
+        $(this).closest("form").submit();
+     });
+   @*  $("#UploadStaffBtn").on('click', function () {
+            if (window.FormData !== undefined) {
+                var fileupload = $("#UploadStafffile").get(0);
+                var files = fileupload.files;
+
+                var fileData = new FormData();
+
+                for (var i = 0; i < files.length; i++) {
+                    fileData.append(files[i].Name, files[i]);
+                }
+                $("#UploadStaffBtn").attr('disabled');
+                $.ajax({
+                    url: "/ExcelWork/UploadStaffExcelFile",
+                    type: "POST",
+                    contentType: false,
+                    processData: false,
+                    data: fileData,
+                    success: function (result) {
+                        $("#UploadStaffBtn").removeAttr('disabled');
+                        if (result == "1") {
+                            alert("Excel Upload Successfully");
+                            window.location.reload();
+                        }
+                        else if (result == "2") {
+                            alert("No File is Selected");
+                            window.location.reload();
+                        }
+                        else if (result == "3") {
+                            alert("Columns Cannot be Blank");
+                            window.location.reload();
+                        }
+                        else if (result == "4") {
+                            alert("Upload the Correct Excel Sheet Format");
+                            window.location.reload();
+                        }
+                        else {
+                            alert("Please Check the Excel Sheet");
+                            window.location.reload();
+                        }
+                    },
+                    error: function (err) {
+                        alert(err.statusText);
+                    }
+                });
+
+            } else {
+                alert("FormData is not supported.");
+            }
+        });
+    $("#BtnSaveStaffAttendance").on('click', function () {
+        debugger
+        var rowData = [];
+        var date = $("#Day").val();
+        if (date === '') {
+            alert('Please select a date!');
+        } else {
+
+            var dateComponents = date.split('/');
+            var month = parseInt(dateComponents[1], 10);
+            var day = parseInt(dateComponents[0], 10);
+            var year = parseInt(dateComponents[2], 10);
+            var dateStr = day + '/' + month + '/' + year;
+            var dateNew = new Date(dateStr);
+            var dayName = dateNew.toLocaleDateString("en-US", { weekday: "long" });
+            $('#TableStaffAttendance tr').each(function (index, row) {
+                var staffId = $(row).find('.sno').text().trim();
+                var staffName = $(row).find('.staffName').text().trim();
+
+                if (staffId !== "" && staffName !== "") {
+                    var rowDataItem = {
+                        Staff_Id: parseInt(staffId),
+                        Staff_Name: staffName,
+                        Mark_FullDayAbsent: $(row).find('.RowFulldayabsent').is(':checked') ? "true" : "false",
+                        Mark_HalfDayAbsent: $(row).find('.RowHalfdayabsent').is(':checked') ? "true" : "false",
+                        Attendence_Date: dateStr,
+                        Attendence_Month: dayName,
+                        Mark_Other: $(row).find('.RowOtherdayabsent').is(':checked') ? "true" : "false",
+                        Mark_CL: $(row).find('.RowCL').is(':checked') ? "true" : "false",
+                        Mark_ML: $(row).find('.RowML').is(':checked') ? "true" : "false",
+                        Mark_L: $(row).find('.RowL').is(':checked') ? "true" : "false",
+                    };
+                    rowData.push(rowDataItem);
+                }
+            });
+            $.ajax({
+                url: '/Account/AddStaffAttendence',
+                type: 'POST',
+                data: JSON.stringify(rowData),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.success == false) {
+                        alert(response.errormsg)
+                    }
+                    else {
+                        alert("Attendance Recorded");
+                        window.location.reload();
+                    }
+                },
+                error: function () {
+                }
+            });
+        }
+    });*@
+    $("#BtnShowAttendance").on('click', function () {
+        debugger
+        var date = $("#date").val();
+         var shift = $("#shift").val();
+         var outTime = $("#outTime").val();
+        if (date === '') {
+            alert('Please select a date!');
+        }
+
+        else {
+            var dateComponents = date.split('-');
+            var month = parseInt(dateComponents[1], 10);
+            var year=parseInt(dateComponents[0], 10);
+            var day = parseInt(dateComponents[2], 10);
+            var dateStr = year-month-day;//day + '/' + month + '/' + year;
+            var url = `/HRMS/MarkAttendance?date=${encodeURIComponent(date)}&shift=${encodeURIComponent(shift)}`;
+            if(outTime==null)
+            {
+             url = `/HRMS/MarkAttendance?date=${encodeURIComponent(date)}&shift=${encodeURIComponent(shift)}`;
+            }
+            else
+            {
+             url = `/HRMS/MarkAttendance?date=${encodeURIComponent(date)}&shift=${encodeURIComponent(shift)}&OutTime=${encodeURIComponent(outTime)}`;
+            }
+    window.location.href = url;
+
+        }
+    });
+    </script>
+     <script>
+    
+</script>
+
+
+
+

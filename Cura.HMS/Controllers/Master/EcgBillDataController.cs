@@ -119,6 +119,8 @@ namespace Cura.HMS.Controllers.Master
             GetPermissionsForCurrentUser();
             SetLoginUserDashboard();
             ViewBag.IsTopMenu = "false";
+         var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+         ViewBag.HospitalNames = hospitalNames;
             return View(commonData("", "", ""));
         }
         public JsonResult SaveReturnData(int id, int TotalAmount, int ReturnAount)
@@ -1375,6 +1377,7 @@ namespace Cura.HMS.Controllers.Master
                     obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
                     obj.PaymentMode = echoBillModel.PaymentMode;
                     obj.BillCode = "ECG";
+                    obj.CardNo = echoBillModel.CardNo;
                     obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
                     var item = (from m in echoBillModel.EcgBillItems.Where(x => x.refundItem == true)

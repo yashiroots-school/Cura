@@ -707,7 +707,10 @@
                         $("#MedicineTable tbody").empty(); // Clear existing rows
 
                         // Populate patient and discharge details  DischargeId
-                        $("#DischargeId").val(response.dischargeDetail.dischargeId);
+                         if(response.dischargeDetail.dischargeId!=null && response.dischargeDetail.dischargeId!='')
+                            $("#DischargeId").val(response.dischargeDetail.dischargeId);
+                            else
+                             $("#DischargeId").val(0); 
                         $("#PatientId").val(response.dischargeDetail.patientId);
                         $("#CardNo").val(response.dischargeDetail.cardNo).prop("readonly", true);
                         $("#VisitNo").val(response.dischargeDetail.visitNo);
@@ -733,7 +736,8 @@
                         $("#otherMedicine").val(response.dischargeDetail.otherMedicine);
 
                         // Load Discharge Medicine Details
-                        $.each(response.adviceOnDischarges, function (index, item) {
+                         $.each(response.adviceOnDischarge, function (index, item) {
+                             debugger
                             addDischargeRow(item.medicineName, item.timing, item.noOfDays, item.does, item.route);
                         });
                     } else {

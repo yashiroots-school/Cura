@@ -119,20 +119,14 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div style="width: 20%; float: left;">
+               @*  <div style="width: 20%; float: left;">
                     <div class=" form-group" id="Title1">
                         <label>Title</label><label style="color:red">*</label>
                         <input type="text" name="Title" id="Title" placeholder="" class="form-control">
-                        @*<select id="Title" name="Title" class="form-control">
-                                <option value="">--Select Title--</option>
-                                @foreach (var item in ViewBag.DataListTitle as IEnumerable<CuraHMS.Data.Models.Tables.Tb_DataListItem>)
-                                {
-                                    <option value="@item.DataListItemId">@item.DataListItem</option>
-                                }
-                            </select>*@
+                       
                     </div>
-                </div>
-                <div style="width: 78%; float: right;">
+                </div> *@
+                <div>
                     <div class="form-group">
                         <label>C/O</label><label style="color:red">*</label>
                         <input type="text" name="CareOf" id="CareOf" placeholder="" class="form-control">
@@ -293,6 +287,7 @@
                         dataType: "json",
                         data: { cardno: $(this).val() },
                         success: function (data) {
+                            console.log(data)
                             if (data.length > 0) {
                                 if (data[0].patientRegistrationId != null) {
                                     $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);

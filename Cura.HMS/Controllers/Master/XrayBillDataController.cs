@@ -6,6 +6,7 @@ using CuraHMS.Data.Models;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
 using CuraHMS.Data.Models.ViewModels.Views;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -121,9 +122,12 @@ namespace Cura.HMS.Controllers.Master
         {
             GetPermissionsForCurrentUser();
             SetLoginUserDashboard();
+         var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+         ViewBag.HospitalNames = hospitalNames;
             ViewBag.IsTopMenu = "false";
             return View();
         }
+
         public JsonResult SaveReturnData(int id, int TotalAmount, int ReturnAount)
         {
             try
@@ -1327,6 +1331,7 @@ namespace Cura.HMS.Controllers.Master
                         obj.SettledBy = loginUserId.ToString();
                         obj.RefundAmount = PreviousReceivedAmount-Convert.ToDecimal(echoBillModel.ReceivedAmount);
                         obj.PaymentMode = echoBillModel.PaymentMode;
+                        obj.CardNo = echoBillModel.CardNo;
                         obj.BillCode = "XR";
                         obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 

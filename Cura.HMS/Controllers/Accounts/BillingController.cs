@@ -1484,6 +1484,8 @@ namespace Cura.HMS.Controllers.Accounts
                     CreatedBy = x.Registration.RegisteredBy,
                     AmountInWords = CommonFunction.AmountInWords((double)x.Amount)
                 }).FirstOrDefault();
+                    var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+                    viewModel.Tb_Hospital=hospitalNames.FirstOrDefault();
                 //viewModel.Amount = amount.Amount;
                 //viewModel.CardNo = amount.Registration.CardNo;
                 //viewModel.InvoiceNum = string.Format("10000{0}", amount.AdvanceAmountID);

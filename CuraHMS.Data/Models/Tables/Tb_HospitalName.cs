@@ -16,6 +16,9 @@ namespace CuraHMS.Data.Models.Tables
         public string AddressLine2 { get; set; }
         public string PhoneNumber { get; set; }
         public string MobileNumber { get; set; }
+        public string RightLogo { get; set; } = string.Empty;
+        public string LeftLogo { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
 
     }
 }

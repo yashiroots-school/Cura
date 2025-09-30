@@ -119,6 +119,8 @@ namespace Cura.HMS.Controllers.Master
             GetPermissionsForCurrentUser();
             SetLoginUserDashboard();
             ViewBag.IsTopMenu = "false";
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.HospitalNames = hospitalNames;
             return View();
         }
         public JsonResult SaveReturnData(int id, int TotalAmount, int ReturnAount)
@@ -1015,7 +1017,7 @@ namespace Cura.HMS.Controllers.Master
                         obj.HospitalVisitId = _context.Tb_HospitalVisit.Where(x => x.PatientRegistrationId == echoBillModel.PatientRegistrationId).Select(x => x.Id).First();
                     }
                     obj.BillDate = DateTime.Now;
-                    obj.BillNo = BillCode;
+                    //obj.CreatedDate = BillCode;
                     obj.TotalAmount = PreviousReceivedAmount;//Convert.ToDecimal(echoBillModel.TotalAmount);
                     obj.RefundAmount = Convert.ToDecimal(echoBillModel.GrandTotal);
                     obj.RefundBy = loginUserId;
@@ -1023,6 +1025,7 @@ namespace Cura.HMS.Controllers.Master
                     obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
                     obj.PaymentMode = echoBillModel.PaymentMode;
                     obj.BillCode = "BC";
+                    obj.CardNo = echoBillModel.CardNo;
                     obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
                     var item = (from m in echoBillModel.BloodBankBillItems.Where(x => x.refundItem == true)

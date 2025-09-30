@@ -562,6 +562,8 @@ namespace Cura.HMS.Controllers
             GetPermissionsForCurrentUser();
             SetLoginUserDashboard();
             ViewBag.IsTopMenu = "false";
+         var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+         ViewBag.HospitalNames = hospitalNames;
             return View();
         }
         public List<XrayBillItems> commonData(string id, string fromDates, string todates)
@@ -1098,6 +1100,7 @@ namespace Cura.HMS.Controllers
                     obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
                     obj.PaymentMode = echoBillModel.PaymentMode;
                     obj.BillCode = "SN";
+                    obj.CardNo = echoBillModel.CardNo;
                     obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
                     var item = (from m in echoBillModel.XrayBillItems.Where(x => x.refundItem == true)

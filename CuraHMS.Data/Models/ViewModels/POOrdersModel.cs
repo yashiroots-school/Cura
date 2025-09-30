@@ -16,4 +16,15 @@ namespace CuraHMS.Data.Models.ViewModels
 
         public string supplierName { get; set; }
     }
+    public class DepartmentPOOrdersModel
+    {
+
+        public long purchaseOrderId { get; set; }
+        public string poNo { get; set; }
+        public DateTime? poDate { get; set; }
+        //public DateTime? deliveryDate { get; set; }
+
+        public string supplierName { get; set; }
+        public string DepartmentName { get; set; }
+    }
 }

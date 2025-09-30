@@ -40,6 +40,9 @@ namespace Cura.HMS.Controllers.Master
             GetPermissionsForCurrentUser();
             SetLoginUserDashboard();
             ViewBag.IsTopMenu = "false";
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.HospitalNames = hospitalNames;
+        
 
             return View();
         }

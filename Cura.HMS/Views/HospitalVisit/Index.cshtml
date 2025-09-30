@@ -294,6 +294,7 @@
                                 <th>Department</th>
                                 <th>Doctor</th>
                                 <th>Free Consultation</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -451,7 +452,7 @@
                         dataType: "json",
                         data: { cardno: $(this).val() },
                         success: function (data) {
-
+                            console.log(data)
                             if (data.length > 0) {
 
                                 if (data[0].patientRegistrationId != null) {

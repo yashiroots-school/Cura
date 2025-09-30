@@ -239,6 +239,7 @@
                                 </span>
                             </a>
                             <ul class="treeview-menu" style="display: none;">
+                                <li><a href="@Url.Content("~/RefundBilling/index")"><i class="fa fa-circle-o"></i> Refund </a></li>
                                 <li><a href="@Url.Content("~/XrayBillData/Index")"><i class="fa fa-circle-o"></i> Xray </a></li>
                                 <li><a href="@Url.Content("~/EcgBillData/Index")"><i class="fa fa-circle-o"></i> Ecg </a></li>
                                 <li><a href="@Url.Content("~/OPDBillData/Index")"><i class="fa fa-circle-o"></i> OPD </a></li>
@@ -590,6 +591,80 @@
                                                             <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/profession.png" /> <br>Login Tracking</a>
                                                         </li>
                                                     </ul>*@
+                                                <ul class="">
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Account/logInGeneratePassword")"><img src="~/Cura/img/generate.svg" /> <br>Generate Password</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Administration/ManageRoles")"><img src="@Url.Content("~/Cura/img/manage-password.svg")" /><br>Manage Roles</a>
+                                                    </li>
+                                                    <li>
+                                                        @*<a href="~/Views/Administration/ManageRolesPermissions.cshtml">~/Views/Administration/ManageRolesPermissions.cshtml</a>*@
+                                                        @*<a class="icon_img" href="@Url.Content("~/Administration/ManageRolesPermissions")"><img src="@Url.Content("~/Cura/img/login.svg")" /> <br>Roles Permission</a>*@
+                                                        <a class="icon_img" href="@Url.Content("~/Administration/ManageRolesPermissions")"><img src="@Url.Content("~/Cura/img/login.svg")" /> <br>Roles Permission</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="#"><img src="@Url.Content("~/Cura/img/tracking.svg")" /> <br>Login Tracking</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </li>
+                                    }
+                                      @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("HR")))
+                                    {
+                                        <li id="Open_Staff">
+                                            <a href="@Url.Content("~/DashBoard/Index?page=Staff")" id="top_Staff" class="top_Staff" onclick="ActiveTopMenu('Staff')">DepartMent Store</a>
+                                            <div id="bottom_Staff" class="bottom_menu">
+                                                <ul class="submenu">
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/DepartmentPurchaseOrder/Index")">
+                                                            <img src="@Url.Content("~/Cura/img/stock1.svg")" />
+                                                            <br>Purchase Order
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Staff/ManageStaff")">
+                                                            <img src="@Url.Content("~/Cura/img/edit.svg")" />
+                                                            <br>Manage Staff
+                                                        </a>
+                                                    </li>
+                                                  @*   <li>
+                                                        <a class="icon_img" href="/HRMS/MarkAttendance">
+                                                            <img src="@Url.Content("~/Cura/img/attandence.svg")" /><br>Attendance
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="#">
+                                                            <img src="@Url.Content("~/Cura/img/payroll.svg")" />
+                                                            <br>Payroll
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="icon_img" href="@Url.Content("~/Staff/DepartmentConfiguration")">
+                                                            <img src="@Url.Content("~/Cura/img/settings.svg")" />
+                                                            <br>Department Configuration
+                                                        </a>
+                                                    </li> *@
+                                                </ul>
+                                            </div>
+                                        </li>
+                                        <li id="Open_Login">
+                                            <a href="@Url.Content("~/DashBoard/Index?page=Login")" onclick="ActiveTopMenu('Login')">Login</a>
+                                            <div id="bottom_Login" class="bottom_menu">
+                                                @*<ul>
+                                        <li>
+                                        <a class="icon_img" href="/LogIn/logInGeneratePassword"> <img src="~/Cura/img/members1.png" /> <br>Generate Password</a>
+                                        </li>
+                                        <li>
+                                        <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/novices.png" /><br>Manage Password</a>
+                                        </li>
+                                        <li>
+                                        <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/novpezprof.png" /> <br>Login Permission</a>
+                                        </li>
+                                        <li>
+                                        <a class="icon_img" href="/LogIn/DashboardLogin"> <img src="~/Cura/img/profession.png" /> <br>Login Tracking</a>
+                                        </li>
+                                        </ul>*@
                                                 <ul class="">
                                                     <li>
                                                         <a class="icon_img" href="@Url.Content("~/Account/logInGeneratePassword")"><img src="~/Cura/img/generate.svg" /> <br>Generate Password</a>

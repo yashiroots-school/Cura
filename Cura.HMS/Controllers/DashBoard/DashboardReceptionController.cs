@@ -2417,6 +2417,7 @@ namespace Cura.HMS.Controllers.DashBoard
                     obj.RefundAmount = PreviousReceivedAmount - Convert.ToDecimal(echoBillModel.ReceivedAmount);
                     obj.PaymentMode = echoBillModel.PaymentMode;
                     obj.BillCode = "Lab";
+                    obj.CardNo = echoBillModel.CardNo;
                     obj.Tb_RefundBill_Items = new List<Tb_RefundBill_Items>();
 
                     var item = (from m in echoBillModel.LabBillItems.Where(x => x.refundItem == true)
@@ -2555,6 +2556,8 @@ namespace Cura.HMS.Controllers.DashBoard
             summaryAll.CreatedBy = (from u in _context.Users where u.Id == patientDetails.UserId select u.UserName).FirstOrDefault() ?? "";
             summaryAll.SettledBy = (from u in _context.Users where u.Id == patientDetails.SettledBy select u.UserName).FirstOrDefault() ?? "";
             summaryAll.LabItems = tb_LabBillItem;
+             var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+             summaryAll.Tb_Hospital = hospitalNames.FirstOrDefault();
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReportPDF", summaryAll);
             //return View(summaryAll);
         }

@@ -12,15 +12,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using static Dapper.SqlMapper;
+using Microsoft.EntityFrameworkCore.Storage;
+
 
 namespace Cura.HMS.Controllers
 {
@@ -84,6 +89,7 @@ namespace Cura.HMS.Controllers
             HttpContext.Session.SetString("IsTopMenu", "false");
 
             var data = _context.Tb_AdmitPatient.Include(x => x.Tb_PatientRegistration).Where(x => x.Id == id).Select(x => x).FirstOrDefault();
+            
             ViewBag.RoomType = _context.Tb_BuildingRoonDetails.ToList();
             ViewBag.IsActive = _context.Tb_HospitalBed.Where(x => x.Active == true).Count();
             ViewBag.DeActive = _context.Tb_HospitalBed.Where(x => x.Active == false).Count();
@@ -320,6 +326,7 @@ namespace Cura.HMS.Controllers
 
             return View(viewModel);
         }
+        
         public IActionResult Create()
         {
             HttpContext.Session.SetString("IsTopMenu", "false");
@@ -337,88 +344,213 @@ namespace Cura.HMS.Controllers
             ViewBag.IsTopMenu = "false";
             return View();
         }
-        public IActionResult AddAdmitPatient(string Name, string CardNo, string Age, int DepartmentId,
-              long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed,
-              string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
-              string ContactNum, string Title, string CareOf, string Aadhaar, string Address, string institution, string insurance, string policyNumber)
+        private string GetNewIPDNumber(string hospitalCode, IDbContextTransaction transaction)
         {
+            string newCardNo = "";
 
-            var lastSavedCardNo = _context.Tb_AdmitPatient.OrderByDescending(x => x.Id).Select(x => x.IDBINumber).FirstOrDefault();
-
-            long cardId = 0;
-            if (lastSavedCardNo != null && lastSavedCardNo != "")
+            using (var command = _context.Database.GetDbConnection().CreateCommand())
             {
+                command.CommandType = System.Data.CommandType.StoredProcedure;
+                command.CommandText = "GenerateNewIPDNumber";
 
-                string[] cardNos = lastSavedCardNo.Trim().Split('/');
-                long number;
+                // Attach the active transaction
+                command.Transaction = transaction.GetDbTransaction();
 
-                bool isParsable = Int64.TryParse(cardNos[1], out number);
+                var hospitalParam = command.CreateParameter();
+                hospitalParam.ParameterName = "@HospitalCode";
+                hospitalParam.Value = hospitalCode;
+                command.Parameters.Add(hospitalParam);
 
-                if (isParsable)
-                    cardId = number;
-                else
-                    throw new Exception();
+                var newCardParam = command.CreateParameter();
+                newCardParam.ParameterName = "@NewIPDNo";
+                newCardParam.Direction = System.Data.ParameterDirection.Output;
+                newCardParam.Size = 100;
+                command.Parameters.Add(newCardParam);
+
+                _context.Database.OpenConnection(); // Ensure connection is open
+                command.ExecuteNonQuery();
+
+                newCardNo = newCardParam.Value.ToString();
             }
 
-            cardId = cardId + 1;
-            IDBINumber = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), "IP", (DateTime.Now.Year % 100).ToString("D2"), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId));
-
-            var model = new Tb_AdmitPatient();
-            model.DepartmentId = DepartmentId;
-            model.Date = DateTime.Now;
-            model.IDBINumber = IDBINumber;
-            model.BedNo = BedNo;
-            model.RoomType = RoomType;
-            model.SelectBed = SelectBed;
-            model.PatientRegistrationId = PatientRegistrationId;
-            model.DoctorId = DoctorId;
-            model.Language = string.IsNullOrEmpty(language) ? null : language.ToUpper();
-            model.RoomNo = RoomNo;
-            model.isActive = true;
-            _context.Tb_AdmitPatient.Add(model);
-            _context.SaveChanges();
-
-            Tb_DataListItem item = null;
-            if (!string.IsNullOrWhiteSpace(Title))
-                item = _context.Tb_DataListItem.Where(x => x.DataListId == 15 && x.DataListItem.Equals(Title, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
-
-            var bed = _context.Tb_HospitalBed.Where(x => x.BedCode == SelectBed && x.RoomNo == RoomNo).FirstOrDefault();
-            if (bed != null)
-            {
-                var model2 = new Tb_PatientBedMovementTracking();
-                model2.BedID = bed.Id;
-                model2.AdmittedOn = DateTime.Now;
-                model2.DischargedOn = null;
-                model2.Cost = null;
-                model2.PatientRegistrationId = PatientRegistrationId;
-                _context.Tb_PatientBedMovementTracking.Add(model2);
-                _context.SaveChanges();
-                bed.Active = false;
-                _context.Entry(bed).Property("Active").IsModified = true;
-
-            }
-
-            var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == PatientRegistrationId).Select(x => x).FirstOrDefault();
-
-            if (patientReg != null)
-            {
-                patientReg.ContactNumber = ContactNum;
-                patientReg.Sex = Gender;
-                patientReg.CareOf = CareOf;
-                patientReg.Title = item != null ? item.DataListItemId.ToString() : null;
-                patientReg.Age = Age;
-                patientReg.AadhaarNumber = Aadhaar;
-                patientReg.Address = Address;
-                patientReg.Institution = institution;
-                patientReg.CompanyName = insurance;
-                patientReg.PolicyNumber = policyNumber;
-                _context.Entry(patientReg).State = EntityState.Modified;
-            }
-
-            _context.SaveChanges();
-
-            return Json("Data Saved Successfully, PatientNo - " + IDBINumber);
+            return newCardNo;
         }
+        //public IActionResult AddAdmitPatient(string Name, string CardNo, string Age, int DepartmentId,
+        //      long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed,
+        //      string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
+        //      string ContactNum, string Title, string CareOf, string Aadhaar, string Address, string institution, string insurance, string policyNumber)
+        //{
+
+        //    //var lastSavedCardNo = _context.Tb_AdmitPatient.OrderByDescending(x => x.Id).Select(x => x.IDBINumber).FirstOrDefault();
+
+        //    //long cardId = 0;
+        //    //if (lastSavedCardNo != null && lastSavedCardNo != "")
+        //    //{
+
+        //    //    string[] cardNos = lastSavedCardNo.Trim().Split('/');
+        //    //    long number;
+
+        //    //    bool isParsable = Int64.TryParse(cardNos[1], out number);
+
+        //    //    if (isParsable)
+        //    //        cardId = number;
+        //    //    else
+        //    //        throw new Exception();
+        //    //}
+
+        //    //cardId = cardId + 1;
+        //    // IDBINumber = string.Concat(_configuration.GetValue<string>("Prefix-CardNo"), "IP", (DateTime.Now.Year % 100).ToString("D2"), DateTime.Now.Month.ToString("D2"), "/", Convert.ToString(cardId));
+        //    var hospitalCode = _configuration.GetValue<string>("Prefix-CardNo");
+        //    //string newCardNo = GetNewCardNumber(hospitalCode, dbContextTransaction);
+        //    IDBINumber = GetNewIPDNumber(hospitalCode, dbContextTransaction);
+        //     var model = new Tb_AdmitPatient();
+        //    model.DepartmentId = DepartmentId;
+        //    model.Date = DateTime.Now;
+        //    model.IDBINumber = IDBINumber;
+        //    model.BedNo = BedNo;
+        //    model.RoomType = RoomType;
+        //    model.SelectBed = SelectBed;
+        //    model.PatientRegistrationId = PatientRegistrationId;
+        //    model.DoctorId = DoctorId;
+        //    model.Language = string.IsNullOrEmpty(language) ? null : language.ToUpper();
+        //    model.RoomNo = RoomNo;
+        //    model.isActive = true;
+        //    _context.Tb_AdmitPatient.Add(model);
+        //    _context.SaveChanges();
+
+        //    Tb_DataListItem item = null;
+        //    if (!string.IsNullOrWhiteSpace(Title))
+        //        item = _context.Tb_DataListItem.Where(x => x.DataListId == 15 && x.DataListItem.Equals(Title, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+
+        //    var bed = _context.Tb_HospitalBed.Where(x => x.BedCode == SelectBed && x.RoomNo == RoomNo).FirstOrDefault();
+        //    if (bed != null)
+        //    {
+        //        var model2 = new Tb_PatientBedMovementTracking();
+        //        model2.BedID = bed.Id;
+        //        model2.AdmittedOn = DateTime.Now;
+        //        model2.DischargedOn = null;
+        //        model2.Cost = null;
+        //        model2.PatientRegistrationId = PatientRegistrationId;
+        //        _context.Tb_PatientBedMovementTracking.Add(model2);
+        //        _context.SaveChanges();
+        //        bed.Active = false;
+        //        _context.Entry(bed).Property("Active").IsModified = true;
+
+        //    }
+
+        //    var patientReg = _context.Tb_PatientRegistration.Where(x => x.PatientRegistrationId == PatientRegistrationId).Select(x => x).FirstOrDefault();
+
+        //    if (patientReg != null)
+        //    {
+        //        patientReg.ContactNumber = ContactNum;
+        //        patientReg.Sex = Gender;
+        //        patientReg.CareOf = CareOf;
+        //        patientReg.Title = item != null ? item.DataListItemId.ToString() : null;
+        //        patientReg.Age = Age;
+        //        patientReg.AadhaarNumber = Aadhaar;
+        //        patientReg.Address = Address;
+        //        patientReg.Institution = institution;
+        //        patientReg.CompanyName = insurance;
+        //        patientReg.PolicyNumber = policyNumber;
+        //        _context.Entry(patientReg).State = EntityState.Modified;
+        //    }
+
+        //    _context.SaveChanges();
+
+        //    return Json("Data Saved Successfully, PatientNo - " + IDBINumber);
+        //}
+        public IActionResult AddAdmitPatient(string Name, string CardNo, string Age, int DepartmentId,
+      long DoctorId, string Date, string IDBINumber, string BedNo, string SelectBed,
+      string RoomType, int PatientRegistrationId, string language, string RoomNo, string Gender,
+      string ContactNum, string Title, string CareOf, string Aadhaar, string Address,
+      string institution, string insurance, string policyNumber)
+        {
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var hospitalCode = _configuration.GetValue<string>("Prefix-CardNo");
+
+                    // Generate IPD Number using the current transaction
+                    IDBINumber = GetNewIPDNumber(hospitalCode, transaction);
+
+                    var model = new Tb_AdmitPatient
+                    {
+                        DepartmentId = DepartmentId,
+                        Date = DateTime.Now,
+                        IDBINumber = IDBINumber,
+                        BedNo = BedNo,
+                        RoomType = RoomType,
+                        SelectBed = SelectBed,
+                        PatientRegistrationId = PatientRegistrationId,
+                        DoctorId = DoctorId,
+                        Language = string.IsNullOrEmpty(language) ? null : language.ToUpper(),
+                        RoomNo = RoomNo,
+                        isActive = true
+                    };
+
+                    _context.Tb_AdmitPatient.Add(model);
+
+                    // Get title if provided
+                    Tb_DataListItem item = null;
+                    if (!string.IsNullOrWhiteSpace(Title))
+                    {
+                        item = _context.Tb_DataListItem
+                            .FirstOrDefault(x => x.DataListId == 15 && x.DataListItem.Equals(Title, StringComparison.OrdinalIgnoreCase));
+                    }
+
+                    // Update bed movement
+                    var bed = _context.Tb_HospitalBed
+                        .FirstOrDefault(x => x.BedCode == SelectBed && x.RoomNo == RoomNo);
+                    if (bed != null)
+                    {
+                        var movement = new Tb_PatientBedMovementTracking
+                        {
+                            BedID = bed.Id,
+                            AdmittedOn = DateTime.Now,
+                            DischargedOn = null,
+                            Cost = null,
+                            PatientRegistrationId = PatientRegistrationId
+                        };
+                        _context.Tb_PatientBedMovementTracking.Add(movement);
+
+                        bed.Active = false;
+                        _context.Entry(bed).Property("Active").IsModified = true;
+                    }
+
+                    // Update patient registration
+                    var patientReg = _context.Tb_PatientRegistration
+                        .FirstOrDefault(x => x.PatientRegistrationId == PatientRegistrationId);
+
+                    if (patientReg != null)
+                    {
+                        patientReg.ContactNumber = ContactNum;
+                        patientReg.Sex = Gender;
+                        patientReg.CareOf = CareOf;
+                        patientReg.Title = item?.DataListItemId.ToString();
+                        patientReg.Age = Age;
+                        patientReg.AadhaarNumber = Aadhaar;
+                        patientReg.Address = Address;
+                        patientReg.Institution = institution;
+                        patientReg.CompanyName = insurance;
+                        patientReg.PolicyNumber = policyNumber;
+
+                        _context.Entry(patientReg).State = EntityState.Modified;
+                    }
+
+                    _context.SaveChanges();
+                    transaction.Commit();
+
+                    return Json("Data Saved Successfully, PatientNo - " + IDBINumber);
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    return Json("Error occurred: " + ex.Message);
+                }
+            }
+        }
+
         [HttpPost]
         public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters, string fromdate, string todate, long doctorId, int departmentId)
         {
@@ -985,6 +1117,25 @@ namespace Cura.HMS.Controllers
                 PatientRegistrationId = x.PatientRegistrationId,
                 PatientName = x.Registration.Name,
                 Total = x.Registration.AdvanceAmountBalance.HasValue ? x.Registration.AdvanceAmountBalance.Value : 0.00m
+            }).ToList();
+            ViewBag.IsTopMenu = "false";
+            return View(viewModel);
+        }
+
+          public ActionResult AdvanceRefund()  
+        {
+            GetPermissionsForCurrentUser();
+            HttpContext.Session.SetString("IsTopMenu", "false");
+            AdvanceRefundViewModel viewModel = new AdvanceRefundViewModel();
+
+            viewModel.NewAmountList = _context.Tb_AdvanceAmount.Select(x => new AdvanceRefundDTO()
+            {
+                AdvanceAmountID = x.AdvanceAmountID,
+                PatientRegistrationId = x.PatientRegistrationId,
+                PaidOn = x.PaidOn,
+                Amount = x.Amount,
+                PaymentMode = x.PaymentMode
+             
             }).ToList();
             ViewBag.IsTopMenu = "false";
             return View(viewModel);
@@ -1708,23 +1859,47 @@ namespace Cura.HMS.Controllers
         }
         public ActionResult GetXrayEditBills(int id)
         {
-            var xrayBillData = _context.Tb_XrayBill
-                  .Where(a => a.XrayBillId == id).Select(e =>
-               new
-               {
-                   e.PatientRegistrationId,
-                   e.HospitalVisitId,
-                   e.XrayBillId,
-                   totalAmount = e.TotalAmount,
-                   discountAmount = e.DiscountAmount,
-                   //advanceAmount=e.Ad
-                   grandTotalAmount = e.GrandTotalAmount,
-                   receivedAmount = e.ReceivedAmount,
-                   paymentMode = e.PaymentMode,
-                   dueAmount = e.DueAmount,
-                   cardno = e.cardno
-               }
-            ).FirstOrDefault();
+            var InPatientBillData = _context.Tb_InPatientBilling
+     .Where(a => a.InvoiceNo == id)
+     .Select(i => new
+     {
+         i.InvoiceNo,
+         i.PatientRegistrationId,
+         i.PatientName,
+         i.CardNo,
+         i.Age,
+         i.Sex,
+         i.Address,
+         i.Company,
+         i.Insurance,
+         i.PolicyNumber,
+         i.DischargedOn,
+         BedInfo = i.BedInfo,         // JSON string
+         AdvanceInfo = i.AdvanceInfo, // JSON string
+         DataList = i.DataList,       // JSON string
+         i.TotalCharges,
+         i.TotalAdvancePaid,
+         i.TotalAmountDue,
+         i.CreatedBy,
+         i.CreatedById,
+         i.BillDate,
+         i.HospitalVisitId,
+         i.paymentMode,
+         i.DiscountAmount,
+         i.ReturnAmount,
+         i.IsAdvancedAmountAdjust,
+         i.PatientType,
+         i.TotalReceiveAmount,
+         i.IsDischargedOn,
+         i.IsCanceled,
+         i.CanceledBy,
+         i.CanceledDate,
+         i.DepartmentId,
+         i.DoctorId,
+         i.SettledBy
+       
+     })
+     .FirstOrDefault();
             object patientRegistration = null;
             patientRegistration = _context.Tb_PatientRegistration.Select(e =>
              new
@@ -1744,50 +1919,14 @@ namespace Cura.HMS.Controllers
                  contactNo = e.ContactNumber
 
              }
-          ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
-            if (xrayBillData.cardno.StartsWith("NHP"))
-            {
-                patientRegistration = _context.Tb_NonHospitalPatient.Select(e =>
-                              new
-                              {
-                                  name = e.Name,
-                                  companyName = "",
-                                  cardNo = e.UHID,
-                                  age = e.Age,
-                                  sex = e.Sex,
-                                  address = "",
-                                  policyNumber = "",
-                                  company = "",
-                                  advanceAmount = (decimal?)0,
-                                  inPatient = true,
-                                  patientType = "",//_context.Tb_DataListItem.FirstOrDefault(a => a.DataListItemId == e.PatientType).DataListItem,
-                                  PatientRegistrationId = (long)e.NonPatientId,
-                                  contactNo = e.ContactNumber
+          ).FirstOrDefault(e => e.PatientRegistrationId == InPatientBillData.PatientRegistrationId);
+            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == InPatientBillData.HospitalVisitId);
+            //var bedData = JsonConvert.DeserializeObject<List<CurrentBedDTO>>(InPatientBillData.BedInfo);
+            //var advance = JsonConvert.DeserializeObject<List<SimpleAdvanceDTO>>(InPatientBillData.AdvanceInfo);
 
-                              }
-                           ).FirstOrDefault(e => e.PatientRegistrationId == xrayBillData.PatientRegistrationId);
 
-            }
-
-            var hospitalvisit = _context.Tb_HospitalVisit.FirstOrDefault(e => e.Id == xrayBillData.HospitalVisitId);
-
-            var xrayBillDataList = _context.Tb_XrayBill_Items
-                .Where(b => b.XrayBillId == id).Select(i =>
-                new
-                {
-                    value = i.Amount,
-                    quantity = i.Quantity,
-                    discount = i.DiscountAmount,
-                    totalAmout = i.Amount * i.Quantity,
-                    receviedAmount = i.ReceivedAmount,
-                    dueAmount = i.DueAmount,
-                    dataListItem = _context.Tb_XrayBillData.FirstOrDefault(e => e.XrayDataId == i.XrayDataId).XrayDataName,
-                    id = i.XrayDataId
-                }
-                )
-                .ToList();
-
-            return Json(new { xrayBillData, xrayBillDataList, patientRegistration, hospitalvisit });
+            //var dataLists = JsonConvert.DeserializeObject<List<SimpleInPatient_DataListDTO>>(InPatientBillData.DataList);
+            return Json(new { InPatientBillData,patientRegistration, hospitalvisit });
         }
         [HttpPost]
         public JsonResult SaveBilling(long PatientRegistrationId, string PatientName, string CardNo, string Age, string Sex,
@@ -2104,10 +2243,14 @@ namespace Cura.HMS.Controllers
         }
         public IActionResult BillPrint()
         {
+             var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+             ViewBag.HospitalNames = hospitalNames;
             return View();
         }
         public IActionResult BillPrintItems()
         {
+             var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+             ViewBag.HospitalNames = hospitalNames;
             return View();
         }
         public async Task<IActionResult> DailyCollectionReport()
@@ -2284,8 +2427,59 @@ namespace Cura.HMS.Controllers
             }
 
         }
+        //private List<T> GetData<T>(string storedProcedure, Dictionary<string, string> parameters) where T : class
+        //{
+        //    var sqlParams = parameters.Select(p => new SqlParameter(p.Key, p.Value)).ToArray();
+
+        //    string paramNames = string.Join(", ", sqlParams.Select(p => p.ParameterName));
+        //    string sqlQuery = $"EXEC {storedProcedure} {paramNames}";
+
+        //    return _context.Set<T>().FromSqlRaw(sqlQuery, sqlParams).ToList();
+        //}
+
+
+        public async Task<JsonResult> BindAdvanceAmountForRefund(string cardNo)
+        {
+
+
+            List<AdvanceRefundDTO> result = new List<AdvanceRefundDTO>();
+            var count = 0;
+            var userParam = new Dictionary<string, string>();
+            userParam.Add("@CardNo", cardNo);
+            try
+            {
+                var _advanceRefundDTO = _uow.GetSpRepository<AdvanceRefundDTO>();
+                await _advanceRefundDTO.GetMultiResultSetDataAsync("SP_GetadvanceamountreceiveForRefun", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<AdvanceRefundDTO>().ToList();
+                        //  count = multiResultReader.Read<ItemTotalRecord>().First().TotalRecord;
+                    }
+                });
+                var filteredResultsCount = result.Count();
+                var totalResultsCount = result.Count();
+                return Json(new
+                {
+                    //draw = dtParameters.Draw,
+                    //recordsTotal = count,
+                    //recordsFiltered = count,
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+
+
+
+
         public async Task<JsonResult> BindAdvanceAmount([FromBody]DtParameters dtParameters)
         {
+
 
             var searchBy = dtParameters.Search?.Value;
             var orderCriteria = string.Empty;
@@ -2330,10 +2524,8 @@ namespace Cura.HMS.Controllers
             }
             catch (Exception ex)
             {
-
                 throw;
             }
-
         }
         #endregion
         public class HospitalVisit

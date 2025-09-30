@@ -1,8 +1,10 @@
 ﻿using Cura.HMS.Models;
 using Cura.HMS.Models.Context;
+using CuraHMS.DAL.Interface;
 using CuraHMS.Data.Models;
 using CuraHMS.Data.Models.Tables;
 using CuraHMS.Data.Models.ViewModels;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -16,6 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.WebPages;
+using static Dapper.SqlMapper;
 
 namespace Cura.HMS.Controllers.Reception
 {
@@ -24,14 +27,14 @@ namespace Cura.HMS.Controllers.Reception
         private readonly CuraDbContext _context;
         public readonly UserManager<ApplicationUser> _userManager;
         private readonly IConfiguration _configuration;
-
+        private readonly IUnitOfWork _uow;
         public HospitalVisitController(CuraDbContext context,
-            UserManager<ApplicationUser> userManager, IConfiguration configuration)
+            UserManager<ApplicationUser> userManager, IConfiguration configuration, IUnitOfWork uow)
         {
             _context = context;
             _userManager = userManager;
             _configuration = configuration;
-
+            _uow = uow;
         }
         public IActionResult Index()
         {
@@ -318,6 +321,7 @@ namespace Cura.HMS.Controllers.Reception
             //var patientdetails = (from r in patientData.Where(x => x.CardNo==(cardno))
             //                      select r).ToList();
             //return Json(patientdetails);
+
             if (_configuration.GetValue<string>("Prefix-CardNo") == "MPM")
             {
                 cardno = _configuration.GetValue<string>("Prefix-CardNo") + cardno;
@@ -326,8 +330,14 @@ namespace Cura.HMS.Controllers.Reception
             {
                 cardno = _configuration.GetValue<string>("Prefix-CardNo") + "/" + cardno;
             }
+            var patientData = await GetPatientDataGridData(null, cardno);
 
-                var patientData = await GetPatientDataGridData(null,cardno);
+            //var result = patientData.Select(p => new
+            //{
+            //    patientRegistrationId = p.PatientRegistrationId,
+            //    name = p.Name
+            //}).ToList();
+
             return Json(patientData);
         }
 
@@ -570,6 +580,9 @@ namespace Cura.HMS.Controllers.Reception
             return patientDataGrids;
             //return result;
         }
+
+
+
         [HttpPost]
         public async Task<JsonResult> GetPatientDetailsForDischarge(string cardNo)
         {
@@ -782,9 +795,125 @@ namespace Cura.HMS.Controllers.Reception
             }
         }
 
+        //public JsonResult SaveRefundConsultancyBill(int hospitalVisitId)
+        //{
+        //    try
+        //    {
+        //        var loginUserId = GetCurrentUserId(_userManager);
 
+        //        var patientRegId = _context.Tb_HospitalVisit
+        //                                   .Where(x => x.Id == hospitalVisitId)
+        //                                   .Select(x => x.PatientRegistrationId)
+        //                                   .FirstOrDefault();
 
+        //        if (patientRegId <= 0)
+        //        {
+        //            return Json(new { success = false, message = "Invalid hospital visit." });
+        //        }
 
+        //        var consultancyBills = _context.Tb_ConsultancyBill
+        //            .Where(b => b.HospitalVisitId == hospitalVisitId)
+        //            .ToList();
+
+        //        if (consultancyBills == null || consultancyBills.Count == 0)
+        //        {
+        //            return Json(new { success = false, message = "No consultancy bill found." });
+        //        }
+
+        //        decimal totalAmount = consultancyBills.Sum(x => x.TotalAmount ?? 0.0);
+        //        decimal receivedAmount = consultancyBills.Sum(x => x.ReceivedAmount ?? 0);
+        //        decimal refundAmount = receivedAmount; // Refund full received
+        //       var 
+        //        var refundBill = new Tb_RefundBill
+        //        {
+        //            PatientRegistrationId = patientRegId??0,
+        //            HospitalVisitId = hospitalVisitId,
+        //            BillDate = DateTime.Now,
+        //            BillNo = hospitalVisitId,//consultancyBills. //GenerateBillNo(), // Implement this if not already
+        //            TotalAmount = totalAmount,
+        //            RefundAmount = refundAmount,
+        //            RefundBy = loginUserId,
+        //            SettledBy = loginUserId.ToString(),
+        //            PaymentMode = null, // Set if available
+        //            CardNo = null,      // Set if available
+        //            BillCode = "CN",    // CN for Consultancy
+        //            Tb_RefundBill_Items = consultancyBills.Select(x => new Tb_RefundBill_Items
+        //            {
+        //                DataId = x.ConsultancyId ?? 0,
+        //                Amount = x.Amount ?? 0,
+        //                ReceivedAmount = x.ReceivedAmount ?? 0,
+        //                RefundAmount = x.ReceivedAmount ?? 0,
+        //                Quantity = 1,
+        //                CreatedDate = DateTime.Now
+        //            }).ToList()
+        //        };
+
+        //        _context.Tb_RefundBill.Add(refundBill);
+        //        _context.SaveChanges();
+
+        //        refundBill.RefundBillNo = "Refund-" + refundBill.RefundBillId;
+        //        _context.SaveChanges();
+
+        //        // Mark hospital visit inactive
+        //        var visit = _context.Tb_HospitalVisit.FirstOrDefault(x => x.Id == hospitalVisitId);
+        //        if (visit != null)
+        //        {
+        //            visit.IsActive = false;
+        //            _context.SaveChanges();
+        //        }
+
+        //        return Json(new { success = true, message = "Refund processed successfully." });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json(new { success = false, message = "Error occurred: " + ex.Message });
+        //    }
+        //}
+        public async Task<JsonResult> SaveRefundConsultancyBill(string hospitalVisitId)
+        {
+            try
+            {
+                //var searchBy = dtParameters.Search?.Value ?? "";
+                var loginUserId = GetCurrentUserId(_userManager);
+
+                //var frmDate = Convert.ToDateTime(fromDates);
+               // var toDate = Convert.ToDateTime(todates).AddDays(1);
+
+                var userParam = new Dictionary<string, string>
+                {
+                     { "@HospitalVisitId", hospitalVisitId.ToString() },
+                     { "@UserId",  loginUserId.ToString()},
+                       
+                };
+
+                var _xrayBill = _uow.GetSpRepository<RefundMsg>();
+                List<RefundMsg> result = new List<RefundMsg>();
+
+                await _xrayBill.GetMultiResultSetDataAsync("SP_GetXrayBill", userParam, (multiResult) =>
+                {
+                    if (multiResult is GridReader multiResultReader)
+                    {
+                        result = multiResultReader.Read<RefundMsg>().ToList();
+                    }
+                });
+
+                return Json(new
+                {
+                    data = result.OrderByDescending(x => x.RefundBillNo)
+                });
+            }
+            catch (Exception ex)
+            {
+                return null;
+                //throw;
+            }
+        }
+        public class RefundMsg
+        {
+           public string Status { get; set; }
+            public string RefundBillId { get; set; }
+            public string RefundBillNo { get; set; }    
+        }
         [HttpPost]
         public async Task<IActionResult> LoadTable([FromBody]DtParameters dtParameters, string fromdate, string todate)
         {
@@ -1117,7 +1246,8 @@ namespace Cura.HMS.Controllers.Reception
                         AgeYMD = GetAgeinYMD(x.Tb_PatientRegistration.DOB, x.Date),
                         Religion = x.Tb_PatientRegistration.Religion,
                         ContactNo = x.Tb_PatientRegistration.ContactNumber,
-                        TitleId = x.Tb_PatientRegistration.Title
+                        TitleId = x.Tb_PatientRegistration.Title,
+                        PatientType=x.Tb_PatientRegistration.PatientType.ToString(),
                     }).OrderByDescending(x => x.Id).FirstOrDefault();
 
 
@@ -1126,6 +1256,9 @@ namespace Cura.HMS.Controllers.Reception
                     hospitalVisit.Title = _context.Tb_DataListItem
                         .Where(x => x.DataListItemId == int.Parse(hospitalVisit.TitleId))
                         .Select(x => x.DataListItem).FirstOrDefault();
+                    hospitalVisit.PatientType = _context.Tb_DataListItem
+                       .Where(x => x.DataListItemId == int.Parse(hospitalVisit.PatientType))
+                       .Select(x => x.DataListItem).FirstOrDefault();
                 }
 
                 return new Rotativa.AspNetCore.ViewAsPdf("PrintReport", hospitalVisit);
@@ -1460,5 +1593,6 @@ namespace Cura.HMS.Controllers.Reception
         public string Religion { get; set; }
         public string ContactNo { get; set; }
         public double TotalAmount { get; set; }
+        public string PatientType { get; set; }
     }
 }

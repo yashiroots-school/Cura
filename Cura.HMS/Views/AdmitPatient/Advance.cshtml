@@ -33,7 +33,10 @@
                     </div>
                     <div class="form-group">
                         <button class="btn btn-new" id="CreateBtn" onclick="CreateAdvancebillBill();" type="button">Add Billing</button>
+                   
+                        <button class="btn btn-new" id="CreateBtn" onclick="CreateAdvanceRefund();" type="button">Refund </button>
                     </div>
+
                 </div>
             </div>
         }
@@ -75,8 +78,15 @@
         function CreateAdvancebillBill() {
              window.location.href = url_CreateNew;
             }
-
     </script>
+
+    <script>
+          var url_CreateNew1 = '@Url.Content("~/AdmitPatient/AdvanceRefund/")';
+        function CreateAdvanceRefund() {
+             window.location.href = url_CreateNew1;
+            }
+    </script>
+
     <script>
         $(document).ready(function () {
             GetReport();

@@ -1,6 +1,7 @@
 ﻿@model Cura.HMS.Viewmodels.PrintAdvanceViewModel
 @{
     Layout = "";
+
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -35,32 +36,40 @@
             padding: 20px;
             page-break-after: always; /* Add page break after each print */
         }
+
+        #lblAmtInWords{
+            margin-top:-30px;
+        }
     </style>
     <title>PrintBillReport</title>
 </head>
 <body>
-    <div class="container" style="height: 796px;width: 100%; margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="invoice-logo" style="text-align:center;padding:10px;">
+  
+    <div class="container" style="height: 796px;width: 100%; margin:5px 5px 5px 5px; padding:0px; font-size:4px;">
+        <div class="row" style="margin-left:-200px;margin-top:-70px">
+            <div class="col-sm-12" >
+                <img src="~/img/@(Model.Tb_Hospital?.LeftLogo)" style="position:relative; width:25px; margin-left:370px;top:43px;" />
+                <div class="invoice-logo" style="text-align:center;padding:10px; margin-right:150px;">
                     <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
-                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
-                    <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
-
+                    <p style="margin:1px;margin-top:-17px"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
+                    <p style="margin:1px;margin-top:-18px"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
+                    <p style="margin:1px;margin-top:-18px"><b> Email-@(Model.Tb_Hospital?.Email)</b></p>
                 </div>
+              
             </div>
+            <img src="~/img/@(Model.Tb_Hospital?.RightLogo)" style="position:absolute; width:22px; margin-left:510px;margin-top:-36px;" />
         </div>
 
-        <h4 style="text-align:center;"><b>Advance Payment Receipt</b></h4>
-        <hr style="height:4px;border-color:gray;margin:0px" />
+        <h4 style="text-align:center;font-size:3.5px;margin-top:-17px;margin-right:340px;"><b>Advance Payment Receipt</b></h4>
+      
 
         <div class="row">
-            <div class="col-sm-6" style="float: left; width: 50%;">
+            <div class="col-sm-6" style="float: left; width: 50%;margin-top:-15px">
                 <div class="Receipt no." style="padding:3px 0px 3px 10px;">
                    UHID :- @Model.CardNo
                 </div>
             </div>
-            <div class="col-sm-6" style="float: right; width: 50%;"> 
+            <div class="col-sm-6" style="float: right; width: 50%;margin-top:-15px">
                 <span class="date" style="text-align: right; padding: 3px 0px;">
                     Date :- @DateTime.Now.ToString("dd/MM/yyyy :HH:mm:ss")
                 </span>
@@ -80,39 +89,37 @@
          
         </div>*@
         <div class="row">
-            <div class="col-sm-6" style="float: left; width: 50%;">
+            <div class="col-sm-6" style="float: left; width: 50%;margin-top:-22px">
                 <div class="Receipt no." style="padding:3px 0px 3px 10px;">
                     Patient Name :- @Model.patientName
                 </div>
             </div>
-            <div class="col-sm-6" style="float: right; width: 50%;">
+            <div class="col-sm-6" style="float: right; width: 50%;margin-top:-22px">
                 <span class="date" style="text-align: right; padding:3px 0px;">
                     Phone No :- @Model.ContactNumber
                 </span>
             </div>
         </div>
-
-        <hr style="height:4px;border-color:gray;margin:0px" />
         <div class="row">
             <div class="col-md-12 col-sm-12 col-xs-12">
-                <table style="font-size: 15px;">
+                <table style="margin-top:-20px;">
                     <thead>
-                        <tr style="border-bottom:1.5px solid;border-color:gray;">
-                            <th>#</th>
-                            <th>Invoice No</th>
-                            <th>Paid Date</th>
-                            <th>Amount Paid</th>
-                            <th>Total Advance Remaining</th>
+                        <tr style="font-size:2px;">
+                            <th style="height:1px;width:-10px;">#</th>
+                            <th style="height:1px;width:40px;">Invoice No</th>
+                            <th style="height:1px;">Paid Date</th>
+                            <th style="height:1px;">Amount Paid</th>
+                            <th style="height:1px;">Total Advance Remaining</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
+                        <tr style="font-size:1px;" >
                             @*<td>@sno</td>*@
-                            <td>1</td>
-                            <td>@Model.InvoiceNum </td>
-                            <td>@Model.PaidOn.ToString("dd/MM/yyyy :HH:mm:ss")</td>
-                            <td>@Model.Amount Rs.</td>
-                            <td>@Model.TotalBalance Rs.</td>
+                            <td style="height:2px;">1</td>
+                            <td style="height:2px;">@Model.InvoiceNum </td>
+                            <td style="height:2px;">@Model.PaidOn.ToString("dd/MM/yyyy :HH:mm:ss")</td>
+                            <td style="height:2px;">@Model.Amount Rs.</td>
+                            <td style="height:2px;">@Model.TotalBalance Rs.</td>
                         </tr>
                         @{
                             @*int sno = 0;
@@ -135,20 +142,28 @@
                     </tbody>
 
                 </table>
-                <hr style="height:4px;border-color:gray;margin:0px" />
+<div style="margin-top:-10px;margin-left:9px;font-size:2px;">
+                
+          <span style="text-align:left;"><b>Total Advance Remaining : @Model.TotalBalance</b></span>
+                    <span style="text-align:left;margin-left:395px"><b>Received Amount : @Model.Amount </b></span>
 
-                <table style="font-size: 15px;">
-                    <tbody>
-                            <tr>
-                                <td style="width:100px;text-align:left;"><b>Total Advance Remaining : @Model.TotalBalance</b></td>
-                                <td style="width:100px;text-align:left;"><b>Received Amount : @Model.Amount </b></td>
-                            </tr>
-                            <tr>
-                                <td style="width:100px;text-align:left;"><b>Settled By : @Model.CreatedBy</b></td>
-                                <td style="width:100px;text-align:left;"><b>"<label id="lblAmtInWords">@Model.AmountInWords</label>"</b></td>
-                            </tr>
-                    </tbody>
-                </table>
+                </div>
+                <div style="margin-top:-15px;margin-left:9px;font-size:2px;">
+                    <span style="text-align:left;"><b>Settled By : @Model.CreatedBy</b></span>
+                    <span style="text-align:left;margin-left:407px;"><b><span id="lblAmtInWords;">"@Model.AmountInWords"</span></b></span>
+</div>
+
+                @* <table style="font-size: 2px; margin-top:-20px; border:1px solid;"> *@
+                   
+                @*             <tr> *@
+                @*                *@
+                @*             <td style="width:100px;text-align:left;"><b>Received Amount : @Model.Amount </b></td> *@
+                @*             </tr> *@
+                @*         <tr style="margin-top:-200px;"> *@
+                @*            *@
+                @*             </tr> *@
+                    
+                @* </table> *@
 
                 @*<table style="font-size: 15px;">
             <tbody>

@@ -129,7 +129,12 @@ $(document).on("click", ".remove-discharge", function () {
 function SaveData() {
     var DischargeDetails = new Array();
     var DischargeDetail = {};
-    DischargeDetail.DischargeId = $("#DischargeId").val();
+    var DischargeId = $("#DischargeId").val();
+    if (DischargeId == '')
+        DischargeDetail.DischargeId = 0;
+    else
+        DischargeDetail.DischargeId = DischargeId;
+    console.log($("#DischargeId").val())
     DischargeDetail.cardNo = $("#CardNo").val();
     DischargeDetail.PatientId = $("#PatientId").val();
     DischargeDetail.VisitNo = $("#VisitNo").val();
@@ -176,11 +181,19 @@ function SaveData() {
         AdviceOnDischarges.push(AdviceOnDischarge);
     });
     console.log(AdviceOnDischarges);
+    console.log(DischargeDetail);
     var cardNo = $("#CardNo").val();
     $.post("/DischargeSummary/AddDischargeSummary?dischargeDetails=" + JSON.stringify(DischargeDetail) + "&AdviceMedicine=" + JSON.stringify(AdviceOnDischarges) + "&CardNo=" + cardNo, function (result) {
-       // window.location.reload();
-        alert("Data Saved Successfully");
-        window.location.href = '/DischargeSummary/DischargeSummeryList'
+        console.log("Server response:", result); // Log the response
+
+        // Optional: Do something with the response data
+        if (result.success) {
+            alert(result.message); console.log(result.id )
+            window.location.href = '/DischargeSummary/DischargeSummary?id=' + result.id;
+        } else {
+            alert("Failed to save: " + result.message);
+        }
+       
     });
     
 }

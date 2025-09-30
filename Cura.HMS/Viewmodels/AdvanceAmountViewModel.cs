@@ -10,6 +10,7 @@ namespace Cura.HMS.Viewmodels
     {
         public long PatientRegId { get; set; }
         public decimal Amount { get; set; }
+       
         public List<AdvanceAmountDTO> AmountList { get; set; }
 
         public AdvanceAmountViewModel()
@@ -36,5 +37,17 @@ namespace Cura.HMS.Viewmodels
         public decimal Total { get; set; }
         public string createdBy { get; set; }
 
+    }
+    public class SimpleAdvanceDTO
+    {
+        public decimal Amount { get; set; }
+        public string PaidOn { get; set; }
+    }
+    public class SimpleInPatient_DataListDTO
+    {
+        public string item { get; set; }
+        public string amount { get; set; }
+        public string qty { get; set; }
+        public string baseAmt { get; set; }
     }
 }

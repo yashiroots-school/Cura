@@ -157,7 +157,10 @@ namespace Cura.HMS.Controllers
             ViewBag.DataListCity = _context.Tb_DataList.Where(x => x.DataListName == "City").ToList();
             ViewBag.DataListCountry = _context.Tb_DataList.Where(x => x.DataListName == "Country").ToList();
             ViewBag.DataListTehsil = _context.Tb_DataList.Where(x => x.DataListName == "Tehsil").ToList();
-            ViewBag.DataListTitle = _context.Tb_DataListItem.Where(x => x.DataListId == 15).OrderBy(x => x.DataListItem).ToList();
+            var Careof = _context.Tb_DataList.Where(x => x.DataListName == "careoftitle").Select(x=>x.DataListId).FirstOrDefault();
+            var Title = _context.Tb_DataList.Where(x => x.DataListName == "Title").Select(x => x.DataListId).FirstOrDefault();
+            ViewBag.CareOf = _context.Tb_DataListItem.Where(x => x.DataListId == Careof).OrderBy(x => x.DataListItem).ToList();
+            ViewBag.DataListTitle = _context.Tb_DataListItem.Where(x => x.DataListId == Title).OrderBy(x => x.DataListItem).ToList();
             ViewBag.DataListItem = _context.Tb_DataListItem.ToList();
             ViewBag.Count = _context.Tb_PatientRegistration.Count();
             //-------------comment x-rnik
@@ -702,7 +705,7 @@ namespace Cura.HMS.Controllers
                     //-----
                     var patientRegisteration = new Tb_PatientRegistration();
                     //return Json("Data Inserted for UHID : " + Environment.NewLine + "Redirecting to home!!!");//obj
-                    return Json(obj1.CardNo + "," + obj.PatientRegistrationId);
+                    return Json(obj1.CardNo + "," + obj.PatientRegistrationId+","+obj.Id);
 
                     //-
 
@@ -1099,7 +1102,11 @@ namespace Cura.HMS.Controllers
                 ViewBag.DataListCity = _context.Tb_DataList.Where(x => x.DataListName == "City").ToList();
                 ViewBag.DataListCountry = _context.Tb_DataList.Where(x => x.DataListName == "Country").ToList();
                 ViewBag.DataListTehsil = _context.Tb_DataList.Where(x => x.DataListName == "Tehsil").ToList();
-                ViewBag.DataListTitle = _context.Tb_DataListItem.Where(x => x.DataListId == 15).OrderBy(x => x.DataListItem).ToList();
+                var Careof = _context.Tb_DataList.Where(x => x.DataListName == "careoftitle").Select(x => x.DataListId).FirstOrDefault();
+                var Title = _context.Tb_DataList.Where(x => x.DataListName == "Title").Select(x => x.DataListId).FirstOrDefault();
+                ViewBag.CareOf = _context.Tb_DataListItem.Where(x => x.DataListId == Careof).OrderBy(x => x.DataListItem).ToList();
+                ViewBag.DataListTitle = _context.Tb_DataListItem.Where(x => x.DataListId == Title).OrderBy(x => x.DataListItem).ToList();
+               // ViewBag.DataListTitle = _context.Tb_DataListItem.Where(x => x.DataListId == 15).OrderBy(x => x.DataListItem).ToList();
                 ViewBag.DataListItem = _context.Tb_DataListItem.ToList();
 
                 return View(patientRegistration);
@@ -1109,7 +1116,21 @@ namespace Cura.HMS.Controllers
                 return null;
             }
         }
+        private string ExtractCareOfNameFromPrefixList(string rawValue, List<string> prefixes)
+        {
+            if (string.IsNullOrWhiteSpace(rawValue))
+                return "";
 
+            foreach (var prefix in prefixes)
+            {
+                if (rawValue.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    return rawValue.Substring(prefix.Length).Trim();
+                }
+            }
+
+            return rawValue.Trim(); // no matching prefix found
+        }
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public bool DeletePatient(long id)

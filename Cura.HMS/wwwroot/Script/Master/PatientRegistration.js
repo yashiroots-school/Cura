@@ -67,7 +67,12 @@ function InsertHistoryVisitAndSaveData() {
     saveHistoryVisit();
     SaveData();
 }
-
+function PrintToken()
+{
+    var PaTId = $('#hospitalvisitId').val();
+    window.open("/HospitalVisit/PrintReport/" + PaTId, "_blank");
+  //  window.location = "/HospitalVisit/PrintReport/" + PaTId
+}
 function SaveDataCombinedForm() {
 
     var BatchNo = $("#BatchNo option:selected").text();
@@ -189,7 +194,7 @@ function SaveDataCombinedForm() {
                         PolicyNumber: $('#policynumber').val(),
                         ThumbImpression: $('#txtThumb').val(),
                         //ImagePatient: "",
-                        CareOf: careofTitle+''+$('#CareOf').val(),
+                        CareOf: careofTitle+' '+$('#CareOf').val(),
                         Remarks: $('#txtRemarks').val()
 
                     },
@@ -215,7 +220,8 @@ function SaveDataCombinedForm() {
                     $('#CardNo').attr('value', myarray[0]);
                     $('#PatientRegistrationId').val(myarray[1]);
                     $('#PatientRegistrationId').attr('value', myarray[1]);
-
+                    $('#hospitalvisitId').val(myarray[2]);
+                    $('#hospitalvisitId').attr('value', myarray[2]);
                     //alert($('#PatientRegistrationId').val());
                     //alert(result);
 

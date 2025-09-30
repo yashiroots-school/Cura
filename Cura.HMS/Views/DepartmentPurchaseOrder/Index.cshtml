@@ -1,0 +1,159 @@
+﻿@model CuraHMS.Data.Models.ViewModels.SupplyInformationModel
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="sub-menu">
+                @*<h2>Product Information</h2>*@
+
+                <ul class="nav nav-tabs">
+                    <li><a href="@Url.Content("~/DepartmentPurchaseOrder/Index")">Manage PurchaseOrder</a></li>
+                    <li><a href="@Url.Content("~/DepartmentPOReceived/Index")">PO Received History</a></li>
+
+                </ul>
+
+            </div>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="sub-menu">
+                        <center>
+                            <h2>Purchase Order</h2>
+                        </center>
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <p class="back-btn"><a href="@Url.Content("~/DashboardReception/Index?page=Pharmacy")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="border" style="margin-top:10px;">
+        <div class="container">
+
+            @{
+                if (@ViewBag.IsCreate)
+                {
+                    <div class="col-md-4">
+                        <div class="form-group">
+                        </div>
+                        <div class="form-group" style="margin-top: 20px;">
+                            <button class="btn btn-new" id="CreateBtn" onclick="CreateNew();" type="button" data-dismiss="modal">Create New</button>
+                        </div>
+                    </div>
+                }
+            }
+            <div class="row">
+                <table>
+                    <tr>
+                        <td>
+                            <label>From Date </label>
+                        </td>
+                        <td>
+                            <label>To Date</label>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        @*<td>
+                        <input type="hidden" name="" id="SupplierCode" required class="form-control">
+                        <input type="hidden" name="" id="SupplyInformationId" required class="form-control">
+                        <input type="text" name="" id="SupplierName" required class="form-control">
+                        <span id="SupplierNameError" style="color:red"></span>
+                        </td>*@
+                        <td>
+                            <input type="date" name="" id="fromDate" value="" placeholder="" class="form-control">
+                        </td>
+                        <td>
+
+                            <input type="date" name="" id="ToDate" value="" placeholder="" class="form-control">
+                        </td>
+                        <td>
+                            <button class="btn btn-new" id="CreateBtn" onclick="GetDataDateWise();" type="button" data-dismiss="modal">Search</button>
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+            <div class="row">
+                <table>
+                    <tr>
+                    </tr>
+                </table>
+            </div>
+            @*<div class="col-md-4">
+            <div class="form-group">
+            <label>Code</label>
+            <input type="hidden" name="" id="TaxDetailsId" placeholder="" class="form-control">
+            <input type="text" name="" id="Code" required placeholder="" class="form-control">
+            </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+            <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="" id="Name" required placeholder="" class="form-control">
+            </div>
+            </div>*@
+
+
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            @*<th>Id</th>*@
+                            <th>Sl.No</th>
+                            <th>PONo</th>
+                            <th>PO Date</th>
+                            <th>Supplier Name</th>
+                            <th>Departmwent Name</th>
+                            <th>Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+
+
+    <script src="@Url.Content("~/Script/Master/DepartmentPurchaseOrder.js")"></script>
+    <script type="text/javascript">
+        var url_CreateNew = '@Url.Content("~/DepartmentPurchaseOrder/Create/")';
+        var url_SaveData = '@Url.Content("~/DepartmentPurchaseOrder/SaveData/")';
+        var url_Delete = '@Url.Content("~/DepartmentPurchaseOrder/Delete/")';
+        var url_ManagePurchaseOrder = '@Url.Content("~/DepartmentPurchaseOrder/Index/")';
+        var url_PurchaseOrderLoadTable  = '@Url.Content("~/DepartmentPurchaseOrder/LoadTable/")';
+
+        getPemissions();
+        //
+        LoadData($('#fromDate').val(), $('#ToDate').val());
+        GetDataDateWise();
+
+    </script>
+}

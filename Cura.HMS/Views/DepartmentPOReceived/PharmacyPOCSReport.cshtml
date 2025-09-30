@@ -1,0 +1,151 @@
+﻿@model List<CuraHMS.Data.Models.ViewModels.PurchaseOrderReportModel>
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row">
+        <div class="col-md-7 text-right">
+            <h2>Purchase Consolidate Report</h2>
+        </div>
+        <div class="col-sm-5">
+            <p class="back-btn"><a href="@Url.Content("~/Dashboard/index")"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+        </div>
+    </div>
+</div>
+<div class="border">
+    <div class="container">
+
+        <div class="row">
+            <div class="row col-md-12" style="border-top: 1px solid #CFC8C8; padding-top: 30px;">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        Status
+                        <select class="form-control" id="ddlStatus">
+                            <option value="0">---Select Status List ---</option>
+                            <option value="1">Created</option>
+                            <option value="2">Created and Processed</option>
+                            <option value="3">Created and Completed</option>
+                            <option value="4">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="">From Date:</label>
+                        <input type="date" class="form-control" id="FromDate" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label style="padding-right: 15px;" for="txtTotalCharge">To Date:</label>
+                        <input type="date" class="form-control" id="ToDate" />
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <label></label>
+                        <input type="button" id="" class="form-control btn-primary" class="form-control" onclick="GetPOReportDetails()" value="Search" />
+                    </div>
+                </div>
+                @if (@ViewBag.IsView)
+                {
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="button" id="" class="form-control btn-primary" class="form-control" onclick="PharmacyPOPDF()" value="PDF" />
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="button" id="" class="form-control btn-primary" class="form-control" onclick="PharmacyPOExcel('POC')" value="Excel" />
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12" style="padding-bottom: 20px;">
+                <div class="border-footer">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblPhPOReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Gross</th>
+                            <th>Discount Amount</th>
+                            <th>IGST</th>
+                            @*<th>CGST</th>
+                            <th>SGST</th>*@
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPhPOReport">
+                        @{ int i = 0;
+                            int sno = 0;
+                            decimal? totalGross = 0;
+                            decimal? totalDisAmt = 0;
+                            double? totalGST = 0;
+                            double? totalSGST = 0;
+                            double? totalCGST = 0;
+                            decimal? totalAmt = 0;
+                        }
+                        @foreach (var sub in @Model)
+                        {
+                            i = i + 1;
+                            <tr style="page-break-inside:avoid !important">
+                                <td>@i</td>
+                                <td>@sub.Gross</td>
+                                <td>@sub.DiscountAmount</td>
+                                <td>@sub.GST</td>
+                                @*<td>@sub.CGST</td>
+                                <td>@sub.SGST</td>*@
+                                <td>@sub.TotalAmount</td>
+                            </tr>
+                            totalGross = totalGross + (@sub.Gross != null ? @sub.Gross : 0);
+                            totalDisAmt = totalDisAmt + (@sub.DiscountAmount != null ? @sub.DiscountAmount : 0);
+                            totalGST = totalGST + (@sub.GST != null ? @sub.GST : 0);
+                            totalSGST = totalSGST + (@sub.SGST != null ? @sub.SGST : 0);
+                            totalCGST = totalCGST + (@sub.CGST != null ? @sub.CGST : 0);
+                            totalAmt = totalAmt + (@sub.TotalAmount != null ? @sub.TotalAmount : 0);
+                        }
+                        <tr>
+                           
+                            <td>Total</td>
+                            <td>@totalGross</td>
+                            <td>@totalDisAmt</td>
+                            <td></td>
+                            @*<td>@totalCGST</td>
+                            <td>@totalSGST</td>*@
+                            <td>@totalAmt</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+
+
+    <script src="@Url.Content("~/Script/Master/POReceived.js")"></script>
+    <script type="text/javascript">
+
+        var url_PharmacyPOPDF  = '@Url.Content("~/POReceived/PharmacyPOCSPDF/")';
+        var url_GetPOReportDetails  = '@Url.Content("~/POReceived/GetPOReportDetails/")';
+        var url_PharmacyPOReport = '@Url.Content("~/POReceived/PharmacyPOReport/")';
+        var url_PharmacyPOExcel  = '@Url.Content("~/POReceived/PharmacyPOExcel/")';
+        var ReportType = "CS";
+    </script>
+}

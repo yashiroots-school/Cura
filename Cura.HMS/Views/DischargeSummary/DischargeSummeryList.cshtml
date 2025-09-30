@@ -50,6 +50,12 @@
         var url = "/DischargeSummary/Create?id=" + id;
         window.location.href = url; // Redirects to the edit page
     }
+    function redirectToPrint(id) {
+        var url = "/DischargeSummary/DischargeSummary?id=" + id;
+        window.location.href = url;
+        //window.location.replace(url);
+
+    }
     function loadDischargeSummaries() {
         var fromDate = $('#fromDate').val();
         var toDate = $('#toDate').val();
@@ -73,6 +79,7 @@
                            
                                 <td>
         <a href="javascript:void(0);" class="btn btn-sm btn-warning" onclick="editDischargeSummary(${item.dischargeId})">Edit</a>
+          <a href="javascript:void(0);" class="btn btn-sm btn-primary" onclick="redirectToPrint(${item.dischargeId})">Print</a>
     </td>
                     </tr>`;
                     tbody.append(row);

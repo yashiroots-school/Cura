@@ -575,6 +575,22 @@ function getdoctorName() {
         }
     });
 }
+function getBillitembycode()
+{
+    var billcode = $('#ddlBillCode').val();
+    $.ajax({
+        url: url_GetDoctorNameByDept,
+        data: { "deptid": deptid },
+        type: "GET",
+        async: false,
+        success: function (data) {
+            $('#txtDoctor').val(data);
+        },
+        error: function (errormessage) {
+            //alert(errormessage.responseText);
+        }
+    });
+}
 
 
 

@@ -1,0 +1,121 @@
+﻿@model CuraHMS.Data.Models.ViewModels.DepartmentPurchaseOrderModel
+@{
+    Layout = "";
+    var category = "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+
+    <!-- Custom styles for this template-->
+    <link href="~/Cura/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/Cura/css/style.css" rel="stylesheet">
+    <link href="~/Cura/css/bootstrap.css" rel="stylesheet" />
+    @*<link rel="icon" href="img/favicon.png" type="image/favicon">*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/emn178/chartjs-plugin-h4s/src/chartjs-plugin-h4s.js"></script>*@
+    <style>
+
+        table.table tr td {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+        }
+
+        table.print-friendly tr td, table.print-friendly tr th {
+            page-break-inside: avoid !important;
+            page-break-after: always;
+            page-break-before: always;
+            /*margin-bottom:4px;
+            margin-top:1px;*/
+        }
+    </style>
+</head>
+
+<body id="page-top">
+    <div class="container" style="font-family:'Segoe UI'; color:black">
+        <div class="search-items ">
+            <div id="InvestigationDetails">
+                
+                <div class="">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">@Model.PONo</h3>
+                        </div>
+                    </div>
+
+                    @*<div class="row">
+
+                        <div class="col-md-6">
+                            <h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">@Model.SupplierName</h3>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">@Model.SupplierCode</h3>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">@Model.PODate.ToString("yyyy-MM-dd")</h3>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h3 class="sub-header" style="background-color: lightgray;font-size:16px;font:bold;color: black;">@Model.DeliveryDate.ToString("yyyy-MM-dd")</h3>
+                        </div>
+
+                    </div>*@
+
+
+
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <table class="table table-bordered print-friendly">
+                                <thead style="background-color:lightblue; color: black;font-size:16px; font:bold">
+                                    <tr style="page-break-inside:avoid !important">
+                                        <th>Product Name</th>
+                                        <th>Product Code</th>
+                                        <th>Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size:18px;color:black">
+                                    @foreach (var sub in Model.DepartmentPurchaseOrderItem)
+                                    {
+                                        <tr style="page-break-inside:avoid !important">
+                                            <td style="font-size:18px;font:bold">@sub.ProductName</td>
+                                            <td style="font-display:auto">@sub.ProductCode</td>
+                                            <td>@sub.Quantity</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @*<div class="row">
+                <div class="col-xs-1">
+                    <h4>Remark:</h4>
+                </div>
+                <div class="col-xs-11">
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <p>@Model.Description</p>
+                    }
+                    else
+                    {
+                        <p></p>
+                    }
+                </div>
+            </div>*@
+
+
+        </div>
+    </div>
+</body>
+</html>

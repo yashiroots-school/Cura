@@ -84,6 +84,8 @@ namespace Cura.HMS.Controllers.Master
                 //result.GetEcgBill = result.CommonBillDataEdit.Where(x => x.billItem == "EcgBill").ToList();
 
             }
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.HospitalNames = hospitalNames;
             return View(result);
             //return new Rotativa.AspNetCore.ViewAsPdf("PrintCommonBill", new CommonBillPatientWithBill());
         }

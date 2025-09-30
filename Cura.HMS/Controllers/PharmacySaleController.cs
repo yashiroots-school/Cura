@@ -2068,6 +2068,9 @@ namespace Cura.HMS.Controllers
                 summaryAll.ProductBill = productBill;
             }
             summaryAll.AmountInWords = CommonFunction.AmountInWords(Convert.ToDouble(summaryAll.TotalAmount));
+            var hospitalNames = _context.Tb_HospitalName.OrderBy(h => h.HospitalName).ToList();
+            ViewBag.Tb_HospitalName = hospitalNames;
+            summaryAll.Tb_Hospital = hospitalNames.FirstOrDefault();
 
             return new Rotativa.AspNetCore.ViewAsPdf("PrintBillReport", summaryAll);
             //return View(summaryAll);

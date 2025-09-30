@@ -1,0 +1,246 @@
+﻿@model Cura.HMS.Viewmodels.AdvanceRefundViewModel
+@{
+    ViewData["Title"] = "AdvanceRefund";
+    Layout = "_Layout-billing";
+}
+
+
+<div class="Customcontainer">
+    <div class="row" style="justify-content: space-between;">
+        <h3>Advance Refund</h3>
+        <p class="back-btn"><a href="/XrayBillData/index"><img src="@Url.Content("~/Cura/img/back-btn.svg")" alt="back-btn" width="25px;"></a></p>
+    </div>
+</div>
+
+
+<div class="border">
+    <div class="container">
+        <div class="row">
+            <br />
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <input type="hidden" value="" id="txtPatientRegistrationId" class="form-control">
+                    <input type="hidden" value="" id="txtNoOfDays" class="form-control">
+                    <label>Card No</label>
+                    <input type="text" id="CardNo" class="form-control">
+                    <input type="button" style="display:none;" id="btnDummy" />
+                    <label style="color:red; display:none;" id="lblError">Invalid patient Name and/or Card No.</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="txtPatientName" class="form-control">
+                    @*<input type="text" readonly="readonly" id="CardNo" class="form-control" onchange="udate()">*@
+                </div>
+            </div>
+ 
+
+
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="txtAmount" class="form-control">
+                    <label style="color:red; display:none;" id="lblErrorAmount">Invalid Amount!</label>
+                </div>
+            </div>
+          
+        </div>
+        @if (@ViewBag.IsCreate)
+        {
+            <div class="row" style="padding-bottom: 15px;">
+                <div class="col-md-1">
+                </div>
+                <div class="col-md-4">
+                </div>
+                <div class="col-md-5">
+                    <div>
+                        <button class="btn btn-save" onclick="saveAdvance();" type="button" id="btnSave">Save</button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                </div>
+            </div>
+        }
+
+
+        <div class="row">
+            <div class="col-md-12"><br /><br /></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblReceiveadvReport_div">
+                <!-- col-msx-12 started -->
+                <table class="table table-bordered" id="tblReceiveadvReport">
+                    <thead style="background-color: #3c6b9a; color: white;">
+                        <tr>
+                            <th class="al">AdvanceAmountId</th>
+                            @* <th>PatientRegistraionId</th>
+  *@
+                            <th>Paid On</th>
+                            <th>Amount</th>
+                            <th>PaymentMode</th>
+                            <th class="al">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><!-- col-msx-12  closed -->
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/Script/Master/Advance.js"></script>
+    <script src="~/Script/Common/BillingShortcut.js"></script>
+    <script>
+
+        function GetPrint(id) {
+            window.open("/Billing/PrintAdvanceReport?id=" + id);
+        }
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            $("#CardNo").on('keydown', function (e) {
+                if (e.key == "Enter") {
+                    var A=$(this).val();
+                    $.ajax({
+                        url: "/HospitalVisit/PatientDetailsNew",
+                        type: "POST",
+                        dataType: "json",
+                        data: { cardno: $(this).val() },
+                        success: function (data) {
+                             console.log(data);
+                            if (data.length > 0) {
+                                if (data[0].patientRegistrationId != null) {
+                                    $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+                                }
+                                if (data[0].name != null) {
+                                    $('#txtPatientName').val(data[0].name);
+                                }
+                                GetReport(A);
+                               //document.getElementById("ddlDataListItem").focus();
+                            }
+                        }
+                    })
+
+                    return false;
+                }
+            });
+
+
+
+            //$("#CardNo").autocomplete({
+            //    source: function (request, response) {
+            //        $.ajax({
+            //            url: "/HospitalVisit/PatientCardNo",
+            //            type: "POST",
+            //            dataType: "json",
+            //            data: { Prefix: request.term },
+            //            success: function (data) {
+            //                response($.map(data, function (item) {
+            //                    return { label: item, value: item };
+            //                }))
+
+            //            }
+            //        })
+
+            //    },
+            //    autoFill: true,
+            //    select: function (event, ui) {
+            //        $.ajax({
+            //            url: "/HospitalVisit/PatientDetailsNew",
+            //            type: "POST",
+            //            dataType: "json",
+            //            data: { cardno: ui.item.value },
+            //            success: function (data) {
+            //                if (data.length > 0) {
+            //                    if (data[0].patientRegistrationId != null) {
+            //                        $('#txtPatientRegistrationId').val(data[0].patientRegistrationId);
+            //                    }
+            //                    if (data[0].name != null) {
+            //                        $('#txtPatientName').val(data[0].name);
+            //                    }
+            //                    document.getElementById("ddlDataListItem").focus();
+            //                }
+
+            //            }
+            //        })
+            //    }
+            //});
+        })
+    </script>
+    <script>
+        function GetPrint(id,createdBy) {
+            // window.open("/Accounts/Billing/PrintAdvanceReport?id=" + id + "&createdBy=" + createdBy);
+            window.open("/Billing/PrintAdvanceReport?id=" + id + "&createdBy=" + createdBy);
+        }
+    </script>
+    <script>
+        $(document).ready(function () {
+            //GetReport();
+            var oTable = $("#tblReceiveadvReport").DataTable();
+        });
+    </script>
+    <script>
+        $(document).ready(function(){
+            $("#txtPatientName").keyup(function(){
+            var data=$(this).val().toLowerCase();
+            $("#div.dataTables_filter label").filter(function(){
+            var dt=$(this).toggle($(this).text().toLowerCase().indexOf(data)>-1)
+            })
+            })
+        })
+    </script>
+    <script>
+              function GetReport(CardNo) {
+            debugger;
+            console.log(CardNo);
+
+            // Check if DataTable is already initialized
+            if ($.fn.DataTable.isDataTable('#tblReceiveadvReport')) {
+                $('#tblReceiveadvReport').DataTable().clear().destroy();
+            }
+
+            // Reinitialize the DataTable
+            $('#tblReceiveadvReport').DataTable({
+                ajax: {
+                    url: "/AdmitPatient/BindAdvanceAmountForRefund/",
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: function (d) {
+                        return JSON.stringify({ cardNo: CardNo });
+                    },
+                    error: function (error) {
+                        alert("Error fetching data: " + error.responseText);
+                    }
+                },
+                columns: [
+                    { data: "AdvanceAmountId" },
+                    { data: "PatientRegistrationId" },
+                    { data: "PaidOn" },
+                    { data: "Amount" },
+                    { data: "PaymentMode" },
+                    {
+                        data: "advanceAmountID",
+                        render: function (data, type, row) {
+                            return '<input type="checkbox" class="refund-checkbox" data-id="' + data + '"/>';
+                        }
+                    }
+                ]
+            });
+        }
+
+    </script>
+    <script>
+        // window.onload = function () {
+        //     document.getElementById("CreateBtn").focus();
+        // }
+    </script>
+
+}
+

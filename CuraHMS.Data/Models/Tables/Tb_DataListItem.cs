@@ -20,4 +20,12 @@ namespace CuraHMS.Data.Models.Tables
         //public ICollection<Tb_ConsultancyBill> Tb_ConsultancyBill { get; set; }
 
     }
+    public class BillNameCode
+    {
+        [Key]
+        public int Id { get; set; }
+        public string BillCode { get; set; }
+        public string BillName { get; set; }
+        public bool IsActive { get; set; }
+    }
 }

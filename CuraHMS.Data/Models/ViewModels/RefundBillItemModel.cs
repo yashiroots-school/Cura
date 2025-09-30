@@ -26,7 +26,7 @@ namespace CuraHMS.Data.Models.ViewModels
         public DateTime? BillDate { get; set; }
 
         [Required]
-        public string BillNo { get; set; }
+        public string BillNo { get; set; } 
 
         [Required]
         public string BillCode { get; set; }
@@ -42,7 +42,7 @@ namespace CuraHMS.Data.Models.ViewModels
 
         public DateTime RefundDate { get; set; } = DateTime.Now;
 
-        public string CardNo { get; set; }
+       
 
         [Required]
         public string SettledBy { get; set; }
@@ -52,12 +52,51 @@ namespace CuraHMS.Data.Models.ViewModels
         public string BankName { get; set; }
 
         public string PayeeName { get; set; }
+        public string CardNo { get; set; }
 
         public DateTime? TransactionDate { get; set; }
 
         public decimal TransactionAmount { get; set; }
 
         public List<Tb_RefundBill_Items> Tb_RefundBill_Items { get; set; }
+    }
+
+    public class Tb_RefundBill_View
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long BillItemId { get; set; }
+
+        public long RefundBillId { get; set; }
+
+        public long DataId { get; set; }
+
+        public decimal Amount { get; set; }
+
+        public int Quantity { get; set; } = 1;
+
+        public decimal ReceivedAmount { get; set; }
+
+        public decimal RefundAmount { get; set; }
+
+        public DateTime CreatedDate { get; set; }
+
+        public DateTime RefundDate { get; set; } = DateTime.Now;
+
+        [ForeignKey("RefundBillId")]
+        public Tb_RefundBill RefundBill { get; set; }
+        public long? id { get; set; }
+        public long? PatientRegistrationId { get; set; }
+        public string PatientName { get; set; }
+        public string CardNo { get; set; }
+        public string RefundBillNo { get; set; }
+        public string BillNo { get; set; }
+        public string CreatedBy { get; set; }
+
+      
+
+
+
     }
 
     public class Tb_RefundBill_Items
@@ -84,6 +123,12 @@ namespace CuraHMS.Data.Models.ViewModels
 
         [ForeignKey("RefundBillId")]
         public Tb_RefundBill RefundBill { get; set; }
+        
+
+
+
+
+
     }
 
 }

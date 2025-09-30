@@ -1,17 +1,32 @@
-﻿
-@model List<CuraHMS.Data.Models.ViewModels.EchoBillItems>
+﻿@* @model List<CuraHMS.Data.Models.ViewModels.EcgBillItems>; *@
+
 @{
     ViewData["Title"] = "Index";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var hospitalNames = ViewBag.HospitalNames as List<CuraHMS.Data.Models.Tables.Tb_HospitalName>;
+    var hospital = hospitalNames?.FirstOrDefault();
 }
+
+
+@*@{
+        ViewData["Title"] = "Index";
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }*@
 <style>
     .al {
         text-align: left;
     }
+
+    .table.al {
+        padding-top: 50px;
+    }
 </style>
+
+
 
 <div class="border" style="padding-bottom:20px; padding-top:50px;">
     
+
     <div class="container">
             <div class="row">
                 <div class="col-md-6">
@@ -68,7 +83,7 @@
                         <div class="form-group">
                         </div>
                         <div class="form-group">
-                            <button class="btn btn-new" id="CreateBtn" onclick="CreateNewEchoBill();" type="button">Add Billing</button>
+                            <button class="btn btn-new" id="CreateBtn" onclick="CreateNewEcgBill();" type="button">Add Billing</button>
                         </div>
                     </div>
                 </div>
@@ -82,9 +97,24 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblPOReport_div">
+                <div class="col-md-12 col-sm-12 col-xs-12 table-responsive" id="tblEchoBill_div">
                     <!-- col-msx-12 started -->
-                    <table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>
+                    <table class="table table-bordered" id="tblEchoBill">
+                        <thead style="background-color: #3c6b9a; color: white;">
+                            <tr>
+                                <th class="al" style="width: 5%">Id</th>
+                                <th class="al" style="width: 20%">Patient Name</th>
+                                <th class="al" style="width: 10%">UHID</th>
+                                <th class="al" style="width: 10%">Hospital Visit No</th>
+                                <th class="al" style="width: 8%">Bill NO</th>
+                                <th class="al" style="width: 12%">Department</th>
+                                <th class="al" style="width: 15%">Doctor</th>
+                                <th class="al" style="width: 10%">Created By</th>
+                                <th class="al" style="width: 10%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div><!-- col-msx-12  closed -->
             </div>
 
@@ -239,7 +269,7 @@
                                 <div class="row col-md-12">
                                     <div style="margin-left: auto; margin-right: 0;">
                                         <button type="button" class="btn btn-secondary" onclick="ClearFailds();" data-dismiss="modal">Close</button>
-                                        <button type="button" class="btn btn-primary" onclick="SaveEditEchoBilling();">Save changes</button>
+                                        <button type="button" class="btn btn-primary" onclick="SaveEditEcgBilling();">Save changes</button>
 
                                     </div>
                                 </div>
@@ -295,26 +325,32 @@
     </div>
 </div>
 
+
 <div class="printBill" style="display:none">
     <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
         <div class="row">
-            <div class="col-sm-12">
+           
+            <div class="col-sm-12 margin-top:-100px;">
+                <img src="~/img/@(hospital?.LeftLogo)" style="position:relative; width:20px; margin-left:238px;top:31px;"/>
                 <div class="invoice-logo" style="text-align:center;padding:10px;">
-                    <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
-                    <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
-                    <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
-
+                    <p style="font-size:3px;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
+                    <p style="margin:1px;font-size:3px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
+                    <p style="margin:1px;font-size:3px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
+                    <p style="margin:1px;font-size:3px;"><b> Email-@(hospital?.Email)</b></p>
                 </div>
+                <img src="~/img/@(hospital?.RightLogo)" style="position:absolute; width:20px; margin-left:342px;margin-top:-29px;" />
             </div>
         </div>
+       
+     
 
-        <h4 style="text-align:center;"><b>ECHO Receipt</b></h4>
-        <hr style="height:4px;border-color:gray;margin:0px" />
+        <h4 style="text-align:center;font-size:3px;margin-top:-8px;"><b>ECG Receipt</b></h4>
+        
 
-        <div class="row p-0">
+        <div class="row p-0" style="font-size:2px;margin-top:-8px;">
             <div class="row p-0">
-                <div class="col-sm-5" style="float: left; width: 50%;">
-                    <div class="Receipt no." style="padding:3px 0px 3px 25px;">
+                <div class="col-sm-5" style="float: left; width: 50%;margin-top:-5px;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 25px; ">
                         UHID : <span id="BR_UHID"></span>
                     </div>
                 </div>
@@ -325,24 +361,24 @@
                 </div>
             </div>
             <div class="row p-0">
-                <div class="col-sm-5" style="float: left; width: 50%;">
-                    <div class="Receipt no." style="padding:3px 0px 3px 25px;">
+                <div class="col-sm-5" style="float: left; width: 50%;margin-top:1px;">
+                    <div class="Receipt no." style="padding:3px 0px 3px 25px;margin-top:-6px;">
                         Bill No :<span id="BR_BillNo"></span>
                     </div>
                 </div>
-                <div class="col-sm-7" style="float: right; width: 50%;">
+                <div class="col-sm-7" style="float: right; width: 50%;margin-top:-1px;">
                     <span class="date" style="text-align: right; padding:3px 0px;">
                         Date : <span id="BR_Date"></span>
                     </span>
                 </div>
             </div>
             <div class="row p-0">
-                <div class="col-sm-5" style="float: left; width: 50%;">
+                <div class="col-sm-5" style="float: left; width: 50%;margin-top:-2px;">
                     <span class="date" style="padding:3px 0px 3px 25px;">
                         Patient Name : <span id="BR_PatientName"></span>
                     </span>
                 </div>
-                <div class="col-sm-7" style="float: right; width: 50%;">
+                <div class="col-sm-7" style="float: right; width: 50%;margin-top:-2px;">
 
                     <span class="date" style="text-align: right;padding:3px 0px;">
                         Phone No :<span id="BR_PhoneNo"></span>
@@ -352,12 +388,12 @@
 
 
         </div>
-        <hr style="height:4px;border-color:gray;margin:0px" />
+        
         <div class="row">
-            <div class="col-md-12 col-sm-12 col-xs-12">
-                <table style="font-size: 15px">
+            <div class="col-md-12 col-sm-12 col-xs-12" >
+                <table style="font-size: 3px">
                     <thead>
-                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                        <tr style="font-size:2px;">
                             <th style="width:50px;text-align:left;">#</th>
                             <th style="width:150px;text-align:left;">Item Name</th>
                             <th style="width:50px;text-align:left;">Qty</th>
@@ -367,7 +403,7 @@
                             <th style="width:100px;text-align:left;">Due Amt</th>
                         </tr>
                     </thead>
-                    <tbody id="billTableBody">
+                    <tbody id="billTableBody" style="font-size:2px;">
                         <tr>
                             <td id="srNo" style="text-align:left">1</td>
                             <td id="Name" style="text-align:left"></td>
@@ -383,9 +419,9 @@
 
         </div>
 
-        <hr style="height:4px;border-color:gray;margin:0px" />
+        
 
-        <table style="font-size: 15px;">
+        <table style="font-size: 2px;">
             <tbody>
                 @{
                     <tr>
@@ -415,12 +451,15 @@
     </div>
 </div>
 
+
+
+
 @section Scripts{
     <script type="text/javascript">
         //function GetReport() {
 
         //    $.ajax({
-        //        url: "/EchoBillData/commonData",
+        //        url: "/EcgBillData/commonData",
         //        data: { id: $('#ids').val(), fromDates: $('#fromDate').val(), todates: $('#toDate').val() },
         //        type: "POST",
         //        dataType: "json",
@@ -440,11 +479,11 @@
         //                    htm += '<td>' + data[i].doctor + '</td>';
         //                    htm += '<td>';
         //                    if ($('#IsView').val() == 'value') {
-        //                        htm += '<span class="print-icon" onclick="GetPrint(' + data[i].EchoBillId + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+        //                        htm += '<span class="print-icon" onclick="GetPrint(' + data[i].EcgBillId + ')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
         //                    }
         //                    if ($('#IsSuperAdmin').val() == 'value') {
         //                        if (data[i].amount != 0 && data[i].returnAmount == 0) {
-        //                            htm += '<span class="print-icon" onclick="PayReturn(' + data[i].EchoBillId + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
+        //                            htm += '<span class="print-icon" onclick="PayReturn(' + data[i].EcgBillId + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
         //                        }
         //                    }
         //                    htm += '</td>';
@@ -461,7 +500,7 @@
         //}
 
         function GetPrintMain() {
-            window.open("/EchoBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
+            window.open("/EcgBillData/GenerateExcel" + "?fromDates=" + $('#fromDate').val() + "&Todates=" + $('#toDate').val(), '_blank');
         }
         function CancelBill(id, task) {
             if (confirm("Are you sure you want to cancel this bill?")) {
@@ -488,21 +527,21 @@
 
     </script>
 
-    <script src="@Url.Content("~/Script/Master/EchoBill.js")"></script>
+    <script src="@Url.Content("~/Script/Master/EcgBill.js")"></script>
     <script type="text/javascript">
-        var url_CreateNew = '@Url.Content("~/EchoBillData/Create/")';
-        var url_SaveData = '@Url.Content("~/EchoBillData/SaveData/")';
-        var url_Delete = '@Url.Content("~/EchoBillData/Delete/")';
-        var url_EchoBillSaleLoadTable  = '@Url.Content("~/EchoBillData/LoadTable/")';
-        var url_ManageEchoBill = '@Url.Content("~/EchoBillData/Index/")';
-        var url_EditEchoBill = '@Url.Content("~/EchoBillData/BindEditData/")';
-        var url_getvaluesformName  = '@Url.Content("~/EchoBillData/GetValues/")';
+        var url_CreateNew = '@Url.Content("~/EcgBillData/Create/")';
+        var url_SaveData = '@Url.Content("~/EcgBillData/SaveData/")';
+        var url_Delete = '@Url.Content("~/EcgBillData/Delete/")';
+        var url_EchoBillSaleLoadTable  = '@Url.Content("~/EcgBillData/LoadTable/")';
+        var url_ManageEchoBill = '@Url.Content("~/EcgBillData/Index/")';
+        var url_EditEchoBill = '@Url.Content("~/EcgBillData/BindEditData/")';
+        var url_getvaluesformName  = '@Url.Content("~/EcgBillData/GetValues/")';
 
     </script>
     <script>
         $(document).ready(function () {
             GetReport();
-            var oTable = $("#tblPOReport").DataTable();
+            var oTable = $("#tblEchoBill").DataTable();
         });
     </script>
     <script>
@@ -514,18 +553,20 @@
         });
     </script>
     <script>
-
         function EditBill(id) {
-            var url = "/EchoBillData/Create?id=" + id;
+            var url = "/EcgBillData/Create?id=" + id;
             location.replace(url);
         }
+        function CreateNewEcgBill() {
 
+            window.location.href = url_CreateNew;
+        }
         function GetReport() {
-            var dataclear = document.getElementById('tblPOReport_div');
+            var dataclear = document.getElementById('tblEchoBill_div');
             dataclear.innerHTML = '&nbsp;';
-            $('#tblPOReport_div').append('<table class="table table-bordered" id="tblPOReport"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
+            $('#tblEchoBill_div').append('<table class="table table-bordered" id="tblEchoBill"><thead style="background-color: #3c6b9a; color: white;"><tr><th class="al" style="width: 5%">Id</th><th class="al" style="width: 20%">Patient Name</th><th class="al" style="width: 10%">UHID</th><th class="al" style="width: 10%">Hospital Visit No</th><th class="al" style="width: 8%">Bill NO</th><th class="al" style="width: 12%">Department</th><th class="al" style="width: 15%">Doctor</th><th class="al" style="width: 10%">Created By</th><th class="al" style="width: 10%">Action</th></tr></thead><tbody></tbody></table>');
             otable = document.getElementById('tblPOReport');
-            var oTable = $("#tblPOReport").DataTable({
+            var oTable = $("#tblEchoBill").DataTable({
                 preDrawCallback: function () {
                     let el = $('div.dataTables_filter label');
                     if (!el.parent('form').length) {
@@ -541,7 +582,7 @@
                 retrieve: true,
                 searching: { regex: true },
                 ajax: {
-                    url: "/EchoBillData/commonDataNew?id=" + $('#ids').val() + "&fromDates=" + $('#fromDate').val() + "&todates=" + $('#toDate').val() + "",
+                    url: "/EcgBillData/commonDataNew?id=" + $('#ids').val() + "&fromDates=" + $('#fromDate').val() + "&todates=" + $('#toDate').val() + "",
                     type: "POST",
                     contentType: "application/json",
                     dataType: "json",
@@ -553,55 +594,56 @@
                     }
                 },
                 columns: [
+
                     {
                         data: "id"
                     },
                     { data: "patientName" },
                     { data: "cardNo" },
-                    { data: "hospitalVisitNo" },
+                    { data: "hospitalVisitNo" },  
                     { data: "billNo" },
                     { data: "dept" },
                     { data: "doctor" },
                     { data: "createdBy" },
                     {
-                        data: "echoBillId",
+                        data: "ecgBillId",
                         render: function (data, type, row) {
                             var htm = "";
                             var isNonHospitalPatient = row.cardNo && row.cardNo.startsWith('NHP');
-
+                            console.log(row.cardNo)
                             if ($('#IsView').val() == 'value') {
-                                // htm += '<span class="print-icon" onclick="GetPrint(' + row.xrayBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                // htm += '<span class="print-icon" onclick="GetPrint(' + row.ecgBillId + ',\'' + row.createdBy + '\')"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
                                 if (isNonHospitalPatient) {
-                                    htm += '<span class="print-icon" onclick="GetPrint(' + row.echoBillId + ',\'' + row.createdBy + '\', true)"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
-                                }
-                                else {
-                                    htm += '<span class="print-icon" onclick="GetPrint(' + row.echoBillId + ',\'' + row.createdBy + '\',false)"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                    htm += '<span class="print-icon" onclick="GetPrint(' + row.ecgBillId + ',\'' + row.createdBy + '\', true)"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
+                                } else {
+                                    htm += '<span class="print-icon" onclick="GetPrint(' + row.ecgBillId + ',\'' + row.createdBy + '\',false)"><img src="/Cura/img/print.svg" alt="View Image" height="15px;"></span>';
                                 }
                             }
                             if ($('#IsSuperAdmin').val() == 'value') {
                                 if (row.amount != 0 && row.returnAmount == 0) {
-                                    htm += '<span class="print-icon" onclick="PayReturn(' + row.echoBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
+                                    htm += '<span class="print-icon" onclick="PayReturn(' + row.ecgBillId + ',' + row.amount + ');"><img src="/Cura/img/payreturn.jpg" alt="View Image" height="15px;"></span>';
+
                                 }
-                                htm += '<span class="print-icon" onclick="CancelBill(' + row.echoBillId + ', \'Tb_EchoBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
+                                htm += '<span class="print-icon" onclick="CancelBill(' + row.ecgBillId + ', \'Tb_EcgBill\')"><img src="/Cura/img/cancel.png" alt="cancel" height="15px;"></span>';
 
-                                htm += '<span class="print-icon" onclick="EditBill(' + row.echoBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
-
+                                htm += '<span class="print-icon" onclick="EditBill(' + row.ecgBillId + ')"><img src="/Cura/img/edit.png" alt="cancel" height="15px;"></span>';
 
                             }
-                            return htm
+                            return htm;
                         }
                     }
                 ]
             });
         }
-    </script>
-    <script>
-        window.onload = function () {
-            document.getElementById("CreateBtn").focus();
-        }
 
-
+        //function GetPrint(id, createdBy) {
+        //    if (id != 0) {
+        //        //window.open("/EchoBillData/GenerateReportEchoBill" + "?id=" + id , '_blank');
+        //        window.open("/EcgBillData/PrintBillReport?id=" + id + "&createdBy=" + createdBy);
+        //    }
+        //}
         function printDiv() {
+            debugger;
             var divToPrint = document.getElementsByClassName('printBill')[0];
             var anotherWindow = window.open('', 'Print-Window');
             anotherWindow.document.open();
@@ -622,10 +664,11 @@
                 anotherWindow.close();
             }, 10);
         }
+
         function GetPrint(id, createdBy, isnonhospital) {
             if (id != 0) {
                 $.ajax({
-                    url: "/EchoBillData/PrintBillReport",
+                    url: "/EcgBillData/PrintBillReport",
                     data: {
                         id: id,
                         NonHospiatalPatient: isnonhospital,
@@ -635,10 +678,10 @@
                     dataType: "json",
                     contentType: 'application/json; charset=utf-8',
                     success: function (hospitalVisit) {
+                        console.log(hospitalVisit)
                         if (hospitalVisit != "") {
                             $('#BR_UHID').text(hospitalVisit.cardNo);
-                            $('#BR_BillNo').text(hospitalVisit.billNo);
-                            //$('#BR_Date').text(hospitalVisit.echoBIllItemModel[0].billDate);
+                            $('#BR_BillNo').text(hospitalVisit.echoBIllItemModel[0].billNo);
                             let billDate = hospitalVisit.echoBIllItemModel[0].billDate;
                             if (billDate) {
                                 let formattedDate = new Date(billDate).toLocaleString('en-GB', {
@@ -647,6 +690,7 @@
                                 }).replace(',', '');
                                 $('#BR_Date').text(formattedDate);
                             }
+                           // $('#BR_Date').text(hospitalVisit.echoBIllItemModel[0].billDate);
                             $('#BR_PatientName').text(hospitalVisit.patientName);
                             $('#BR_PhoneNo').text(hospitalVisit.contactNumber);
                             if (hospitalVisit.doctorName != "Select Doctor") {
@@ -655,6 +699,7 @@
                             else {
                                 $('#BR_Doctor').text('');
                             }
+
                             $('#NetAmount').text(hospitalVisit.totalAmount);
                             $('#NetPayable').text(hospitalVisit.netPayable);
                             $('#DiscountAmount').text(hospitalVisit.discountAmount);
@@ -664,13 +709,14 @@
                             $('#lblAmtInWords').text(hospitalVisit.amountInWords);
                             $('#Craetedby').text(hospitalVisit.createdBy);
                             $('#SettledBy').text(hospitalVisit.settledBy);
-
+                           
+                           
                             var tableBody = $('#billTableBody');
                             tableBody.empty(); // Purani rows hatao
-
+                            
                             // Loop through all items
                             $.each(hospitalVisit.echoBIllItemModel, function (index, item) {
-
+                               
                                 var row = `<tr>
                             <td style="text-align:left">${index + 1}</td>
                             <td style="text-align:left">${item.item}</td>
@@ -682,6 +728,9 @@
                         </tr>`;
                                 tableBody.append(row);
                             });
+                            $('#DueAmount').text(hospitalVisit.dueAmount);
+                           // $('#RecAmount').text(receivedAmountSum.toFixed(2));
+
 
                             printDiv();
                         }
@@ -695,7 +744,18 @@
                 alert('Data not saved yet. Please save and try again.');
             }
         }
-
-
     </script>
-}}
+    <script>
+        window.onload = function () {
+            document.getElementById("CreateBtn").focus();
+        }
+    </script>
+}
+
+
+
+
+
+
+
+

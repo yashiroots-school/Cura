@@ -1,6 +1,8 @@
 ﻿@{
     ViewData["Title"] = "Ward Bill";
     Layout = null;
+    var hospitalNames = ViewBag.HospitalNames as List<CuraHMS.Data.Models.Tables.Tb_HospitalName>;
+    var hospital = hospitalNames?.FirstOrDefault();
 }
 <script src="~/Script/jquery-3.3.1.js"></script>
 
@@ -78,14 +80,16 @@
 </head>
 
 <body>
-    <div class="row">
+    <div class="row" style="margin-top:-90px;">
         <div class="col-sm-12">
+            <img src="~/img/@(hospital?.LeftLogo)" style="position:relative; width:83px; margin-left:120px;top:96px;" />
             <div class="invoice-logo" style="text-align:center;padding:10px;">
                 <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
                 <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
                 <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
-
+                <p style="margin:1px;"><b> Email-@(hospital?.Email)</b></p>
             </div>
+            <img src="~/img/@(hospital?.RightLogo)" style="position:relative; width:99px; margin-left:590px;top:-85px;" />
         </div>
     </div>
     <h3 style="text-align: center;">Ward Bill</h3>

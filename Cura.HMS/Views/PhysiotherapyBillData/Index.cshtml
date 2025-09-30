@@ -4,6 +4,8 @@
 @{
     ViewData["Title"] = "Index";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var hospitalNames = ViewBag.HospitalNames as List<CuraHMS.Data.Models.Tables.Tb_HospitalName>;
+    var hospital = hospitalNames?.FirstOrDefault();
 }
 
 
@@ -308,53 +310,55 @@
 </div>
 
 <div class="printBill" style="display:none">
-    <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:medium;">
+    <div class="container" style="height: 700px; width: 600px;margin:5px 5px 5px 5px; padding:0px; font-size:3px;">
         <div class="row">
             <div class="col-sm-12">
+                <img src="~/img/@(hospital?.LeftLogo)" style="position:relative; width:20px; margin-left:240px;top:30px;" />
                 <div class="invoice-logo" style="text-align:center;padding:10px;">
                     <p style="font-size:larger;margin:0px;"><b>M.P.M. HOSPITAL</b></p>
                     <p style="margin:1px;"><b>AGHANPUR, JAGDALAPUR(C.G) </b></p>
                     <p style="margin:1px;"><b>PH.NO - 07782-229030.  MOBILE NO - 81092-29030</b></p>
+                    <p style="margin:1px;"><b> Email-@(hospital?.Email)</b></p>
 
                 </div>
+                <img src="~/img/@(hospital?.RightLogo)" style="position:absolute; width:20px; margin-left:342px;margin-top:-30px;" />
             </div>
         </div>
 
-        <h4 style="text-align:center;"><b>Physiotherapy Receipt</b></h4>
-        <hr style="height:4px;border-color:gray;margin:0px" />
+        <h4 style="font-size:3px;text-align:center;margin-top:-7px;"><b>Physiotherapy Receipt</b></h4>
 
-        <div class="row p-0">
+        <div class="row p-0" style="font-size:2px;margin-top:-10px;">
             <div class="row p-0">
-                <div class="col-sm-5" style="float: left; width: 50%;">
+                <div class="col-sm-5" style="float: left; width: 50%;margin-top:-5px;">
                     <div class="Receipt no." style="padding:3px 0px 3px 25px;">
                         UHID : <span id="BR_UHID"></span>
                     </div>
                 </div>
-                <div class="col-sm-7" style="float: right; width: 50%;">
+                <div class="col-sm-7" style="float: right; width: 50%;margin-top:2px;">
                     <span class="date" style="text-align: right; padding: 3px 0px;">
                         Doctor : <span id="BR_Doctor"></span>@*@Model.BillDate.ToString("dd-MM-yyyy")*@
                     </span>
                 </div>
             </div>
             <div class="row p-0">
-                <div class="col-sm-5" style="float: left; width: 50%;">
+                <div class="col-sm-5" style="float: left; width: 50%;margin-top:-5px;">
                     <div class="Receipt no." style="padding:3px 0px 3px 25px;">
                         Bill No :<span id="BR_BillNo"></span>
                     </div>
                 </div>
-                <div class="col-sm-7" style="float: right; width: 50%;">
+                <div class="col-sm-7" style="float: right; width: 50%;margin-top:1px;">
                     <span class="date" style="text-align: right; padding:3px 0px;">
                         Date : <span id="BR_Date"></span>
                     </span>
                 </div>
             </div>
             <div class="row p-0">
-                <div class="col-sm-5" style="float: left; width: 50%;">
+                <div class="col-sm-5" style="float: left; width: 50%;margin-top:-2px;">
                     <span class="date" style="padding:3px 0px 3px 25px;">
                         Patient Name : <span id="BR_PatientName"></span>
                     </span>
                 </div>
-                <div class="col-sm-7" style="float: right; width: 50%;">
+                <div class="col-sm-7" style="float: right; width: 50%;margin-top:1px;">
 
                     <span class="date" style="text-align: right;padding:3px 0px;">
                         Phone No :<span id="BR_PhoneNo"></span>
@@ -364,12 +368,12 @@
 
 
         </div>
-        <hr style="height:4px;border-color:gray;margin:0px" />
+
         <div class="row">
             <div class="col-md-12 col-sm-12 col-xs-12">
-                <table style="font-size: 15px">
+                <table style="font:2px">
                     <thead>
-                        <tr style="border-bottom:1.5px solid;border-color:gray;">
+                        <tr style="font-size:2px;">
                             <th style="width:50px;text-align:left;">#</th>
                             <th style="width:150px;text-align:left;">Item Name</th>
                             <th style="width:50px;text-align:left;">Qty</th>
@@ -379,7 +383,7 @@
                             <th style="width:100px;text-align:left;">Due Amt</th>
                         </tr>
                     </thead>
-                    <tbody id="billTableBody">
+                    <tbody id="billTableBody" style="font-size:2px;">
                         <tr>
                             <td id="srNo" style="text-align:left">1</td>
                             <td id="Name" style="text-align:left"></td>
@@ -395,9 +399,9 @@
 
         </div>
 
-        <hr style="height:4px;border-color:gray;margin:0px" />
 
-        <table style="font-size: 15px;">
+
+        <table style="font-size:2px;">
             <tbody>
                 @{
                     <tr>

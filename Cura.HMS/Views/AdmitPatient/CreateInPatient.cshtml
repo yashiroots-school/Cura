@@ -547,9 +547,10 @@
                     var totalDoctoramount = 0;
                     var totalNurshingamount = 0;
                     data.forEach(element => {
-                        totalamount += parseFloat(element.cost);
-                        totalDoctoramount += parseFloat(element.doctorCharges);
-                        totalNurshingamount += parseFloat(element.nurshingCharges);
+                       
+                        totalamount += parseFloat(element.cost)||0;
+                        totalDoctoramount += parseFloat(element.doctorCharges)||0;
+                        totalNurshingamount += parseFloat(element.nurshingCharges)||0;
                         totalCharges += totalamount + totalDoctoramount + totalNurshingamount;
                     });
                     $('#footerTotalCharge').html('<input readonly class="form-control" value=' + totalamount + '>');
@@ -822,19 +823,33 @@
 
     </script>
     <script>
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+
+            const year = date.getFullYear();
+            const month = ("0" + (date.getMonth() + 1)).slice(-2);
+            const day = ("0" + date.getDate()).slice(-2);
+
+            const hours = ("0" + date.getHours()).slice(-2);
+            const minutes = ("0" + date.getMinutes()).slice(-2);
+            const seconds = ("0" + date.getSeconds()).slice(-2);
+
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
         var id = getParameterByName('id');
         if (id) {
             // Call the EditBill function with the 'id' parameter value
             EditBill(id);
         }
         function EditBill(id) {
-
+            debugger
             var data = {
                 id: id
             };
 
             $.ajax({
-                url: '/EcgBillData/GetEcgEditBills', // Adjust the URL to match your endpoint for editing bills
+                url: '/AdmitPatient/GetXrayEditBills', // Adjust the URL to match your endpoint for editing bills
                 type: 'POST',
                 dataType: 'json',
                 data: data,
@@ -842,7 +857,7 @@
                     console.log(response);
                     $("#hdnEcgId").val(id)
                     $("#txtPatientRegistrationId").val((response.patientRegistration.patientRegistrationId))
-                    if (response.ecgBillData.ecgBillId > 0) {
+                    if (response.inPatientBillData.invoiceNo > 0) {
                         $("#CardNo").attr('readonly', 'readonly');
                         $("#NonHospiatalPatient").attr('disabled', 'disabled');
                         $("#chkAdvancePayment").attr('disabled', 'disabled');
@@ -854,7 +869,7 @@
                         $("#chkAdvancePayment").removeAttr('disabled');
 
                     }
-                    if (response.ecgBillData.ecgBillId > 0 && response.ecgBillData.dueAmount == 0) {
+                    if (response.inPatientBillData.invoiceNo > 0 && response.inPatientBillData.totalAmountDue == 0) {
                         $("#btnAdd").attr('disabled', 'disabled');
                         $("#txtDiscountAmount").attr('readonly', 'readonly');
                         $('#txtReceivedAmount').attr('readonly', 'readonly');
@@ -869,75 +884,139 @@
 
                     $("#CardNo").val((response.patientRegistration.cardNo || ''))
                     $("#txtPatientName").val(response.patientRegistration.name || '')
-                    $("#age").val(response.patientRegistration.age || '')
-                    $("#Sex").val(response.patientRegistration.sex || '')
-                    $("#Address").val(response.patientRegistration.address || '')
-                    $("#Company").val(response.patientRegistration.companyName || '')
+                    $("#txtAge").val(response.patientRegistration.age || '')
+                    $("#txtSex").val(response.patientRegistration.sex || '')
+                    $("#txtAddress").val(response.patientRegistration.address || '')
+                    $("#txtCompany").val(response.patientRegistration.companyName || '')
                     $("#txtPolicyNumber").val(response.patientRegistration.policyNumber || '')
                     $("#ddlPatientCalegory").val(response.patientRegistration.patientType || '')
                     $("#txtAdvanceAmount").val(response.patientRegistration.advanceAmount || '')
                     $("#txtPhoneNumber").val(response.patientRegistration.contactNo || '')
-                    $("#txtTAmount").val(response.ecgBillData.totalAmount || 0)
-                    $("#txtDiscountAmount").val(response.ecgBillData.discountAmount || 0)
-                    $("#txtGrandTotal").val(response.ecgBillData.grandTotalAmount || 0)
-                    $("#txtReceivedAmount").val(response.ecgBillData.receivedAmount || 0)
-                    $("#select2-ddlPaymentMode-container").val(response.ecgBillData.paymentMode || '')
-                    $("#txtTotalDue").val(response.ecgBillData.dueAmount || 0)
+                    $("#txtPatientType").val("InPatient");
+                    $("#chkdischarge").prop("checked", true);
+                    var Date = formatDate(response.inPatientBillData.dischargedOn)
+                    console.log(Date)
+                    $("#txtDischargedOn").val(Date)
+                    CaculateBedCost()
+                    $("#chkAdvancedBilling").prop("checked", true);
+                   CalculatePayment();
+                    $("#txtTotalCharge").val(response.inPatientBillData.totalAmount || 0)
+                    $("#txtDiscountAmount").val(response.inPatientBillData.discountAmount || 0)
+                    $("#txtTotalAdvance").val(response.inPatientBillData.totalAdvancePaid || 0)
+                    $("#txtReceivedAmount").val(response.inPatientBillData.totalReceiveAmount || 0)
+                    $("#select2-txtpaymentmode-container").val(response.inPatientBillData.paymentMode || '')
+                    $("#txtTotalDue").val(response.inPatientBillData.totalAmountDue || 0)
+                    let bedChargeAmount = 0;
+                    let doctorChargeAmount = 0;
+                    let nursingChargeAmount = 0;
 
-                    if (response.patientRegistration.inPatient == true) {
-                        // alert(inPatient);
-                        $("#txtPatientType").val("InPatient");
-                    } else
-                        $("#txtPatientType").val("OutPatient");
-                    //location.reload();
-                    $('#tblEchoBill').empty();
-                    for (var i = 0; i < response.ecgBillDataList.length; i++) {
-                        var currentItem = response.ecgBillDataList[i];
-                        itemList.push({ Quantity: currentItem.quantity });
-                        var htm = "";
-                        htm += '<tr id="Row_' + (i + 1) + '">';
-                        htm += '<td style="display:none;"><input type="textbox" readonly id="removeid" value="' + (i + 1) + '"/></td>';
-                        if (response.ecgBillData.dueAmount == 0) {
-                            htm += '<td style="width:50px;text-align:center;"><input type="checkbox" class="bill-checkbox" id="chk_' + (i + 1) + '" /></td>';
-                        }
-                        else {
-                            htm += '<td style="width:50px;text-align:center;">' + (i + 1) + '</td>';
-                        }
-                        //htm += '<td style="width:50px;text-align:center;">' + (i + 1) + '</td>';
-                        htm += '<td style="width:200px;text-align:center;">' + currentItem.dataListItem + '</td>';
-                        htm += '<td style="width:200px;text-align:center;">' + currentItem.value + '</td>';
-                        htm += '<td style="width:200px;text-align:center;">' + currentItem.quantity + '</td>';
-                        htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Discount_' + (i + 1) + '" value="0" /></td>';
-                        htm += '<td style="width:200px;text-align:center;">' + (currentItem.quantity * currentItem.value) + '</td>';
+                    if (response.inPatientBillData.dataList) {
+                        let items = JSON.parse(response.inPatientBillData.dataList);
 
-                        if (response.ecgBillData.dueAmount == 0 && response.ecgBillData.ecgBillId > 0) {
-                            htm += '<td style="width:200px;text-align:center;"><input class="form-control" type="textbox" readonly id="TotalRecived_' + (i + 1) + '" value="' + currentItem.quantity * currentItem.value + '" /></td>';
-                            htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Due_' + (i + 1) + '" value="0" /></td>';
-                            htm += '<td></td>'
+                        if (items.length > 0 && $('.clsEmptyTR').length > 0) {
+                            $('.clsEmptyTR').remove();
                         }
-                        else {
-                            htm += '<td style="width:200px;text-align:center;"><input class="form-control" type="textbox" readonly id="TotalRecived_' + (i + 1) + '" value="0" /></td>';
-                            htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Due_' + (i + 1) + '" value="' + currentItem.quantity * currentItem.value + '" /></td>';
 
-                            htm += '<td style="width:200px;text-align:center;"><span class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + (i + 1) + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td>';
-                        }
-                        htm += '<td style="display:none;"><input type="textbox" readonly id="Name_' + (i + 1) + '" value="' + currentItem.dataListItem + '" /></td>';
-                        htm += '<td style="display:none;"><input type="textbox" readonly id="Value_' + (i + 1) + '" value="' + currentItem.value + '" /></td>';
-                        htm += '<td style="display:none;"><input type="textbox" readonly id="TotalValue_' + (i + 1) + '" value="' + currentItem.totalValue + '" /></td>';
-                        htm += '<td style="display:none;"><input type="textbox" readonly id="Id_' + (i + 1) + '" value="' + currentItem.id + '" /></td>';
-                        htm += '</tr>';
+                        items.forEach(function (item) {
+                            let itemName = item.item.toLowerCase().trim();
+                            let amount = parseFloat(item.amount) || 0;
+                            let quantity = parseFloat(item.qty) || 1;
+                            let readonly = IsAdmin ? "" : "readonly='readonly'";
 
-                        $('#tblEchoBill').append(htm);
+                            // Assign footer amounts based on charge type
+                            if (itemName === 'bed bed charges') {
+                                bedChargeAmount += amount;
+                                return; // skip adding to the table
+                            }
+
+                            if (itemName === 'doctor charges') {
+                                doctorChargeAmount += amount;
+                                return; // skip adding to the table
+                            }
+
+                            if (itemName === 'nurshing charges') {
+                                nursingChargeAmount += amount;
+                                return; // skip adding to the table
+                            }
+
+                            // Add remaining items to table
+                            $('#tblDataListCharges tbody').append(
+                                "<tr><td>" + item.item + "</td>" +
+                                "<td><input oninput='CalculatePayment()' type='text' " + readonly +
+                                " class='form-control clsChargeTxtBox' value='" + amount + "' /></td>" +
+                                "<td><input type='text' readonly='readonly' class='form-control' value='" + quantity + "' /></td>" +
+                                "<td><span id='spnDelete_" + item.item.replace(/\s/g, '') +
+                                "' class='delete-icon'><a href='#'><img src='/Cura/img/delete.png' onclick=\"DeleteDataListItem('spnDelete_" +
+                                item.item.replace(/\s/g, '') + "');\" alt='Delete' height='15px;' width='15px'></a></span></td></tr>"
+                            );
+                        });
+
+                        // Update footer fields
+                        $('#footerTotalCharge').html('<input readonly class="form-control" value="' + (bedChargeAmount || 0) + '">');
+                        $('#footerQty').html('<input readonly class="form-control" value="1">');
+
+                        $('#footerTotalDoctoreCharge').html('<input readonly class="form-control" value="' + (doctorChargeAmount || 0) + '">');
+                        $('#footerDrQty').html('<input readonly class="form-control" value="1">');
+
+                        $('#footerTotalNurshingCharge').html('<input readonly class="form-control" value="' + (nursingChargeAmount || 0) + '">');
+                        $('#footerNrQty').html('<input readonly class="form-control" value="1">');
+
+                        CalculatePayment();
                     }
-                    if ($("#CardNo").val().startsWith("NHP")) {
-                        $("#NonHospiatalPatient").prop("checked", true);
-                    } else {
-                        $("#NonHospiatalPatient").prop("checked", false);
-                    }
-                    r = response.ecgBillDataList.length;
-                    $("#ddlEchoDataId").val("").trigger("change");
-                    $('#ddlEchoDataId').select2('focus');
-                    $('#ddlEchoDataId').select2('open');
+
+
+
+
+
+                    
+                    // $('#tblEchoBill').empty();
+                    // for (var i = 0; i < response.ecgBillDataList.length; i++) {
+                    //     var currentItem = response.ecgBillDataList[i];
+                    //     itemList.push({ Quantity: currentItem.quantity });
+                    //     var htm = "";
+                    //     htm += '<tr id="Row_' + (i + 1) + '">';
+                    //     htm += '<td style="display:none;"><input type="textbox" readonly id="removeid" value="' + (i + 1) + '"/></td>';
+                    //     if (response.ecgBillData.dueAmount == 0) {
+                    //         htm += '<td style="width:50px;text-align:center;"><input type="checkbox" class="bill-checkbox" id="chk_' + (i + 1) + '" /></td>';
+                    //     }
+                    //     else {
+                    //         htm += '<td style="width:50px;text-align:center;">' + (i + 1) + '</td>';
+                    //     }
+                       
+                    //     htm += '<td style="width:200px;text-align:center;">' + currentItem.dataListItem + '</td>';
+                    //     htm += '<td style="width:200px;text-align:center;">' + currentItem.value + '</td>';
+                    //     htm += '<td style="width:200px;text-align:center;">' + currentItem.quantity + '</td>';
+                    //     htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Discount_' + (i + 1) + '" value="0" /></td>';
+                    //     htm += '<td style="width:200px;text-align:center;">' + (currentItem.quantity * currentItem.value) + '</td>';
+
+                    //     if (response.ecgBillData.dueAmount == 0 && response.ecgBillData.ecgBillId > 0) {
+                    //         htm += '<td style="width:200px;text-align:center;"><input class="form-control" type="textbox" readonly id="TotalRecived_' + (i + 1) + '" value="' + currentItem.quantity * currentItem.value + '" /></td>';
+                    //         htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Due_' + (i + 1) + '" value="0" /></td>';
+                    //         htm += '<td></td>'
+                    //     }
+                    //     else {
+                    //         htm += '<td style="width:200px;text-align:center;"><input class="form-control" type="textbox" readonly id="TotalRecived_' + (i + 1) + '" value="0" /></td>';
+                    //         htm += '<td style="width:100px;text-align:center;"><input type="textbox" class="form-control" readonly id="Due_' + (i + 1) + '" value="' + currentItem.quantity * currentItem.value + '" /></td>';
+
+                    //         htm += '<td style="width:200px;text-align:center;"><span class="delete-icon"><a href="#"><img src="/Cura/img/delete.png" onclick="DeleteechRecords(' + (i + 1) + ');" alt="Delete" style="height:15px;width:15px" /></a></span></td>';
+                    //     }
+                    //     htm += '<td style="display:none;"><input type="textbox" readonly id="Name_' + (i + 1) + '" value="' + currentItem.dataListItem + '" /></td>';
+                    //     htm += '<td style="display:none;"><input type="textbox" readonly id="Value_' + (i + 1) + '" value="' + currentItem.value + '" /></td>';
+                    //     htm += '<td style="display:none;"><input type="textbox" readonly id="TotalValue_' + (i + 1) + '" value="' + currentItem.totalValue + '" /></td>';
+                    //     htm += '<td style="display:none;"><input type="textbox" readonly id="Id_' + (i + 1) + '" value="' + currentItem.id + '" /></td>';
+                    //     htm += '</tr>';
+
+                    //     $('#tblEchoBill').append(htm);
+                    // }
+                    // if ($("#CardNo").val().startsWith("NHP")) {
+                    //     $("#NonHospiatalPatient").prop("checked", true);
+                    // } else {
+                    //     $("#NonHospiatalPatient").prop("checked", false);
+                    // }
+                    // r = response.ecgBillDataList.length;
+                    // $("#ddlEchoDataId").val("").trigger("change");
+                    // $('#ddlEchoDataId').select2('focus');
+                    // $('#ddlEchoDataId').select2('open');
                 },
                 error: function (xhr, status, error) {
                     console.log('Error editing bill:', error);

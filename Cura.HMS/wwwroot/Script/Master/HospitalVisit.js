@@ -1,4 +1,4 @@
-﻿const { debug } = require("console");
+﻿
 
 function updateDueamount() {
 
@@ -449,6 +449,29 @@ function GettblPatientVisits(cardNo) {
     $("#tblPatientVisits").DataTable().destroy();
     loadtblPatientVisits(cardNo);
 }
+// Cancel button click handler
+$('#tblPatientVisits').on('click', '.cancel-btn', function () {
+    var id = $(this).data('id');
+
+    if (confirm("Are you sure you want to Refund this Reciept ?")) {
+        $.ajax({
+            url: '/HospitalVisit/SaveRefundConsultancyBill',  // 🔁 Update this with your actual controller & action
+            type: 'POST',
+            data: { hospitalVisitId: id },
+            success: function (response) {
+                if (response.success) {
+                    alert("Cancelled successfully!");
+                    $('#tblPatientVisits').DataTable().ajax.reload(); // Refresh table
+                } else {
+                    alert("Cancellation failed: " + response.message);
+                }
+            },
+            error: function () {
+                alert("Error occurred while cancelling.");
+            }
+        });
+    }
+});
 
 function loadtblPatientVisits(cardNo) {
 
@@ -497,6 +520,12 @@ function loadtblPatientVisits(cardNo) {
                     else {
                         return 'No';
                     }
+                }
+            },
+            {
+                data: "id",
+                render: function (data, type, row) {
+                    return '<button class="btn btn-danger btn-sm cancel-btn" data-id="' + data + '"><i class="fa fa-times"></i></button>';
                 }
             }
         ]

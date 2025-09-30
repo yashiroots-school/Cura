@@ -1,0 +1,498 @@
+﻿@model Cura.HMS.Controllers.DischargeSummary
+@{
+    ViewData["Title"] = "Discharge Summary List";
+    Layout = null;
+    //var hospitalNames = ViewBag.Tb_HospitalName as List<CuraHMS.Data.Models.Tables.Tb_HospitalName>;
+    // hospital = hospitalNames?.FirstOrDefault();
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Cura Sof - Print Report</title>
+    <link href="~/cura/css/dischargesummary.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        }
+
+        .logoimg {
+            margin-left: 30px;
+            margin-top: 50px;
+            width: 170px;
+        }
+
+        .logoimg1 {
+            width: 170px;
+            margin-left: 480px;
+        }
+
+        .mpmtitle {
+            margin-left: -10px;
+            margin-top: -30px;
+        }
+
+            .mpmtitle h1 {
+                font-weight: 600;
+                font-size: 32px;
+                text-align: center;
+            }
+
+            .mpmtitle p {
+                font-weight: 500;
+                font-size: 18px;
+                margin-left: 50px;
+                width: 800px;
+                text-align: center;
+                margin-top: 10px;
+            }
+
+        .mpmsubtitle {
+            margin-top: -70px;
+            text-align: center;
+        }
+
+            .mpmsubtitle h2 {
+                font-size: 20px;
+                margin-top: -30px;
+                text-align: center;
+            }
+
+            .mpmsubtitle h1 {
+                font-weight: 550;
+                font-size: 22px;
+                margin-top: -10px;
+                text-align: center;
+            }
+
+        .fillingcol {
+            border-collapse: collapse;
+            margin-left: -10px;
+        }
+
+            .fillingcol td {
+                border: none;
+            }
+
+        .dischargesummaryhead {
+            margin-top: -100px;
+        }
+
+        .fillingcol1 {
+            border-collapse: collapse;
+        }
+
+            .fillingcol1 td {
+                border: none;
+            }
+
+        .fillingcol2 {
+            border-collapse: collapse;
+        }
+
+            .fillingcol2 td {
+                border: none;
+            }
+
+        /* Responsive adjustments without changing original values */
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="dischargesummaryhead">
+        <div class="col-sm-12">
+            <img src="~/img/@(Model.Tb_Hospital?.LeftLogo)" style="position:relative; width:100px; margin-left:110px;top:115px;" />
+            <div class="invoice-logo" style="text-align:center;padding:10px;">
+                <p style="font-size:larger;margin:0px;"><b>@Model.Tb_Hospital.HospitalName</b></p>
+                <p style="margin:1px;"><b>@Model.Tb_Hospital.AddressLine1, @Model.Tb_Hospital.AddressLine2 </b></p>
+                <p style="margin:1px;"><b>PH.NO - @Model.Tb_Hospital.PhoneNumber.  MOBILE NO - @Model.Tb_Hospital.MobileNumber</b></p>
+                <p style="margin:1px;"><b> Email-@(Model.Tb_Hospital?.Email)</b></p>
+            </div>
+            <img src="~/img/@(Model.Tb_Hospital?.RightLogo)" style="position:relative; width:100px; margin-left:650px;top:-90px;" />
+        </div>
+    </div>
+
+    <div class="mpmsubtitle">
+
+        <h2>I.P DEPARTMENT </h2>
+        <h1>DISCHARGE SUMMARY</h1>
+
+    </div>
+
+
+
+
+    <table class="fillingcol" style="bottom:30px;">
+
+
+        <tr>
+            <td style="font-weight:bold;">NAME :</td>
+            <td style=" width:470px;"><label style="border-bottom: 1px solid; text-align:center;"> @Model.PatientName </label></td>
+            <td style="font-weight:bold;"> AGE/GENDER :</td>
+            <td><label style="border-bottom: 1px solid;width:100px; text-align:center;"> @Model.AgeAndSex</label></td>
+        </tr>
+        <tr>
+            <td style="font-weight:bold; width:80px;">S/D/W/o :</td>
+            <td><label style="border-bottom: 1px solid;width:100px; text-align:center;"> @Model.AttenderName  </label></td>
+            <td style="font-weight:bold;"> UHID NO :</td>
+            <td><label style="border-bottom: 1px solid;width:100px; text-align:center;"> @Model.CardNo </label></td>
+        </tr>
+
+        <tr>
+            <td style="font-weight:bold;"> DOA :</td>
+            <td><label style="border-bottom: 1px solid;width:100px; text-align:center;"> @Model.AdmitDate</label></td>
+            <td style="font-weight:bold;">DOD :</td>
+            <td> <label style="border-bottom: 1px solid;width:100px; text-align:center;"> @Model.DischargeDate.ToString("dd-MM-yyyy") @Model.DischargeTime </label></td>
+        </tr>
+
+    </table>
+    <table class="fillingcol1" style="margin-left:-10px">
+        <tr>
+            <td style="font-weight:bold;width:140px;">WARDNAME :</td>
+            <td><label style="border-bottom: 1px solid;width:50px; text-align:center;"> @Model.RoomType</label></td>
+            <td style="font-weight:bold;width:110px; ">BEDNO :</td>
+            <td style="width:144px;"><label style="border-bottom: 1px solid; text-align:center;"> @Model.SelectBed </label></td>
+            <td style="font-weight:bold;width:60px;"> IPNO :</td>
+            <td><label style="border-bottom: 1px solid; text-align:center;"> @Model.VisitNo </label></td>
+        </tr>
+    </table>
+    <table class="fillingcol2" style="margin-left:-10px">
+        <tr>
+            <td style="font-weight:bold;width:130px;">ADDRESS :</td>
+            <td style="width:780px;"><label style="border-bottom: 1px solid; text-align:center;"> @Model.Address</label></td>
+        </tr>
+    </table>
+
+
+
+    @* <div class="fillingcol1"> *@
+    @*     <label>NAME: <span class="underline-text" id="lblPatientName">@Model.PatientName</span></label> *@
+    @*     <label>S/D/W/o: <span class="underline-text"><span id="lblAttenderName"></span></span></label> *@
+    @*     <label>ADDRESS: <span class="underline-text"><span id="lblAddress"></span></span></label> *@
+    @*     <label class=""> WARDNAME :<span class="underline-text"><span id="WardName">@Model.Ward</span></span></label> *@
+    @*     <label class=""> BEDNO :<span class="underline-text"><span id="BedNo">@Model.Ward</span></span></label> *@
+    @*     <label>UHID NO: <span class="underline-text"><span id="CardNo"></span>@Model.VisitNo</span></label> *@
+    @*     <label>DOA: <span class="underline-text"><span id="dateDOA"></span></span></label> *@
+    @* </div> *@
+
+
+    @*     <div class="fillingcol2"> *@
+
+
+    @*         <label class=""> IPNO :<span class="underline-text"><span id="visitNo">@Model.Ward</span></span></label> *@
+
+    @*         *@
+    @*     </div> *@
+
+
+
+
+
+    <style>
+        .bigtable {
+            border-collapse: collapse;
+            padding-left: 20px;
+            width: 100%;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        th, td {
+            border-top: 1px solid;
+            border-bottom: 1px solid;
+            border-left: 1px solid;
+            border-right: 1px solid;
+            padding: 8px;
+            text-align: left;
+        }
+
+        table.sumall {
+            border-collapse: collapse;
+            width: 100%;
+            padding-bottom: 0;
+        }
+
+        .bottomdec {
+            display: flex;
+            flex-direction: column;
+            margin-top: 20px;
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .bottomfeilds {
+            margin-top: 10px;
+            margin-left: -8px;
+            width: 100%;
+            padding: 0;
+            border-collapse: collapse;
+        }
+
+            .bottomfeilds td {
+                border: none;
+            }
+    </style>
+    <div>
+
+        <table class="bigtable">
+
+            <tr>
+                <td>
+                    <span><b> DIAGNOSIS:- </b></span><br />
+                    <span id="Diagnosis">@Model.Diagnosis</span>
+                </td>
+            </tr>
+            <tr>
+
+                <td>
+                    <span><b> CASE SUMMARY :-  </b> </span><br />
+                    <span class="nve" id="CaseHistory">@Model.CaseHistory</span>
+
+                </td>
+
+            </tr>
+            <tr>
+
+                <td>
+                    <span id="nve"><b> TREATMENT GIVEN :-</b> </span> <br />
+                    <span class="nve" id="Treate">@Model.Treatement</span>
+
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td>
+                    <span id="nve"><b> PHYSICAL FINDINGS :-</b> </span> <br />
+                    <span class="nve" id="PhysicalFinding">@Model.PhysicalFindings</span>
+
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    <span class="nve"><b> DISCUSSION :- </b></span> <br />
+                    <span class="nve" id="Dis">@Model.Discussion</span>
+
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td>
+                    <span id="nve"><b> DIET :- </b></span> <br />
+                    <span class="nve" id="Diet">@Model.Died</span>
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td>
+                    <span id="nve"><b> CLINICAL TYPE :- </b></span> <br />
+                    <span class="nve" id="ClinicalType">@Model.ClinicalType</span>
+
+                </td>
+
+            </tr>
+
+            <tr>
+                <td>
+                    <table class="sumall" id="MedicineTable">
+                        <thead>
+                            <tr>
+                                <td colspan="5" style="text-align: center;"> TREATMENT ADVISED	:-</td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="1" style="text-align: center; width:40%;font-weight:bold;">MEDICINES</td>
+                                <td style="text-align: center;font-weight:bold;">DOSE</td>
+                                <td style="text-align: center;font-weight:bold;">TIMING</td>
+                                <td style="text-align: center;font-weight:bold;">ROUTE</td>
+                                <td style="text-align: center;font-weight:bold;">NO.OF.DAYS</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.AdviceOnDischarge)
+                            {
+                                <tr>
+                                    <td style="text-align:center;">@item.MedicineName</td>
+                                    <td style="text-align:center;">@item.Does</td>
+                                    <td style="text-align:center;">@item.Timing</td>
+                                    <td style="text-align:center;">@item.Route</td>
+                                    <td style="text-align:center;">@item.NoOfDays</td>
+                                </tr>
+
+                            }
+                        </tbody>
+
+                    </table>
+                </td>
+            </tr>
+            <tr>
+
+                <td>
+                    <span style="font-weight:bold;"> OTHER MEDICINE :- </span> <br />
+                    <span class="nve" id="otherMedicine">@Model.otherMedicine</span>
+                </td>
+            </tr>
+
+        </table>
+
+    </div>
+
+    @* table part ending *@
+
+    <div class="bottomdec">
+
+        <p style="font-weight:bold;">REVIEW :-</p>
+        <p>CONSULT THE DOCTORE AFTER 15 DAYS</p>
+        <p>IN CASE OF ANY DIFFICULTLY TO THE PATIENT YOU CAN CALL ON – 9406427040</p>
+        <p>
+            IN CASE OF ANY EMERGENCY CONTACT EMERGENCY DEPARTMENT (24 x 7). CASUALTY MOB. NO. 8109229030
+        </p>
+
+    </div>
+
+
+
+    <table class="bottomfeilds">
+        <tr class="">
+            <th style=" width:35%;font-size:16px;border: none;text-align:left;">PREPAREDBY :</th>
+            <th style=" width:33%;font-size:16px;border: none;text-align:center;">FOLLOWUP :</th>
+            <th style=" width:33%;font-size:16px;border: none;text-align:right;">VERIFIEDBY :</th>
+        </tr>
+        <tr>
+            <td style="font-size:16px;text-align:left;">@Model.PreparedBy</td>
+            <td style="font-size:16px;text-align:center;">@Model.FollowedUp</td>
+            <td style="font-size:16px;text-align:right;">@Model.VerifiedBy</td>
+        </tr>
+    </table>
+
+
+
+</body>
+</html>
+
+
+
+
+<script>
+    function loadDischargeSummary(summaryId) {
+        $.ajax({
+            url: "/DischargeSummary/GetDischargeSummary",
+            type: "GET",
+            data: { id: summaryId },
+            dataType: "json", // Ensuring correct parsing
+            success: function (response) {
+                console.log("AJAX Success Response:", response); // Debugging
+
+                if (response.success) {
+                    countDischarge = 0;
+                    $("#MedicineTable tbody").empty(); // Clear existing rows
+
+                    // Populate patient and discharge details  DischargeId
+                    if (response.dischargeDetail.dischargeId != null)
+                        $("#DischargeId").val(response.dischargeDetail.dischargeId);
+                    else
+                        $("#DischargeId").val('0');
+                    $("#PatientId").text(response.dischargeDetail.patientId);
+                    $("#CardNo").text(response.dischargeDetail.cardNo)
+                    $("#lblage").text(response.dischargeDetail.ageAndSex);
+                    $("#lblPatientName").text(response.dischargeDetail.patientName);
+                    $("#lblAttenderName").text(response.dischargeDetail.attenderName);
+                    $("#lblAddress").text(response.dischargeDetail.address);
+                    $("#ClinicalType").text(response.dischargeDetail.clinicalType);
+                    //$("#DischargeDate1").val(response.dischargeDetail.dischargeDate);
+                    $("#DischargeDate1").text(response.dischargeDetail.dischargeDate.split("T")[0]);
+
+                    $("#DischargeTime1").text(response.dischargeDetail.dischargeTime);
+                    $("#PhysicalFinding").text(response.dischargeDetail.physicalFindings);
+                    $("#PreparedBy").text(response.dischargeDetail.preparedBy);
+                    $("#Treate").text(response.dischargeDetail.treatement);
+                    $("#FollowUp").text(response.dischargeDetail.followedUp);
+                    $('#Dis').text(response.dischargeDetail.discussion);
+                    $("#CaseHistory").text(response.dischargeDetail.caseHistory);
+                    $("#Diet").text(response.dischargeDetail.died);
+                    $("#Diagnosis").text(response.dischargeDetail.diagnosis);
+                    $("#VerifiedBy").text(response.dischargeDetail.verifiedBy);
+                    $("#Restriction").text(response.dischargeDetail.restriction);
+                    $("#otherMedicine").text(response.dischargeDetail.otherMedicine);
+                    $("#visitNo").text(response.dischargeDetail.visitNo);
+                    $("#dateDOA").text(response.admitPatientInfo.date);
+                    $("#BedNo").text(response.admitPatientInfo.selectBed);
+                    $("#WardName").text(response.admitPatientInfo.roomType);
+
+                    // Load Discharge Medicine Details
+                    $.each(response.adviceOnDischarges, function (index, item) {
+                        addDischargeRow(item.medicineName, item.timing, item.noOfDays, item.does, item.route);
+                    });
+                } else {
+                    alert("Failed to load discharge summary: " + response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX Error:", status, error);
+                console.error("Response Text:", xhr.responseText);
+                alert("Error loading discharge summary.");
+            }
+        });
+    }
+
+    function addDischargeRow(medicineName = "", timing = "", noOfDays = "", dose = "", route = "") {
+
+        countDischarge++;
+        route = (route == null || route == "null") ? "" : route;
+        var row = `
+           <tr id="dischargeRow${countDischarge}">
+             <!-- <td>${countDischarge}</td> Serial Number -->
+               <td>${medicineName}</td>
+                <td>${dose}</td>
+                <td>${timing}</td>
+                 <td>${route}</td>
+               <td>${noOfDays}</td>
+
+           </tr>`;
+
+        $("#MedicineTable tbody").append(row);// Append row to table
+
+    }
+
+
+       }
+
+
+    // loadDischargeSummary(summaryId);
+    function getParameterByName(name, url) {
+        if (!url) url = window.location.href;
+        name = name.replace(/[\[\]]/g, "\\$&");
+        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+            results = regex.exec(url);
+        if (!results) return null;
+        if (!results[2]) return '';
+        return decodeURIComponent(results[2].replace(/\+/g, " "));
+    }
+    var id = getParameterByName('id');
+    if (id) {
+        // Call the EditBill function with the 'id' parameter value
+        loadDischargeSummary(id);
+    }
+</script>
+
+
+
+

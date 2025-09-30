@@ -10,4 +10,10 @@ namespace CuraHMS.Data.Models.ViewModels
         public List<PurchaseOrderItem> PurchaseOrderItem { get; set; }
         public List<Tb_ProductBillDataList> Tb_ProductBillDataList { get; set; }
     }
+    public class DepartmentOrderItems
+    {
+        public List<DepartmentPurchaseOrderItem> DepartmentPcurchaseOrderItem { get; set; }
+        public List<Tb_ProductBillDataList> Tb_ProductBillDataList { get; set; }
+        public List<DepartmentStore> DepartmentStore { get; set; }
+    }
 }
